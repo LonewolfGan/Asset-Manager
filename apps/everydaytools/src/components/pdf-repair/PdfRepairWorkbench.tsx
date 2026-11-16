@@ -3,8 +3,15 @@ import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { StudioCommandBar } from '@workspace/ui';
 import { getFileFormatIcon } from '@/lib/file-format-icon';
-import type { PdfRepairWorkflow } from '@/hooks/use-pdf-repair-workflow';
 import { PdfRepairDiagnostics } from './PdfRepairDiagnostics';
+
+export interface PdfRepairWorkflow {
+  file: File | null;
+  isProcessing: boolean;
+  handleReset: () => void;
+  handleRepair: () => void;
+  [key: string]: unknown;
+}
 
 interface PdfRepairWorkbenchProps {
   workflow: PdfRepairWorkflow;

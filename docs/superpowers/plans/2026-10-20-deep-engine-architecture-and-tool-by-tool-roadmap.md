@@ -674,3 +674,35 @@ Moteur de numérotation in-browser instantané (`pdf-lib`), adaptateur `pdfPageN
 - [x] **Step 1: Pipeline mécanique.**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation finale et verrouillage du Sprint 3.**
+
+---
+
+## Phase 21 : Dix-neuvième Outil — `pdf-repair` (#19, Sprint 4)
+
+**Problème actuel identifié :**
+Actuellement, `pdf-repair` s'appuie sur un hook ad-hoc `usePdfRepairWorkflow` au lieu du contrat universel `ToolEngineContract` / `useToolWorkflow`. Côté backend, `apps/api-server/src/routes/pdf/pdf-optimize.ts` appelle `repairPdfBuffer` via `execFileAsync` direct sans isolation sous `ProcessPool`, sans timeout dur supervisé et sans gestion fine d'annulation `AbortSignal`.
+
+**Objectif du Deep-Dive :**
+Moteur de réparation haute fidélité hybride :
+1. Client-Side first via `pdf-lib` (sub-20ms, 100% privé, sans transfert réseau pour corruptions légères et xref brisées).
+2. Repli Serveur sous `ProcessPool` avec QPDF (`--warning-exit-0 --linearize`) et Ghostscript (`pdfwrite -dPDFSETTINGS=/prepress`) pour corruptions sévères.
+3. Adaptateur `pdfRepairEngine` conforme à `ToolEngineContract<File, PdfRepairExecuteOptions, Blob>` et raccordement à `useToolWorkflow` avec design Awwwards 100% sanctuarisé (< 300 LOC).
+
+### Task 21.1 : Recherche d'État de l'Art Réparation PDF (2026)
+- [x] **Step 1: Benchmark des techniques de réparation PDF :** `pdf-lib` in-browser vs QPDF vs Ghostscript PostScript rebuild.
+- [x] **Step 2: Spécifier la matrice de décision et les codes d'erreur.**
+
+### Task 21.2 : Implémentation TDD du Moteur Haute Fidélité
+- [x] **Step 1: Créer la suite de tests unitaires et d'intégration TDD RED (`pdf-repair.test.ts` et `pdf-repair-engine.test.ts`).**
+- [x] **Step 2: Implémenter le handler backend `pdf-repair-handler.ts` sous `ProcessPool` et l'adaptateur frontend `pdf-repair-engine.ts`.**
+- [x] **Step 3: Vérifier que 100% des tests passent GREEN.**
+
+### Task 21.3 : Branchage sur l'Interface UI Existante (Zéro Changement Visuel)
+- [x] **Step 1: Raccorder la page `apps/everydaytools/src/pages/pdf-repair.tsx` sur `useToolWorkflow`.**
+- [x] **Step 2: Nettoyer le hook obsolète `use-pdf-repair-workflow.ts`.**
+- [x] **Step 3: Vérifier l'absence totale de régression visuelle ou ergonomique (4 scènes préservées).**
+
+### Task 21.4 : Revue Indépendante & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #19.**
