@@ -1,11 +1,11 @@
 {
   "status": "PASS",
-  "timestamp": "2026-11-13T11:01:53Z",
-  "expiresAt": 1794571313413,
+  "timestamp": "2026-11-16T13:16:03.638Z",
+  "expiresAt": 1794838563638,
   "auditors": [
     "code-reviewer",
     "security-auditor",
     "web-performance-auditor"
   ],
-  "summary": "Full codebase audit passed: 0 critical issues. Bespoke zero-emoji dark-hardware OpenGraph engine validated across all 464 tools and blog cards with incremental caching, zero client-bundle bloat, and verified XML entity robustness."
+  "summary": "Full codebase audit passed: 0 critical issues. Tools #19 (pdf-repair), #20 (reorder-pdf), #21 (pdf-ocr), and #22 (ocr) validated for security (safe CLI execFile, workspace cleanup, MIME clamps) and web performance (zero heavy deps in initial entry, route code splitting, CWV intact)."
 }
