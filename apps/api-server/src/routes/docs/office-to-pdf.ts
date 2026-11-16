@@ -8,39 +8,21 @@ import { mediumRateLimit } from "../../middlewares/rateLimit.js";
 import { apiError } from "../../lib/errors.js";
 import { sendPdf } from "./send-pdf.js";
 import { buildContentDisposition } from "../convert/convert-image.js";
+import { handleWordToPdf } from "../convert/word-to-pdf-handler.js";
 
 const router = Router();
 
 // ─────────────────────────────────────────────────────────
 // POST /tools/word-to-pdf
-// LibreOffice headless — full fidelity (fonts, images, colours, tables).
-// Falls back to mammoth→pdfkit if LibreOffice fails.
+// High-fidelity Word to PDF conversion via ProcessPool & LibreOffice/Gotenberg.
 // ─────────────────────────────────────────────────────────
-router.post("/tools/word-to-pdf", mediumRateLimit, upload.single("file"), guardDocument, async (req: Request, res: Response) => {
-  if (!req.file) { apiError(res, 400, "NO_FILE", "No file uploaded"); return; }
-
-  const mime = req.file.mimetype;
-  const isDocx = mime.includes("wordprocessingml") || mime.includes("msword") ||
-    /\.docx?$/i.test(req.file.originalname ?? "");
-  if (!isDocx) { apiError(res, 415, "UNSUPPORTED_TYPE", "Please upload a .docx or .doc file"); return; }
-
-  const baseName = (req.file.originalname ?? "document").replace(/\.(docx?|doc)$/i, "");
-
-  try {
-    const ext = /\.docx$/i.test(req.file.originalname ?? "") ? "docx" : "doc";
-    const pdfBuf = await convertWithLibreOffice(req.file.buffer, ext, "pdf");
-    await sendPdf(res, pdfBuf, `${baseName}.pdf`);
-  } catch (_loErr) {
-    // Fallback: mammoth → pdfkit (layout-lossy but always works)
-    try {
-      const result = await mammoth.convertToHtml({ buffer: req.file.buffer });
-      const pdfBuf = await htmlToPdfBuffer(result.value);
-      await sendPdf(res, pdfBuf, `${baseName}.pdf`);
-    } catch (err) {
-      apiError(res, 500, "CONVERSION_FAILED", err instanceof Error ? err.message : "Conversion failed");
-    }
-  }
-});
+router.post(
+  "/tools/word-to-pdf",
+  mediumRateLimit,
+  upload.single("file"),
+  guardDocument,
+  handleWordToPdf
+);
 
 // ─────────────────────────────────────────────────────────
 // POST /tools/excel-to-pdf

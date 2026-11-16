@@ -808,3 +808,38 @@ Moteur d'OCR Image haute performance et résilient :
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #22 (clôture du Sprint 4 !).**
+
+---
+
+## Phase 25 : Vingt-troisième Outil — `word-to-pdf` (#23, Sprint 5)
+
+**Problème actuel identifié :**
+Actuellement, `word-to-pdf` repose sur un hook personnalisé volumineux `use-word-to-pdf-workflow.ts` au lieu de `ToolEngineContract` / `useToolWorkflow`. Côté backend, `apps/api-server/src/routes/docs/office-to-pdf.ts` gère plusieurs outils bureautiques de manière monolithique sans handler dédié dans `routes/convert/`, sans ProcessPool unifié ni headers RFC 5987 / RFC 6266 standardisés.
+
+**Objectif du Deep-Dive :**
+Moteur de conversion Word vers PDF haute fidélité :
+1. Recherche d'état de l'art sur la conversion bureautique Word (`.docx`, `.doc`) vers PDF (2026) : arbitrage Gotenberg 8 vs LibreOffice 24.2+ headless sous `ProcessPool` avec fallback sémantique Mammoth.js + HTML to PDF.
+2. Handler backend `word-to-pdf-handler.ts` sous `ProcessPool` avec isolation éphémère `/tmp/everydaytools/<uuid>`, profil utilisateur durci, et nettoyage garanti en bloc `finally`.
+3. Support de la linéarisation QPDF (`--linearize`) pour ouverture instantanée dans le navigateur (Fast Web View).
+4. Adaptateur frontend `wordToPdfEngine` conforme à `ToolEngineContract<File, WordToPdfExecuteOptions, Blob>`.
+5. Raccordement de la page `apps/everydaytools/src/pages/word-to-pdf.tsx` sur `useToolWorkflow` avec préservation stricte des 4 scènes canoniques (Dropzone -> Staging -> Conduit cinétique -> Result avec aperçu PDF et NextActionModal).
+6. Suppression du hook obsolète `use-word-to-pdf-workflow.ts` (< 300 LOC respecté partout).
+
+### Task 25.1 : Recherche d'État de l'Art Conversion Word en PDF (2026)
+- [x] **Step 1: Benchmark des moteurs de conversion bureautique (Gotenberg vs LibreOffice headless vs Mammoth semantic fallback).**
+- [x] **Step 2: Spécifier la matrice de résilience et les formats de sortie (PDF 1.7 linéarisé, Content-Disposition RFC 5987).**
+
+### Task 25.2 : Implémentation TDD du Moteur Haute Fidélité
+- [x] **Step 1: Créer la suite de tests unitaires et d'intégration TDD RED (`word-to-pdf.test.ts` et `word-to-pdf-engine.test.ts`).**
+- [x] **Step 2: Implémenter le handler backend `word-to-pdf-handler.ts` sous `ProcessPool` et l'adaptateur frontend `word-to-pdf-engine.ts`.**
+- [x] **Step 3: Vérifier que 100% des tests passent GREEN.**
+
+### Task 25.3 : Branchage sur l'Interface UI Existante (Zéro Changement Visuel)
+- [x] **Step 1: Raccorder la page `apps/everydaytools/src/pages/word-to-pdf.tsx` sur `useToolWorkflow`.**
+- [x] **Step 2: Nettoyer le hook obsolète `use-word-to-pdf-workflow.ts`.**
+- [x] **Step 3: Vérifier l'absence totale de régression visuelle ou ergonomique (4 scènes préservées, prévisualisation PDF, modal continuum).**
+
+### Task 25.4 : Revue Indépendante & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #23.**

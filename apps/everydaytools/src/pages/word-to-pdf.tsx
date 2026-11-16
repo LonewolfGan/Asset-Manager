@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
@@ -12,31 +12,137 @@ import {
   ReciprocalTitle,
   NextActionModal,
 } from '@/components/conversion';
-import { useWordToPdfWorkflow } from '@/hooks/use-word-to-pdf-workflow';
+import { useToolWorkflow } from '@/engine/use-tool-workflow';
+import { createWordToPdfEngine } from '@/engine/engines/word-to-pdf-engine';
+import {
+  getSourceFormat,
+  getTargetFormat,
+  validateWordFile,
+} from '@/lib/word-to-pdf-logic';
+import { downloadBlob } from '@/lib/download';
+import { toast } from '@/hooks/use-toast';
 
 export default function WordToPdf() {
   const { t, isFr } = useLocale();
   const tc = t.wordToPdf;
 
+  const [isDragging, setIsDragging] = useState(false);
+  const [isNextActionOpen, setIsNextActionOpen] = useState(false);
+
+  const sourceFormat = useMemo(() => getSourceFormat(isFr), [isFr]);
+  const targetFormat = useMemo(() => getTargetFormat(isFr), [isFr]);
+
+  const [currentFile, setCurrentFile] = useState<File | null>(null);
+
+  const engine = useMemo(
+    () =>
+      createWordToPdfEngine({
+        isFr,
+        baseName: currentFile?.name.replace(/\.(docx?|doc)$/i, ''),
+      }),
+    [currentFile?.name, isFr]
+  );
+
   const {
-    sourceFormat,
-    targetFormat,
-    file,
+    inputFile,
     result,
     isProcessing,
-    isDragging,
-    isNextActionOpen,
-    setIsNextActionOpen,
-    validateAndSetFile,
-    handleDragOver,
-    handleDragLeave,
-    handleDrop,
-    handleReset,
-    handleConvert,
-    handleDownload,
-    handleOpenPreview,
-  } = useWordToPdfWorkflow({ isFr });
+    progress,
+    handleFileSelect,
+    handleExecute,
+    handleReset: handleWorkflowReset,
+  } = useToolWorkflow<File, Blob>({
+    engine,
+    toolSlug: 'word-to-pdf',
+    category: 'documents',
+    acceptedMimeTypes: [
+      '.docx',
+      '.doc',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'application/msword',
+    ],
+    maxFileSizeBytes: 30 * 1024 * 1024,
+    onError: (err) => {
+      toast({
+        variant: 'destructive',
+        title: isFr ? 'Erreur de conversion' : 'Conversion error',
+        description: typeof err === 'string' ? err : err.message,
+      });
+    },
+  });
 
+  const validateAndSetFile = useCallback(
+    (file: File) => {
+      const validation = validateWordFile(file, isFr);
+      if (!validation.valid) {
+        toast({
+          variant: 'destructive',
+          title: isFr ? 'Fichier non supporté' : 'Unsupported file',
+          description: validation.error,
+        });
+        return;
+      }
+      setCurrentFile(file);
+      handleFileSelect(file);
+    },
+    [handleFileSelect, isFr]
+  );
+
+  const handleReset = useCallback(() => {
+    setCurrentFile(null);
+    handleWorkflowReset();
+  }, [handleWorkflowReset]);
+
+  const handleDragOver = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(true);
+  }, []);
+
+  const handleDragLeave = useCallback(() => {
+    setIsDragging(false);
+  }, []);
+
+  const handleDrop = useCallback(
+    (e: React.DragEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setIsDragging(false);
+      if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        validateAndSetFile(e.dataTransfer.files[0]);
+      }
+    },
+    [validateAndSetFile]
+  );
+
+  const handleDownload = useCallback(() => {
+    if (result?.data && result.filename) {
+      downloadBlob(result.data, result.filename);
+      setTimeout(() => setIsNextActionOpen(true), 450);
+    }
+  }, [result]);
+
+  const handleOpenPreview = useCallback(() => {
+    if (result?.data) {
+      const url = URL.createObjectURL(result.data);
+      window.open(url, '_blank');
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    }
+  }, [result]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isProcessing) {
+        const activeTag = document.activeElement?.tagName.toLowerCase();
+        if (activeTag === 'input' || activeTag === 'textarea') return;
+        handleReset();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isProcessing, handleReset]);
+
+  const activeFile = inputFile ?? currentFile;
   const pageTitle = t.tools['word-to-pdf']?.title ?? (isFr ? 'Word en PDF' : 'Word to PDF');
   const pageDesc =
     t.tools['word-to-pdf']?.description ??
@@ -51,7 +157,7 @@ export default function WordToPdf() {
         <ReciprocalTitle
           currentSlug="word-to-pdf"
           isFr={isFr}
-          getCurrentFile={() => file}
+          getCurrentFile={() => activeFile}
           fallbackTitle={pageTitle}
         />
       }
@@ -64,7 +170,7 @@ export default function WordToPdf() {
           {/* Unified 4-Scene Conversion Flow */}
           <AnimatePresence mode="wait">
             {/* ─── SCENE 1 : ARCHITECTURAL DOUBLE-BEZEL UPLOAD BOX ─── */}
-            {!file && !result && !isProcessing && (
+            {!activeFile && !result && !isProcessing && (
               <ConversionDropzone
                 sourceFormat={sourceFormat}
                 title={isFr ? 'Glissez-déposez votre document Word' : 'Drag and drop your Word document'}
@@ -83,14 +189,14 @@ export default function WordToPdf() {
             )}
 
             {/* ─── SCENE 2 : STANDARDIZED ARCHITECTURAL STAGING ─── */}
-            {file && !result && !isProcessing && (
+            {activeFile && !result && !isProcessing && (
               <ConversionStaging
                 sourceFormat={sourceFormat}
                 targetFormat={targetFormat}
-                sourceFile={file}
+                sourceFile={activeFile}
                 convertBtnLabel={tc.convertBtn ?? (isFr ? 'Convertir en PDF' : 'Convert to PDF')}
                 changeFileBtnLabel={tc.convertAnother ?? (isFr ? 'Changer de fichier' : 'Change file')}
-                onConvert={handleConvert}
+                onConvert={handleExecute}
                 onReset={handleReset}
               />
             )}
@@ -100,8 +206,11 @@ export default function WordToPdf() {
               <ConversionConduit
                 sourceFormat={sourceFormat}
                 targetFormat={targetFormat}
-                fileName={file?.name}
-                statusLabel={tc.converting ?? (isFr ? 'Conversion en cours...' : 'Converting...')}
+                fileName={activeFile?.name}
+                statusLabel={
+                  progress.message ||
+                  (tc.converting ?? (isFr ? 'Conversion en cours...' : 'Converting...'))
+                }
               />
             )}
 
@@ -110,7 +219,7 @@ export default function WordToPdf() {
               <ConversionResult
                 targetFormat={targetFormat}
                 resultFileName={result.filename}
-                resultFileSize={result.sizeAfter}
+                resultFileSize={result.resultSize}
                 downloadBtnLabel={tc.downloadPdf ?? (isFr ? 'Télécharger le fichier PDF' : 'Download PDF file')}
                 resetBtnLabel={tc.convertAnother ?? (isFr ? 'Convertir un autre document' : 'Convert another document')}
                 onDownload={handleDownload}
@@ -143,7 +252,7 @@ export default function WordToPdf() {
             toolId="word-to-pdf"
             isOpen={isNextActionOpen}
             onClose={() => setIsNextActionOpen(false)}
-            resultBlob={result?.blob}
+            resultBlob={result?.data}
             resultFilename={result?.filename}
           />
         </div>

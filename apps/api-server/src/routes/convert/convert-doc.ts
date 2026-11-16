@@ -5,7 +5,7 @@ import mammoth from "mammoth";
 import { upload, guardDocument } from "../../middlewares/upload.js";
 import { sanitizeWinAnsi } from "../../lib/pdf-text.js";
 import { buildContentDisposition } from "./convert-image.js";
-import { defaultRateLimit } from "../../middlewares/rateLimit.js";
+import { defaultRateLimit, mediumRateLimit } from "../../middlewares/rateLimit.js";
 import { guardSinglePdf, guardMultiPdf } from "../pdf/guards.js";
 import { handlePdfToWord } from "./pdf-to-word-handler.js";
 import { handlePdfToExcel } from "./pdf-to-excel-handler.js";
@@ -24,6 +24,7 @@ import { handlePdfProtect } from "./pdf-protect-handler.js";
 import { handlePdfUnlock } from "./pdf-unlock-handler.js";
 import { handlePdfWatermark } from "./pdf-watermark-handler.js";
 import { handlePdfPageNumbers } from "./pdf-page-numbers-handler.js";
+import { handleWordToPdf } from "./word-to-pdf-handler.js";
 
 const router: IRouter = Router();
 
@@ -171,5 +172,10 @@ router.post("/convert/pdf-watermark", defaultRateLimit, upload.single("file"), g
 // POST /convert/pdf-page-numbers (High-Fidelity Engine via pdf-lib & ProcessPool)
 // ─────────────────────────────────────────────────────────
 router.post("/convert/pdf-page-numbers", defaultRateLimit, upload.single("file"), guardSinglePdf, handlePdfPageNumbers);
+
+// ─────────────────────────────────────────────────────────
+// POST /convert/word-to-pdf (High-Fidelity Engine via ProcessPool & LibreOffice/Gotenberg)
+// ─────────────────────────────────────────────────────────
+router.post("/convert/word-to-pdf", mediumRateLimit, upload.single("file"), guardDocument, handleWordToPdf);
 
 export default router;
