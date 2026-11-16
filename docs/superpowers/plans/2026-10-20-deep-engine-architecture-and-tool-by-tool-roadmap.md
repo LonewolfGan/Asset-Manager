@@ -738,3 +738,38 @@ Moteur de réordonnancement de pages PDF haute fidélité hybride :
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #20.**
+
+---
+
+## Phase 23 : Vingt-et-unième Outil — `pdf-ocr` (#21, Sprint 4)
+
+**Problème actuel identifié :**
+Actuellement, `pdf-ocr` repose sur un hook personnalisé `use-pdf-ocr-workflow.ts` au lieu de `ToolEngineContract` / `useToolWorkflow`. Côté backend, `apps/api-server/src/routes/pdf/pdf-ocr.ts` et `pdf-ocr-logic.ts` exécutent Ghostscript et Tesseract sans passer par l'infrastructure standard `ProcessPool`, sans pool de processus formalisé ni handler standardisé dans `routes/convert/` (comme les autres outils du hub).
+
+**Objectif du Deep-Dive :**
+Moteur d'OCR PDF haute performance et résilient :
+1. Recherche d'état de l'art sur l'OCR de documents PDF multi-pages (2026) : arbitrage extraction texte natif vs rastérisation Ghostscript 200 DPI + Tesseract OCR (WASM/CLI).
+2. Handler backend `pdf-ocr-handler.ts` exécuté sous `ProcessPool` avec isolation éphémère dans `/tmp/everydaytools/<uuid>` et nettoyage garanti en bloc `finally`.
+3. Support multilingue robuste (fra, eng, spa, deu, etc.) avec détection automatique et extraction de métadonnées (`charCount`, `wordCount`, `totalPages`, `method`).
+4. Adaptateur frontend `pdfOcrEngine` conforme à `ToolEngineContract<File, PdfOcrExecuteOptions, Blob>` retournant un blob `text/plain;charset=utf-8` et des métadonnées enrichies.
+5. Raccordement de la page `apps/everydaytools/src/pages/pdf-ocr.tsx` sur `useToolWorkflow` avec préservation stricte des 4 scènes canoniques (Dropzone -> Staging avec sélecteur de langue -> Conduit cinétique -> Result avec `CodeWorkspace` d'inspection de texte et `DocumentNextActionModal`).
+6. Suppression du hook obsolète `use-pdf-ocr-workflow.ts` (< 300 LOC respecté partout).
+
+### Task 23.1 : Recherche d'État de l'Art OCR PDF (2026)
+- [x] **Step 1: Benchmark des techniques OCR pour documents PDF :** Native text detection fast-path vs rasterization Ghostscript/Poppler + Tesseract OCR.
+- [x] **Step 2: Spécifier la matrice de résilience et les formats de sortie (TXT UTF-8 avec pagination, métadonnées de comptage).**
+
+### Task 23.2 : Implémentation TDD du Moteur Haute Fidélité
+- [x] **Step 1: Créer la suite de tests unitaires et d'intégration TDD RED (`pdf-ocr-handler.test.ts` et `pdf-ocr-engine.test.ts`).**
+- [x] **Step 2: Implémenter le handler backend `pdf-ocr-handler.ts` sous `ProcessPool` et l'adaptateur frontend `pdf-ocr-engine.ts`.**
+- [x] **Step 3: Vérifier que 100% des tests passent GREEN.**
+
+### Task 23.3 : Branchage sur l'Interface UI Existante (Zéro Changement Visuel)
+- [x] **Step 1: Raccorder la page `apps/everydaytools/src/pages/pdf-ocr.tsx` sur `useToolWorkflow`.**
+- [x] **Step 2: Nettoyer le hook obsolète `use-pdf-ocr-workflow.ts`.**
+- [x] **Step 3: Vérifier l'absence totale de régression visuelle ou ergonomique (4 scènes préservées, sélecteur de langue, `CodeWorkspace` d'inspection).**
+
+### Task 23.4 : Revue Indépendante & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #21.**
