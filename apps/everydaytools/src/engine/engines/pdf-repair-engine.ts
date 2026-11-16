@@ -66,7 +66,7 @@ export function createPdfRepairEngine(
 
           onProgress?.({ percent: 100, stage: 'complete' });
 
-          const blob = new Blob([savedBytes], {
+          const blob = new Blob([savedBytes as unknown as BlobPart], {
             type: 'application/pdf',
           });
 

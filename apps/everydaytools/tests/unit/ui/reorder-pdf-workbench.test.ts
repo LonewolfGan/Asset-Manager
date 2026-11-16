@@ -4,6 +4,8 @@ import { createRoot, Root } from 'react-dom/client';
 import { ReorderPdfWorkbench } from '@/components/reorder-pdf/ReorderPdfWorkbench';
 import { TooltipProvider } from '@/components/ui/tooltip';
 
+(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
+
 describe('ReorderPdfWorkbench integration with @workspace/ui (TDD)', () => {
   let container: HTMLDivElement;
   let root: Root;

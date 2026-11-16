@@ -1,45 +1,156 @@
-import React from 'react';
+import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { AlertCircle } from 'lucide-react';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
 import { useLocale } from '@/hooks/use-locale';
+import { downloadBlob } from '@/lib/download';
 import {
   ConversionDropzone,
   ConversionResult,
   NextActionModal,
 } from '@/components/conversion';
-import { AlertCircle } from 'lucide-react';
-import { usePdfReorderWorkflow } from '@/hooks/use-pdf-reorder-workflow';
-import { ReorderPdfWorkbench } from '@/components/reorder-pdf';
-import { getSourceFormat, getTargetFormat } from '@/lib/pdf-reorder-logic';
+import {
+  ReorderPdfWorkbench,
+  type PdfReorderWorkflow,
+} from '@/components/reorder-pdf';
+import { usePdfReorderState } from '@/components/reorder-pdf/use-pdf-reorder-state';
+import { useToolWorkflow } from '@/engine/use-tool-workflow';
+import type { ToolEngineContract, ToolExecuteOptions } from '@/engine/tool-contract';
+import {
+  createPdfReorderEngine,
+  type PdfReorderExecuteOptions,
+} from '@/engine/engines/pdf-reorder-engine';
+import {
+  getSourceFormat,
+  getTargetFormat,
+  getOriginalPageNumber,
+  type PageThumb,
+} from '@/lib/pdf-reorder-logic';
 
 export default function ReorderPdf() {
   const { t, isFr } = useLocale();
   const tc = t.reorderPdf;
-  const sourceFormat = getSourceFormat(isFr);
-  const targetFormat = getTargetFormat(isFr);
 
-  const workflow = usePdfReorderWorkflow(isFr, {
-    loadFailed: tc.loadFailed,
-    saveFailed: tc.saveFailed,
-    loadingThumbs: tc.loadingThumbs,
-  });
+  const [isDragging, setIsDragging] = useState(false);
+  const [isNextActionOpen, setIsNextActionOpen] = useState(false);
+
+  const sourceFormat = useMemo(() => getSourceFormat(isFr), [isFr]);
+  const targetFormat = useMemo(() => getTargetFormat(isFr), [isFr]);
+
+  const pagesRef = useRef<PageThumb[]>([]);
+
+  const engine = useMemo<ToolEngineContract<File, PdfReorderExecuteOptions, Blob>>(
+    () => ({
+      id: 'reorder-pdf',
+      name: 'Reorder PDF',
+      execute: (file: File, options?: PdfReorderExecuteOptions) => {
+        const pageNumbers =
+          options?.pageNumbers ??
+          pagesRef.current.map((p, idx) => getOriginalPageNumber(p, idx));
+        return createPdfReorderEngine({
+          isFr,
+          pageNumbers,
+          ...options,
+        }).execute(file, options);
+      },
+    }),
+    [isFr]
+  );
 
   const {
-    file,
+    inputFile,
     result,
+    isProcessing,
     error,
+    handleFileSelect,
+    handleExecute,
+    handleReset: handleWorkflowReset,
     setError,
-    isDraggingFile,
-    isNextActionOpen,
-    setIsNextActionOpen,
-    handleSingleFileSelected,
-    handleDragOver,
-    handleDragLeave,
-    handleFileDrop,
-    handleReset,
-    handleDownload,
-  } = workflow;
+  } = useToolWorkflow<File, Blob>({
+    engine: engine as ToolEngineContract<File, ToolExecuteOptions, Blob>,
+    acceptedMimeTypes: ['application/pdf', '.pdf'],
+    maxFileSizeBytes: 100 * 1024 * 1024,
+    toolSlug: 'reorder-pdf',
+    category: 'pdf',
+    autoConsumeHandoff: true,
+  });
+
+  const handleError = useCallback(
+    (msg: string) => {
+      setError(msg);
+    },
+    [setError]
+  );
+
+  const resetThumbnailsRef = useRef<() => void>(() => {});
+
+  const handleReset = useCallback(() => {
+    handleWorkflowReset();
+    resetThumbnailsRef.current();
+    setIsNextActionOpen(false);
+    setIsDragging(false);
+  }, [handleWorkflowReset]);
+
+  const handleSave = useCallback(async () => {
+    if (!inputFile || pagesRef.current.length === 0) {
+      setError(
+        isFr
+          ? 'Veuillez conserver au moins une page dans le document.'
+          : 'Please keep at least one page in the document.'
+      );
+      return;
+    }
+    await handleExecute();
+  }, [inputFile, isFr, setError, handleExecute]);
+
+  const { workflow, resetThumbnails } = usePdfReorderState(inputFile, {
+    loadFailedMessage: tc.loadFailed,
+    onError: handleError,
+    isSaving: isProcessing,
+    onReset: handleReset,
+    onSave: handleSave,
+  });
+
+  resetThumbnailsRef.current = resetThumbnails;
+  pagesRef.current = workflow.pages;
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && inputFile && !isProcessing && !result) {
+        handleReset();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [inputFile, isProcessing, result, handleReset]);
+
+  const handleDownload = useCallback(() => {
+    if (!result?.data) return;
+    downloadBlob(result.data, result.filename);
+    setTimeout(() => setIsNextActionOpen(true), 450);
+  }, [result]);
+
+  const handleDrop = useCallback(
+    (e: React.DragEvent<HTMLDivElement>) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setIsDragging(false);
+      const dropped = e.dataTransfer.files?.[0];
+      if (dropped) handleFileSelect(dropped);
+    },
+    [handleFileSelect]
+  );
+
+  const handleDragOver = useCallback((e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(true);
+  }, []);
+
+  const handleDragLeave = useCallback(() => {
+    setIsDragging(false);
+  }, []);
 
   const title =
     t.tools['reorder-pdf']?.title ??
@@ -85,7 +196,7 @@ export default function ReorderPdf() {
 
           <AnimatePresence mode="wait">
             {/* ─── SCÈNE 1 : DÉPÔT INITIAL HAUTE-FIDÉLITÉ ─── */}
-            {!file && !result && (
+            {!inputFile && !result && (
               <div className="w-full max-w-5xl mx-auto" key="dropzone-scene">
                 <ConversionDropzone
                   sourceFormat={sourceFormat}
@@ -102,17 +213,17 @@ export default function ReorderPdf() {
                   buttonLabel={
                     isFr ? 'Sélectionner un fichier PDF' : 'Select a PDF file'
                   }
-                  isDragging={isDraggingFile}
-                  onFileSelected={handleSingleFileSelected}
+                  isDragging={isDragging}
+                  onFileSelected={handleFileSelect}
                   onDragOver={handleDragOver}
                   onDragLeave={handleDragLeave}
-                  onDrop={handleFileDrop}
+                  onDrop={handleDrop}
                 />
               </div>
             )}
 
             {/* ─── SCÈNE 2 : L'ATELIER DE RÉORGANISATION ─── */}
-            {file && !result && (
+            {inputFile && !result && (
               <ReorderPdfWorkbench
                 isFr={isFr}
                 sourceFormatIcon={sourceFormat.icon}
@@ -128,7 +239,7 @@ export default function ReorderPdf() {
             )}
 
             {/* ─── SCÈNE 3 : TÉLÉCHARGEMENT DIRECT ET RÉSULTAT ─── */}
-            {result && (
+            {result?.data && (
               <motion.div
                 key="result-scene"
                 initial={{ opacity: 0, y: 12 }}
@@ -139,7 +250,7 @@ export default function ReorderPdf() {
                 <ConversionResult
                   targetFormat={targetFormat}
                   resultFileName={result.filename}
-                  resultFileSize={result.sizeAfter}
+                  resultFileSize={result.resultSize ?? result.data.size}
                   downloadBtnLabel={
                     tc.saveReorderedPdf ??
                     (isFr
@@ -165,7 +276,7 @@ export default function ReorderPdf() {
         toolId="reorder-pdf"
         isOpen={isNextActionOpen}
         onClose={() => setIsNextActionOpen(false)}
-        resultBlob={result?.blob}
+        resultBlob={result?.data}
         resultFilename={result?.filename}
       />
     </ToolPageLayout>

@@ -706,3 +706,35 @@ Moteur de réparation haute fidélité hybride :
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #19.**
+
+---
+
+## Phase 22 : Vingtième Outil — `reorder-pdf` (#20, Sprint 4)
+
+**Problème actuel identifié :**
+Actuellement, `reorder-pdf` s'appuie sur un hook ad-hoc `usePdfReorderWorkflow` volumineux au lieu de `ToolEngineContract` / `useToolWorkflow`. Côté backend, `apps/api-server/src/routes/pdf/pdf-transform.ts` possède une route inline `/tools/pdf-reorder` non standardisée qui n'utilise pas l'isolation `ProcessPool` ni la standardisation modulaire des handlers (`pdf-merge-handler`, `pdf-split-handler`, `pdf-rotate-handler`).
+
+**Objectif du Deep-Dive :**
+Moteur de réordonnancement de pages PDF haute fidélité hybride :
+1. Client-Side first via `pdf-lib` (`dest.copyPages(src, pageIndices)` — sub-20ms, 100% privé, sans upload réseau, vectoriel pur sans perte de netteté).
+2. Repli Serveur sous `ProcessPool` avec QPDF (`qpdf --empty --pages input.pdf <pages> -- output.pdf --linearize`) pour documents lourds ou avec formulaires AcroForm complexes.
+3. Adaptateur `pdfReorderEngine` conforme à `ToolEngineContract<File, PdfReorderExecuteOptions, Blob>` et raccordement à `useToolWorkflow` avec design Awwwards 100% sanctuarisé (< 300 LOC).
+
+### Task 22.1 : Recherche d'État de l'Art Réordonnancement PDF (2026)
+- [x] **Step 1: Benchmark des techniques de réordonnancement :** `pdf-lib` copyPages in-browser vs QPDF pages syntax vs mutool.
+- [x] **Step 2: Spécifier la matrice de validation (indices 1-based, suppression de pages, inversion d'ordre, pagination multiple).**
+
+### Task 22.2 : Implémentation TDD du Moteur Haute Fidélité
+- [x] **Step 1: Créer la suite de tests unitaires et d'intégration TDD RED (`pdf-reorder.test.ts` et `pdf-reorder-engine.test.ts`).**
+- [x] **Step 2: Implémenter le handler backend `pdf-reorder-handler.ts` sous `ProcessPool` et l'adaptateur frontend `pdf-reorder-engine.ts`.**
+- [x] **Step 3: Vérifier que 100% des tests passent GREEN.**
+
+### Task 22.3 : Branchage sur l'Interface UI Existante (Zéro Changement Visuel)
+- [x] **Step 1: Raccorder la page `apps/everydaytools/src/pages/reorder-pdf.tsx` sur `useToolWorkflow`.**
+- [x] **Step 2: Nettoyer le hook obsolète `use-pdf-reorder-workflow.ts`.**
+- [x] **Step 3: Vérifier l'absence totale de régression visuelle ou ergonomique (4 scènes préservées, drag & drop de miniatures fluide).**
+
+### Task 22.4 : Revue Indépendante & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #20.**
