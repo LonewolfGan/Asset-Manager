@@ -773,3 +773,38 @@ Moteur d'OCR PDF haute performance et résilient :
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #21.**
+
+---
+
+## Phase 24 : Vingt-deuxième Outil — `ocr` (#22, Sprint 4)
+
+**Problème actuel identifié :**
+Actuellement, `ocr` repose sur un hook personnalisé `use-ocr-workflow.ts` au lieu de `ToolEngineContract` / `useToolWorkflow`. Côté backend, `apps/api-server/src/routes/extract-tools.ts` gère `POST /extract/ocr` de façon monolithique, sans passer par l'infrastructure modulaire `ProcessPool` ni handler dédié dans `routes/convert/`, et importe des fonctions de l'ancien fichier `pdf-ocr-logic.ts`.
+
+**Objectif du Deep-Dive :**
+Moteur d'OCR Image haute performance et résilient :
+1. Recherche d'état de l'art sur l'OCR d'images (PNG, JPG, WEBP, TIFF, BMP, GIF) : prétraitement Sharp (orientation EXIF, redimensionnement adaptatif <= 4000px, normalisation contraste binaire) et arbitrage Tesseract CLI native vs Tesseract.js.
+2. Handler backend `image-ocr-handler.ts` sous `ProcessPool` avec isolation éphémère `/tmp/everydaytools/<uuid>` et nettoyage garanti en bloc `finally`.
+3. Support multilingue unifié via `resolveTesseractLanguages` partagé.
+4. Adaptateur frontend `imageOcrEngine` conforme à `ToolEngineContract<File, ImageOcrExecuteOptions, Blob>` avec stratégie en cascade (serveur d'abord -> repli WebWorker Tesseract.js local).
+5. Raccordement de la page `apps/everydaytools/src/pages/ocr.tsx` sur `useToolWorkflow` avec préservation stricte des 4 scènes canoniques (Dropzone -> Staging avec sélecteur de langue -> Conduit cinétique -> Result avec `CodeWorkspace` d'inspection et continuum modal).
+6. Suppression du hook obsolète `use-ocr-workflow.ts` (< 300 LOC respecté partout).
+
+### Task 24.1 : Recherche d'État de l'Art OCR Image (2026)
+- [x] **Step 1: Benchmark du pipeline de prétraitement d'image (Sharp grayscale, contrast stretch, EXIF auto-rotate, dimension clamp) et de reconnaissance Tesseract.**
+- [x] **Step 2: Spécifier la matrice de résilience et les formats de sortie (TXT UTF-8, métadonnées de comptage mots/caractères).**
+
+### Task 24.2 : Implémentation TDD du Moteur Haute Fidélité
+- [x] **Step 1: Créer la suite de tests unitaires et d'intégration TDD RED (`image-ocr-handler.test.ts` et `image-ocr-engine.test.ts`).**
+- [x] **Step 2: Implémenter le handler backend `image-ocr-handler.ts` sous `ProcessPool` et l'adaptateur frontend `image-ocr-engine.ts`.**
+- [x] **Step 3: Vérifier que 100% des tests passent GREEN.**
+
+### Task 24.3 : Branchage sur l'Interface UI Existante (Zéro Changement Visuel)
+- [x] **Step 1: Raccorder la page `apps/everydaytools/src/pages/ocr.tsx` sur `useToolWorkflow`.**
+- [x] **Step 2: Nettoyer le hook obsolète `use-ocr-workflow.ts`.**
+- [x] **Step 3: Vérifier l'absence totale de régression visuelle ou ergonomique (4 scènes préservées, sélecteur de langue, `CodeWorkspace` d'inspection).**
+
+### Task 24.4 : Revue Indépendante & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #22 (clôture du Sprint 4 !).**
