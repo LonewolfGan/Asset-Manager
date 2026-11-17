@@ -22,7 +22,6 @@ const DELAY_FILES = [
   'src/lib/pdf-export-converter-logic.ts',
   'src/hooks/use-html-to-markdown-workflow.ts',
   'src/hooks/use-pdf-to-pptx-workflow.ts',
-  'src/hooks/use-word-to-epub-workflow.ts',
 ];
 
 const DOWNLOAD_LOGIC_MODULES = [

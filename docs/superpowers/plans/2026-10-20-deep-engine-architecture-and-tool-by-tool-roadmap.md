@@ -1048,3 +1048,37 @@ Moteur Excel to CSV haute fidélité :
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #29.**
+
+---
+
+## Phase 32 : Trentième Outil — `csv-to-excel` (#30, Sprint 5)
+
+**Problème actuel identifié :**
+Actuellement, `csv-to-excel` repose sur un hook personnalisé volumineux `use-csv-to-excel-workflow.ts` (258 LOC). Côté backend, il n'existe aucun handler dans `apps/api-server/src/routes/convert/` pour convertir des fichiers CSV en classeurs Excel (.xlsx). L'outil doit supporter les délimiteurs variés, les encodages (UTF-8, Windows-1252), l'auto-dimensionnement des colonnes pour éviter l'affichage de `###` dans Excel, et le respect strict du contrat universel `ToolEngineContract` / `useToolWorkflow` avec préservation des modes Upload et Paste.
+
+**Objectif du Deep-Dive :**
+Moteur CSV to Excel haute fidélité :
+1. Recherche d'état de l'art sur la conversion CSV -> XLSX (2026) : encodages, parsing RFC 4180 via PapaParse, génération OOXML via SheetJS (`xlsx`) avec auto-dimensionnement de colonnes (`!cols`).
+2. Handler backend `csv-to-excel-handler.ts` sous Express 5 avec support des requêtes multipart et JSON.
+3. Adaptateur frontend `csvToExcelEngine` conforme à `ToolEngineContract<File, CsvToExcelExecuteOptions, Blob>`.
+4. Raccordement de `apps/everydaytools/src/pages/csv-to-excel.tsx` sur `useToolWorkflow` avec préservation stricte des 4 scènes canoniques (ModeSelector Upload/Paste, Staging avec Delimiter/Encoding, Conduit, Result).
+5. Nettoyage des hooks obsolètes et tests exhaustifs (< 300 LOC respecté partout).
+
+### Task 32.1 : Recherche d'État de l'Art CSV to Excel (2026)
+- [x] **Step 1: Benchmark empirique des parsers et générateurs XLSX (`docs/research/csv-to-excel-research.md`).**
+- [x] **Step 2: Spécifier la matrice de délimiteurs, encodages et dimensionnement des colonnes.**
+
+### Task 32.2 : Implémentation TDD du Moteur Hybride Haute Fidélité
+- [x] **Step 1: Créer la suite de tests unitaires et d'intégration TDD RED (`csv-to-excel.test.ts` et `csv-to-excel-engine.test.ts`).**
+- [x] **Step 2: Implémenter le handler backend `csv-to-excel-handler.ts` et l'adaptateur frontend `csv-to-excel-engine.ts`.**
+- [x] **Step 3: Vérifier que 100% des tests passent GREEN.**
+
+### Task 32.3 : Branchage sur l'Interface UI Existante (Zéro Changement Visuel)
+- [x] **Step 1: Raccorder la page `apps/everydaytools/src/pages/csv-to-excel.tsx` sur `useToolWorkflow`.**
+- [x] **Step 2: Nettoyer le hook obsolète `use-csv-to-excel-workflow.ts`.**
+- [x] **Step 3: Vérifier l'absence totale de régression visuelle ou ergonomique (4 scènes préservées, modal continuum).**
+
+### Task 32.4 : Revue Indépendante & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #30.**
