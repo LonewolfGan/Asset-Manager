@@ -1031,20 +1031,20 @@ Moteur Excel to CSV haute fidélité :
 5. Nettoyage des hooks obsolètes et tests exhaustifs (< 300 LOC respecté partout).
 
 ### Task 31.1 : Recherche d'État de l'Art Excel to CSV (2026)
-- [ ] **Step 1: Benchmark empirique des parsers et générateurs CSV (SheetJS vs fast-csv).**
-- [ ] **Step 2: Spécifier la matrice de délimiteurs et encodages (UTF-8 avec/sans BOM, virgule, point-virgule).**
+- [x] **Step 1: Benchmark empirique des parsers et générateurs CSV (SheetJS vs fast-csv).**
+- [x] **Step 2: Spécifier la matrice de délimiteurs et encodages (UTF-8 avec/sans BOM, virgule, point-virgule).**
 
 ### Task 31.2 : Implémentation TDD du Moteur Hybride Haute Fidélité
-- [ ] **Step 1: Créer la suite de tests unitaires et d'intégration TDD RED (`excel-to-csv.test.ts` et `excel-to-csv-engine.test.ts`).**
-- [ ] **Step 2: Implémenter le handler backend `excel-to-csv-handler.ts` et l'adaptateur frontend `excel-to-csv-engine.ts`.**
-- [ ] **Step 3: Vérifier que 100% des tests passent GREEN.**
+- [x] **Step 1: Créer la suite de tests unitaires et d'intégration TDD RED (`excel-to-csv.test.ts` et `excel-to-csv-engine.test.ts`).**
+- [x] **Step 2: Implémenter le handler backend `excel-to-csv-handler.ts` et l'adaptateur frontend `excel-to-csv-engine.ts`.**
+- [x] **Step 3: Vérifier que 100% des tests passent GREEN.**
 
 ### Task 31.3 : Branchage sur l'Interface UI Existante (Zéro Changement Visuel)
-- [ ] **Step 1: Raccorder la page `apps/everydaytools/src/pages/excel-to-csv.tsx` sur `useToolWorkflow`.**
-- [ ] **Step 2: Nettoyer le hook obsolète `use-excel-to-csv-workflow.ts`.**
-- [ ] **Step 3: Vérifier l'absence totale de régression visuelle ou ergonomique (4 scènes préservées, modal continuum).**
+- [x] **Step 1: Raccorder la page `apps/everydaytools/src/pages/excel-to-csv.tsx` sur `useToolWorkflow`.**
+- [x] **Step 2: Nettoyer le hook obsolète `use-excel-to-csv-workflow.ts`.**
+- [x] **Step 3: Vérifier l'absence totale de régression visuelle ou ergonomique (4 scènes préservées, modal continuum).**
 
 ### Task 31.4 : Revue Indépendante & Certification
-- [ ] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
-- [ ] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
-- [ ] **Step 3: Validation Awwwards et verrouillage de l'outil #29.**
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #29.**

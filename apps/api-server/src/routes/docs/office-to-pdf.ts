@@ -14,6 +14,7 @@ import { handleWordToMarkdown } from "../convert/word-to-markdown-handler.js";
 import { handleWordToHtml } from "../convert/word-to-html-handler.js";
 import { handleWordToEpub } from "../convert/word-to-epub-handler.js";
 import { handleExcelToPdf } from "../convert/excel-to-pdf-handler.js";
+import { handleExcelToCsv } from "../convert/excel-to-csv-handler.js";
 
 const router = Router();
 
@@ -87,6 +88,18 @@ router.post(
   upload.single("file"),
   guardDocument,
   handleExcelToPdf
+);
+
+// ─────────────────────────────────────────────────────────
+// POST /tools/excel-to-csv
+// High-fidelity Delimited CSV export via SheetJS.
+// ─────────────────────────────────────────────────────────
+router.post(
+  "/tools/excel-to-csv",
+  mediumRateLimit,
+  upload.single("file"),
+  guardDocument,
+  handleExcelToCsv
 );
 
 // ─────────────────────────────────────────────────────────
