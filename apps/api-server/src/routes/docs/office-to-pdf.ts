@@ -9,6 +9,7 @@ import { apiError } from "../../lib/errors.js";
 import { sendPdf } from "./send-pdf.js";
 import { buildContentDisposition } from "../convert/convert-image.js";
 import { handleWordToPdf } from "../convert/word-to-pdf-handler.js";
+import { handleWordToText } from "../convert/word-to-text-handler.js";
 
 const router = Router();
 
@@ -22,6 +23,18 @@ router.post(
   upload.single("file"),
   guardDocument,
   handleWordToPdf
+);
+
+// ─────────────────────────────────────────────────────────
+// POST /tools/word-to-text
+// High-fidelity Word to Text extraction via Mammoth / LibreOffice.
+// ─────────────────────────────────────────────────────────
+router.post(
+  "/tools/word-to-text",
+  mediumRateLimit,
+  upload.single("file"),
+  guardDocument,
+  handleWordToText
 );
 
 // ─────────────────────────────────────────────────────────

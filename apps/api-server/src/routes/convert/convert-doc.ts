@@ -25,6 +25,7 @@ import { handlePdfUnlock } from "./pdf-unlock-handler.js";
 import { handlePdfWatermark } from "./pdf-watermark-handler.js";
 import { handlePdfPageNumbers } from "./pdf-page-numbers-handler.js";
 import { handleWordToPdf } from "./word-to-pdf-handler.js";
+import { handleWordToText } from "./word-to-text-handler.js";
 
 const router: IRouter = Router();
 
@@ -47,17 +48,10 @@ router.post("/convert/docx-to-html", upload.single("file"), guardDocument, async
 });
 
 // ─────────────────────────────────────────────────────────
-// POST /convert/docx-to-text
+// POST /convert/docx-to-text & /convert/word-to-text (High-Fidelity Engine with BOM & Table Integrity)
 // ─────────────────────────────────────────────────────────
-router.post("/convert/docx-to-text", upload.single("file"), guardDocument, async (req, res) => {
-  if (!req.file) { apiError(res, 400, "NO_FILE", "No file uploaded"); return; }
-  try {
-    const result = await mammoth.extractRawText({ buffer: req.file.buffer });
-    res.json({ text: result.value });
-  } catch (err) {
-    apiError(res, 500, "CONVERSION_FAILED", err instanceof Error ? err.message : "DOCX conversion failed");
-  }
-});
+router.post("/convert/docx-to-text", mediumRateLimit, upload.single("file"), guardDocument, handleWordToText);
+router.post("/convert/word-to-text", mediumRateLimit, upload.single("file"), guardDocument, handleWordToText);
 
 // ─────────────────────────────────────────────────────────
 // POST /convert/text-to-pdf

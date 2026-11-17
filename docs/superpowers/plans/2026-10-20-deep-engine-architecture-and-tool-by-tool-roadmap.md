@@ -843,3 +843,38 @@ Moteur de conversion Word vers PDF haute fidélité :
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #23.**
+
+---
+
+## Phase 26 : Vingt-quatrième Outil — `word-to-text` (#24, Sprint 5)
+
+**Problème actuel identifié :**
+Actuellement, `word-to-text` repose sur un hook personnalisé volumineux `use-word-to-text-workflow.ts` (220 LOC) au lieu de `ToolEngineContract` / `useToolWorkflow`. Côté backend, il n'existe pas de handler dédié unifié pour l'extraction de texte depuis les fichiers Word (`.doc` historiques ou `.docx`), obligeant l'application à échouer si un `.doc` binaire ancien est soumis et que le client ne peut pas le décoder avec Mammoth.
+
+**Objectif du Deep-Dive :**
+Moteur d'extraction de texte Word hybride haute performance :
+1. Recherche d'état de l'art sur l'extraction de texte Word (2026) : architecture hybride client-first (Mammoth.js < 15ms pour `.docx`) avec fallback serveur transparent (LibreOffice headless `txt:Text (encoded):UTF8` sous `ProcessPool` avec suppression du BOM UTF-8 pour `.doc` binaire OLE2).
+2. Handler backend `word-to-text-handler.ts` sous `ProcessPool` avec isolation éphémère `/tmp/everydaytools/<uuid>`, export `txt:Text` UTF-8, et nettoyage garanti en bloc `finally`.
+3. Support complet des statistiques de comptage (mots, caractères avec et sans espaces, lignes).
+4. Adaptateur frontend `wordToTextEngine` conforme à `ToolEngineContract<File, WordToTextExecuteOptions, WordToTextEngineResult>`.
+5. Raccordement de la page `apps/everydaytools/src/pages/word-to-text.tsx` sur `useToolWorkflow` avec préservation stricte des 4 scènes canoniques (Dropzone -> Staging -> Conduit cinétique -> Result avec `TextPreviewDialog`, `CopyButton` et `DocumentNextActionModal`).
+6. Suppression du hook obsolète `use-word-to-text-workflow.ts` (< 300 LOC respecté partout).
+
+### Task 26.1 : Recherche d'État de l'Art Extraction de Texte Word (2026)
+- [x] **Step 1: Benchmark des moteurs d'extraction (Mammoth.js vs LibreOffice headless txt vs python-docx).**
+- [x] **Step 2: Spécifier la matrice de résilience, le fallback .doc avec suppression de BOM et les formats de sortie (TXT UTF-8, statistiques).**
+
+### Task 26.2 : Implémentation TDD du Moteur Hybride Haute Performance
+- [x] **Step 1: Créer la suite de tests unitaires et d'intégration TDD RED (`word-to-text.test.ts` et `word-to-text-engine.test.ts`).**
+- [x] **Step 2: Implémenter le handler backend `word-to-text-handler.ts` sous `ProcessPool` et l'adaptateur frontend `word-to-text-engine.ts`.**
+- [x] **Step 3: Vérifier que 100% des tests passent GREEN.**
+
+### Task 26.3 : Branchage sur l'Interface UI Existante (Zéro Changement Visuel)
+- [x] **Step 1: Raccorder la page `apps/everydaytools/src/pages/word-to-text.tsx` sur `useToolWorkflow`.**
+- [x] **Step 2: Nettoyer le hook obsolète `use-word-to-text-workflow.ts`.**
+- [x] **Step 3: Vérifier l'absence totale de régression visuelle ou ergonomique (4 scènes préservées, aperçu texte, copie, modal continuum).**
+
+### Task 26.4 : Revue Indépendante & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #24.**
