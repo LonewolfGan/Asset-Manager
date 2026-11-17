@@ -1151,3 +1151,38 @@ Moteur JSON to CSV haute fidélité :
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #32.**
+
+---
+
+## Phase 35 : Trente-troisième Outil — `html-to-markdown` (#33, Sprint 6)
+
+**Problème actuel identifié :**
+Actuellement, `html-to-markdown.tsx` s'appuie sur le hook custom lourd `useHtmlToMarkdownWorkflow.ts` (291 LOC) et une conversion Turndown basique sans support serveur. Côté backend, il n'existe pas d'endpoint dédié `/convert/html-to-markdown` dans l'API Server Express 5 pour gérer les conversions programmatiques ou les gros fichiers HTML avec extraction propre, gestion des tableaux GFM, préservation du code source, filtrage des balises de script/style et encodage UTF-8.
+
+**Objectif du Deep-Dive :**
+Moteur HTML to Markdown haute fidélité :
+1. Recherche d'état de l'art sur la conversion HTML -> Markdown (2026) : règles GFM (tables, task lists, strikethrough), nettoyage des métadonnées/scripts/styles HTML, préservation des blocs de code avec détection du langage, et benchmark Turndown vs pandoc/python markdownify vs dompurify/sanitize.
+2. Handler backend `html-to-markdown-handler.ts` sous Express 5 avec support multipart (`file`) et payload JSON brut (`htmlText`).
+3. Adaptateur frontend `htmlToMarkdownEngine` conforme à `ToolEngineContract<File, HtmlToMarkdownExecuteOptions, Blob>`.
+4. Refonte de `apps/everydaytools/src/pages/html-to-markdown.tsx` sur `useToolWorkflow` avec préservation stricte des 4 scènes canoniques (Upload/Paste, Staging avec options GFM/heading style, Conduit, Result avec aperçu texte et modal continuum).
+5. Nettoyage du hook obsolète `use-html-to-markdown-workflow.ts` (< 300 LOC respecté partout).
+
+### Task 35.1 : Recherche d'État de l'Art HTML to Markdown (2026)
+- [x] **Step 1: Benchmark empirique des parsers, règles GFM et sanitize (`docs/research/html-to-markdown-research.md`).**
+- [x] **Step 2: Spécifier la matrice des options de conversion (heading style atx/setext, code blocks, bullet markers, gfm tables).**
+
+### Task 35.2 : Implémentation TDD du Moteur Hybride Haute Fidélité
+- [x] **Step 1: Créer la suite de tests unitaires et d'intégration TDD RED (`html-to-markdown.test.ts` et `html-to-markdown-engine.test.ts`).**
+- [x] **Step 2: Implémenter le handler backend `html-to-markdown-handler.ts` et l'adaptateur frontend `html-to-markdown-engine.ts`.**
+- [x] **Step 3: Vérifier que 100% des tests passent GREEN.**
+
+### Task 35.3 : Branchage sur l'Interface UI Existante (Zéro Changement Visuel)
+- [x] **Step 1: Raccorder la page `apps/everydaytools/src/pages/html-to-markdown.tsx` sur `useToolWorkflow`.**
+- [x] **Step 2: Créer les composants modulaires `HtmlToMarkdownOptions.tsx` et `HtmlToMarkdownScenes.tsx` (< 300 LOC).**
+- [x] **Step 3: Supprimer le hook obsolète `use-html-to-markdown-workflow.ts` et unifier via `downloadBlob`.**
+- [x] **Step 4: Vérifier l'absence totale de régression visuelle ou ergonomique (4 scènes préservées, modal continuum).**
+
+### Task 35.4 : Revue Indépendante & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #33.**

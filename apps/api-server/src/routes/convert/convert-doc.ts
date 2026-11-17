@@ -34,6 +34,7 @@ import { handleExcelToCsv } from "./excel-to-csv-handler.js";
 import { handleCsvToExcel } from "./csv-to-excel-handler.js";
 import { handleCsvToJson } from "./csv-to-json-handler.js";
 import { handleJsonToCsv } from "./json-to-csv-handler.js";
+import { handleHtmlToMarkdown } from "./html-to-markdown-handler.js";
 
 const router: IRouter = Router();
 
@@ -81,6 +82,11 @@ router.post("/convert/csv-to-json", mediumRateLimit, upload.single("file"), hand
 // POST /convert/json-to-csv (High-Fidelity JSON to Delimited CSV Engine)
 // ─────────────────────────────────────────────────────────
 router.post("/convert/json-to-csv", mediumRateLimit, upload.single("file"), handleJsonToCsv);
+
+// ─────────────────────────────────────────────────────────
+// POST /convert/html-to-markdown (High-Fidelity HTML to GFM Markdown Engine)
+// ─────────────────────────────────────────────────────────
+router.post("/convert/html-to-markdown", mediumRateLimit, upload.single("file"), handleHtmlToMarkdown);
 
 // ─────────────────────────────────────────────────────────
 // POST /convert/docx-to-text & /convert/word-to-text (High-Fidelity Engine with BOM & Table Integrity)

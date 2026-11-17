@@ -1,2 +1,4 @@
-export { HtmlToMarkdownModeSelector } from './HtmlToMarkdownModeSelector';
-export { HtmlToMarkdownPastePane } from './HtmlToMarkdownPastePane';
+export * from './HtmlToMarkdownModeSelector';
+export * from './HtmlToMarkdownPastePane';
+export * from './HtmlToMarkdownOptions';
+export * from './HtmlToMarkdownScenes';

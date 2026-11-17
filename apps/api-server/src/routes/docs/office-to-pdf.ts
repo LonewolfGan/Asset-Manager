@@ -18,6 +18,7 @@ import { handleExcelToCsv } from "../convert/excel-to-csv-handler.js";
 import { handleCsvToExcel } from "../convert/csv-to-excel-handler.js";
 import { handleCsvToJson } from "../convert/csv-to-json-handler.js";
 import { handleJsonToCsv } from "../convert/json-to-csv-handler.js";
+import { handleHtmlToMarkdown } from "../convert/html-to-markdown-handler.js";
 
 const router = Router();
 
@@ -136,6 +137,17 @@ router.post(
   mediumRateLimit,
   upload.single("file"),
   handleJsonToCsv
+);
+
+// ─────────────────────────────────────────────────────────
+// POST /tools/html-to-markdown
+// High-fidelity HTML to GFM Markdown conversion.
+// ─────────────────────────────────────────────────────────
+router.post(
+  "/tools/html-to-markdown",
+  mediumRateLimit,
+  upload.single("file"),
+  handleHtmlToMarkdown
 );
 
 // ─────────────────────────────────────────────────────────
