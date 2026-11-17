@@ -1082,3 +1082,37 @@ Moteur CSV to Excel haute fidélité :
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #30.**
+
+---
+
+## Phase 33 : Trente-et-unième Outil — `csv-to-json` (#31, Sprint 5)
+
+**Problème actuel identifié :**
+Actuellement, `csv-to-json` utilise un hook personnalisé `use-csv-json-workflow.ts` au lieu de l'architecture universelle `ToolEngineContract` / `useToolWorkflow`. Côté backend, il n'existe pas d'endpoint dédié pour la conversion CSV vers JSON avec gestion fine du typage, des formats de sortie (`array-of-objects` vs `2d-array`), de l'indentation et des headers RFC 5987.
+
+**Objectif du Deep-Dive :**
+Moteur CSV to JSON haute fidélité :
+1. Recherche d'état de l'art sur la conversion CSV -> JSON (2026) : encodages, typage dynamique sans perte des zéros initiaux, support bimodal (tableau d'objets ou matrice 2D), options d'indentation.
+2. Handler backend `csv-to-json-handler.ts` sous Express 5 avec support des requêtes multipart et JSON.
+3. Adaptateur frontend `csvToJsonEngine` conforme à `ToolEngineContract<File, CsvToJsonExecuteOptions, Blob>`.
+4. Raccordement de `apps/everydaytools/src/pages/csv-to-json.tsx` sur `useToolWorkflow` avec préservation stricte des 4 scènes canoniques (Upload/Paste, Staging avec Delimiter/Format/Indent, Conduit, Result avec aperçu et modal).
+5. Nettoyage et tests exhaustifs (< 300 LOC respecté partout).
+
+### Task 33.1 : Recherche d'État de l'Art CSV to JSON (2026)
+- [x] **Step 1: Benchmark empirique des parsers et formateurs JSON (`docs/research/csv-to-json-research.md`).**
+- [x] **Step 2: Spécifier la matrice de délimiteurs, encodages et formats de sortie.**
+
+### Task 33.2 : Implémentation TDD du Moteur Hybride Haute Fidélité
+- [x] **Step 1: Créer la suite de tests unitaires et d'intégration TDD RED (`csv-to-json.test.ts` et `csv-to-json-engine.test.ts`).**
+- [x] **Step 2: Implémenter le handler backend `csv-to-json-handler.ts` et l'adaptateur frontend `csv-to-json-engine.ts`.**
+- [x] **Step 3: Vérifier que 100% des tests passent GREEN.**
+
+### Task 33.3 : Branchage sur l'Interface UI Existante (Zéro Changement Visuel)
+- [x] **Step 1: Raccorder la page `apps/everydaytools/src/pages/csv-to-json.tsx` sur `useToolWorkflow`.**
+- [x] **Step 2: Nettoyer le code mort et unifier le téléchargement via `downloadBlob`.**
+- [x] **Step 3: Vérifier l'absence totale de régression visuelle ou ergonomique (4 scènes préservées, modal continuum).**
+
+### Task 33.4 : Revue Indépendante & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #31.**

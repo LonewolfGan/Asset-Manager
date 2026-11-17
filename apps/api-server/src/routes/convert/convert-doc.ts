@@ -32,6 +32,7 @@ import { handleWordToEpub } from "./word-to-epub-handler.js";
 import { handleExcelToPdf } from "./excel-to-pdf-handler.js";
 import { handleExcelToCsv } from "./excel-to-csv-handler.js";
 import { handleCsvToExcel } from "./csv-to-excel-handler.js";
+import { handleCsvToJson } from "./csv-to-json-handler.js";
 
 const router: IRouter = Router();
 
@@ -69,6 +70,11 @@ router.post("/convert/excel-to-csv", mediumRateLimit, upload.single("file"), gua
 // ─────────────────────────────────────────────────────────
 router.post("/convert/csv-to-excel", mediumRateLimit, upload.single("file"), handleCsvToExcel);
 router.post("/convert/csv-to-xlsx", mediumRateLimit, upload.single("file"), handleCsvToExcel);
+
+// ─────────────────────────────────────────────────────────
+// POST /convert/csv-to-json (High-Fidelity Delimited to JSON Engine)
+// ─────────────────────────────────────────────────────────
+router.post("/convert/csv-to-json", mediumRateLimit, upload.single("file"), handleCsvToJson);
 
 // ─────────────────────────────────────────────────────────
 // POST /convert/docx-to-text & /convert/word-to-text (High-Fidelity Engine with BOM & Table Integrity)

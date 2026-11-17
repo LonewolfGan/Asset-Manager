@@ -4,7 +4,7 @@ import type { ConversionFormat } from '@/components/conversion';
 export type ConversionDirection = 'csv-to-json' | 'json-to-csv';
 export type ConversionInputMode = 'upload' | 'paste';
 
-export const MAX_CSV_JSON_FILE_SIZE = 25 * 1024 * 1024; // 25 MB
+export const MAX_CSV_JSON_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
 
 export const SAMPLE_CSV_TEXT =
   'id,nom,email,role,actif\n1,Alice,alice@example.com,Admin,true\n2,Bob,bob@example.com,User,false\n3,Claire,claire@example.com,Manager,true';
@@ -29,6 +29,56 @@ export function getJsonFormat(isFr: boolean): ConversionFormat {
     icon: '/icons/json.svg',
     color: 'var(--accent, #f59e0b)',
     subLabel: isFr ? 'Notation Objet JavaScript' : 'JavaScript Object Notation',
+  };
+}
+
+export interface CsvToJsonOptions {
+  delimiter?: string;
+  outputFormat?: 'array-of-objects' | '2d-array';
+  indent?: number;
+  dynamicTyping?: boolean;
+}
+
+export interface JsonStats {
+  rows: number;
+  keysCount: number;
+  characters: number;
+  sizeBytes: number;
+}
+
+export function computeJsonStats(jsonText: string): JsonStats {
+  const clean = jsonText.trim();
+  if (!clean) {
+    return { rows: 0, keysCount: 0, characters: 0, sizeBytes: 0 };
+  }
+
+  let rows = 0;
+  let keysCount = 0;
+
+  try {
+    const parsed = JSON.parse(clean);
+    if (Array.isArray(parsed)) {
+      rows = parsed.length;
+      if (parsed.length > 0) {
+        if (typeof parsed[0] === 'object' && parsed[0] !== null && !Array.isArray(parsed[0])) {
+          keysCount = Object.keys(parsed[0]).length;
+        } else if (Array.isArray(parsed[0])) {
+          keysCount = parsed[0].length;
+        }
+      }
+    } else if (typeof parsed === 'object' && parsed !== null) {
+      rows = 1;
+      keysCount = Object.keys(parsed).length;
+    }
+  } catch {
+    rows = 0;
+  }
+
+  return {
+    rows,
+    keysCount,
+    characters: clean.length,
+    sizeBytes: new Blob([clean]).size,
   };
 }
 
@@ -60,17 +110,31 @@ export function validateCsvJsonFile(
   return { valid: true };
 }
 
-export function convertCsvToJson(rawText: string, isFr: boolean, delimiter?: string): string {
+export function convertCsvToJson(
+  rawText: string,
+  isFr: boolean,
+  optionsOrDelimiter?: CsvToJsonOptions | string
+): string {
   const trimmed = rawText.trim();
   if (!trimmed) {
     throw new Error(isFr ? 'Le contenu CSV est vide.' : 'CSV content is empty.');
   }
 
+  const opts: CsvToJsonOptions =
+    typeof optionsOrDelimiter === 'string'
+      ? { delimiter: optionsOrDelimiter }
+      : optionsOrDelimiter || {};
+
+  const delimiter = opts.delimiter || undefined;
+  const is2dArray = opts.outputFormat === '2d-array';
+  const indent = opts.indent !== undefined ? opts.indent : 2;
+  const dynamicTyping = opts.dynamicTyping ?? true;
+
   const parsed = Papa.parse(trimmed, {
-    header: true,
+    header: !is2dArray,
     skipEmptyLines: true,
-    dynamicTyping: true,
-    delimiter: delimiter || undefined,
+    dynamicTyping,
+    delimiter,
   });
 
   if (parsed.errors && parsed.errors.length > 0 && parsed.data.length === 0) {
@@ -79,7 +143,7 @@ export function convertCsvToJson(rawText: string, isFr: boolean, delimiter?: str
     );
   }
 
-  return JSON.stringify(parsed.data, null, 2);
+  return indent > 0 ? JSON.stringify(parsed.data, null, indent) : JSON.stringify(parsed.data);
 }
 
 export function convertJsonToCsv(rawText: string, isFr: boolean, delimiter?: string): string {
@@ -88,7 +152,12 @@ export function convertJsonToCsv(rawText: string, isFr: boolean, delimiter?: str
     throw new Error(isFr ? 'Le contenu JSON est vide.' : 'JSON content is empty.');
   }
 
-  const jsonData = JSON.parse(trimmed);
+  let jsonData: any;
+  try {
+    jsonData = JSON.parse(trimmed);
+  } catch {
+    throw new Error(isFr ? 'Format JSON invalide.' : 'Invalid JSON format.');
+  }
   const rows = Array.isArray(jsonData) ? jsonData : [jsonData];
   if (rows.length === 0) {
     throw new Error(isFr ? 'Le tableau JSON est vide.' : 'JSON array is empty.');
@@ -105,7 +174,8 @@ export function resolveConvertedFilename(
 ): string {
   const outExt = direction === 'csv-to-json' ? '.json' : '.csv';
   if (inputMode === 'upload' && file) {
-    return file.name.replace(/\.[^.]+$/i, outExt);
+    const base = file.name.replace(/\.[^.]+$/i, '').trim();
+    return `${base || 'data'}${outExt}`;
   }
   const defaultBase = isFr ? 'donnees-converties' : 'converted-data';
   return `${defaultBase}${outExt}`;

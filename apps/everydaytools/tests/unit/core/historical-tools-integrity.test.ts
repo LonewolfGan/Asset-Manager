@@ -52,6 +52,7 @@ const DOWNLOAD_FILE_PATHS = [
   'src/lib/excel-to-csv-logic.ts',
   'src/lib/excel-to-pdf-logic.ts',
   'src/lib/pdf-export-converter-logic.ts',
+  'src/lib/csv-json-conversion-logic.ts',
 ];
 
 describe('Historical Tools Integrity & Clean Architecture', () => {
