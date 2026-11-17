@@ -72,11 +72,34 @@ export function validateWordFile(
   return { isValid: true };
 }
 
+export function wrapStandaloneHtml(bodyHtml: string, title?: string): string {
+  const safeTitle = title || 'Document';
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${safeTitle}</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; max-width: 800px; margin: 2rem auto; padding: 0 1rem; color: #1f2937; }
+    table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+    th, td { border: 1px solid #e5e7eb; padding: 0.5rem 0.75rem; text-align: left; }
+    th { background-color: #f9fafb; font-weight: 600; }
+    img { max-width: 100%; height: auto; }
+    pre, code { background: #f3f4f6; border-radius: 4px; padding: 0.2rem 0.4rem; font-family: monospace; }
+  </style>
+</head>
+<body>
+${bodyHtml}
+</body>
+</html>`;
+}
+
 export async function convertWordToHtml(
   file: File,
-  options: { isFr: boolean; errorFallback?: string }
+  options: { isFr: boolean; errorFallback?: string; standalone?: boolean }
 ): Promise<WordToHtmlResult> {
-  const { isFr, errorFallback } = options;
+  const { isFr, errorFallback, standalone = true } = options;
 
   try {
     const arrayBuffer = await file.arrayBuffer();
@@ -93,16 +116,18 @@ export async function convertWordToHtml(
       }
     );
 
-    const safeHtml = htmlContent ?? '';
-    const blob = new Blob([safeHtml], { type: 'text/html;charset=utf-8' });
+    const safeBodyHtml = htmlContent ?? '';
     const filename = buildHtmlFilename(file.name);
+    const title = file.name.replace(/\.(docx?|doc)$/i, '');
+    const finalHtml = standalone ? wrapStandaloneHtml(safeBodyHtml, title) : safeBodyHtml;
+    const blob = new Blob([finalHtml], { type: 'text/html;charset=utf-8' });
 
     return {
       blob,
       filename,
       sizeBefore: file.size,
       sizeAfter: blob.size,
-      textOutput: safeHtml,
+      textOutput: finalHtml,
     };
   } catch (err) {
     const message =

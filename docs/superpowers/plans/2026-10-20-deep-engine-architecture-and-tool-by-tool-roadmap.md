@@ -912,3 +912,71 @@ Moteur Word to Markdown hybride haute fidélité (GFM) :
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #25.**
+
+---
+
+## Phase 28 : Vingt-sixième Outil — `word-to-html` (#26, Sprint 5)
+
+**Problème actuel identifié :**
+Actuellement, `word-to-html` repose sur un hook personnalisé volumineux `use-word-to-html-workflow.ts` (190 LOC). Il ne gère pas de wrapper HTML5 complet (doctype, viewport, styles de base) pour les fichiers téléchargés, et côté backend, il n'y a pas de handler unifié sous `ProcessPool` pour convertir les fichiers `.doc` binaires (OLE2) en HTML sémantique avec nettoyage de BOM et calcul des métriques statistiques.
+
+**Objectif du Deep-Dive :**
+Moteur Word to HTML hybride haute fidélité (HTML5) :
+1. Recherche d'état de l'art sur la conversion Word -> HTML (2026) : Mammoth.js pour les `.docx` avec conversion automatique des images en data URIs base64, plus wrapper HTML5 sémantique et responsive.
+2. Handler backend `word-to-html-handler.ts` sous `ProcessPool` avec fallback LibreOffice pour les fichiers `.doc` legacy, nettoyage BOM UTF-8, et génération RFC 5987.
+3. Adaptateur frontend `wordToHtmlEngine` conforme à `ToolEngineContract<File, WordToHtmlExecuteOptions, Blob>`.
+4. Raccordement de `apps/everydaytools/src/pages/word-to-html.tsx` sur `useToolWorkflow` avec préservation stricte des 4 scènes canoniques (Dropzone -> Staging -> Conduit cinétique -> Result avec `TextPreviewDialog`, `CopyButton` et `DocumentNextActionModal`).
+5. Nettoyage du hook obsolète `use-word-to-html-workflow.ts` (< 300 LOC respecté partout).
+
+### Task 28.1 : Recherche d'État de l'Art Word to HTML (2026)
+- [x] **Step 1: Benchmark empirique des moteurs (Mammoth vs LibreOffice headless).**
+- [x] **Step 2: Spécifier la matrice de résilience, le support standalone HTML5 et les formats de sortie (.html UTF-8).**
+
+### Task 28.2 : Implémentation TDD du Moteur Hybride Haute Fidélité
+- [x] **Step 1: Créer la suite de tests unitaires et d'intégration TDD RED (`word-to-html.test.ts` et `word-to-html-engine.test.ts`).**
+- [x] **Step 2: Implémenter le handler backend `word-to-html-handler.ts` sous `ProcessPool` et l'adaptateur frontend `word-to-html-engine.ts`.**
+- [x] **Step 3: Vérifier que 100% des tests passent GREEN.**
+
+### Task 28.3 : Branchage sur l'Interface UI Existante (Zéro Changement Visuel)
+- [x] **Step 1: Raccorder la page `apps/everydaytools/src/pages/word-to-html.tsx` sur `useToolWorkflow`.**
+- [x] **Step 2: Nettoyer le hook obsolète `use-word-to-html-workflow.ts`.**
+- [x] **Step 3: Vérifier l'absence totale de régression visuelle ou ergonomique (4 scènes préservées, aperçu code HTML, copie, modal continuum).**
+
+### Task 28.4 : Revue Indépendante & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #26.**
+
+---
+
+## Phase 29 : Vingt-septième Outil — `word-to-epub` (#27, Sprint 5)
+
+**Problème actuel identifié :**
+Actuellement, `word-to-epub` repose sur un hook personnalisé volumineux `use-word-to-epub-workflow.ts`. Le pipeline de conversion Word (.docx / .doc) vers EPUB doit produire un fichier EPUB 3.x valide avec métadonnées conformes (titre, auteur, langue, identifiant unique, table des matières nav.xhtml / toc.ncx, chapitrage propre et styles CSS intégrés), tout en restant sous `ProcessPool` avec fallback LibreOffice pour les formats `.doc`.
+
+**Objectif du Deep-Dive :**
+Moteur Word to EPUB hybride haute fidélité :
+1. Recherche d'état de l'art sur la conversion Word -> EPUB (2026) : Mammoth / Pandoc / EPubGen sous `ProcessPool` pour générer un fichier `.epub` aux spécifications IDPF EPUB 3.
+2. Handler backend `word-to-epub-handler.ts` sous `ProcessPool` avec métadonnées personnalisables, couverture optionnelle et streaming RFC 5987.
+3. Adaptateur frontend `wordToEpubEngine` conforme à `ToolEngineContract<File, WordToEpubExecuteOptions, Blob>`.
+4. Raccordement de `apps/everydaytools/src/pages/word-to-epub.tsx` sur `useToolWorkflow` avec préservation stricte des 4 scènes canoniques (Dropzone -> Staging -> Conduit cinétique -> Result avec `DocumentNextActionModal`).
+5. Nettoyage du hook obsolète `use-word-to-epub-workflow.ts` (< 300 LOC respecté partout).
+
+### Task 29.1 : Recherche d'État de l'Art Word to EPUB (2026)
+- [ ] **Step 1: Benchmark empirique des moteurs de génération EPUB (Pandoc vs EPubGen/Mammoth vs Calibre ebook-convert).**
+- [ ] **Step 2: Spécifier la matrice de compatibilité liseuses (Kindle, Apple Books, Kobo) et conformité EPUB 3.**
+
+### Task 29.2 : Implémentation TDD du Moteur Hybride Haute Fidélité
+- [ ] **Step 1: Créer la suite de tests unitaires et d'intégration TDD RED (`word-to-epub.test.ts` et `word-to-epub-engine.test.ts`).**
+- [ ] **Step 2: Implémenter le handler backend `word-to-epub-handler.ts` sous `ProcessPool` et l'adaptateur frontend `word-to-epub-engine.ts`.**
+- [ ] **Step 3: Vérifier que 100% des tests passent GREEN.**
+
+### Task 29.3 : Branchage sur l'Interface UI Existante (Zéro Changement Visuel)
+- [ ] **Step 1: Raccorder la page `apps/everydaytools/src/pages/word-to-epub.tsx` sur `useToolWorkflow`.**
+- [ ] **Step 2: Nettoyer le hook obsolète `use-word-to-epub-workflow.ts`.**
+- [ ] **Step 3: Vérifier l'absence totale de régression visuelle ou ergonomique (4 scènes préservées, modal continuum).**
+
+### Task 29.4 : Revue Indépendante & Certification
+- [ ] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [ ] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [ ] **Step 3: Validation Awwwards et verrouillage de l'outil #27.**

@@ -11,6 +11,7 @@ import { buildContentDisposition } from "../convert/convert-image.js";
 import { handleWordToPdf } from "../convert/word-to-pdf-handler.js";
 import { handleWordToText } from "../convert/word-to-text-handler.js";
 import { handleWordToMarkdown } from "../convert/word-to-markdown-handler.js";
+import { handleWordToHtml } from "../convert/word-to-html-handler.js";
 
 const router = Router();
 
@@ -48,6 +49,18 @@ router.post(
   upload.single("file"),
   guardDocument,
   handleWordToMarkdown
+);
+
+// ─────────────────────────────────────────────────────────
+// POST /tools/word-to-html
+// High-fidelity Word to HTML5 conversion via Mammoth / LibreOffice.
+// ─────────────────────────────────────────────────────────
+router.post(
+  "/tools/word-to-html",
+  mediumRateLimit,
+  upload.single("file"),
+  guardDocument,
+  handleWordToHtml
 );
 
 // ─────────────────────────────────────────────────────────

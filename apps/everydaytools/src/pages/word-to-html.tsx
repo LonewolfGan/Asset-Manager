@@ -1,7 +1,8 @@
+import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
-import { Eye } from 'lucide-react';
+import { Eye, Sparkles } from 'lucide-react';
 import { CopyButton } from '@/components/ui/copy-button';
 import {
   ConversionDropzone,
@@ -9,42 +10,145 @@ import {
   ConversionConduit,
   ConversionResult,
   TextPreviewDialog,
+  DocumentNextActionModal,
   ReciprocalTitle,
 } from '@/components/conversion';
-import { DocumentNextActionModal } from '@/components/conversion/DocumentNextActionModal';
-import { useWordToHtmlWorkflow } from '@/hooks/use-word-to-html-workflow';
+import { useToolWorkflow } from '@/engine/use-tool-workflow';
+import { createWordToHtmlEngine } from '@/engine/engines/word-to-html-engine';
+import {
+  getSourceFormat,
+  getTargetFormat,
+  validateWordFile,
+} from '@/lib/word-to-html-logic';
+import { downloadBlob } from '@/lib/download';
+import { toast } from '@/hooks/use-toast';
 import { useLocale } from '@/hooks/use-locale';
 
 export default function WordToHtml() {
-  const { isFr } = useLocale();
+  const { t, isFr } = useLocale();
+  const tc = (t.wordToHtml ?? {}) as Record<string, string>;
+
+  const [isDragging, setIsDragging] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [isNextActionOpen, setIsNextActionOpen] = useState(false);
+  const [currentFile, setCurrentFile] = useState<File | null>(null);
+
+  const sourceFormat = useMemo(() => getSourceFormat(isFr), [isFr]);
+  const targetFormat = useMemo(() => getTargetFormat(isFr), [isFr]);
+
+  const engine = useMemo(
+    () =>
+      createWordToHtmlEngine({
+        isFr,
+        baseName: currentFile?.name.replace(/\.(docx?|doc)$/i, ''),
+      }),
+    [currentFile?.name, isFr]
+  );
+
   const {
-    t,
-    tc,
-    sourceFormat,
-    targetFormat,
-    file,
+    inputFile,
     result,
     isProcessing,
-    isDragging,
-    previewOpen,
-    setPreviewOpen,
-    isNextActionOpen,
-    setIsNextActionOpen,
-    validateAndSetFile,
-    handleDragOver,
-    handleDragLeave,
-    handleDrop,
-    handleReset,
-    handleConvert,
-    handleDownload,
-  } = useWordToHtmlWorkflow();
+    progress,
+    handleFileSelect,
+    handleExecute,
+    handleReset: handleWorkflowReset,
+  } = useToolWorkflow<File, Blob>({
+    engine,
+    toolSlug: 'word-to-html',
+    category: 'documents',
+    acceptedMimeTypes: [
+      '.docx',
+      '.doc',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'application/msword',
+    ],
+    maxFileSizeBytes: 50 * 1024 * 1024,
+    autoConsumeHandoff: true,
+    onError: (err) => {
+      toast({
+        variant: 'destructive',
+        title: isFr ? 'Erreur de conversion' : 'Conversion error',
+        description: typeof err === 'string' ? err : err.message,
+      });
+    },
+  });
 
-  const pageTitle = t.tools['word-to-html']?.title ?? (isFr ? 'Word en HTML' : 'Word to HTML');
+  const validateAndSetFile = useCallback(
+    (file: File) => {
+      const validation = validateWordFile(file, isFr);
+      if (!validation.isValid) {
+        toast({
+          variant: 'destructive',
+          title: validation.errorTitle || (isFr ? 'Format non supporté' : 'Unsupported format'),
+          description: validation.errorDesc,
+        });
+        return;
+      }
+      setCurrentFile(file);
+      handleFileSelect(file);
+    },
+    [handleFileSelect, isFr]
+  );
+
+  const handleReset = useCallback(() => {
+    setCurrentFile(null);
+    setPreviewOpen(false);
+    setIsNextActionOpen(false);
+    handleWorkflowReset();
+  }, [handleWorkflowReset]);
+
+  const handleDragOver = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(true);
+  }, []);
+
+  const handleDragLeave = useCallback(() => {
+    setIsDragging(false);
+  }, []);
+
+  const handleDrop = useCallback(
+    (e: React.DragEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setIsDragging(false);
+      if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        validateAndSetFile(e.dataTransfer.files[0]);
+      }
+    },
+    [validateAndSetFile]
+  );
+
+  const handleDownload = useCallback(() => {
+    if (result?.data && result.filename) {
+      downloadBlob(result.data, result.filename);
+      setTimeout(() => setIsNextActionOpen(true), 450);
+    }
+  }, [result]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isProcessing) {
+        const activeTag = document.activeElement?.tagName.toLowerCase();
+        if (activeTag === 'input' || activeTag === 'textarea') return;
+        handleReset();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isProcessing, handleReset]);
+
+  const activeFile = inputFile ?? currentFile;
+  const htmlText = (result?.metadata?.html as string) ?? '';
+
+  const pageTitle =
+    t.tools?.['word-to-html']?.title ?? (isFr ? 'Word en HTML' : 'Word to HTML');
   const pageDesc =
-    t.tools['word-to-html']?.description ??
+    t.tools?.['word-to-html']?.description ??
     (isFr
-      ? 'Convertissez vos documents Word en code HTML5 propre et prêt pour le web.'
-      : 'Convert DOCX documents to clean, web-ready HTML code.');
+      ? 'Convertissez vos documents Word (.docx, .doc) en code HTML5 propre et prêt pour le web.'
+      : 'Convert Word (.docx, .doc) documents to clean, web-ready HTML5 code.');
 
   return (
     <ToolPageLayout
@@ -53,28 +157,28 @@ export default function WordToHtml() {
         <ReciprocalTitle
           currentSlug="word-to-html"
           isFr={isFr}
-          getCurrentFile={() => file}
+          getCurrentFile={() => activeFile}
+          getCurrentText={() => htmlText}
           fallbackTitle={pageTitle}
         />
       }
       description={pageDesc}
       seoSlug="word-to-html"
+      hideRelatedTools
     >
       <ToolWorkspace noGrid>
         <div className="w-full max-w-5xl mx-auto">
-          {/* Unified 4-Scene Conversion Flow */}
           <AnimatePresence mode="wait">
-            {/* ─── SCENE 1 : ARCHITECTURAL DOUBLE-BEZEL UPLOAD BOX ─── */}
-            {!file && !result && !isProcessing && (
+            {!activeFile && !result && !isProcessing && (
               <ConversionDropzone
                 sourceFormat={sourceFormat}
-                title={isFr ? 'Glissez-déposez votre document Word' : 'Drag and drop your Word document'}
+                title={isFr ? 'Glissez-déposez votre document Word' : 'Drag & drop your Word document'}
                 description={
                   isFr
-                    ? 'ou cliquez pour parcourir vos dossiers et convertir en balisage HTML5 sémantique (.html).'
-                    : 'or click to browse your folders and convert to semantic HTML5 markup (.html).'
+                    ? 'ou cliquez pour parcourir vos dossiers et convertir en code HTML5 épuré (.html).'
+                    : 'or click to browse your folders and convert to clean HTML5 code (.html).'
                 }
-                buttonLabel={isFr ? 'Sélectionner un fichier' : 'Select a file'}
+                buttonLabel={isFr ? 'Sélectionner un fichier Word' : 'Select Word file'}
                 isDragging={isDragging}
                 onFileSelected={validateAndSetFile}
                 onDragOver={handleDragOver}
@@ -83,37 +187,37 @@ export default function WordToHtml() {
               />
             )}
 
-            {/* ─── SCENE 2 : STANDARDIZED ARCHITECTURAL STAGING ─── */}
-            {file && !result && !isProcessing && (
+            {activeFile && !result && !isProcessing && (
               <ConversionStaging
                 sourceFormat={sourceFormat}
                 targetFormat={targetFormat}
-                sourceFile={file}
+                sourceFile={activeFile}
                 convertBtnLabel={tc.convertBtn ?? (isFr ? 'Convertir en HTML' : 'Convert to HTML')}
                 changeFileBtnLabel={tc.convertAnother ?? (isFr ? 'Changer de fichier' : 'Change file')}
-                onConvert={handleConvert}
+                onConvert={handleExecute}
                 onReset={handleReset}
               />
             )}
 
-            {/* ─── SCENE 3 : UNIFIED KINETIC CONDUIT ─── */}
             {isProcessing && (
               <ConversionConduit
                 sourceFormat={sourceFormat}
                 targetFormat={targetFormat}
-                fileName={file?.name}
-                statusLabel={tc.converting ?? (isFr ? 'Génération du code HTML sémantique en cours...' : 'Generating semantic HTML code...')}
+                fileName={activeFile?.name}
+                statusLabel={
+                  progress.message ||
+                  (tc.converting ?? (isFr ? 'Conversion en cours...' : 'Converting...'))
+                }
               />
             )}
 
-            {/* ─── SCENE 4 : HEROIC UNBOXED RESULT ─── */}
             {result && !isProcessing && (
               <ConversionResult
                 targetFormat={targetFormat}
                 resultFileName={result.filename}
-                resultFileSize={result.sizeAfter}
-                resultMetadataText={`${result.textOutput ? result.textOutput.split('\n').length : 0} ${isFr ? 'lignes' : 'lines'} · ${result.textOutput.length} ${isFr ? 'caractères' : 'chars'}`}
-                downloadBtnLabel={tc.downloadHtml ?? (isFr ? 'Télécharger le code HTML' : 'Download HTML code')}
+                resultFileSize={result.resultSize}
+                resultMetadataText={`${htmlText ? htmlText.split('\n').length : 0} ${isFr ? 'lignes' : 'lines'} · ${htmlText.length} ${isFr ? 'caractères' : 'chars'}`}
+                downloadBtnLabel={tc.downloadHtml ?? (isFr ? 'Télécharger le fichier HTML' : 'Download HTML file')}
                 resetBtnLabel={tc.convertAnother ?? (isFr ? 'Convertir un autre document' : 'Convert another document')}
                 onDownload={handleDownload}
                 onReset={handleReset}
@@ -122,15 +226,15 @@ export default function WordToHtml() {
                     <button
                       type="button"
                       onClick={() => setPreviewOpen(true)}
-                      className="h-12 px-6 rounded-full border border-neutral-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-neutral-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-medium text-base active:scale-[0.98] transition-[background-color,border-color,transform] duration-150 flex items-center gap-2.5 shadow-sm cursor-pointer"
+                      className="h-12 px-6 rounded-full border border-neutral-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-neutral-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-medium text-base active:scale-[0.98] transition-[transform,background-color,border-color] duration-150 flex items-center gap-2.5 shadow-sm cursor-pointer"
                     >
                       <Eye size={16} strokeWidth={2.2} />
-                      <span>{isFr ? 'Aperçu du code HTML' : 'Preview HTML code'}</span>
+                      <span>{isFr ? 'Aperçu du code' : 'Code preview'}</span>
                     </button>
 
                     <CopyButton
-                      text={result.textOutput}
-                      label={tc.copyHtml ?? (isFr ? 'Copier le code' : 'Copy code')}
+                      text={htmlText}
+                      label={tc.copyHtml ?? (isFr ? 'Copier le HTML' : 'Copy HTML')}
                       copiedLabel={tc.copiedHtml ?? (isFr ? 'Copié !' : 'Copied!')}
                       variant="pill"
                       className="h-12 px-6 text-sm font-sans"
@@ -139,8 +243,9 @@ export default function WordToHtml() {
                     <button
                       type="button"
                       onClick={() => setIsNextActionOpen(true)}
-                      className="h-12 px-6 rounded-full border border-neutral-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-neutral-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-medium text-base active:scale-[0.98] transition-[background-color,border-color,transform] duration-150 flex items-center gap-2.5 shadow-sm cursor-pointer"
+                      className="h-12 px-6 rounded-full border border-neutral-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-neutral-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-medium text-base active:scale-[0.98] transition-[transform,background-color,border-color] duration-150 flex items-center gap-2.5 shadow-sm cursor-pointer"
                     >
+                      <Sparkles size={16} strokeWidth={2.2} className="text-amber-500" />
                       <span>{isFr ? 'Actions suivantes' : 'Next actions'}</span>
                     </button>
                   </div>
@@ -149,28 +254,26 @@ export default function WordToHtml() {
             )}
           </AnimatePresence>
 
-          {/* Dedicated Text Preview Dialog */}
           {result && (
             <TextPreviewDialog
               open={previewOpen}
               onOpenChange={setPreviewOpen}
               filename={result.filename}
-              text={result.textOutput}
+              text={htmlText}
               onDownload={handleDownload}
               downloadLabel={tc.downloadHtml ?? (isFr ? 'Télécharger le fichier HTML' : 'Download HTML file')}
-              copyLabel={tc.copyHtml ?? (isFr ? 'Copier le code' : 'Copy code')}
+              copyLabel={tc.copyHtml ?? (isFr ? 'Copier le HTML' : 'Copy HTML')}
               copiedLabel={tc.copiedHtml ?? (isFr ? 'Copié !' : 'Copied!')}
               formatTag="HTML5 · UTF-8"
             />
           )}
 
-          {/* Document Next Action Modal */}
           {result && (
             <DocumentNextActionModal
               toolId="word-to-html"
               isOpen={isNextActionOpen}
               onClose={() => setIsNextActionOpen(false)}
-              resultBlob={result.blob}
+              resultBlob={result.data}
               resultFilename={result.filename}
               formatType="html"
             />
