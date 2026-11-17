@@ -26,6 +26,7 @@ import { handlePdfWatermark } from "./pdf-watermark-handler.js";
 import { handlePdfPageNumbers } from "./pdf-page-numbers-handler.js";
 import { handleWordToPdf } from "./word-to-pdf-handler.js";
 import { handleWordToText } from "./word-to-text-handler.js";
+import { handleWordToMarkdown } from "./word-to-markdown-handler.js";
 
 const router: IRouter = Router();
 
@@ -52,6 +53,12 @@ router.post("/convert/docx-to-html", upload.single("file"), guardDocument, async
 // ─────────────────────────────────────────────────────────
 router.post("/convert/docx-to-text", mediumRateLimit, upload.single("file"), guardDocument, handleWordToText);
 router.post("/convert/word-to-text", mediumRateLimit, upload.single("file"), guardDocument, handleWordToText);
+
+// ─────────────────────────────────────────────────────────
+// POST /convert/docx-to-markdown & /convert/word-to-markdown (High-Fidelity GFM Table Engine)
+// ─────────────────────────────────────────────────────────
+router.post("/convert/docx-to-markdown", mediumRateLimit, upload.single("file"), guardDocument, handleWordToMarkdown);
+router.post("/convert/word-to-markdown", mediumRateLimit, upload.single("file"), guardDocument, handleWordToMarkdown);
 
 // ─────────────────────────────────────────────────────────
 // POST /convert/text-to-pdf

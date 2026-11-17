@@ -878,3 +878,37 @@ Moteur d'extraction de texte Word hybride haute performance :
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #24.**
+
+---
+
+## Phase 27 : Vingt-cinquième Outil — `word-to-markdown` (#25, Sprint 5)
+
+**Problème actuel identifié :**
+Actuellement, `word-to-markdown` repose sur un hook personnalisé `use-word-to-markdown-workflow.ts` (190 LOC). Il utilise Turndown par défaut qui dégrade et supprime complètement les tableaux de Word, les aplatissant en simples paragraphes. Côté backend, il n'y a pas de handler unifié sous `ProcessPool` pour convertir les fichiers `.doc` binaires (OLE2) en Markdown avec intégrité des tableaux GFM.
+
+**Objectif du Deep-Dive :**
+Moteur Word to Markdown hybride haute fidélité (GFM) :
+1. Recherche d'état de l'art sur la conversion Word -> Markdown (2026) : Mammoth.js + Turndown enrichi de règles GFM (tableaux avec séparateurs `| --- |`, échappement des pipes et conservation du formatage en ligne).
+2. Handler backend `word-to-markdown-handler.ts` sous `ProcessPool` avec fallback LibreOffice pour les fichiers `.doc` legacy, nettoyage BOM UTF-8, et génération RFC 5987.
+3. Adaptateur frontend `wordToMarkdownEngine` conforme à `ToolEngineContract<File, WordToMarkdownExecuteOptions, Blob>`.
+4. Raccordement de `apps/everydaytools/src/pages/word-to-markdown.tsx` sur `useToolWorkflow` avec préservation stricte des 4 scènes canoniques (Dropzone -> Staging -> Conduit cinétique -> Result avec `TextPreviewDialog`, `CopyButton` et `DocumentNextActionModal`).
+5. Nettoyage du hook obsolète `use-word-to-markdown-workflow.ts` (< 300 LOC respecté partout).
+
+### Task 27.1 : Recherche d'État de l'Art Word to Markdown (2026)
+- [x] **Step 1: Benchmark empirique des moteurs (Mammoth + Turndown GFM vs LibreOffice).**
+- [x] **Step 2: Spécifier la matrice de résilience, la règle GFM Tables, et les formats de sortie (.md UTF-8).**
+
+### Task 27.2 : Implémentation TDD du Moteur Hybride Haute Fidélité
+- [x] **Step 1: Créer la suite de tests unitaires et d'intégration TDD RED (`word-to-markdown.test.ts` et `word-to-markdown-engine.test.ts`).**
+- [x] **Step 2: Implémenter le handler backend `word-to-markdown-handler.ts` sous `ProcessPool` et l'adaptateur frontend `word-to-markdown-engine.ts`.**
+- [x] **Step 3: Vérifier que 100% des tests passent GREEN.**
+
+### Task 27.3 : Branchage sur l'Interface UI Existante (Zéro Changement Visuel)
+- [x] **Step 1: Raccorder la page `apps/everydaytools/src/pages/word-to-markdown.tsx` sur `useToolWorkflow`.**
+- [x] **Step 2: Nettoyer le hook obsolète `use-word-to-markdown-workflow.ts`.**
+- [x] **Step 3: Vérifier l'absence totale de régression visuelle ou ergonomique (4 scènes préservées, aperçu texte/markdown, copie, modal continuum).**
+
+### Task 27.4 : Revue Indépendante & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #25.**

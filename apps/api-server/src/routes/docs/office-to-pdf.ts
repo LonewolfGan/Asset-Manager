@@ -10,6 +10,7 @@ import { sendPdf } from "./send-pdf.js";
 import { buildContentDisposition } from "../convert/convert-image.js";
 import { handleWordToPdf } from "../convert/word-to-pdf-handler.js";
 import { handleWordToText } from "../convert/word-to-text-handler.js";
+import { handleWordToMarkdown } from "../convert/word-to-markdown-handler.js";
 
 const router = Router();
 
@@ -35,6 +36,18 @@ router.post(
   upload.single("file"),
   guardDocument,
   handleWordToText
+);
+
+// ─────────────────────────────────────────────────────────
+// POST /tools/word-to-markdown
+// High-fidelity Word to Markdown extraction via Mammoth / LibreOffice + GFM Tables.
+// ─────────────────────────────────────────────────────────
+router.post(
+  "/tools/word-to-markdown",
+  mediumRateLimit,
+  upload.single("file"),
+  guardDocument,
+  handleWordToMarkdown
 );
 
 // ─────────────────────────────────────────────────────────
