@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
@@ -9,51 +9,152 @@ import {
   ConversionConduit,
   ConversionResult,
   TextPreviewDialog,
-  ReciprocalTitle,
   DocumentNextActionModal,
+  ReciprocalTitle,
 } from '@/components/conversion';
-import { useWordToEpubWorkflow } from '@/hooks/use-word-to-epub-workflow';
+import { useToolWorkflow } from '@/engine/use-tool-workflow';
+import {
+  createWordToEpubEngine,
+  type WordToEpubMetadata,
+} from '@/engine/engines/word-to-epub-engine';
+import {
+  getSourceFormat,
+  getTargetFormat,
+  validateWordFile,
+} from '@/lib/word-to-epub-logic';
+import { downloadBlob } from '@/lib/download';
+import { toast } from '@/hooks/use-toast';
 import { useLocale } from '@/hooks/use-locale';
 
 export default function WordToEpub() {
-  const { isFr } = useLocale();
+  const { t, isFr } = useLocale();
+  const tc = (t.wordToEpub ?? {}) as Record<string, string>;
+
+  const [isDragging, setIsDragging] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [isNextActionOpen, setIsNextActionOpen] = useState(false);
+  const [currentFile, setCurrentFile] = useState<File | null>(null);
+
+  const sourceFormat = useMemo(() => getSourceFormat(isFr), [isFr]);
+  const targetFormat = useMemo(() => getTargetFormat(isFr), [isFr]);
+
+  const engine = useMemo(
+    () =>
+      createWordToEpubEngine({
+        isFr,
+        title: currentFile?.name.replace(/\.(docx?|doc)$/i, '').trim(),
+      }),
+    [currentFile?.name, isFr]
+  );
+
   const {
-    t,
-    tc,
-    sourceFormat,
-    targetFormat,
-    file,
+    inputFile,
     result,
     isProcessing,
-    isDragging,
-    previewOpen,
-    setPreviewOpen,
-    isNextActionOpen,
-    setIsNextActionOpen,
-    validateAndSetFile,
-    handleDragOver,
-    handleDragLeave,
-    handleDrop,
-    handleReset,
-    handleConvert,
-    handleDownload,
-  } = useWordToEpubWorkflow();
+    progress,
+    handleFileSelect,
+    handleExecute,
+    handleReset: handleWorkflowReset,
+  } = useToolWorkflow<File, Blob>({
+    engine,
+    toolSlug: 'word-to-epub',
+    category: 'documents',
+    acceptedMimeTypes: [
+      '.docx',
+      '.doc',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'application/msword',
+    ],
+    maxFileSizeBytes: 50 * 1024 * 1024,
+    autoConsumeHandoff: true,
+    onError: (err) => {
+      toast({
+        variant: 'destructive',
+        title: isFr ? 'Erreur de conversion' : 'Conversion error',
+        description: typeof err === 'string' ? err : err.message,
+      });
+    },
+  });
 
-  const pageTitle = t.tools['word-to-epub']?.title ?? (isFr ? 'Word en EPUB' : 'Word to EPUB');
+  const validateAndSetFile = useCallback(
+    (file: File) => {
+      const validation = validateWordFile(file, isFr);
+      if (!validation.isValid) {
+        toast({
+          variant: 'destructive',
+          title: validation.errorTitle || (isFr ? 'Fichier non supporté' : 'Unsupported file'),
+          description: validation.errorDesc || validation.error,
+        });
+        return;
+      }
+      setCurrentFile(file);
+      handleFileSelect(file);
+    },
+    [handleFileSelect, isFr]
+  );
+
+  useEffect(() => {
+    if (inputFile) {
+      setCurrentFile(inputFile);
+    }
+  }, [inputFile]);
+
+  const handleDragOver = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(true);
+  }, []);
+
+  const handleDragLeave = useCallback(() => {
+    setIsDragging(false);
+  }, []);
+
+  const handleDrop = useCallback(
+    (e: React.DragEvent) => {
+      e.preventDefault();
+      setIsDragging(false);
+      const droppedFile = e.dataTransfer.files?.[0];
+      if (droppedFile) {
+        validateAndSetFile(droppedFile);
+      }
+    },
+    [validateAndSetFile]
+  );
+
+  const handleReset = useCallback(() => {
+    setCurrentFile(null);
+    handleWorkflowReset();
+    setPreviewOpen(false);
+    setIsNextActionOpen(false);
+  }, [handleWorkflowReset]);
+
+  const handleDownload = useCallback(() => {
+    if (!result?.data || !result.filename) return;
+    downloadBlob(result.data, result.filename);
+  }, [result]);
+
+  const metadata = result?.metadata as WordToEpubMetadata | undefined;
+  const pageTitle = t.tools?.['word-to-epub']?.title ?? (isFr ? 'Word en EPUB' : 'Word to EPUB');
   const pageDesc =
-    t.tools['word-to-epub']?.description ??
+    t.tools?.['word-to-epub']?.description ??
     (isFr
       ? 'Transformez vos manuscrits Word en livres numériques EPUB pour liseuses et smartphones.'
       : 'Turn your Word manuscripts into EPUB e-books for any device.');
 
+  const metadataSummary = useMemo(() => {
+    if (!metadata?.stats) return undefined;
+    const lines = metadata.stats.lines || 0;
+    const chars = metadata.stats.characters || 0;
+    return `${lines} ${isFr ? 'lignes' : 'lines'} · ${chars} ${isFr ? 'caractères' : 'chars'}`;
+  }, [metadata, isFr]);
+
   return (
     <ToolPageLayout
-      breadcrumb={[t.nav.breadcrumb.home, t.nav.breadcrumb.documents, pageTitle]}
+      breadcrumb={[t.nav?.breadcrumb?.home ?? 'Accueil', t.nav?.breadcrumb?.documents ?? 'Documents', pageTitle]}
       title={
         <ReciprocalTitle
           currentSlug="word-to-epub"
           isFr={isFr}
-          getCurrentFile={() => file}
+          getCurrentFile={() => currentFile}
           fallbackTitle={pageTitle}
         />
       }
@@ -62,10 +163,9 @@ export default function WordToEpub() {
     >
       <ToolWorkspace noGrid>
         <div className="w-full max-w-5xl mx-auto">
-          {/* Unified 4-Scene Conversion Flow */}
           <AnimatePresence mode="wait">
             {/* ─── SCENE 1 : ARCHITECTURAL DOUBLE-BEZEL UPLOAD BOX ─── */}
-            {!file && !result && !isProcessing && (
+            {!currentFile && !result && !isProcessing && (
               <ConversionDropzone
                 sourceFormat={sourceFormat}
                 title={isFr ? 'Glissez-déposez votre document Word' : 'Drag and drop your Word document'}
@@ -84,14 +184,14 @@ export default function WordToEpub() {
             )}
 
             {/* ─── SCENE 2 : STANDARDIZED ARCHITECTURAL STAGING ─── */}
-            {file && !result && !isProcessing && (
+            {currentFile && !result && !isProcessing && (
               <ConversionStaging
                 sourceFormat={sourceFormat}
                 targetFormat={targetFormat}
-                sourceFile={file}
+                sourceFile={currentFile}
                 convertBtnLabel={tc.convertBtn ?? (isFr ? 'Convertir en EPUB' : 'Convert to EPUB')}
                 changeFileBtnLabel={tc.convertAnother ?? (isFr ? 'Changer de fichier' : 'Change file')}
-                onConvert={handleConvert}
+                onConvert={handleExecute}
                 onReset={handleReset}
               />
             )}
@@ -101,8 +201,11 @@ export default function WordToEpub() {
               <ConversionConduit
                 sourceFormat={sourceFormat}
                 targetFormat={targetFormat}
-                fileName={file?.name}
-                statusLabel={tc.converting ?? (isFr ? 'Compilation du livre électronique EPUB en cours...' : 'Compiling EPUB e-book...')}
+                fileName={currentFile?.name}
+                statusLabel={
+                  progress?.message ??
+                  (tc.converting ?? (isFr ? 'Compilation du livre électronique EPUB en cours...' : 'Compiling EPUB e-book...'))
+                }
               />
             )}
 
@@ -111,8 +214,8 @@ export default function WordToEpub() {
               <ConversionResult
                 targetFormat={targetFormat}
                 resultFileName={result.filename}
-                resultFileSize={result.sizeAfter}
-                resultMetadataText={`${result.textOutput ? result.textOutput.split('\n').length : 0} ${isFr ? 'lignes' : 'lines'} · ${result.textOutput.length} ${isFr ? 'caractères' : 'chars'}`}
+                resultFileSize={result.data.size}
+                resultMetadataText={metadataSummary}
                 downloadBtnLabel={tc.downloadEpub ?? (isFr ? 'Télécharger le livre EPUB' : 'Download EPUB e-book')}
                 resetBtnLabel={tc.convertAnother ?? (isFr ? 'Convertir un autre document' : 'Convert another document')}
                 onDownload={handleDownload}
@@ -147,7 +250,7 @@ export default function WordToEpub() {
               open={previewOpen}
               onOpenChange={setPreviewOpen}
               filename={result.filename}
-              text={result.textOutput}
+              text={metadata?.textOutput ?? ''}
               onDownload={handleDownload}
               downloadLabel={tc.downloadEpub ?? (isFr ? 'Télécharger le livre EPUB' : 'Download EPUB e-book')}
               copyLabel={isFr ? 'Copier le texte' : 'Copy text'}
@@ -162,7 +265,7 @@ export default function WordToEpub() {
               toolId="word-to-epub"
               isOpen={isNextActionOpen}
               onClose={() => setIsNextActionOpen(false)}
-              resultBlob={result.blob}
+              resultBlob={result.data}
               resultFilename={result.filename}
               formatType="epub"
             />

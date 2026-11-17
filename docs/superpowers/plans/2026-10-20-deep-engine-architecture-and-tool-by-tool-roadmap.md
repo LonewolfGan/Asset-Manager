@@ -963,20 +963,54 @@ Moteur Word to EPUB hybride haute fidélité :
 5. Nettoyage du hook obsolète `use-word-to-epub-workflow.ts` (< 300 LOC respecté partout).
 
 ### Task 29.1 : Recherche d'État de l'Art Word to EPUB (2026)
-- [ ] **Step 1: Benchmark empirique des moteurs de génération EPUB (Pandoc vs EPubGen/Mammoth vs Calibre ebook-convert).**
-- [ ] **Step 2: Spécifier la matrice de compatibilité liseuses (Kindle, Apple Books, Kobo) et conformité EPUB 3.**
+- [x] **Step 1: Benchmark empirique des moteurs de génération EPUB (Pandoc vs EPubGen/Mammoth vs Calibre ebook-convert).**
+- [x] **Step 2: Spécifier la matrice de compatibilité liseuses (Kindle, Apple Books, Kobo) et conformité EPUB 3.**
 
 ### Task 29.2 : Implémentation TDD du Moteur Hybride Haute Fidélité
-- [ ] **Step 1: Créer la suite de tests unitaires et d'intégration TDD RED (`word-to-epub.test.ts` et `word-to-epub-engine.test.ts`).**
-- [ ] **Step 2: Implémenter le handler backend `word-to-epub-handler.ts` sous `ProcessPool` et l'adaptateur frontend `word-to-epub-engine.ts`.**
-- [ ] **Step 3: Vérifier que 100% des tests passent GREEN.**
+- [x] **Step 1: Créer la suite de tests unitaires et d'intégration TDD RED (`word-to-epub.test.ts` et `word-to-epub-engine.test.ts`).**
+- [x] **Step 2: Implémenter le handler backend `word-to-epub-handler.ts` sous `ProcessPool` et l'adaptateur frontend `word-to-epub-engine.ts`.**
+- [x] **Step 3: Vérifier que 100% des tests passent GREEN.**
 
 ### Task 29.3 : Branchage sur l'Interface UI Existante (Zéro Changement Visuel)
-- [ ] **Step 1: Raccorder la page `apps/everydaytools/src/pages/word-to-epub.tsx` sur `useToolWorkflow`.**
-- [ ] **Step 2: Nettoyer le hook obsolète `use-word-to-epub-workflow.ts`.**
-- [ ] **Step 3: Vérifier l'absence totale de régression visuelle ou ergonomique (4 scènes préservées, modal continuum).**
+- [x] **Step 1: Raccorder la page `apps/everydaytools/src/pages/word-to-epub.tsx` sur `useToolWorkflow`.**
+- [x] **Step 2: Nettoyer le hook obsolète `use-word-to-epub-workflow.ts`.**
+- [x] **Step 3: Vérifier l'absence totale de régression visuelle ou ergonomique (4 scènes préservées, modal continuum).**
 
 ### Task 29.4 : Revue Indépendante & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #27.**
+
+---
+
+## Phase 30 : Vingt-huitième Outil — `excel-to-pdf` (#28, Sprint 5)
+
+**Problème actuel identifié :**
+Actuellement, `excel-to-pdf` convertit les tableurs (.xlsx, .xls, .ods, .csv) en PDF. Le pipeline nécessite un rendu vectoriel haute fidélité préservant la mise en page des grilles, cellules fusionnées, formats monétaires, formules, graphiques et polices via LibreOffice headless sous `ProcessPool`, avec fallback JavaScript pur (XLSX + pdfkit) et raccordement strict sur `useToolWorkflow` (< 300 LOC partout).
+
+**Objectif du Deep-Dive :**
+Moteur Excel to PDF haute fidélité :
+1. Recherche d'état de l'art sur la conversion Excel -> PDF (2026) : options de pagination LibreOffice Calc (ajuster à la largeur de page, orientation paysage/portrait automatique, répétition des en-têtes de colonnes).
+2. Handler backend `excel-to-pdf-handler.ts` sous `ProcessPool` avec fallback tableur pur et streaming RFC 5987.
+3. Adaptateur frontend `excelToPdfEngine` conforme à `ToolEngineContract<File, ExcelToPdfExecuteOptions, Blob>`.
+4. Raccordement de `apps/everydaytools/src/pages/excel-to-pdf.tsx` sur `useToolWorkflow` avec préservation stricte des 4 scènes canoniques.
+5. Nettoyage des hooks obsolètes et tests exhaustifs (< 300 LOC respecté partout).
+
+### Task 30.1 : Recherche d'État de l'Art Excel to PDF (2026)
+- [ ] **Step 1: Benchmark empirique des moteurs de conversion Excel vers PDF (LibreOffice Calc headless vs SheetJS + pdfkit).**
+- [ ] **Step 2: Spécifier la matrice de pagination (ajustement automatique à la largeur de page A4/Letter, orientation paysage intelligente).**
+
+### Task 30.2 : Implémentation TDD du Moteur Hybride Haute Fidélité
+- [ ] **Step 1: Créer la suite de tests unitaires et d'intégration TDD RED (`excel-to-pdf.test.ts` et `excel-to-pdf-engine.test.ts`).**
+- [ ] **Step 2: Implémenter le handler backend `excel-to-pdf-handler.ts` sous `ProcessPool` et l'adaptateur frontend `excel-to-pdf-engine.ts`.**
+- [ ] **Step 3: Vérifier que 100% des tests passent GREEN.**
+
+### Task 30.3 : Branchage sur l'Interface UI Existante (Zéro Changement Visuel)
+- [ ] **Step 1: Raccorder la page `apps/everydaytools/src/pages/excel-to-pdf.tsx` sur `useToolWorkflow`.**
+- [ ] **Step 2: Nettoyer le hook obsolète `use-excel-to-pdf-workflow.ts`.**
+- [ ] **Step 3: Vérifier l'absence totale de régression visuelle ou ergonomique (4 scènes préservées, modal continuum).**
+
+### Task 30.4 : Revue Indépendante & Certification
 - [ ] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [ ] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
-- [ ] **Step 3: Validation Awwwards et verrouillage de l'outil #27.**
+- [ ] **Step 3: Validation Awwwards et verrouillage de l'outil #28.**

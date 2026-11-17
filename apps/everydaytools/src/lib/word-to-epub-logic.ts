@@ -72,13 +72,18 @@ export function validateWordFile(selectedFile: File, isFr = false): FileValidati
 
 export function buildEpubFilename(originalName: string): string {
   const baseTitle = originalName.replace(/\.(docx?|doc)$/i, '').trim();
-  return `${baseTitle || 'document'}.epub`;
+  const cleanTitle = baseTitle.replace(/^[.\s_-]+/, '').trim();
+  return `${cleanTitle || 'document'}.epub`;
 }
 
 export async function convertWordToEpub(file: File, isFr = false): Promise<WordToEpubResult> {
   const arrayBuffer = await file.arrayBuffer();
-  const { value: htmlBody } = await mammoth.convertToHtml({ arrayBuffer });
-  const { value: rawText } = await mammoth.extractRawText({ arrayBuffer });
+  const [htmlResult, textResult] = await Promise.all([
+    mammoth.convertToHtml({ arrayBuffer }),
+    mammoth.extractRawText({ arrayBuffer }),
+  ]);
+  const htmlBody = htmlResult.value;
+  const rawText = textResult.value;
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const epubModule = (await import('epub-gen-memory')) as any;
@@ -97,7 +102,7 @@ export async function convertWordToEpub(file: File, isFr = false): Promise<WordT
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let epubBuffer: any;
-  const epubGen = epubModule.default?.default || epubModule.default;
+  const epubGen = epubModule.default?.default || epubModule.default || epubModule;
 
   if (typeof epubGen === 'function') {
     epubBuffer = await epubGen(

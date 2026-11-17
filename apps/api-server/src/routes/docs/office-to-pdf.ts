@@ -12,6 +12,7 @@ import { handleWordToPdf } from "../convert/word-to-pdf-handler.js";
 import { handleWordToText } from "../convert/word-to-text-handler.js";
 import { handleWordToMarkdown } from "../convert/word-to-markdown-handler.js";
 import { handleWordToHtml } from "../convert/word-to-html-handler.js";
+import { handleWordToEpub } from "../convert/word-to-epub-handler.js";
 
 const router = Router();
 
@@ -61,6 +62,18 @@ router.post(
   upload.single("file"),
   guardDocument,
   handleWordToHtml
+);
+
+// ─────────────────────────────────────────────────────────
+// POST /tools/word-to-epub
+// High-fidelity Word to EPUB 3 conversion via Mammoth / LibreOffice.
+// ─────────────────────────────────────────────────────────
+router.post(
+  "/tools/word-to-epub",
+  mediumRateLimit,
+  upload.single("file"),
+  guardDocument,
+  handleWordToEpub
 );
 
 // ─────────────────────────────────────────────────────────

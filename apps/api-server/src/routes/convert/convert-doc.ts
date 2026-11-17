@@ -28,6 +28,7 @@ import { handleWordToPdf } from "./word-to-pdf-handler.js";
 import { handleWordToText } from "./word-to-text-handler.js";
 import { handleWordToMarkdown } from "./word-to-markdown-handler.js";
 import { handleWordToHtml } from "./word-to-html-handler.js";
+import { handleWordToEpub } from "./word-to-epub-handler.js";
 
 const router: IRouter = Router();
 
@@ -41,6 +42,12 @@ router.post("/convert/pdf-to-text", upload.single("file"), guardDocument, handle
 // ─────────────────────────────────────────────────────────
 router.post("/convert/docx-to-html", mediumRateLimit, upload.single("file"), guardDocument, handleWordToHtml);
 router.post("/convert/word-to-html", mediumRateLimit, upload.single("file"), guardDocument, handleWordToHtml);
+
+// ─────────────────────────────────────────────────────────
+// POST /convert/docx-to-epub & /convert/word-to-epub (High-Fidelity EPUB 3 Engine)
+// ─────────────────────────────────────────────────────────
+router.post("/convert/docx-to-epub", mediumRateLimit, upload.single("file"), guardDocument, handleWordToEpub);
+router.post("/convert/word-to-epub", mediumRateLimit, upload.single("file"), guardDocument, handleWordToEpub);
 
 // ─────────────────────────────────────────────────────────
 // POST /convert/docx-to-text & /convert/word-to-text (High-Fidelity Engine with BOM & Table Integrity)
