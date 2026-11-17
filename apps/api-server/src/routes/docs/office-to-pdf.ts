@@ -19,6 +19,7 @@ import { handleCsvToExcel } from "../convert/csv-to-excel-handler.js";
 import { handleCsvToJson } from "../convert/csv-to-json-handler.js";
 import { handleJsonToCsv } from "../convert/json-to-csv-handler.js";
 import { handleHtmlToMarkdown } from "../convert/html-to-markdown-handler.js";
+import { handleMarkdownToDocx } from "../convert/markdown-to-docx-handler.js";
 
 const router = Router();
 
@@ -148,6 +149,17 @@ router.post(
   mediumRateLimit,
   upload.single("file"),
   handleHtmlToMarkdown
+);
+
+// ─────────────────────────────────────────────────────────
+// POST /tools/markdown-to-docx
+// High-fidelity Markdown to OOXML DOCX conversion.
+// ─────────────────────────────────────────────────────────
+router.post(
+  "/tools/markdown-to-docx",
+  mediumRateLimit,
+  upload.single("file"),
+  handleMarkdownToDocx
 );
 
 // ─────────────────────────────────────────────────────────

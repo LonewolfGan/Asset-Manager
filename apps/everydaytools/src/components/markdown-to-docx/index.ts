@@ -1,2 +1,4 @@
-export { MarkdownToDocxModeSelector } from './MarkdownToDocxModeSelector';
-export { MarkdownToDocxPastePane } from './MarkdownToDocxPastePane';
+export * from './MarkdownToDocxModeSelector';
+export * from './MarkdownToDocxPastePane';
+export * from './MarkdownToDocxOptions';
+export * from './MarkdownToDocxScenes';

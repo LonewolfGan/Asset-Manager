@@ -1186,3 +1186,38 @@ Moteur HTML to Markdown haute fidélité :
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #33.**
+
+---
+
+## Phase 36 : Trente-quatrième Outil — `markdown-to-docx` (#34, Sprint 6)
+
+**Problème actuel identifié :**
+Actuellement, `markdown-to-docx.tsx` utilise le hook custom monolithique `useMarkdownToDocxWorkflow.ts` (190 LOC). Côté backend, la conversion est logée de manière rudimentaire dans un routeur générique (`text-markdown-to-docx.ts`), sans handler dédié, avec une conversion AST très partielle (les tableaux Markdown GFM sont ignorés, le formattage inline gras/italique dans les paragraphes est rendu sous forme de texte brut avec astérisques). Côté client, il n'y a pas d'adaptateur unifié conforme à `ToolEngineContract`.
+
+**Objectif du Deep-Dive :**
+Moteur Markdown to DOCX haute fidélité (In-Browser + Server Hybrid) :
+1. Recherche d'état de l'art sur la compilation Markdown vers OOXML/DOCX (2026) : parsing AST avec `marked` ou `markdown-it`, conversion typée en paragraphes, tables, listes, code blocks et inline runs (`docx.js` / `docx` npm), styles typographiques professionnels (Calibri / Arial, hiérarchie de titres, espacements).
+2. Handler backend dédié `markdown-to-docx-handler.ts` sous Express 5 avec support multipart (`file`) et JSON direct (`markdown`), conformité RFC 5987 et métadonnées de statistiques.
+3. Adaptateur frontend `markdownToDocxEngine` conforme à `ToolEngineContract<File, MarkdownToDocxExecuteOptions, Blob>` permettant l'exécution in-browser ou serveur.
+4. Refonte de `apps/everydaytools/src/pages/markdown-to-docx.tsx` sur `useToolWorkflow` avec préservation stricte des 4 scènes canoniques (Upload/Paste, Staging avec options de police/marges/style, Conduit, Result avec DocumentNextActionModal).
+5. Suppression du hook obsolète `use-markdown-to-docx-workflow.ts` (< 300 LOC respecté partout).
+
+### Task 36.1 : Recherche d'État de l'Art Markdown to DOCX (2026)
+- [x] **Step 1: Benchmark empirique des compilateurs Markdown -> DOCX (`docs/research/markdown-to-docx-research.md`).**
+- [x] **Step 2: Spécifier la matrice de styles (polices, tables GFM, blocs de code, listes).**
+
+### Task 36.2 : Implémentation TDD du Moteur Hybride Haute Fidélité
+- [x] **Step 1: Créer la suite de tests unitaires et d'intégration TDD RED (`markdown-to-docx.test.ts` et `markdown-to-docx-engine.test.ts`).**
+- [x] **Step 2: Implémenter le handler backend `markdown-to-docx-handler.ts` et l'adaptateur frontend `markdown-to-docx-engine.ts`.**
+- [x] **Step 3: Vérifier que 100% des tests passent GREEN.**
+
+### Task 36.3 : Branchage sur l'Interface UI Existante (Zéro Changement Visuel)
+- [x] **Step 1: Raccorder la page `apps/everydaytools/src/pages/markdown-to-docx.tsx` sur `useToolWorkflow`.**
+- [x] **Step 2: Créer les composants modulaires `MarkdownToDocxOptions.tsx` et `MarkdownToDocxScenes.tsx` (< 300 LOC).**
+- [x] **Step 3: Supprimer le hook obsolète `use-markdown-to-docx-workflow.ts` et unifier via `downloadBlob`.**
+- [x] **Step 4: Vérifier l'absence totale de régression visuelle ou ergonomique (4 scènes préservées, modal continuum).**
+
+### Task 36.4 : Revue Indépendante & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #34.**

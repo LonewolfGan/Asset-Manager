@@ -15,6 +15,21 @@ export interface FileValidationResult {
   error?: string;
 }
 
+export interface MarkdownToDocxOptions {
+  font?: string;
+  fontSize?: number; // in pt (default: 11)
+  lineSpacing?: number;
+  tableBorders?: boolean;
+}
+
+export interface MarkdownStats {
+  words: number;
+  characters: number;
+  lines: number;
+  headings: number;
+  tables: number;
+}
+
 export const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
 
 export const getSourceFormat = (isFr = false): ConversionFormat => ({

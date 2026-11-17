@@ -131,43 +131,6 @@ export function markdownToDocxParagraphs(markdown: string): InstanceType<typeof 
 }
 
 // ─────────────────────────────────────────────────────────
-// POST /convert/markdown-to-docx
-// ─────────────────────────────────────────────────────────
-router.post("/convert/markdown-to-docx", defaultRateLimit, upload.single("file"), async (req: Request, res: Response) => {
-  let markdown = "";
-  let filename = "document.docx";
-
-  if (req.file) {
-    markdown = req.file.buffer.toString("utf-8");
-    filename = (req.file.originalname ?? "document").replace(/\.(md|markdown|txt)$/i, "") + ".docx";
-  } else if (typeof req.body?.markdown === "string") {
-    markdown = req.body.markdown as string;
-  } else {
-    apiError(res, 400, "MISSING_FILE", "Provide a markdown file or a markdown body field");
-    return;
-  }
-
-  if (markdown.length > 1_000_000) {
-    apiError(res, 413, "FILE_TOO_LARGE", "Markdown too large. Maximum 1,000,000 characters.");
-    return;
-  }
-
-  try {
-    const paragraphs = markdownToDocxParagraphs(markdown);
-    const doc = new Document({ sections: [{ children: paragraphs }] });
-    const buffer = await Packer.toBuffer(doc);
-    res.set({
-      "Content-Type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-      "Content-Disposition": buildContentDisposition(filename, "docx"),
-      "Cache-Control": "no-store",
-    });
-    res.send(buffer);
-  } catch (err) {
-    apiError(res, 500, "CONVERSION_FAILED", err instanceof Error ? err.message : "Markdown to DOCX failed");
-  }
-});
-
-// ─────────────────────────────────────────────────────────
 // POST /convert/word-to-markdown
 // ─────────────────────────────────────────────────────────
 router.post("/convert/word-to-markdown", defaultRateLimit, upload.single("file"), async (req: Request, res: Response) => {
