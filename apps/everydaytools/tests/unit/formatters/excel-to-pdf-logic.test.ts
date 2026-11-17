@@ -3,6 +3,7 @@ import {
   getSourceFormat,
   getTargetFormat,
   validateExcelFile,
+  buildPdfFilename,
   triggerDownload,
   openPdfPreview,
 } from '@/lib/excel-to-pdf-logic';
@@ -74,6 +75,16 @@ describe('excel-to-pdf-logic', () => {
       expect(enRes.isValid).toBe(false);
       expect(enRes.errorTitle).toBe('File too large');
       expect(enRes.errorDesc).toContain('50 MB');
+    });
+  });
+
+  describe('buildPdfFilename', () => {
+    it('replaces spreadsheet extensions with .pdf', () => {
+      expect(buildPdfFilename('financial_q1.xlsx')).toBe('financial_q1.pdf');
+      expect(buildPdfFilename('data.xls')).toBe('data.pdf');
+      expect(buildPdfFilename('summary.ods')).toBe('summary.pdf');
+      expect(buildPdfFilename('records.csv')).toBe('records.pdf');
+      expect(buildPdfFilename('')).toBe('spreadsheet.pdf');
     });
   });
 

@@ -13,6 +13,7 @@ import { handleWordToText } from "../convert/word-to-text-handler.js";
 import { handleWordToMarkdown } from "../convert/word-to-markdown-handler.js";
 import { handleWordToHtml } from "../convert/word-to-html-handler.js";
 import { handleWordToEpub } from "../convert/word-to-epub-handler.js";
+import { handleExcelToPdf } from "../convert/excel-to-pdf-handler.js";
 
 const router = Router();
 
@@ -78,52 +79,15 @@ router.post(
 
 // ─────────────────────────────────────────────────────────
 // POST /tools/excel-to-pdf
-// LibreOffice headless — preserves grid, merged cells, colours, charts.
-// Falls back to xlsx→pdfkit if LibreOffice fails.
+// LibreOffice headless under ProcessPool with SheetJS + pdfkit fallback.
 // ─────────────────────────────────────────────────────────
-router.post("/tools/excel-to-pdf", mediumRateLimit, upload.single("file"), guardDocument, async (req: Request, res: Response) => {
-  if (!req.file) { apiError(res, 400, "NO_FILE", "No file uploaded"); return; }
-
-  const rawName = req.file.originalname ?? "spreadsheet";
-  const baseName = rawName.replace(/\.(xlsx?|xls|ods|csv)$/i, "");
-  const ext = rawName.includes(".") ? rawName.split(".").pop()?.toLowerCase() ?? "xlsx" : "xlsx";
-
-  try {
-    const pdfBuf = await convertWithLibreOffice(req.file.buffer, ext, "pdf");
-    await sendPdf(res, pdfBuf, `${baseName}.pdf`);
-  } catch (_loErr) {
-    // Fallback: xlsx → pdfkit (text-only grid)
-    try {
-      const XLSX = await import("xlsx");
-      const wb = XLSX.read(req.file.buffer, { type: "buffer" });
-      const sheetName = (req.body?.sheet as string | undefined) ?? wb.SheetNames[0];
-      const ws = wb.Sheets[sheetName];
-      const rows = XLSX.utils.sheet_to_json<string[]>(ws, { header: 1, defval: "" }) as string[][];
-
-      const PDFDocument = (await import("pdfkit")).default;
-      const chunks: Buffer[] = [];
-      const doc = new PDFDocument({ margin: 40, size: "A4", layout: "landscape" });
-      doc.on("data", (c: Buffer) => chunks.push(c));
-
-      const pdfBuf = await new Promise<Buffer>((resolve, reject) => {
-        doc.on("end", () => resolve(Buffer.concat(chunks)));
-        doc.on("error", reject);
-        rows.forEach((row, ri) => {
-          const text = (Array.isArray(row) ? row : []).slice(0, 20)
-            .map((c) => String(c ?? "").trim().slice(0, 40)).join("  |  ");
-          if (!text.trim()) return;
-          if (ri === 0) doc.fontSize(9).font("Helvetica-Bold").text(text, { lineGap: 2 });
-          else doc.fontSize(8).font("Helvetica").text(text, { lineGap: 1 });
-        });
-        doc.end();
-      });
-
-      await sendPdf(res, pdfBuf, `${baseName}.pdf`);
-    } catch (err) {
-      apiError(res, 500, "CONVERSION_FAILED", err instanceof Error ? err.message : "Conversion failed");
-    }
-  }
-});
+router.post(
+  "/tools/excel-to-pdf",
+  mediumRateLimit,
+  upload.single("file"),
+  guardDocument,
+  handleExcelToPdf
+);
 
 // ─────────────────────────────────────────────────────────
 // POST /tools/pptx-to-pdf

@@ -1,5 +1,4 @@
 import type { ConversionFormat } from '@/components/conversion';
-import { runAsyncDocumentConversion } from '@/lib/async-conversion';
 import { downloadBlob } from '@/lib/download';
 
 export interface ExcelToPdfResult {
@@ -7,6 +6,8 @@ export interface ExcelToPdfResult {
   filename: string;
   sizeBefore: number;
   sizeAfter: number;
+  sheetNames?: string[];
+  selectedSheet?: string;
 }
 
 export interface ExcelFileValidationResult {
@@ -69,10 +70,16 @@ export function validateExcelFile(
   return { isValid: true };
 }
 
+export function buildPdfFilename(originalName: string): string {
+  const baseTitle = originalName.replace(/\.(xlsx?|xls|ods|csv)$/i, '').trim();
+  const cleanTitle = baseTitle.replace(/^[.\s_-]+/, '').trim();
+  return `${cleanTitle || 'spreadsheet'}.pdf`;
+}
+
 export async function parseExcelSheets(file: File): Promise<string[]> {
   try {
     const buf = await file.arrayBuffer();
-    const XLSX = (await import('xlsx')).default;
+    const XLSX = (await import('xlsx')).default || (await import('xlsx'));
     const wb = XLSX.read(buf, { type: 'buffer' });
     if (wb.SheetNames && wb.SheetNames.length > 0) {
       return wb.SheetNames;
@@ -81,26 +88,6 @@ export async function parseExcelSheets(file: File): Promise<string[]> {
     // Soft fail on parsing sheet names; backend handles conversion
   }
   return [];
-}
-
-export async function convertExcelToPdf(
-  file: File,
-  selectedSheet?: string
-): Promise<ExcelToPdfResult> {
-  const res = await runAsyncDocumentConversion({
-    taskType: 'excel-to-pdf',
-    file,
-    targetFormat: 'pdf',
-    fallbackSyncUrl: '/api/tools/excel-to-pdf',
-    extraFields: selectedSheet ? { sheet: selectedSheet } : undefined,
-  });
-
-  return {
-    blob: res.blob,
-    filename: res.filename,
-    sizeAfter: res.sizeAfter || res.blob.size,
-    sizeBefore: file.size,
-  };
 }
 
 export function triggerDownload(blob: Blob, filename: string): void {

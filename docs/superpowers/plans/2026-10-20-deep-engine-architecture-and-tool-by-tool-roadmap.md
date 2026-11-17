@@ -997,20 +997,54 @@ Moteur Excel to PDF haute fidélité :
 5. Nettoyage des hooks obsolètes et tests exhaustifs (< 300 LOC respecté partout).
 
 ### Task 30.1 : Recherche d'État de l'Art Excel to PDF (2026)
-- [ ] **Step 1: Benchmark empirique des moteurs de conversion Excel vers PDF (LibreOffice Calc headless vs SheetJS + pdfkit).**
-- [ ] **Step 2: Spécifier la matrice de pagination (ajustement automatique à la largeur de page A4/Letter, orientation paysage intelligente).**
+- [x] **Step 1: Benchmark empirique des moteurs de conversion Excel vers PDF (LibreOffice Calc headless vs SheetJS + pdfkit).**
+- [x] **Step 2: Spécifier la matrice de pagination (ajustement automatique à la largeur de page A4/Letter, orientation paysage intelligente).**
 
 ### Task 30.2 : Implémentation TDD du Moteur Hybride Haute Fidélité
-- [ ] **Step 1: Créer la suite de tests unitaires et d'intégration TDD RED (`excel-to-pdf.test.ts` et `excel-to-pdf-engine.test.ts`).**
-- [ ] **Step 2: Implémenter le handler backend `excel-to-pdf-handler.ts` sous `ProcessPool` et l'adaptateur frontend `excel-to-pdf-engine.ts`.**
-- [ ] **Step 3: Vérifier que 100% des tests passent GREEN.**
+- [x] **Step 1: Créer la suite de tests unitaires et d'intégration TDD RED (`excel-to-pdf.test.ts` et `excel-to-pdf-engine.test.ts`).**
+- [x] **Step 2: Implémenter le handler backend `excel-to-pdf-handler.ts` sous `ProcessPool` et l'adaptateur frontend `excel-to-pdf-engine.ts`.**
+- [x] **Step 3: Vérifier que 100% des tests passent GREEN.**
 
 ### Task 30.3 : Branchage sur l'Interface UI Existante (Zéro Changement Visuel)
-- [ ] **Step 1: Raccorder la page `apps/everydaytools/src/pages/excel-to-pdf.tsx` sur `useToolWorkflow`.**
-- [ ] **Step 2: Nettoyer le hook obsolète `use-excel-to-pdf-workflow.ts`.**
-- [ ] **Step 3: Vérifier l'absence totale de régression visuelle ou ergonomique (4 scènes préservées, modal continuum).**
+- [x] **Step 1: Raccorder la page `apps/everydaytools/src/pages/excel-to-pdf.tsx` sur `useToolWorkflow`.**
+- [x] **Step 2: Nettoyer le hook obsolète `use-excel-to-pdf-workflow.ts`.**
+- [x] **Step 3: Vérifier l'absence totale de régression visuelle ou ergonomique (4 scènes préservées, modal continuum).**
 
 ### Task 30.4 : Revue Indépendante & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #28.**
+
+---
+
+## Phase 31 : Vingt-neuvième Outil — `excel-to-csv` (#29, Sprint 5)
+
+**Problème actuel identifié :**
+Actuellement, `excel-to-csv` exporte des tableurs en fichiers CSV délimités. Il doit supporter la sélection de feuille, le choix de délimiteur (virgule `,`, point-virgule `;`, tabulation `\t`), l'encodage (UTF-8 avec ou sans BOM pour compatibilité Excel Windows), et l'échappement rigoureux RFC 4180 sous architecture `useToolWorkflow`.
+
+**Objectif du Deep-Dive :**
+Moteur Excel to CSV haute fidélité :
+1. Recherche d'état de l'art sur l'exportation CSV (2026) : encodage UTF-8 BOM vs standard, gestion des dates et formules, échappement RFC 4180.
+2. Handler backend `excel-to-csv-handler.ts` sous `ProcessPool`.
+3. Adaptateur frontend `excelToCsvEngine` conforme à `ToolEngineContract<File, ExcelToCsvExecuteOptions, Blob>`.
+4. Raccordement de `apps/everydaytools/src/pages/excel-to-csv.tsx` sur `useToolWorkflow` avec préservation stricte des 4 scènes canoniques.
+5. Nettoyage des hooks obsolètes et tests exhaustifs (< 300 LOC respecté partout).
+
+### Task 31.1 : Recherche d'État de l'Art Excel to CSV (2026)
+- [ ] **Step 1: Benchmark empirique des parsers et générateurs CSV (SheetJS vs fast-csv).**
+- [ ] **Step 2: Spécifier la matrice de délimiteurs et encodages (UTF-8 avec/sans BOM, virgule, point-virgule).**
+
+### Task 31.2 : Implémentation TDD du Moteur Hybride Haute Fidélité
+- [ ] **Step 1: Créer la suite de tests unitaires et d'intégration TDD RED (`excel-to-csv.test.ts` et `excel-to-csv-engine.test.ts`).**
+- [ ] **Step 2: Implémenter le handler backend `excel-to-csv-handler.ts` et l'adaptateur frontend `excel-to-csv-engine.ts`.**
+- [ ] **Step 3: Vérifier que 100% des tests passent GREEN.**
+
+### Task 31.3 : Branchage sur l'Interface UI Existante (Zéro Changement Visuel)
+- [ ] **Step 1: Raccorder la page `apps/everydaytools/src/pages/excel-to-csv.tsx` sur `useToolWorkflow`.**
+- [ ] **Step 2: Nettoyer le hook obsolète `use-excel-to-csv-workflow.ts`.**
+- [ ] **Step 3: Vérifier l'absence totale de régression visuelle ou ergonomique (4 scènes préservées, modal continuum).**
+
+### Task 31.4 : Revue Indépendante & Certification
 - [ ] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [ ] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
-- [ ] **Step 3: Validation Awwwards et verrouillage de l'outil #28.**
+- [ ] **Step 3: Validation Awwwards et verrouillage de l'outil #29.**
