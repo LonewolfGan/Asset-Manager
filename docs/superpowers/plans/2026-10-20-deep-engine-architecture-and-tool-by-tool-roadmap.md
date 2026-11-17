@@ -1116,3 +1116,38 @@ Moteur CSV to JSON haute fidélité :
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #31.**
+
+---
+
+## Phase 34 : Trente-deuxième Outil — `json-to-csv` (#32, Sprint 5)
+
+**Problème actuel identifié :**
+Actuellement, `json-to-csv.tsx` délègue à `CsvToJson` ou au composant de transition `JsonToCsvLegacyBridge.tsx` basé sur le hook historique `useCsvJsonWorkflow.ts`. Côté backend, il n'existe pas d'endpoint dédié `/convert/json-to-csv` pour transformer des structures JSON arbitraires (tableaux d'objets, matrices 2D, objets imbriqués) en fichiers tabulaires CSV conformes à la RFC 4180 avec support du BOM UTF-8 (détection Excel), des séparateurs variés (`,`, `;`, `\t`, `|`), et de l'aplatissement (flattening) des objets imbriqués.
+
+**Objectif du Deep-Dive :**
+Moteur JSON to CSV haute fidélité :
+1. Recherche d'état de l'art sur la conversion JSON -> CSV (2026) : aplatissement des hiérarchies d'objets (dot notation `a.b.c`), gestion des matrices 2D vs collections d'objets, conformité RFC 4180 et BOM UTF-8 pour Excel.
+2. Handler backend `json-to-csv-handler.ts` sous Express 5 avec support des requêtes multipart et JSON brut.
+3. Adaptateur frontend `jsonToCsvEngine` conforme à `ToolEngineContract<File, JsonToCsvExecuteOptions, Blob>`.
+4. Refonte de `apps/everydaytools/src/pages/json-to-csv.tsx` sur `useToolWorkflow` avec préservation stricte des 4 scènes canoniques (Upload/Paste, Staging avec Delimiter/Flatten/BOM, Conduit, Result avec aperçu et modal).
+5. Nettoyage du bridge obsolète et tests exhaustifs (< 300 LOC respecté partout).
+
+### Task 34.1 : Recherche d'État de l'Art JSON to CSV (2026)
+- [x] **Step 1: Benchmark empirique des parsers, stratégies d'aplatissement et formateurs CSV (`docs/research/json-to-csv-research.md`).**
+- [x] **Step 2: Spécifier la matrice de délimiteurs, aplatissement d'objets, encodages et BOM.**
+
+### Task 34.2 : Implémentation TDD du Moteur Hybride Haute Fidélité
+- [x] **Step 1: Créer la suite de tests unitaires et d'intégration TDD RED (`json-to-csv.test.ts` et `json-to-csv-engine.test.ts`).**
+- [x] **Step 2: Implémenter le handler backend `json-to-csv-handler.ts` et l'adaptateur frontend `json-to-csv-engine.ts`.**
+- [x] **Step 3: Vérifier que 100% des tests passent GREEN.**
+
+### Task 34.3 : Branchage sur l'Interface UI Existante (Zéro Changement Visuel)
+- [x] **Step 1: Raccorder la page `apps/everydaytools/src/pages/json-to-csv.tsx` sur `useToolWorkflow`.**
+- [x] **Step 2: Créer les composants modulaires `JsonToCsvOptions.tsx` et `JsonToCsvScenes.tsx` (< 300 LOC).**
+- [x] **Step 3: Nettoyer le code de transition obsolète (`JsonToCsvLegacyBridge.tsx`) et unifier via `downloadBlob`.**
+- [x] **Step 4: Vérifier l'absence totale de régression visuelle ou ergonomique (4 scènes préservées, modal continuum).**
+
+### Task 34.4 : Revue Indépendante & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #32.**

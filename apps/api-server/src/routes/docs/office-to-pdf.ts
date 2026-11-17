@@ -17,6 +17,7 @@ import { handleExcelToPdf } from "../convert/excel-to-pdf-handler.js";
 import { handleExcelToCsv } from "../convert/excel-to-csv-handler.js";
 import { handleCsvToExcel } from "../convert/csv-to-excel-handler.js";
 import { handleCsvToJson } from "../convert/csv-to-json-handler.js";
+import { handleJsonToCsv } from "../convert/json-to-csv-handler.js";
 
 const router = Router();
 
@@ -124,6 +125,17 @@ router.post(
   mediumRateLimit,
   upload.single("file"),
   handleCsvToJson
+);
+
+// ─────────────────────────────────────────────────────────
+// POST /tools/json-to-csv
+// High-fidelity JSON to Delimited CSV export.
+// ─────────────────────────────────────────────────────────
+router.post(
+  "/tools/json-to-csv",
+  mediumRateLimit,
+  upload.single("file"),
+  handleJsonToCsv
 );
 
 // ─────────────────────────────────────────────────────────
