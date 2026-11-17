@@ -1221,3 +1221,38 @@ Moteur Markdown to DOCX haute fidélité (In-Browser + Server Hybrid) :
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #34.**
+
+---
+
+## Phase 37 : Trente-cinquième Outil — `markdown-to-pdf` (#35, Sprint 6)
+
+**Problème actuel identifié :**
+Actuellement, `markdown-to-pdf.tsx` utilise le hook custom `useMarkdownToPdfWorkflow.ts` (227 LOC). Côté client, il n'y a pas d'adaptateur conforme à `ToolEngineContract`. Côté backend, la conversion est logée de manière rudimentaire dans `html-markdown-to-pdf.ts` (route `/tools/markdown-to-pdf`), sans handler dédié dans `src/routes/convert/`, sans options de mise en page (format papier, marges, thèmes), et sans en-têtes RFC 5987 complets ni statistiques Markdown.
+
+**Objectif du Deep-Dive :**
+Moteur Markdown to PDF haute fidélité (Gotenberg Chromium + PDFKit Fallback) :
+1. Recherche d'état de l'art sur le rendu Markdown vers PDF (2026) : compilation HTML5 print-ready avec styles GitHub / Académique / Minimaliste, règles `@page` CSS (A4 / Letter, orientation, marges), gestion des sauts de page (`page-break-inside: avoid`), tableaux GFM et coloration syntaxique (`docs/research/markdown-to-pdf-research.md`).
+2. Handler backend dédié `markdown-to-pdf-handler.ts` sous Express 5 avec support multipart (`file`) et JSON direct (`markdown`), support des options (`paperSize`, `orientation`, `margin`, `theme`), conformité RFC 5987 et en-têtes statistiques.
+3. Adaptateur frontend `markdownToPdfEngine` conforme à `ToolEngineContract<File, MarkdownToPdfExecuteOptions, Blob>` branché sur l'API backend.
+4. Refonte de `apps/everydaytools/src/pages/markdown-to-pdf.tsx` sur `useToolWorkflow` avec préservation stricte des 4 scènes canoniques (Upload/Paste, Staging avec options papier/marges/style, Conduit, Result avec aperçu et DocumentNextActionModal).
+5. Suppression du hook obsolète `use-markdown-to-pdf-workflow.ts` (< 300 LOC respecté partout).
+
+### Task 37.1 : Recherche d'État de l'Art Markdown to PDF (2026)
+- [x] **Step 1: Benchmark empirique des moteurs Markdown -> PDF (`docs/research/markdown-to-pdf-research.md`).**
+- [x] **Step 2: Spécifier la matrice de styles d'impression et options de mise en page.**
+
+### Task 37.2 : Implémentation TDD du Moteur Backend Haute Fidélité
+- [x] **Step 1: Créer la suite de tests unitaires TDD RED (`markdown-to-pdf.test.ts`).**
+- [x] **Step 2: Implémenter le handler backend `markdown-to-pdf-handler.ts` et monter `/convert/markdown-to-pdf`.**
+- [x] **Step 3: Vérifier que 100% des tests backend passent GREEN.**
+
+### Task 37.3 : Adaptateur Frontend & Branchage UI (Zéro Changement Visuel)
+- [x] **Step 1: Créer le moteur client `markdown-to-pdf-engine.ts` conforme à `ToolEngineContract` et ses tests unitaires.**
+- [x] **Step 2: Créer les composants modulaires `MarkdownToPdfOptions.tsx` et `MarkdownToPdfScenes.tsx` (< 300 LOC).**
+- [x] **Step 3: Raccorder `apps/everydaytools/src/pages/markdown-to-pdf.tsx` sur `useToolWorkflow`.**
+- [x] **Step 4: Supprimer le hook obsolète `use-markdown-to-pdf-workflow.ts` et vérifier l'intégrité de l'aperçu PDF et du modal continuum.**
+
+### Task 37.4 : Revue Indépendante & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #35.**

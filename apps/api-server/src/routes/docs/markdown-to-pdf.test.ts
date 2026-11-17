@@ -84,8 +84,8 @@ describe("Markdown to PDF Logic & Gotenberg Modern Pipeline (TDD)", () => {
       testPort = started.port;
     });
 
-    afterEach(() => {
-      testServer?.close();
+    afterEach(async () => {
+      await new Promise((resolve) => testServer?.close(resolve));
     });
 
     it("converts JSON markdown body to PDF with 200 status", async () => {
