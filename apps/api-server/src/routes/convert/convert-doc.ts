@@ -1,9 +1,7 @@
 import { Router, type IRouter } from "express";
 import { apiError } from "../../lib/errors.js";
-import { PDFDocument } from "pdf-lib";
 import mammoth from "mammoth";
 import { upload, guardDocument } from "../../middlewares/upload.js";
-import { sanitizeWinAnsi } from "../../lib/pdf-text.js";
 import { buildContentDisposition } from "./convert-image.js";
 import { defaultRateLimit, mediumRateLimit } from "../../middlewares/rateLimit.js";
 import { guardSinglePdf, guardMultiPdf } from "../pdf/guards.js";
@@ -38,6 +36,7 @@ import { handleHtmlToMarkdown } from "./html-to-markdown-handler.js";
 import { handleMarkdownToDocx } from "./markdown-to-docx-handler.js";
 import { handleMarkdownToPdf } from "./markdown-to-pdf-handler.js";
 import { handleHtmlToPdf } from "./html-to-pdf-handler.js";
+import { handleTxtToPdf } from "./txt-to-pdf-handler.js";
 
 const router: IRouter = Router();
 
@@ -119,38 +118,10 @@ router.post("/convert/docx-to-markdown", mediumRateLimit, upload.single("file"),
 router.post("/convert/word-to-markdown", mediumRateLimit, upload.single("file"), guardDocument, handleWordToMarkdown);
 
 // ─────────────────────────────────────────────────────────
-// POST /convert/text-to-pdf
+// POST /convert/txt-to-pdf & /convert/text-to-pdf (High-Fidelity Plain Text to PDF Engine)
 // ─────────────────────────────────────────────────────────
-router.post("/convert/text-to-pdf", async (req, res) => {
-  const { text } = req.body as { text?: string };
-  if (typeof text !== "string" || !text.trim()) {
-    apiError(res, 400, "MISSING_PARAM", "text field required"); return;
-  }
-  if (text.length > 1_000_000) {
-    apiError(res, 413, "FILE_TOO_LARGE", "Text too large. Maximum 1,000,000 characters."); return;
-  }
-  try {
-    const pdfDoc = await PDFDocument.create();
-    let page = pdfDoc.addPage();
-    const { width, height } = page.getSize();
-    const fontSize = 12, margin = 50;
-    let y = height - margin;
-
-    const safeText = sanitizeWinAnsi(text);
-    for (const line of safeText.split("\n")) {
-      if (y < margin) { page = pdfDoc.addPage(); y = height - margin; }
-      page.drawText(line || " ", { x: margin, y, size: fontSize });
-      y -= fontSize * 1.5;
-    }
-    const pdfBytes = await pdfDoc.save();
-    res.set("Content-Type", "application/pdf");
-    res.set("Content-Disposition", `attachment; filename="converted.pdf"`);
-    res.set("Cache-Control", "no-store");
-    res.send(Buffer.from(pdfBytes));
-  } catch (err) {
-    apiError(res, 500, "CONVERSION_FAILED", err instanceof Error ? err.message : "PDF creation failed");
-  }
-});
+router.post("/convert/txt-to-pdf", mediumRateLimit, upload.single("file"), handleTxtToPdf);
+router.post("/convert/text-to-pdf", mediumRateLimit, upload.single("file"), handleTxtToPdf);
 
 // ─────────────────────────────────────────────────────────
 // POST /convert/pdf-to-word (High-Fidelity Engine via pdf2docx)

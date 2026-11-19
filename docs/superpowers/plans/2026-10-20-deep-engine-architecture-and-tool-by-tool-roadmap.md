@@ -1291,3 +1291,38 @@ Moteur HTML to PDF haute fidélité (Gotenberg Chromium + PDFKit Fallback) :
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #36.**
+
+---
+
+## Phase 39 : Trente-septième Outil — `txt-to-pdf` (#37, Sprint 6)
+
+**Problème actuel identifié :**
+Actuellement, `txt-to-pdf.tsx` utilise le hook custom `useTxtToPdfWorkflow.ts` (220 LOC) et repose sur `pdf-lib` côté client avec un assainissement WinAnsi rudimentaire (`sanitizeWinAnsi`) qui détruit les accents Unicode et caractères internationaux en les remplaçant par des points d'interrogation (`?`). De plus, il n'existe aucun endpoint backend `/convert/txt-to-pdf` dans l'API Server Express 5 pour gérer la conversion serveur haute fidélité avec polices professionnelles, pagination automatique propre, numérotation optionnelle des lignes pour code/logs, et en-têtes statistiques RFC 5987.
+
+**Objectif du Deep-Dive :**
+Moteur TXT to PDF haute fidélité (Gotenberg Chromium / PDFKit Hybride) :
+1. Recherche d'état de l'art sur la pagination de texte brut vers PDF (2026) : préservation intégrale de l'encodage UTF-8, wrapping de lignes sans césure barbare, styles de police (Monospace / Courier pour logs et code, Sans-serif / Helvetica pour mémos, Serif / Times pour rapports), numérotation de ligne optionnelle, et règles d'impression CSS `@page` (`docs/research/txt-to-pdf-research.md`).
+2. Handler backend dédié `txt-to-pdf-handler.ts` sous Express 5 avec support multipart (`file`) et JSON direct (`text`), options (`fontFamily`, `fontSize`, `lineNumbers`, `paperSize`, `orientation`, `margin`), conformité RFC 5987 et en-têtes statistiques (`X-Text-Characters`, `X-Text-Words`, `X-Text-Lines`).
+3. Adaptateur frontend `txtToPdfEngine` conforme à `ToolEngineContract<File, TxtToPdfExecuteOptions, Blob>` branché sur l'API backend avec fallback in-browser résilient.
+4. Refonte de `apps/everydaytools/src/pages/txt-to-pdf.tsx` sur `useToolWorkflow` avec préservation stricte des 4 scènes canoniques (Upload/Paste, Staging avec options typographiques et numérotation, Conduit, Result avec aperçu PDF direct et DocumentNextActionModal/NextActionModal).
+5. Suppression du hook obsolète `use-txt-to-pdf-workflow.ts` (< 300 LOC respecté partout).
+
+### Task 39.1 : Recherche d'État de l'Art TXT to PDF (2026)
+- [x] **Step 1: Benchmark empirique des moteurs TXT -> PDF (`docs/research/txt-to-pdf-research.md`).**
+- [x] **Step 2: Spécifier la matrice typographique, numérotation de lignes et gestion UTF-8.**
+
+### Task 39.2 : Implémentation TDD du Moteur Backend Haute Fidélité
+- [x] **Step 1: Créer la suite de tests unitaires TDD RED (`txt-to-pdf.test.ts`).**
+- [x] **Step 2: Implémenter le handler backend `txt-to-pdf-handler.ts` et monter `/convert/txt-to-pdf`.**
+- [x] **Step 3: Vérifier que 100% des tests backend passent GREEN.**
+
+### Task 39.3 : Adaptateur Frontend & Branchage UI (Zéro Changement Visuel)
+- [x] **Step 1: Créer le moteur client `txt-to-pdf-engine.ts` conforme à `ToolEngineContract` et ses tests unitaires.**
+- [x] **Step 2: Créer les composants modulaires `TxtToPdfOptions.tsx` et `TxtToPdfScenes.tsx` (< 300 LOC).**
+- [x] **Step 3: Raccorder `apps/everydaytools/src/pages/txt-to-pdf.tsx` sur `useToolWorkflow`.**
+- [x] **Step 4: Supprimer le hook obsolète `use-txt-to-pdf-workflow.ts` et vérifier l'intégrité de l'aperçu PDF et du modal continuum.**
+
+### Task 39.4 : Revue Indépendante & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #37.**
