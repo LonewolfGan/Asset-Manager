@@ -1361,3 +1361,38 @@ Moteur TXT to DOCX haute fidélité (OpenXML OOXML / `docx` npm normalisé) :
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #38.**
+
+---
+
+## Phase 41 : Trente-neuvième Outil — `odt-to-pdf` (#39, Sprint 7)
+
+**Problème actuel identifié :**
+Actuellement, `odt-to-pdf.tsx` utilise le hook custom monolithique `useOdtToPdfWorkflow.ts` (212 LOC) et appelle un endpoint générique legacy `/api/tools/document-convert`. Côté backend, il n'existe pas d'endpoint dédié `/convert/odt-to-pdf` dans `convert-doc.ts` avec gestion d'erreurs fine, validation stricte du type MIME ODT (`application/vnd.oasis.opendocument.text`, `application/vnd.oasis.opendocument.text-flat-xml`, `.odt`, `.fodt`), linéarisation PDF automatique, en-têtes RFC 5987 et télémétrie (`X-Original-Size`, `X-Converted-Size`). Côté client, il n'existe pas de moteur `odtToPdfEngine` conforme à `ToolEngineContract<File, OdtToPdfExecuteOptions, Blob>`.
+
+**Objectif du Deep-Dive :**
+Moteur ODT to PDF haute fidélité (Gotenberg 8 + LibreOffice Headless 24.2 via ProcessPool) :
+1. Recherche d'état de l'art sur la conversion OpenDocument ODT -> PDF (2026) : fidélité typographique, polices OpenSymbol / Liberation, styles de paragraphe, tables ODF, images intégrées, linéarisation Fast Web View et conformité PDF/A optionnelle (`docs/research/odt-to-pdf-research.md`).
+2. Handler backend dédié `odt-to-pdf-handler.ts` (< 300 LOC) sous Express 5 avec support multipart (`file`), options (`pdfa`), plafond de 50 Mo, conformité RFC 5987 et en-têtes statistiques.
+3. Moteur frontend `odtToPdfEngine` conforme à `ToolEngineContract<File, OdtToPdfExecuteOptions, Blob>` branché sur l'API backend avec gestion du cycle d'annulation `AbortSignal` et progression fine.
+4. Refonte de `apps/everydaytools/src/pages/odt-to-pdf.tsx` sur `useToolWorkflow` avec préservation stricte des 4 scènes canoniques (Upload, Staging avec options et métriques, Conduit, Result avec aperçu PDF direct et `NextActionModal`).
+5. Suppression du hook obsolète `use-odt-to-pdf-workflow.ts` (< 300 LOC respecté partout).
+
+### Task 41.1 : Recherche d'État de l'Art ODT to PDF (2026)
+- [x] **Step 1: Benchmark empirique des moteurs ODT -> PDF (`docs/research/odt-to-pdf-research.md`).**
+- [x] **Step 2: Spécifier la matrice de validation MIME, limites de taille et linéarisation PDF.**
+
+### Task 41.2 : Implémentation TDD du Moteur Backend Haute Fidélité
+- [x] **Step 1: Créer la suite de tests unitaires TDD RED (`odt-to-pdf.test.ts`).**
+- [x] **Step 2: Implémenter le handler backend `odt-to-pdf-handler.ts` et monter `/convert/odt-to-pdf`.**
+- [x] **Step 3: Vérifier que 100% des tests backend passent GREEN.**
+
+### Task 41.3 : Adaptateur Frontend & Branchage UI (Zéro Changement Visuel)
+- [x] **Step 1: Créer le moteur client `odt-to-pdf-engine.ts` conforme à `ToolEngineContract` et ses tests unitaires.**
+- [x] **Step 2: Créer les composants modulaires `OdtToPdfOptions.tsx` et `OdtToPdfScenes.tsx` (< 300 LOC).**
+- [x] **Step 3: Raccorder `apps/everydaytools/src/pages/odt-to-pdf.tsx` sur `useToolWorkflow`.**
+- [x] **Step 4: Supprimer le hook obsolète `use-odt-to-pdf-workflow.ts` et vérifier l'intégrité de l'aperçu PDF et du modal continuum.**
+
+### Task 41.4 : Revue Indépendante & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #39.**

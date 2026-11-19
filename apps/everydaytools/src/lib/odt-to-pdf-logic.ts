@@ -14,6 +14,10 @@ export interface OdtFileValidationResult {
   errorDesc?: string;
 }
 
+export interface OdtToPdfOptions {
+  pdfa?: boolean;
+}
+
 export const getSourceFormat = (_isFr: boolean): ConversionFormat => ({
   name: 'ODT',
   extension: 'odt',
@@ -33,7 +37,8 @@ export const getTargetFormat = (_isFr: boolean): ConversionFormat => ({
 const MAX_ODT_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
 
 export function buildPdfFilename(filename: string): string {
-  const baseName = filename.replace(/\.(odt|fodt)$/i, '').trim();
+  const clean = filename.replace(/[/\\?%*:|"<>]/g, '').trim();
+  const baseName = clean.replace(/\.(odt|fodt)$/i, '').replace(/^\.+/, '').trim();
   const safeBase = baseName || 'document';
   return `${safeBase}.pdf`;
 }
@@ -75,20 +80,51 @@ export function validateOdtFile(
 
 export async function convertOdtToPdf(
   file: File,
-  options: { isFr: boolean; errorFallback?: string; skipDelay?: boolean }
+  options: {
+    isFr?: boolean;
+    errorFallback?: string;
+    skipDelay?: boolean;
+    pdfa?: boolean;
+    signal?: AbortSignal;
+  } = {}
 ): Promise<OdtToPdfResult> {
-  const { isFr, errorFallback, skipDelay = false } = options;
+  const { isFr = false, errorFallback, pdfa = false, signal } = options;
   const fd = new FormData();
   fd.append('file', file);
-  fd.append('targetFormat', 'pdf');
+  if (pdfa) {
+    fd.append('pdfa', 'true');
+  }
+
+  const endpoint = apiUrl('/api/convert/odt-to-pdf');
+  const fallbackEndpoint = apiUrl('/convert/odt-to-pdf');
+  const legacyEndpoint = apiUrl('/api/tools/document-convert');
 
   let res: Response;
   try {
-    res = await fetch(apiUrl('/api/tools/document-convert'), {
+    res = await fetch(endpoint, {
       method: 'POST',
       body: fd,
+      signal,
     });
+    if (!res.ok && res.status === 404) {
+      res = await fetch(fallbackEndpoint, {
+        method: 'POST',
+        body: fd,
+        signal,
+      });
+      if (!res.ok && res.status === 404) {
+        fd.append('targetFormat', 'pdf');
+        res = await fetch(legacyEndpoint, {
+          method: 'POST',
+          body: fd,
+          signal,
+        });
+      }
+    }
   } catch (err) {
+    if (signal?.aborted) {
+      throw new DOMException('Operation aborted', 'AbortError');
+    }
     throw new Error(formatFetchError(err, isFr));
   }
 
