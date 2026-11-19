@@ -18,46 +18,6 @@ import { convertWithLibreOffice } from "../../lib/libreoffice.js";
 const execFileAsync = promisify(execFile);
 const router = Router();
 
-// ─────────────────────────────────────────────────────────
-// POST /convert/txt-to-docx
-// ─────────────────────────────────────────────────────────
-router.post("/convert/txt-to-docx", defaultRateLimit, upload.single("file"), async (req: Request, res: Response) => {
-  let textContent = "";
-  let filename = "document.docx";
-
-  if (req.file) {
-    textContent = req.file.buffer.toString("utf-8");
-    filename = (req.file.originalname ?? "document").replace(/\.txt$/i, "") + ".docx";
-  } else if (typeof req.body?.text === "string") {
-    textContent = req.body.text as string;
-  } else {
-    apiError(res, 400, "MISSING_FILE", "Provide a .txt file upload or a text body field");
-    return;
-  }
-
-  if (textContent.length > 1_000_000) {
-    apiError(res, 413, "FILE_TOO_LARGE", "Text too large. Maximum 1,000,000 characters.");
-    return;
-  }
-
-  try {
-    const normalized = textContent.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
-    const paragraphs = normalized.split("\n").map(
-      (line) => new Paragraph({ children: [new TextRun(line)], spacing: { after: 80 } }),
-    );
-    const doc = new Document({ sections: [{ properties: {}, children: paragraphs }] });
-    const buffer = await Packer.toBuffer(doc);
-    res.set({
-      "Content-Type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-      "Content-Disposition": buildContentDisposition(filename, "docx"),
-      "Cache-Control": "no-store",
-    });
-    res.send(buffer);
-  } catch (err) {
-    apiError(res, 500, "CONVERSION_FAILED", err instanceof Error ? err.message : "TXT to DOCX failed");
-  }
-});
-
 const headingMap: Record<number, (typeof HeadingLevel)[keyof typeof HeadingLevel]> = {
   1: HeadingLevel.HEADING_1,
   2: HeadingLevel.HEADING_2,

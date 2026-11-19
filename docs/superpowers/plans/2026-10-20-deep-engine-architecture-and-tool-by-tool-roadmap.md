@@ -1326,3 +1326,38 @@ Moteur TXT to PDF haute fidélité (Gotenberg Chromium / PDFKit Hybride) :
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #37.**
+
+---
+
+## Phase 40 : Trente-huitième Outil — `txt-to-docx` (#38, Sprint 6)
+
+**Problème actuel identifié :**
+Actuellement, `txt-to-docx.tsx` utilise le hook custom `useTxtToDocxWorkflow.ts` (152 LOC) et génère le fichier DOCX de manière basique avec la librairie `docx` npm sans options typographiques (Calibri / Arial / Times New Roman / Courier New), sans contrôle de corps de police (10, 11, 12, 14 pt), sans gestion d'interligne ou d'espacement de paragraphe (`spacing`), sans marges configurables (Normal 2.5cm, Compact 1.27cm, Wide 3.8cm), et sans numérotation de ligne pour le code/logs. Côté serveur, l'endpoint dans `apps/api-server/src/routes/docs/text-markdown-to-docx.ts` est un endpoint inline qui manque de métriques fines, de vérification stricte de taille en octets (`Buffer.byteLength`), et de séparation modulaire SRP (< 300 LOC).
+
+**Objectif du Deep-Dive :**
+Moteur TXT to DOCX haute fidélité (OpenXML OOXML / `docx` npm normalisé) :
+1. Recherche d'état de l'art sur la génération DOCX à partir de texte brut (2026) : encodage UTF-8 universel, préservation des paragraphes et retours à la ligne, polices bureautiques et éditoriales (Calibri, Arial, Times New Roman, Courier New), interligne et espacements calibrés, marges standards Word (Normal, Étroite, Large), et numérotation de lignes optionnelle (`docs/research/txt-to-docx-research.md`).
+2. Handler backend dédié `txt-to-docx-handler.ts` (< 300 LOC) avec support multipart (`file`) et JSON direct (`text`), options complètes (`fontFamily`, `fontSize`, `lineSpacing`, `margin`, `lineNumbers`), conformité RFC 5987 et en-têtes télémétriques (`X-Text-Characters`, `X-Text-Words`, `X-Text-Lines`, `X-Text-Paragraphs`).
+3. Moteur frontend `txtToDocxEngine` conforme à `ToolEngineContract<File, TxtToDocxExecuteOptions, Blob>` branché sur l'API backend avec repli in-browser résilient via `docx`.
+4. Refonte de `apps/everydaytools/src/pages/txt-to-docx.tsx` sur `useToolWorkflow` avec préservation stricte des 4 scènes canoniques (Upload/Paste, Staging avec options typographiques et numérotation, Conduit, Result avec téléchargement et `NextActionModal`).
+5. Suppression du hook obsolète `use-txt-to-docx-workflow.ts` (< 300 LOC respecté partout).
+
+### Task 40.1 : Recherche d'État de l'Art TXT to DOCX (2026)
+- [x] **Step 1: Benchmark empirique des moteurs TXT -> DOCX (`docs/research/txt-to-docx-research.md`).**
+- [x] **Step 2: Spécifier la matrice typographique, styles de paragraphe, marges Word et gestion UTF-8.**
+
+### Task 40.2 : Implémentation TDD du Moteur Backend Haute Fidélité
+- [x] **Step 1: Créer la suite de tests unitaires TDD RED (`txt-to-docx.test.ts`).**
+- [x] **Step 2: Implémenter le handler backend `txt-to-docx-handler.ts` et monter `/convert/txt-to-docx`.**
+- [x] **Step 3: Vérifier que 100% des tests backend passent GREEN.**
+
+### Task 40.3 : Adaptateur Frontend & Branchage UI (Zéro Changement Visuel)
+- [x] **Step 1: Créer le moteur client `txt-to-docx-engine.ts` conforme à `ToolEngineContract` et ses tests unitaires.**
+- [x] **Step 2: Créer les composants modulaires `TxtToDocxOptions.tsx` et `TxtToDocxScenes.tsx` (< 300 LOC).**
+- [x] **Step 3: Raccorder `apps/everydaytools/src/pages/txt-to-docx.tsx` sur `useToolWorkflow`.**
+- [x] **Step 4: Supprimer le hook obsolète `use-txt-to-docx-workflow.ts` et vérifier l'intégrité du modal continuum.**
+
+### Task 40.4 : Revue Indépendante & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #38.**

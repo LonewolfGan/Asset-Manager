@@ -37,6 +37,7 @@ import { handleMarkdownToDocx } from "./markdown-to-docx-handler.js";
 import { handleMarkdownToPdf } from "./markdown-to-pdf-handler.js";
 import { handleHtmlToPdf } from "./html-to-pdf-handler.js";
 import { handleTxtToPdf } from "./txt-to-pdf-handler.js";
+import { handleTxtToDocx } from "./txt-to-docx-handler.js";
 
 const router: IRouter = Router();
 
@@ -122,6 +123,12 @@ router.post("/convert/word-to-markdown", mediumRateLimit, upload.single("file"),
 // ─────────────────────────────────────────────────────────
 router.post("/convert/txt-to-pdf", mediumRateLimit, upload.single("file"), handleTxtToPdf);
 router.post("/convert/text-to-pdf", mediumRateLimit, upload.single("file"), handleTxtToPdf);
+
+// ─────────────────────────────────────────────────────────
+// POST /convert/txt-to-docx & /convert/text-to-docx (High-Fidelity Plain Text to Word Engine)
+// ─────────────────────────────────────────────────────────
+router.post("/convert/txt-to-docx", mediumRateLimit, upload.single("file"), handleTxtToDocx);
+router.post("/convert/text-to-docx", mediumRateLimit, upload.single("file"), handleTxtToDocx);
 
 // ─────────────────────────────────────────────────────────
 // POST /convert/pdf-to-word (High-Fidelity Engine via pdf2docx)
