@@ -1396,3 +1396,40 @@ Moteur ODT to PDF haute fidélité (Gotenberg 8 + LibreOffice Headless 24.2 via 
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #39.**
+
+---
+
+## Phase 42 : Quarantième Outil — `pdf-to-odt` (#40, Sprint 7)
+
+**Problème actuel identifié :**
+Actuellement, `pdf-to-odt.tsx` utilise le hook custom `usePdfToOdtWorkflow.ts` (134 LOC) qui fait appel au fichier générique `pdf-export-converter-logic.ts` et pointe vers un endpoint générique legacy `/api/tools/document-convert`. Côté backend, il n'existe pas d'endpoint dédié `/convert/pdf-to-odt` dans `convert-doc.ts`. De plus, LibreOffice headless nécessite explicitement le filtre d'importation `--infilter="writer_pdf_import"` lors de la conversion de PDF vers ODT pour reconstruire la structure de document texte (paragraphes, polices, tableaux) au lieu du mode dessin vectoriel Draw. Côté client, il n'existe pas de moteur `pdfToOdtEngine` conforme à `ToolEngineContract<File, PdfToOdtExecuteOptions, Blob>`.
+
+**Objectif du Deep-Dive :**
+Moteur PDF to ODT haute fidélité (LibreOffice 24.2+ Writer PDF Import via ProcessPool) :
+1. Recherche d'état de l'art sur la rétro-conversion PDF vers OpenDocument ODT (2026) : segmentation de texte, reconstruction de flux de paragraphes, importation vectorielle vs textuelle, filtrage `--infilter="writer_pdf_import"`, préservation de mise en page, plafond strict de 50 Mo et en-têtes statistiques RFC 5987 (`docs/research/pdf-to-odt-research.md`).
+2. Adaptation de `apps/api-server/src/lib/libreoffice.ts` pour injecter automatiquement `--infilter="writer_pdf_import"` lorsque la source est un PDF et la cible ODT/FODT.
+3. Handler backend dédié `pdf-to-odt-handler.ts` (< 300 LOC) sous Express 5 avec support multipart (`file`), plafond de 50 Mo, conformité RFC 5987 et en-têtes télémétriques (`X-Original-Size`, `X-Converted-Size`, `X-Conversion-Engine`).
+4. Moteur frontend `pdfToOdtEngine` conforme à `ToolEngineContract<File, PdfToOdtExecuteOptions, Blob>` branché sur l'API backend avec cycle d'annulation `AbortSignal` et progression fine.
+5. Composants modulaires `PdfToOdtOptions.tsx` et `PdfToOdtScenes.tsx` (< 300 LOC) avec refonte de `apps/everydaytools/src/pages/pdf-to-odt.tsx` sur `useToolWorkflow` (préservation stricte des 4 scènes canoniques Awwwards : Dropzone, Staging, Conduit, Result avec `NextActionModal`).
+6. Suppression du hook obsolète `use-pdf-to-odt-workflow.ts` (< 300 LOC respecté partout).
+
+### Task 42.1 : Recherche d'État de l'Art PDF to ODT (2026)
+- [x] **Step 1: Benchmark empirique des moteurs PDF -> ODT (`docs/research/pdf-to-odt-research.md`).**
+- [x] **Step 2: Spécifier le comportement du filtre d'importation `writer_pdf_import`, limites de taille et sécurité.**
+
+### Task 42.2 : Implémentation TDD du Moteur Backend Haute Fidélité
+- [x] **Step 1: Ajuster `libreoffice.ts` avec le filtre `--infilter=writer_pdf_import` pour les conversions PDF vers ODT.**
+- [x] **Step 2: Créer la suite de tests unitaires TDD RED (`pdf-to-odt.test.ts`).**
+- [x] **Step 3: Implémenter le handler backend `pdf-to-odt-handler.ts` et monter `/convert/pdf-to-odt` dans `convert-doc.ts`.**
+- [x] **Step 4: Vérifier que 100% des tests backend passent GREEN.**
+
+### Task 42.3 : Adaptateur Frontend & Branchage UI (Zéro Changement Visuel)
+- [x] **Step 1: Créer le module logique `pdf-to-odt-logic.ts` et le moteur client `pdf-to-odt-engine.ts` avec tests unitaires.**
+- [x] **Step 2: Créer les composants modulaires `PdfToOdtOptions.tsx` et `PdfToOdtScenes.tsx` (< 300 LOC).**
+- [x] **Step 3: Raccorder `apps/everydaytools/src/pages/pdf-to-odt.tsx` sur `useToolWorkflow`.**
+- [x] **Step 4: Supprimer le hook obsolète `use-pdf-to-odt-workflow.ts` et vérifier le modal continuum.**
+
+### Task 42.4 : Revue Indépendante & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #40.**

@@ -1,35 +1,58 @@
-import { AnimatePresence } from 'framer-motion';
+import { useState, useMemo } from 'react';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
 import {
-  ConversionDropzone,
-  ConversionStaging,
-  ConversionConduit,
-  ConversionResult,
+  NextActionModal,
   ReciprocalTitle,
 } from '@/components/conversion';
-import { usePdfToOdtWorkflow } from '@/hooks/use-pdf-to-odt-workflow';
 import { useLocale } from '@/hooks/use-locale';
+import { useToolWorkflow } from '@/engine/use-tool-workflow';
+import { createPdfToOdtEngine } from '@/engine/engines/pdf-to-odt-engine';
+import {
+  getSourceFormat,
+  getTargetFormat,
+  triggerDownload,
+  type PdfToOdtOptions,
+} from '@/lib/pdf-to-odt-logic';
+import {
+  PdfToOdtScenes,
+  PdfToOdtOptionsComponent,
+} from '@/components/pdf-to-odt';
 
 export default function PdfToOdt() {
-  const { isFr } = useLocale();
+  const { t, isFr } = useLocale();
+
+  const sourceFormat = getSourceFormat(isFr);
+  const targetFormat = getTargetFormat(isFr);
+
+  const [options, setOptions] = useState<PdfToOdtOptions>({});
+  const [isDragging, setIsDragging] = useState(false);
+  const [isNextActionOpen, setIsNextActionOpen] = useState(false);
+
+  const engine = useMemo(
+    () =>
+      createPdfToOdtEngine({
+        ...options,
+        isFr,
+      }),
+    [options, isFr]
+  );
+
   const {
-    t,
-    tc,
-    sourceFormat,
-    targetFormat,
-    file,
+    inputFile,
     result,
     isProcessing,
-    isDragging,
-    validateAndSetFile,
-    handleDragOver,
-    handleDragLeave,
-    handleDrop,
+    handleFileSelect,
+    handleExecute,
     handleReset,
-    handleConvert,
-    handleDownload,
-  } = usePdfToOdtWorkflow();
+  } = useToolWorkflow<File, Blob>({
+    engine,
+    toolSlug: 'pdf-to-odt',
+    category: 'documents',
+    acceptedMimeTypes: ['.pdf', 'application/pdf'],
+    maxFileSizeBytes: 50 * 1024 * 1024,
+    autoConsumeHandoff: true,
+  });
 
   const pageTitle = t.tools['pdf-to-odt']?.title ?? (isFr ? 'PDF en ODT' : 'PDF to ODT');
   const pageDesc =
@@ -38,6 +61,20 @@ export default function PdfToOdt() {
       ? 'Convertissez vos documents PDF en fichiers texte OpenDocument (.odt) pour LibreOffice et Apache OpenOffice.'
       : 'Convert PDF documents into editable OpenDocument Text (.odt) files.');
 
+  const isStaged = Boolean(inputFile) && !result && !isProcessing;
+  const isCompleted = Boolean(result) && !isProcessing;
+
+  const handleConvert = () => {
+    if (!inputFile) return;
+    handleExecute();
+  };
+
+  const handleDownload = () => {
+    if (result) {
+      triggerDownload(result.data, result.filename);
+    }
+  };
+
   return (
     <ToolPageLayout
       breadcrumb={[t.nav.breadcrumb.home, t.nav.breadcrumb.documents, pageTitle]}
@@ -45,7 +82,7 @@ export default function PdfToOdt() {
         <ReciprocalTitle
           currentSlug="pdf-to-odt"
           isFr={isFr}
-          getCurrentFile={() => file}
+          getCurrentFile={() => inputFile}
           fallbackTitle={pageTitle}
         />
       }
@@ -54,71 +91,40 @@ export default function PdfToOdt() {
     >
       <ToolWorkspace noGrid>
         <div className="w-full max-w-5xl mx-auto">
-          {/* Unified 4-Scene Conversion Flow */}
-          <AnimatePresence mode="wait">
-            {/* ─── SCENE 1 : ARCHITECTURAL DOUBLE-BEZEL UPLOAD BOX ─── */}
-            {!file && !result && !isProcessing && (
-              <ConversionDropzone
-                sourceFormat={sourceFormat}
-                title={isFr ? 'Glissez-déposez votre document PDF' : 'Drag & drop your PDF document'}
-                description={
-                  isFr
-                    ? 'ou cliquez pour parcourir vos dossiers et convertir en document OpenDocument (.odt).'
-                    : 'or click to browse your folders and convert to OpenDocument (.odt).'
-                }
-                buttonLabel={isFr ? 'Sélectionner un fichier PDF' : 'Select a PDF file'}
-                isDragging={isDragging}
-                onFileSelected={validateAndSetFile}
-                onDragOver={handleDragOver}
-                onDragLeave={handleDragLeave}
-                onDrop={handleDrop}
+          <PdfToOdtScenes
+            isStaged={isStaged}
+            isCompleted={isCompleted}
+            isProcessing={isProcessing}
+            sourceFormat={sourceFormat}
+            targetFormat={targetFormat}
+            stagedFile={inputFile}
+            isDragging={isDragging}
+            setIsDragging={setIsDragging}
+            onFileSelected={handleFileSelect}
+            optionsSlot={
+              <PdfToOdtOptionsComponent
+                options={options}
+                onChange={setOptions}
+                isFr={isFr}
+                file={inputFile}
               />
-            )}
+            }
+            onConvert={handleConvert}
+            onReset={handleReset}
+            result={result}
+            onDownload={handleDownload}
+            onOpenNextActions={() => setIsNextActionOpen(true)}
+            isFr={isFr}
+          />
 
-            {/* ─── SCENE 2 : STANDARDIZED ARCHITECTURAL STAGING ─── */}
-            {file && !result && !isProcessing && (
-              <ConversionStaging
-                sourceFormat={sourceFormat}
-                targetFormat={targetFormat}
-                sourceFile={file}
-                convertBtnLabel={tc.convertBtn ?? (isFr ? 'Convertir en ODT' : 'Convert to ODT')}
-                changeFileBtnLabel={tc.convertAnother ?? (isFr ? 'Changer de fichier' : 'Change file')}
-                onConvert={handleConvert}
-                onReset={handleReset}
-              />
-            )}
-
-            {/* ─── SCENE 3 : UNIFIED KINETIC CONDUIT ─── */}
-            {isProcessing && (
-              <ConversionConduit
-                sourceFormat={sourceFormat}
-                targetFormat={targetFormat}
-                fileName={file?.name}
-                statusLabel={
-                  tc.converting ??
-                  (isFr ? 'Conversion du PDF en document ODT en cours...' : 'Converting PDF to ODT document...')
-                }
-              />
-            )}
-
-            {/* ─── SCENE 4 : HEROIC UNBOXED RESULT ─── */}
-            {result && !isProcessing && (
-              <ConversionResult
-                targetFormat={targetFormat}
-                resultFileName={result.filename}
-                resultFileSize={result.sizeAfter}
-                downloadBtnLabel={
-                  tc.downloadOdt ?? (isFr ? 'Télécharger le document ODT' : 'Download ODT document')
-                }
-                resetBtnLabel={
-                  tc.convertAnother ??
-                  (isFr ? 'Convertir un autre fichier' : 'Convert another file')
-                }
-                onDownload={handleDownload}
-                onReset={handleReset}
-              />
-            )}
-          </AnimatePresence>
+          {/* Modal Continuum pour actions suivantes */}
+          <NextActionModal
+            toolId="pdf-to-odt"
+            isOpen={isNextActionOpen}
+            onClose={() => setIsNextActionOpen(false)}
+            resultBlob={result?.data}
+            resultFilename={result?.filename}
+          />
         </div>
       </ToolWorkspace>
     </ToolPageLayout>
