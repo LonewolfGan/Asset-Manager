@@ -14,6 +14,10 @@ export interface RtfFileValidationResult {
   errorDesc?: string;
 }
 
+export interface RtfToPdfOptions {
+  pdfa?: boolean;
+}
+
 export const getSourceFormat = (_isFr: boolean): ConversionFormat => ({
   name: 'RTF',
   extension: 'rtf',
@@ -33,7 +37,8 @@ export const getTargetFormat = (_isFr: boolean): ConversionFormat => ({
 const MAX_RTF_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
 
 export function buildPdfFilename(filename: string): string {
-  const baseName = filename.replace(/\.rtf$/i, '').trim();
+  const clean = filename.replace(/[/\\?%*:|"<>]/g, '').trim();
+  const baseName = clean.replace(/\.(rtf|pdf)$/i, '').replace(/^\.+/, '').trim();
   const safeBase = baseName || 'document';
   return `${safeBase}.pdf`;
 }
@@ -76,20 +81,56 @@ export function validateRtfFile(
 
 export async function convertRtfToPdf(
   file: File,
-  options: { isFr: boolean; errorFallback?: string; skipDelay?: boolean }
+  options: {
+    isFr?: boolean;
+    errorFallback?: string;
+    skipDelay?: boolean;
+    pdfa?: boolean;
+    signal?: AbortSignal;
+  } = {}
 ): Promise<RtfToPdfResult> {
-  const { isFr, errorFallback, skipDelay = false } = options;
+  const { isFr = false, errorFallback, pdfa = false, signal } = options;
+
+  if (signal?.aborted) {
+    throw new DOMException('Operation aborted', 'AbortError');
+  }
+
   const fd = new FormData();
   fd.append('file', file);
-  fd.append('targetFormat', 'pdf');
+  if (pdfa) {
+    fd.append('pdfa', 'true');
+  }
+
+  const endpoint = apiUrl('/api/convert/rtf-to-pdf');
+  const fallbackEndpoint = apiUrl('/convert/rtf-to-pdf');
+  const legacyEndpoint = apiUrl('/api/tools/document-convert');
 
   let res: Response;
   try {
-    res = await fetch(apiUrl('/api/tools/document-convert'), {
+    res = await fetch(endpoint, {
       method: 'POST',
       body: fd,
+      signal,
     });
+    if (!res.ok && res.status === 404) {
+      res = await fetch(fallbackEndpoint, {
+        method: 'POST',
+        body: fd,
+        signal,
+      });
+      if (!res.ok && res.status === 404) {
+        fd.append('targetFormat', 'pdf');
+        res = await fetch(legacyEndpoint, {
+          method: 'POST',
+          body: fd,
+          signal,
+        });
+      }
+    }
   } catch (err) {
+    if (signal?.aborted) {
+      throw new DOMException('Operation aborted', 'AbortError');
+    }
     throw new Error(formatFetchError(err, isFr));
   }
 
@@ -138,4 +179,12 @@ export function openPreview(blob: Blob): void {
   setTimeout(() => {
     URL.revokeObjectURL(url);
   }, 10000);
+}
+
+export function formatFileSize(bytes: number): string {
+  if (bytes === 0) return '0 B';
+  const k = 1024;
+  const sizes = ['B', 'Ko', 'Mo', 'Go'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return `${parseFloat((bytes / Math.pow(k, i)).toFixed(2))} ${sizes[i]}`;
 }

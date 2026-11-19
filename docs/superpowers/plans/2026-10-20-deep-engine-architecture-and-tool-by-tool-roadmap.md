@@ -1433,3 +1433,38 @@ Moteur PDF to ODT haute fidélité (LibreOffice 24.2+ Writer PDF Import via Proc
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #40.**
+
+---
+
+## Phase 43 : Quarante-et-unième Outil — `rtf-to-pdf` (#41, Sprint 7)
+
+**Problème actuel identifié :**
+Actuellement, `rtf-to-pdf.tsx` utilise le hook custom `useRtfToPdfWorkflow.ts` (181 LOC) et appelle un endpoint générique legacy `/api/tools/document-convert`. Les scènes de conversion sont déclarées inline au sein du composant de page au lieu de composants modulaires réutilisables. Côté backend, il n'existe pas d'endpoint dédié `/convert/rtf-to-pdf` dans `convert-doc.ts` avec validation fine des magic bytes RTF (`{\rtf`), gestion d'erreurs (400, 413, 415), conformité PDF/A optionnelle, linéarisation QPDF automatique et en-têtes statistiques RFC 5987 (`X-Original-Size`, `X-Converted-Size`, `X-Conversion-Engine`). Côté client, il n'existe pas de moteur `rtfToPdfEngine` conforme à `ToolEngineContract<File, RtfToPdfExecuteOptions, Blob>`.
+
+**Objectif du Deep-Dive :**
+Moteur RTF to PDF haute fidélité (Gotenberg 8 + LibreOffice Headless 24.2 via ProcessPool) :
+1. Recherche d'état de l'art sur la conversion Rich Text Format (RTF 1.9.1) vers PDF (2026) : encodages de caractères (ANSI, codepages, Unicode `\uN`), tables de polices (`\fonttbl`), tableaux et bordures RTF, graphiques intégrés (WMF/EMF/PNG pict), linéarisation Fast Web View, option PDF/A-2b ISO 19005-2 et plafond strict de 50 Mo (`docs/research/rtf-to-pdf-research.md`).
+2. Handler backend dédié `rtf-to-pdf-handler.ts` (< 300 LOC) sous Express 5 avec support multipart (`file`), option `pdfa`, validation binaire `{\rtf`, plafond de 50 Mo, conformité RFC 5987 et en-têtes télémétriques.
+3. Moteur frontend `rtfToPdfEngine` conforme à `ToolEngineContract<File, RtfToPdfExecuteOptions, Blob>` branché sur l'API backend avec cycle d'annulation `AbortSignal` et progression fine.
+4. Composants modulaires `RtfToPdfOptions.tsx` et `RtfToPdfScenes.tsx` (< 300 LOC) avec refonte de `apps/everydaytools/src/pages/rtf-to-pdf.tsx` sur `useToolWorkflow` (préservation stricte des 4 scènes canoniques Awwwards : Dropzone, Staging, Conduit, Result avec `NextActionModal`).
+5. Suppression du hook obsolète `use-rtf-to-pdf-workflow.ts` (< 300 LOC respecté partout).
+
+### Task 43.1 : Recherche d'État de l'Art RTF to PDF (2026)
+- [x] **Step 1: Benchmark empirique des moteurs RTF -> PDF (`docs/research/rtf-to-pdf-research.md`).**
+- [x] **Step 2: Spécifier la matrice de validation binaire RTF (`{\rtf`), encodages et sécurité.**
+
+### Task 43.2 : Implémentation TDD du Moteur Backend Haute Fidélité
+- [x] **Step 1: Créer la suite de tests unitaires TDD RED (`rtf-to-pdf.test.ts`).**
+- [x] **Step 2: Implémenter le handler backend `rtf-to-pdf-handler.ts` et monter `/convert/rtf-to-pdf` dans `convert-doc.ts`.**
+- [x] **Step 3: Vérifier que 100% des tests backend passent GREEN.**
+
+### Task 43.3 : Adaptateur Frontend & Branchage UI (Zéro Changement Visuel)
+- [x] **Step 1: Mettre à jour le module logique `rtf-to-pdf-logic.ts` et le moteur client `rtf-to-pdf-engine.ts` avec tests unitaires.**
+- [x] **Step 2: Créer les composants modulaires `RtfToPdfOptions.tsx` et `RtfToPdfScenes.tsx` (< 300 LOC).**
+- [x] **Step 3: Raccorder `apps/everydaytools/src/pages/rtf-to-pdf.tsx` sur `useToolWorkflow`.**
+- [x] **Step 4: Supprimer le hook obsolète `use-rtf-to-pdf-workflow.ts` et vérifier le modal continuum.**
+
+### Task 43.4 : Revue Indépendante & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #41.**

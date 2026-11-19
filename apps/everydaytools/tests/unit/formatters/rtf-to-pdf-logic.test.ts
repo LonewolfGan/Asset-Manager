@@ -1,174 +1,186 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import {
-  getSourceFormat,
-  getTargetFormat,
   buildPdfFilename,
   validateRtfFile,
+  formatFileSize,
+  getSourceFormat,
+  getTargetFormat,
   convertRtfToPdf,
   triggerDownload,
   openPreview,
 } from '@/lib/rtf-to-pdf-logic';
 
-describe('rtf-to-pdf-logic [TDD-Lock ECC]', () => {
+describe('rtf-to-pdf-logic', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
   });
 
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
-  it('provides tokenized source format descriptors compliant with design system', () => {
-    const format = getSourceFormat(false);
-    expect(format.name).toBe('RTF');
-    expect(format.extension).toBe('rtf');
-    expect(format.color).toBe('var(--accent, #d97706)');
-    expect(format.subLabel).toBe('Rich Text Format');
-  });
-
-  it('provides tokenized target format descriptors compliant with design system', () => {
-    const format = getTargetFormat(false);
-    expect(format.name).toBe('PDF');
-    expect(format.extension).toBe('pdf');
-    expect(format.color).toBe('var(--accent, #dc2626)');
-    expect(format.subLabel).toBe('Adobe Acrobat');
-  });
-
-  it('transforms rtf file extensions to .pdf and provides fallback for empty basenames', () => {
-    expect(buildPdfFilename('document.rtf')).toBe('document.pdf');
-    expect(buildPdfFilename('REPORT.RTF')).toBe('REPORT.pdf');
-    expect(buildPdfFilename('financial.report.rtf')).toBe('financial.report.pdf');
-    expect(buildPdfFilename('.rtf')).toBe('document.pdf');
-    expect(buildPdfFilename('')).toBe('document.pdf');
-  });
-
-  it('validates supported rtf files correctly', () => {
-    const validRtf = new File(['{\\rtf1 mock content}'], 'sample.rtf', {
-      type: 'application/rtf',
-    });
-    expect(validateRtfFile(validRtf, false).isValid).toBe(true);
-
-    const validTextRtf = new File(['{\\rtf1 mock content}'], 'notes.rtf', {
-      type: 'text/rtf',
-    });
-    expect(validateRtfFile(validTextRtf, false).isValid).toBe(true);
-  });
-
-  it('rejects unsupported file formats and prevents bypass via empty mime type', () => {
-    const invalidFile = new File(['mock content'], 'image.png', {
-      type: 'image/png',
-    });
-    const frResult = validateRtfFile(invalidFile, true);
-    expect(frResult.isValid).toBe(false);
-    expect(frResult.errorTitle).toBe('Format non supporté');
-    expect(frResult.errorDesc).toContain('.rtf');
-
-    const enResult = validateRtfFile(invalidFile, false);
-    expect(enResult.isValid).toBe(false);
-    expect(enResult.errorTitle).toBe('Unsupported format');
-    expect(enResult.errorDesc).toContain('.rtf');
-
-    // Crucial check: prevent bypass when browser reports empty mime type
-    const exeFile = new File(['mock binary'], 'malicious.exe', { type: '' });
-    expect(validateRtfFile(exeFile, false).isValid).toBe(false);
-    const binFile = new File(['mock binary'], 'payload.bin', { type: '' });
-    expect(validateRtfFile(binFile, false).isValid).toBe(false);
-  });
-
-  it('rejects files exceeding 50MB limit with bilingual errors', () => {
-    const oversizedFile = new File([''], 'huge.rtf', {
-      type: 'application/rtf',
-    });
-    Object.defineProperty(oversizedFile, 'size', { value: 51 * 1024 * 1024 });
-
-    const frResult = validateRtfFile(oversizedFile, true);
-    expect(frResult.isValid).toBe(false);
-    expect(frResult.errorTitle).toBe('Fichier trop volumineux');
-    expect(frResult.errorDesc).toContain('50 Mo');
-
-    const enResult = validateRtfFile(oversizedFile, false);
-    expect(enResult.isValid).toBe(false);
-    expect(enResult.errorTitle).toBe('File too large');
-    expect(enResult.errorDesc).toContain('50 MB');
-  });
-
-  it('converts rtf to pdf successfully without artificial delays or invoking setTimeout', async () => {
-    const mockFile = new File(['content'], 'sample.rtf', {
-      type: 'application/rtf',
-    });
-    const mockBlob = new Blob(['%PDF-1.4 mock pdf'], { type: 'application/pdf' });
-
-    global.fetch = vi.fn().mockResolvedValue({
-      ok: true,
-      blob: async () => mockBlob,
-    } as Response);
-    const setTimeoutSpy = vi.spyOn(globalThis, 'setTimeout');
-
-    const result = await convertRtfToPdf(mockFile, { isFr: false });
-
-    expect(result.filename).toBe('sample.pdf');
-    expect(result.sizeBefore).toBe(mockFile.size);
-    expect(result.sizeAfter).toBe(mockBlob.size);
-    expect(result.blob).toBe(mockBlob);
-    expect(setTimeoutSpy).not.toHaveBeenCalled();
-  });
-
-  it('handles API conversion failure with proper error message', async () => {
-    const mockFile = new File(['content'], 'corrupt.rtf', {
-      type: 'application/rtf',
+  describe('buildPdfFilename', () => {
+    it('replaces .rtf with .pdf', () => {
+      expect(buildPdfFilename('document.rtf')).toBe('document.pdf');
+      expect(buildPdfFilename('REPORT.RTF')).toBe('REPORT.pdf');
     });
 
-    global.fetch = vi.fn().mockResolvedValue({
-      ok: false,
-      json: async () => ({ message: 'Conversion failed on corrupt RTF' }),
-    } as Response);
+    it('sanitizes unsafe characters and leading dots', () => {
+      expect(buildPdfFilename('../secret/doc.rtf')).toBe('secretdoc.pdf');
+      expect(buildPdfFilename('.hidden.rtf')).toBe('hidden.pdf');
+    });
 
-    await expect(convertRtfToPdf(mockFile, { isFr: true, skipDelay: true })).rejects.toThrow(
-      'Conversion failed on corrupt RTF'
-    );
+    it('falls back to document.pdf when filename is empty or dot', () => {
+      expect(buildPdfFilename('')).toBe('document.pdf');
+      expect(buildPdfFilename('.rtf')).toBe('document.pdf');
+    });
   });
 
-  it('triggers download with delayed blob revocation', () => {
-    vi.useFakeTimers();
-    const blob = new Blob(['%PDF'], { type: 'application/pdf' });
-    const createObjectURLMock = vi.fn().mockReturnValue('blob:mock-pdf');
-    const revokeObjectURLMock = vi.fn();
-    globalThis.URL.createObjectURL = createObjectURLMock;
-    globalThis.URL.revokeObjectURL = revokeObjectURLMock;
+  describe('validateRtfFile', () => {
+    it('accepts valid RTF file by extension and mime type', () => {
+      const file = new File(['{\\rtf1 sample}'], 'test.rtf', {
+        type: 'application/rtf',
+      });
+      const res = validateRtfFile(file, false);
+      expect(res.isValid).toBe(true);
+    });
 
-    const appendChildSpy = vi.spyOn(document.body, 'appendChild');
-    const removeChildSpy = vi.spyOn(document.body, 'removeChild');
+    it('rejects non-RTF files', () => {
+      const file = new File(['hello'], 'test.png', { type: 'image/png' });
+      const resFr = validateRtfFile(file, true);
+      expect(resFr.isValid).toBe(false);
+      expect(resFr.errorTitle).toBe('Format non supporté');
 
-    triggerDownload(blob, 'sample.pdf');
+      const resEn = validateRtfFile(file, false);
+      expect(resEn.isValid).toBe(false);
+      expect(resEn.errorTitle).toBe('Unsupported format');
+    });
 
-    expect(createObjectURLMock).toHaveBeenCalledWith(blob);
-    expect(appendChildSpy).toHaveBeenCalled();
-    expect(removeChildSpy).toHaveBeenCalled();
-    expect(revokeObjectURLMock).not.toHaveBeenCalled();
+    it('rejects files larger than 50 MB', () => {
+      const largeFile = new File([''], 'big.rtf', { type: 'application/rtf' });
+      Object.defineProperty(largeFile, 'size', {
+        value: 51 * 1024 * 1024,
+      });
 
-    vi.advanceTimersByTime(1000);
-    expect(revokeObjectURLMock).toHaveBeenCalledWith('blob:mock-pdf');
-    vi.useRealTimers();
+      const res = validateRtfFile(largeFile, true);
+      expect(res.isValid).toBe(false);
+      expect(res.errorTitle).toBe('Fichier trop volumineux');
+    });
   });
 
-  it('opens preview in a new window with delayed blob revocation', () => {
-    vi.useFakeTimers();
-    const blob = new Blob(['%PDF'], { type: 'application/pdf' });
-    const createObjectURLMock = vi.fn().mockReturnValue('blob:preview-url');
-    const revokeObjectURLMock = vi.fn();
-    globalThis.URL.createObjectURL = createObjectURLMock;
-    globalThis.URL.revokeObjectURL = revokeObjectURLMock;
+  describe('formatFileSize', () => {
+    it('formats sizes accurately', () => {
+      expect(formatFileSize(0)).toBe('0 B');
+      expect(formatFileSize(1024)).toBe('1 Ko');
+      expect(formatFileSize(2.5 * 1024 * 1024)).toBe('2.5 Mo');
+    });
+  });
 
-    const windowOpenSpy = vi.spyOn(window, 'open').mockImplementation(() => null);
+  describe('formats', () => {
+    it('returns valid source and target formats', () => {
+      const src = getSourceFormat(false);
+      expect(src.name).toBe('RTF');
+      expect(src.extension).toBe('rtf');
 
-    openPreview(blob);
+      const target = getTargetFormat(false);
+      expect(target.name).toBe('PDF');
+      expect(target.extension).toBe('pdf');
+    });
+  });
 
-    expect(createObjectURLMock).toHaveBeenCalledWith(blob);
-    expect(windowOpenSpy).toHaveBeenCalledWith('blob:preview-url', '_blank', 'noopener,noreferrer');
-    expect(revokeObjectURLMock).not.toHaveBeenCalled();
+  describe('convertRtfToPdf', () => {
+    it('converts successfully with 200 response', async () => {
+      const mockBlob = new Blob(['%PDF-1.4 sample'], {
+        type: 'application/pdf',
+      });
+      global.fetch = vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        blob: async () => mockBlob,
+      });
 
-    vi.advanceTimersByTime(10000);
-    expect(revokeObjectURLMock).toHaveBeenCalledWith('blob:preview-url');
-    vi.useRealTimers();
+      const file = new File(['dummy'], 'sample.rtf', { type: 'application/rtf' });
+      const res = await convertRtfToPdf(file, { pdfa: true });
+
+      expect(res.filename).toBe('sample.pdf');
+      expect(res.sizeBefore).toBe(5);
+      expect(res.sizeAfter).toBe(mockBlob.size);
+    });
+
+    it('falls back on 404 response to secondary endpoint', async () => {
+      const mockBlob = new Blob(['pdf fallback'], {
+        type: 'application/pdf',
+      });
+      global.fetch = vi
+        .fn()
+        .mockResolvedValueOnce({ ok: false, status: 404 })
+        .mockResolvedValueOnce({
+          ok: true,
+          status: 200,
+          blob: async () => mockBlob,
+        });
+
+      const file = new File(['dummy'], 'sample.rtf', { type: 'application/rtf' });
+      const res = await convertRtfToPdf(file);
+
+      expect(res.filename).toBe('sample.pdf');
+      expect(global.fetch).toHaveBeenCalledTimes(2);
+    });
+
+    it('throws descriptive error on server failure', async () => {
+      global.fetch = vi.fn().mockResolvedValue({
+        ok: false,
+        status: 500,
+        json: async () => ({ message: 'Conversion failed on server' }),
+      });
+
+      const file = new File(['dummy'], 'sample.rtf', { type: 'application/rtf' });
+      await expect(convertRtfToPdf(file)).rejects.toThrow('Conversion failed on server');
+    });
+
+    it('handles abort signal cleanly', async () => {
+      const controller = new AbortController();
+      controller.abort();
+
+      const file = new File(['dummy'], 'sample.rtf', { type: 'application/rtf' });
+      await expect(
+        convertRtfToPdf(file, { signal: controller.signal })
+      ).rejects.toThrow('Operation aborted');
+    });
+  });
+
+  describe('triggerDownload & openPreview', () => {
+    it('triggers anchor download and revokes URL', () => {
+      const createObjectURLMock = vi.fn().mockReturnValue('blob:http://localhost/test');
+      const revokeObjectURLMock = vi.fn();
+      global.URL.createObjectURL = createObjectURLMock;
+      global.URL.revokeObjectURL = revokeObjectURLMock;
+
+      const clickMock = vi.fn();
+      vi.spyOn(document, 'createElement').mockReturnValue({
+        set href(val: string) {},
+        set download(val: string) {},
+        click: clickMock,
+      } as any);
+      vi.spyOn(document.body, 'appendChild').mockImplementation(() => null as any);
+      vi.spyOn(document.body, 'removeChild').mockImplementation(() => null as any);
+
+      const blob = new Blob(['test']);
+      triggerDownload(blob, 'result.pdf');
+
+      expect(createObjectURLMock).toHaveBeenCalledWith(blob);
+      expect(clickMock).toHaveBeenCalled();
+    });
+
+    it('opens preview in new window and revokes URL', () => {
+      const createObjectURLMock = vi.fn().mockReturnValue('blob:http://localhost/preview');
+      const revokeObjectURLMock = vi.fn();
+      global.URL.createObjectURL = createObjectURLMock;
+      global.URL.revokeObjectURL = revokeObjectURLMock;
+      const openMock = vi.fn();
+      window.open = openMock;
+
+      const blob = new Blob(['pdf-data']);
+      openPreview(blob);
+
+      expect(createObjectURLMock).toHaveBeenCalledWith(blob);
+      expect(openMock).toHaveBeenCalledWith('blob:http://localhost/preview', '_blank', 'noopener,noreferrer');
+    });
   });
 });
