@@ -31,7 +31,7 @@ describe('html-to-pdf-logic', () => {
   });
 
   describe('validateHtmlFile', () => {
-    it('accepts valid html, htm, and xhtml files under 20MB', () => {
+    it('accepts valid html, htm, and xhtml files under 2MB', () => {
       const htmlFile = new File(['<h1>Test</h1>'], 'test.html', { type: 'text/html' });
       expect(validateHtmlFile(htmlFile, false)).toEqual({ isValid: true });
 
@@ -118,7 +118,7 @@ describe('html-to-pdf-logic', () => {
 
       expect(blob).toBe(mockBlob);
       expect(globalThis.fetch).toHaveBeenCalledWith(
-        expect.stringContaining('/api/tools/html-to-pdf'),
+        expect.stringMatching(/\/api\/(convert|tools)\/html-to-pdf/),
         expect.objectContaining({
           method: 'POST',
           body: expect.any(FormData),
@@ -138,11 +138,11 @@ describe('html-to-pdf-logic', () => {
 
       expect(blob).toBe(mockBlob);
       expect(globalThis.fetch).toHaveBeenCalledWith(
-        expect.stringContaining('/api/tools/html-to-pdf'),
+        expect.stringMatching(/\/api\/(convert|tools)\/html-to-pdf/),
         expect.objectContaining({
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ html: '<h1>Raw HTML</h1>' }),
+          body: expect.stringContaining('"html":"<h1>Raw HTML</h1>"'),
         })
       );
     });

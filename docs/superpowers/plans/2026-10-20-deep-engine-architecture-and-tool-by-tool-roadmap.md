@@ -1256,3 +1256,38 @@ Moteur Markdown to PDF haute fidélité (Gotenberg Chromium + PDFKit Fallback) :
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #35.**
+
+---
+
+## Phase 38 : Trente-sixième Outil — `html-to-pdf` (#36, Sprint 6)
+
+**Problème actuel identifié :**
+Actuellement, `html-to-pdf.tsx` utilise le hook custom `useHtmlToPdfWorkflow.ts` (276 LOC). Côté client, il n'y a pas d'adaptateur conforme à `ToolEngineContract`. Côté backend, la conversion est logée de manière basique dans `html-markdown-to-pdf.ts` (route `/tools/html-to-pdf`), sans handler dédié dans `src/routes/convert/`, sans route `/convert/html-to-pdf` dans `convert-doc.ts`, sans options de mise en page (format papier A4/Letter, orientation portrait/paysage, marges avec support zero-margin/full-bleed, impression des graphismes de fond `printBackground`), et sans en-têtes RFC 5987 ni statistiques HTML.
+
+**Objectif du Deep-Dive :**
+Moteur HTML to PDF haute fidélité (Gotenberg Chromium + PDFKit Fallback) :
+1. Recherche d'état de l'art sur le rendu HTML vers PDF (2026) : injection de règles CSS `@page`, support `printBackground`, gestion des sauts de page (`break-inside: avoid`), préservation des couleurs de fond, typographie, et fallback PDFKit (`docs/research/html-to-pdf-research.md`).
+2. Handler backend dédié `html-to-pdf-handler.ts` sous Express 5 avec support multipart (`file`) et JSON direct (`html`), support des options (`paperSize`, `orientation`, `margin`, `printBackground`), conformité RFC 5987 et en-têtes statistiques.
+3. Adaptateur frontend `htmlToPdfEngine` conforme à `ToolEngineContract<File, HtmlToPdfExecuteOptions, Blob>` branché sur l'API backend.
+4. Refonte de `apps/everydaytools/src/pages/html-to-pdf.tsx` sur `useToolWorkflow` avec préservation stricte des 4 scènes canoniques (Upload/Paste, Staging avec options papier/marges/graphismes, Conduit, Result avec aperçu PDF direct et DocumentNextActionModal/NextActionModal).
+5. Suppression du hook obsolète `use-html-to-pdf-workflow.ts` (< 300 LOC respecté partout).
+
+### Task 38.1 : Recherche d'État de l'Art HTML to PDF (2026)
+- [x] **Step 1: Benchmark empirique des moteurs HTML -> PDF (`docs/research/html-to-pdf-research.md`).**
+- [x] **Step 2: Spécifier la matrice des options de mise en page et graphismes d'impression.**
+
+### Task 38.2 : Implémentation TDD du Moteur Backend Haute Fidélité
+- [x] **Step 1: Créer la suite de tests unitaires TDD RED (`html-to-pdf.test.ts`).**
+- [x] **Step 2: Implémenter le handler backend `html-to-pdf-handler.ts` et monter `/convert/html-to-pdf`.**
+- [x] **Step 3: Vérifier que 100% des tests backend passent GREEN.**
+
+### Task 38.3 : Adaptateur Frontend & Branchage UI (Zéro Changement Visuel)
+- [x] **Step 1: Créer le moteur client `html-to-pdf-engine.ts` conforme à `ToolEngineContract` et ses tests unitaires.**
+- [x] **Step 2: Créer les composants modulaires `HtmlToPdfOptions.tsx` et `HtmlToPdfScenes.tsx` (< 300 LOC).**
+- [x] **Step 3: Raccorder `apps/everydaytools/src/pages/html-to-pdf.tsx` sur `useToolWorkflow`.**
+- [x] **Step 4: Supprimer le hook obsolète `use-html-to-pdf-workflow.ts` et vérifier l'intégrité de l'aperçu PDF et du modal continuum.**
+
+### Task 38.4 : Revue Indépendante & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #36.**

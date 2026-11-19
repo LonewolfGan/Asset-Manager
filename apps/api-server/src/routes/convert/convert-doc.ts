@@ -37,6 +37,7 @@ import { handleJsonToCsv } from "./json-to-csv-handler.js";
 import { handleHtmlToMarkdown } from "./html-to-markdown-handler.js";
 import { handleMarkdownToDocx } from "./markdown-to-docx-handler.js";
 import { handleMarkdownToPdf } from "./markdown-to-pdf-handler.js";
+import { handleHtmlToPdf } from "./html-to-pdf-handler.js";
 
 const router: IRouter = Router();
 
@@ -99,6 +100,11 @@ router.post("/convert/markdown-to-docx", mediumRateLimit, upload.single("file"),
 // POST /convert/markdown-to-pdf (High-Fidelity Markdown to PDF Engine)
 // ─────────────────────────────────────────────────────────
 router.post("/convert/markdown-to-pdf", mediumRateLimit, upload.single("file"), handleMarkdownToPdf);
+
+// ─────────────────────────────────────────────────────────
+// POST /convert/html-to-pdf (High-Fidelity HTML to PDF Engine)
+// ─────────────────────────────────────────────────────────
+router.post("/convert/html-to-pdf", mediumRateLimit, upload.single("file"), handleHtmlToPdf);
 
 // ─────────────────────────────────────────────────────────
 // POST /convert/docx-to-text & /convert/word-to-text (High-Fidelity Engine with BOM & Table Integrity)
