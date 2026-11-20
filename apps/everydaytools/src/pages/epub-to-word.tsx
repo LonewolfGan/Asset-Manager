@@ -1,38 +1,58 @@
-import React from 'react';
-import { AnimatePresence } from 'framer-motion';
+import { useState, useMemo } from 'react';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
 import {
-  ConversionDropzone,
-  ConversionStaging,
-  ConversionConduit,
-  ConversionResult,
-  ReciprocalTitle,
   DocumentNextActionModal,
+  ReciprocalTitle,
 } from '@/components/conversion';
-import { useEpubToWordWorkflow } from '@/hooks/use-epub-to-word-workflow';
+import { useLocale } from '@/hooks/use-locale';
+import { useToolWorkflow } from '@/engine/use-tool-workflow';
+import { createEpubToWordEngine } from '@/engine/engines/epub-to-word-engine';
+import {
+  getSourceFormat,
+  getTargetFormat,
+  triggerDownload,
+  type EpubToWordOptions,
+} from '@/lib/epub-to-word-logic';
+import {
+  EpubToWordScenes,
+  EpubToWordOptionsComponent,
+} from '@/components/epub-to-word';
 
 export default function EpubToWord() {
+  const { t, isFr } = useLocale();
+
+  const sourceFormat = getSourceFormat(isFr);
+  const targetFormat = getTargetFormat(isFr);
+
+  const [options, setOptions] = useState<EpubToWordOptions>({});
+  const [isDragging, setIsDragging] = useState(false);
+  const [isNextActionOpen, setIsNextActionOpen] = useState(false);
+
+  const engine = useMemo(
+    () =>
+      createEpubToWordEngine({
+        ...options,
+        isFr,
+      }),
+    [options, isFr]
+  );
+
   const {
-    t,
-    tc,
-    isFr,
-    sourceFormat,
-    targetFormat,
-    file,
+    inputFile,
     result,
     isProcessing,
-    isDragging,
-    isNextActionOpen,
-    setIsNextActionOpen,
-    validateAndSetFile,
-    handleDragOver,
-    handleDragLeave,
-    handleDrop,
+    handleFileSelect,
+    handleExecute,
     handleReset,
-    handleConvert,
-    handleDownload,
-  } = useEpubToWordWorkflow();
+  } = useToolWorkflow<File, Blob>({
+    engine,
+    toolSlug: 'epub-to-word',
+    category: 'documents',
+    acceptedMimeTypes: ['.epub', 'application/epub+zip'],
+    maxFileSizeBytes: 50 * 1024 * 1024,
+    autoConsumeHandoff: true,
+  });
 
   const pageTitle = t.tools['epub-to-word']?.title ?? (isFr ? 'EPUB en Word' : 'EPUB to Word');
   const pageDesc =
@@ -41,6 +61,20 @@ export default function EpubToWord() {
       ? 'Convertissez vos livres électroniques EPUB en documents Microsoft Word (.docx) modifiables.'
       : 'Convert EPUB e-books into editable Microsoft Word (.docx) documents.');
 
+  const isStaged = Boolean(inputFile) && !result && !isProcessing;
+  const isCompleted = Boolean(result) && !isProcessing;
+
+  const handleConvert = () => {
+    if (!inputFile) return;
+    handleExecute();
+  };
+
+  const handleDownload = () => {
+    if (result) {
+      triggerDownload(result.data, result.filename);
+    }
+  };
+
   return (
     <ToolPageLayout
       breadcrumb={[t.nav.breadcrumb.home, t.nav.breadcrumb.documents, pageTitle]}
@@ -48,7 +82,7 @@ export default function EpubToWord() {
         <ReciprocalTitle
           currentSlug="epub-to-word"
           isFr={isFr}
-          getCurrentFile={() => file}
+          getCurrentFile={() => inputFile}
           fallbackTitle={pageTitle}
         />
       }
@@ -57,88 +91,39 @@ export default function EpubToWord() {
     >
       <ToolWorkspace noGrid>
         <div className="w-full max-w-5xl mx-auto">
-          {/* Unified 4-Scene Conversion Flow */}
-          <AnimatePresence mode="wait">
-            {/* ─── SCENE 1 : ARCHITECTURAL DOUBLE-BEZEL UPLOAD BOX ─── */}
-            {!file && !result && !isProcessing && (
-              <ConversionDropzone
-                sourceFormat={sourceFormat}
-                title={isFr ? 'Glissez-déposez votre livre EPUB' : 'Drag & drop your EPUB e-book'}
-                description={
-                  isFr
-                    ? 'ou cliquez pour parcourir vos dossiers et convertir en document Microsoft Word (.docx).'
-                    : 'or click to browse your folders and convert to Microsoft Word (.docx).'
-                }
-                buttonLabel={isFr ? 'Sélectionner un fichier EPUB' : 'Select an EPUB file'}
-                isDragging={isDragging}
-                onFileSelected={validateAndSetFile}
-                onDragOver={handleDragOver}
-                onDragLeave={handleDragLeave}
-                onDrop={handleDrop}
+          <EpubToWordScenes
+            isStaged={isStaged}
+            isCompleted={isCompleted}
+            isProcessing={isProcessing}
+            sourceFormat={sourceFormat}
+            targetFormat={targetFormat}
+            stagedFile={inputFile}
+            isDragging={isDragging}
+            setIsDragging={setIsDragging}
+            onFileSelected={handleFileSelect}
+            optionsSlot={
+              <EpubToWordOptionsComponent
+                options={options}
+                onChange={setOptions}
+                isFr={isFr}
+                file={inputFile}
               />
-            )}
+            }
+            onConvert={handleConvert}
+            onReset={handleReset}
+            result={result}
+            onDownload={handleDownload}
+            onOpenNextActions={() => setIsNextActionOpen(true)}
+            isFr={isFr}
+          />
 
-            {/* ─── SCENE 2 : STANDARDIZED ARCHITECTURAL STAGING ─── */}
-            {file && !result && !isProcessing && (
-              <ConversionStaging
-                sourceFormat={sourceFormat}
-                targetFormat={targetFormat}
-                sourceFile={file}
-                convertBtnLabel={tc.convertBtn ?? (isFr ? 'Convertir en Word' : 'Convert to Word')}
-                changeFileBtnLabel={tc.convertAnother ?? (isFr ? 'Changer de fichier' : 'Change file')}
-                onConvert={handleConvert}
-                onReset={handleReset}
-              />
-            )}
-
-            {/* ─── SCENE 3 : UNIFIED KINETIC CONDUIT ─── */}
-            {isProcessing && (
-              <ConversionConduit
-                sourceFormat={sourceFormat}
-                targetFormat={targetFormat}
-                fileName={file?.name}
-                statusLabel={
-                  tc.converting ??
-                  (isFr ? 'Conversion du livre en document Word en cours...' : 'Converting e-book to Word document...')
-                }
-              />
-            )}
-
-            {/* ─── SCENE 4 : HEROIC UNBOXED RESULT ─── */}
-            {result && !isProcessing && (
-              <ConversionResult
-                targetFormat={targetFormat}
-                resultFileName={result.filename}
-                resultFileSize={result.sizeAfter}
-                downloadBtnLabel={
-                  tc.downloadDocx ?? (isFr ? 'Télécharger le document Word' : 'Download Word document')
-                }
-                resetBtnLabel={
-                  tc.convertAnother ??
-                  (isFr ? 'Convertir un autre fichier' : 'Convert another file')
-                }
-                onDownload={handleDownload}
-                onReset={handleReset}
-                extraActions={
-                  <button
-                    type="button"
-                    onClick={() => setIsNextActionOpen(true)}
-                    className="h-12 px-6 rounded-full border border-neutral-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-neutral-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-medium text-base active:scale-[0.98] transition-[background-color,border-color,transform] duration-150 flex items-center gap-2.5 shadow-sm cursor-pointer"
-                  >
-                    <span>{isFr ? 'Actions suivantes' : 'Next actions'}</span>
-                  </button>
-                }
-              />
-            )}
-          </AnimatePresence>
-
-          {/* Continuum Modal */}
+          {/* Modal Continuum pour actions suivantes */}
           {result && (
             <DocumentNextActionModal
               toolId="epub-to-word"
               isOpen={isNextActionOpen}
               onClose={() => setIsNextActionOpen(false)}
-              resultBlob={result.blob}
+              resultBlob={result.data}
               resultFilename={result.filename}
               formatType="docx"
             />

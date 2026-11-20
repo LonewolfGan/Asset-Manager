@@ -1579,3 +1579,40 @@ Moteur EPUB to PDF haute fidélité (PyMuPDF 2.0 via ProcessPool avec transfert 
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #44.**
+
+---
+
+## Phase 47 : Quarante-cinquième Outil — `epub-to-word` (#45, Sprint 7)
+
+**Problème actuel identifié :**
+Actuellement, `epub-to-word.tsx` utilise le hook custom `useEpubToWordWorkflow.ts` (152 LOC) et pointe vers l'ancien endpoint monolithique `/api/tools/document-convert`. Côté backend, il n'existe pas d'endpoint dédié `/convert/epub-to-word` ou `/convert/epub-to-docx` dans `convert-doc.ts`. De plus, LibreOffice ne charge pas directement les fichiers EPUB (`Error: source file could not be loaded`). La conversion de haute fidélité doit donc extraire la structure du conteneur EPUB OCF (`META-INF/container.xml`, `content.opf`), reconstituer l'ordre linéaire des chapitres selon le `<spine>`, fusionner les flux XHTML avec leurs styles et sauts de page, puis les compiler en document Word OpenXML natif (.docx) via LibreOffice headless avec le filtre d'exportation dédié `docx:MS Word 2007 XML`. Côté client, il n'existe pas de moteur `epubToWordEngine` conforme à `ToolEngineContract<File, EpubToWordExecuteOptions, Blob>`.
+
+**Objectif du Deep-Dive :**
+Moteur EPUB to Word DOCX haute fidélité (Extraction sémantique du Spine EPUB OCF + Compilation OpenXML via LibreOffice `MS Word 2007 XML`) :
+1. Recherche d'état de l'art sur la conversion EPUB vers DOCX (2026) : parsing du manifeste et de la colonne vertébrale (spine) EPUB, extraction des chapitres XHTML, fusion typographique avec styles Word, filtre LibreOffice `docx:MS Word 2007 XML`, plafond strict de 50 Mo et en-têtes statistiques RFC 5987 (`docs/research/epub-to-word-research.md`).
+2. Script Python dédié `apps/api-server/src/python/epub_to_word.py` (< 300 LOC) qui extrait et fusionne les chapitres du livre selon le spine, injecte les métadonnées (`title`, `author`) et compile en DOCX via LibreOffice.
+3. Handler backend dédié `epub-to-word-handler.ts` (< 300 LOC) sous Express 5 avec support multipart (`file`), plafond de 50 Mo, conformité RFC 5987 et en-têtes télémétriques (`X-Original-Size`, `X-Converted-Size`, `X-Conversion-Engine: libreoffice-writer-epub-spine`, `X-Book-Title`).
+4. Moteur frontend `epubToWordEngine` conforme à `ToolEngineContract<File, EpubToWordExecuteOptions, Blob>` branché sur l'API backend avec cycle d'annulation `AbortSignal` et progression fine.
+5. Composants modulaires `EpubToWordOptions.tsx` et `EpubToWordScenes.tsx` (< 300 LOC) avec refonte de `apps/everydaytools/src/pages/epub-to-word.tsx` sur `useToolWorkflow` (préservation stricte des 4 scènes canoniques Awwwards : Dropzone, Staging, Conduit, Result avec `DocumentNextActionModal`).
+6. Suppression du hook obsolète `use-epub-to-word-workflow.ts` (< 300 LOC respecté partout).
+
+### Task 47.1 : Recherche d'État de l'Art EPUB to Word (2026)
+- [x] **Step 1: Benchmark empirique des moteurs EPUB -> DOCX (`docs/research/epub-to-word-research.md`).**
+- [x] **Step 2: Spécifier l'extraction du spine OCF, fusion XHTML, limites de taille et sécurité.**
+
+### Task 47.2 : Implémentation TDD du Moteur Backend Haute Fidélité
+- [x] **Step 1: Créer le script Python `apps/api-server/src/python/epub_to_word.py` pour l'extraction de spine et compilation DOCX.**
+- [x] **Step 2: Créer la suite de tests unitaires TDD RED (`epub-to-word.test.ts`).**
+- [x] **Step 3: Implémenter le handler backend `epub-to-word-handler.ts` et monter `/convert/epub-to-word` et `/convert/epub-to-docx` dans `convert-doc.ts`.**
+- [x] **Step 4: Vérifier que 100% des tests backend passent GREEN.**
+
+### Task 47.3 : Adaptateur Frontend & Branchage UI (Zéro Changement Visuel)
+- [x] **Step 1: Créer le module logique `epub-to-word-logic.ts` et le moteur client `epub-to-word-engine.ts` avec tests unitaires.**
+- [x] **Step 2: Créer les composants modulaires `EpubToWordOptions.tsx` et `EpubToWordScenes.tsx` (< 300 LOC).**
+- [x] **Step 3: Raccorder `apps/everydaytools/src/pages/epub-to-word.tsx` sur `useToolWorkflow`.**
+- [x] **Step 4: Supprimer le hook obsolète `use-epub-to-word-workflow.ts` et vérifier le modal continuum.**
+
+### Task 47.4 : Revue Indépendante & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #45.**

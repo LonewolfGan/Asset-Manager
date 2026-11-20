@@ -44,6 +44,7 @@ import { handleRtfToPdf } from "./rtf-to-pdf-handler.js";
 import { handlePdfToRtf } from "./pdf-to-rtf-handler.js";
 import { handleHtmlToWord } from "./html-to-word-handler.js";
 import { handleEpubToPdf } from "./epub-to-pdf-handler.js";
+import { handleEpubToWord } from "./epub-to-word-handler.js";
 
 const router: IRouter = Router();
 
@@ -166,6 +167,12 @@ router.post("/convert/html-to-docx", mediumRateLimit, upload.single("file"), han
 // POST /convert/epub-to-pdf (High-Fidelity EPUB to PDF Engine via PyMuPDF 2.0)
 // ─────────────────────────────────────────────────────────
 router.post("/convert/epub-to-pdf", mediumRateLimit, upload.single("file"), handleEpubToPdf);
+
+// ─────────────────────────────────────────────────────────
+// POST /convert/epub-to-word & /convert/epub-to-docx (High-Fidelity EPUB to Word Engine)
+// ─────────────────────────────────────────────────────────
+router.post("/convert/epub-to-word", mediumRateLimit, upload.single("file"), handleEpubToWord);
+router.post("/convert/epub-to-docx", mediumRateLimit, upload.single("file"), handleEpubToWord);
 
 // ─────────────────────────────────────────────────────────
 // POST /convert/pdf-to-word (High-Fidelity Engine via pdf2docx)
