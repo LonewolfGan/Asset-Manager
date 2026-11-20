@@ -41,7 +41,7 @@ export function EpubToPdfOptionsComponent({
             </div>
             <div className="text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100 mt-0.5 flex items-center gap-1.5">
               <FileCheck className="w-3.5 h-3.5 text-accent" />
-              Livre Numérique EPUB (.epub)
+              {isFr ? 'Livre Numérique EPUB (.epub)' : 'EPUB E-Book (.epub)'}
             </div>
           </div>
 

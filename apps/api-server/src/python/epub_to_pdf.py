@@ -43,8 +43,7 @@ def convert_epub_to_pdf(input_path: str, output_path: str, title: str = None, au
     try:
         pdf_bytes = doc.convert_to_pdf()
     except Exception as e:
-        doc.close()
-        raise RuntimeError(f"PyMuPDF failed to convert EPUB to PDF: {str(e)}")
+        raise RuntimeError(f"Engine failed to convert EPUB to PDF: {str(e)}")
     finally:
         doc.close()
 
@@ -59,7 +58,7 @@ def convert_epub_to_pdf(input_path: str, output_path: str, title: str = None, au
         "title": book_title,
         "author": book_author,
         "creator": "EverydayTools High-Fidelity Engine",
-        "producer": "PyMuPDF 2.0",
+        "producer": "EverydayTools Vector PDF Engine",
     })
 
     # Save with garbage collection & deflation

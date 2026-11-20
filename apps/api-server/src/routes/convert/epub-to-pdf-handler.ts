@@ -218,6 +218,7 @@ export async function handleEpubToPdf(req: Request, res: Response): Promise<void
     const sanitizedError = rawError
       .replace(/(\/[\w.-]+)+/g, '[path]')
       .replace(/--\w+(-\w+)*/g, '')
+      .replace(/\b(pymupdf|mupdf|fitz|python|processpool)\b/gi, 'engine')
       .replace(/\s+/g, ' ')
       .trim();
 

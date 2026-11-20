@@ -70,7 +70,7 @@ describe('EpubToPdfOptionsComponent [TDD-Lock ECC]', () => {
     });
 
     expect(container.textContent).toContain('Detected Format');
-    expect(container.textContent).toContain('Livre Numérique EPUB (.epub)');
+    expect(container.textContent).toContain('EPUB E-Book (.epub)');
     expect(container.textContent).toContain('1.5 Mo');
     expect(container.textContent).toContain('High Fidelity');
   });
