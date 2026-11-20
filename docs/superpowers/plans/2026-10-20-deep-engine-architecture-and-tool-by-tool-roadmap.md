@@ -1468,3 +1468,40 @@ Moteur RTF to PDF haute fidélité (Gotenberg 8 + LibreOffice Headless 24.2 via 
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #41.**
+
+---
+
+## Phase 44 : Quarante-deuxième Outil — `pdf-to-rtf` (#42, Sprint 7)
+
+**Problème actuel identifié :**
+Actuellement, `pdf-to-rtf.tsx` utilise le hook custom `usePdfToRtfWorkflow.ts` (134 LOC) qui fait appel au fichier générique `pdf-export-converter-logic.ts` et pointe vers un endpoint générique legacy `/api/tools/document-convert`. Côté backend, il n'existe pas d'endpoint dédié `/convert/pdf-to-rtf` dans `convert-doc.ts`. De plus, LibreOffice headless nécessite explicitement le filtre d'importation `--infilter="writer_pdf_import"` lors de la conversion de PDF vers RTF pour reconstruire la structure de document texte (paragraphes, polices, tableaux) au lieu d'importer le PDF sous forme vectorielle Draw. Côté client, il n'existe pas de moteur `pdfToRtfEngine` conforme à `ToolEngineContract<File, PdfToRtfExecuteOptions, Blob>`.
+
+**Objectif du Deep-Dive :**
+Moteur PDF to RTF haute fidélité (LibreOffice 24.2+ Writer PDF Import via ProcessPool) :
+1. Recherche d'état de l'art sur la rétro-conversion PDF vers Rich Text Format RTF 1.9.1 (2026) : segmentation de texte, reconstruction de flux de paragraphes, importation vectorielle vs textuelle, filtrage `--infilter="writer_pdf_import"`, préservation de mise en page, plafond strict de 50 Mo et en-têtes statistiques RFC 5987 (`docs/research/pdf-to-rtf-research.md`).
+2. Adaptation de `apps/api-server/src/lib/libreoffice.ts` pour injecter automatiquement `--infilter="writer_pdf_import"` lorsque la source est un PDF et la cible RTF.
+3. Handler backend dédié `pdf-to-rtf-handler.ts` (< 300 LOC) sous Express 5 avec support multipart (`file`), plafond de 50 Mo, conformité RFC 5987 et en-têtes télémétriques (`X-Original-Size`, `X-Converted-Size`, `X-Conversion-Engine`).
+4. Moteur frontend `pdfToRtfEngine` conforme à `ToolEngineContract<File, PdfToRtfExecuteOptions, Blob>` branché sur l'API backend avec cycle d'annulation `AbortSignal` et progression fine.
+5. Composants modulaires `PdfToRtfOptions.tsx` et `PdfToRtfScenes.tsx` (< 300 LOC) avec refonte de `apps/everydaytools/src/pages/pdf-to-rtf.tsx` sur `useToolWorkflow` (préservation stricte des 4 scènes canoniques Awwwards : Dropzone, Staging, Conduit, Result avec `NextActionModal`).
+6. Suppression du hook obsolète `use-pdf-to-rtf-workflow.ts` (< 300 LOC respecté partout).
+
+### Task 44.1 : Recherche d'État de l'Art PDF to RTF (2026)
+- [x] **Step 1: Benchmark empirique des moteurs PDF -> RTF (`docs/research/pdf-to-rtf-research.md`).**
+- [x] **Step 2: Spécifier le comportement du filtre d'importation `writer_pdf_import`, encodages RTF, limites de taille et sécurité.**
+
+### Task 44.2 : Implémentation TDD du Moteur Backend Haute Fidélité
+- [x] **Step 1: Ajuster `libreoffice.ts` avec le filtre `--infilter=writer_pdf_import` pour les conversions PDF vers RTF.**
+- [x] **Step 2: Créer la suite de tests unitaires TDD RED (`pdf-to-rtf.test.ts`).**
+- [x] **Step 3: Implémenter le handler backend `pdf-to-rtf-handler.ts` et monter `/convert/pdf-to-rtf` dans `convert-doc.ts`.**
+- [x] **Step 4: Vérifier que 100% des tests backend passent GREEN.**
+
+### Task 44.3 : Adaptateur Frontend & Branchage UI (Zéro Changement Visuel)
+- [x] **Step 1: Créer le module logique `pdf-to-rtf-logic.ts` et le moteur client `pdf-to-rtf-engine.ts` avec tests unitaires.**
+- [x] **Step 2: Créer les composants modulaires `PdfToRtfOptions.tsx` et `PdfToRtfScenes.tsx` (< 300 LOC).**
+- [x] **Step 3: Raccorder `apps/everydaytools/src/pages/pdf-to-rtf.tsx` sur `useToolWorkflow`.**
+- [x] **Step 4: Supprimer le hook obsolète `use-pdf-to-rtf-workflow.ts` et vérifier le modal continuum.**
+
+### Task 44.4 : Revue Indépendante & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #42.**

@@ -41,6 +41,7 @@ import { handleTxtToDocx } from "./txt-to-docx-handler.js";
 import { handleOdtToPdf } from "./odt-to-pdf-handler.js";
 import { handlePdfToOdt } from "./pdf-to-odt-handler.js";
 import { handleRtfToPdf } from "./rtf-to-pdf-handler.js";
+import { handlePdfToRtf } from "./pdf-to-rtf-handler.js";
 
 const router: IRouter = Router();
 
@@ -147,6 +148,11 @@ router.post("/convert/pdf-to-odt", defaultRateLimit, upload.single("file"), guar
 // POST /convert/rtf-to-pdf (High-Fidelity Rich Text Format to PDF Engine)
 // ─────────────────────────────────────────────────────────
 router.post("/convert/rtf-to-pdf", mediumRateLimit, upload.single("file"), handleRtfToPdf);
+
+// ─────────────────────────────────────────────────────────
+// POST /convert/pdf-to-rtf (High-Fidelity PDF to Rich Text Format Engine)
+// ─────────────────────────────────────────────────────────
+router.post("/convert/pdf-to-rtf", mediumRateLimit, upload.single("file"), guardSinglePdf, handlePdfToRtf);
 
 // ─────────────────────────────────────────────────────────
 // POST /convert/pdf-to-word (High-Fidelity Engine via pdf2docx)
