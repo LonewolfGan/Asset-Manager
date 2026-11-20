@@ -1616,3 +1616,40 @@ Moteur EPUB to Word DOCX haute fidélité (Extraction sémantique du Spine EPUB 
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #45.**
+
+---
+
+## Phase 48 : Quarante-sixième Outil — `pptx-to-pdf` (#46, Sprint 8 Kickoff)
+
+**Problème actuel identifié :**
+Actuellement, `pptx-to-pdf.tsx` est un composant monolithique de 288 LOC utilisant un state local complexe et appelant l'ancien endpoint asynchrone non standardisé `/tools/pptx-to-pdf` de `office-to-pdf.ts`. Côté backend, il n'existe pas d'endpoint standardisé `/convert/pptx-to-pdf` dans `convert-doc.ts`. Le handler historique de `office-to-pdf.ts` tente d'appeler `convertWithLibreOffice` sans isolation de profil temporaire utilisateur (`-env:UserInstallation`) ni gestion fine du pool de processus, et bascule sur un fallback pdfkit dégradé qui extrait du texte brut en Helvetica noir et blanc, perdant 100% de la mise en page, des thèmes et des graphiques des diapositives PowerPoint. Côté client, il n'existe ni moteur `pptxToPdfEngine` conforme à `ToolEngineContract<File, PptxToPdfExecuteOptions, Blob>`, ni module de logique isolé `pptx-to-pdf-logic.ts`, ni composants modulaires de scènes et d'options.
+
+**Objectif du Deep-Dive :**
+Moteur PPTX to PDF haute fidélité (Rendu vectoriel via LibreOffice Impress avec filtre `impress_pdf_Export` sous isolation de profil temporaire et ProcessPool) :
+1. Recherche d'état de l'art sur la conversion PPTX/PPT vers PDF (2026) : préservation des formats 16:9 / 4:3, graphismes vectoriels, polices incorporées, profil utilisateur temporaire `-env:UserInstallation`, plafond de 50 Mo et en-têtes statistiques RFC 5987 (`docs/research/pptx-to-pdf-research.md`).
+2. Script Python dédié `apps/api-server/src/python/pptx_to_pdf.py` (< 300 LOC) avec comptage de diapositives via inspection des structures OpenXML (`ppt/slides/slide*.xml`), isolation sous ProcessPool et conversion LibreOffice Impress `impress_pdf_Export`.
+3. Handler backend dédié `pptx-to-pdf-handler.ts` (< 300 LOC) sous Express 5 avec support multipart (`file`), plafond de 50 Mo, conformité RFC 5987 et en-têtes télémétriques (`X-Original-Size`, `X-Converted-Size`, `X-Conversion-Engine: impress-vector-pdf-engine`, `X-Slide-Count`).
+4. Montage de `/convert/pptx-to-pdf` dans `apps/api-server/src/routes/convert/convert-doc.ts`.
+5. Moteur frontend `pptxToPdfEngine` conforme à `ToolEngineContract<File, PptxToPdfExecuteOptions, Blob>` branché sur l'API backend avec cycle d'annulation `AbortSignal` et progression fine.
+6. Composants modulaires `PptxToPdfOptions.tsx` et `PptxToPdfScenes.tsx` (< 300 LOC) avec refonte de `apps/everydaytools/src/pages/pptx-to-pdf.tsx` sur `useToolWorkflow` (préservation stricte des 4 scènes canoniques Awwwards : Dropzone, Staging, Conduit, Result avec `NextActionModal`).
+
+### Task 48.1 : Recherche d'État de l'Art PPTX to PDF (2026)
+- [x] **Step 1: Benchmark empirique des moteurs PPTX/PPT -> PDF (`docs/research/pptx-to-pdf-research.md`).**
+- [x] **Step 2: Spécifier l'isolation Impress, validation OpenXML, limites de taille et sécurité.**
+
+### Task 48.2 : Implémentation TDD du Moteur Backend Haute Fidélité
+- [x] **Step 1: Créer le script Python `apps/api-server/src/python/pptx_to_pdf.py` pour la conversion et l'extraction de métadonnées.**
+- [x] **Step 2: Créer la suite de tests unitaires TDD RED (`pptx-to-pdf.test.ts`).**
+- [x] **Step 3: Implémenter le handler backend `pptx-to-pdf-handler.ts` et monter `/convert/pptx-to-pdf` dans `convert-doc.ts`.**
+- [x] **Step 4: Vérifier que 100% des tests backend passent GREEN.**
+
+### Task 48.3 : Adaptateur Frontend & Branchage UI (Zéro Changement Visuel)
+- [x] **Step 1: Créer le module logique `pptx-to-pdf-logic.ts` et le moteur client `pptx-to-pdf-engine.ts` avec tests unitaires.**
+- [x] **Step 2: Créer les composants modulaires `PptxToPdfOptions.tsx` et `PptxToPdfScenes.tsx` (< 300 LOC).**
+- [x] **Step 3: Raccorder `apps/everydaytools/src/pages/pptx-to-pdf.tsx` sur `useToolWorkflow`.**
+- [x] **Step 4: Moderniser `apps/everydaytools/tests/unit/ui/pptx-to-pdf.test.tsx` et vérifier le modal continuum.**
+
+### Task 48.4 : Revue Indépendante & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #46.**
