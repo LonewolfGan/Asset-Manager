@@ -29,7 +29,7 @@ export function buildWordFilename(originalname?: string): string {
   // Strip directory paths and unsafe characters
   const baseOnly = originalname.replace(/^.*[/\\]/, '').replace(/[/\\?%*:|"<>]/g, '');
   // Strip .html or .htm extension
-  const withoutExt = baseOnly.replace(/\.(html?|htm)$/i, '');
+  const withoutExt = baseOnly.replace(/\.(html?|docx)$/i, '');
   // Sanitize leading dots
   const sanitized = withoutExt.replace(/^\.+/, '').trim();
 
@@ -87,14 +87,7 @@ export function validateHtmlPayload(
 
   // Check for HTML structure in head of buffer
   const sample = file.buffer.subarray(0, 2048).toString('utf-8').toLowerCase();
-  const hasHtmlTag =
-    sample.includes('<html') ||
-    sample.includes('<!doctype') ||
-    sample.includes('<body') ||
-    sample.includes('<head') ||
-    sample.includes('<div') ||
-    sample.includes('<p>') ||
-    sample.includes('<table');
+  const hasHtmlTag = /<\s*(html|!doctype|body|head|div|p|table|span|h[1-6])[\s>]/i.test(sample);
 
   if (!isHtmlExt && !isHtmlMime && !hasHtmlTag) {
     return {
@@ -187,12 +180,18 @@ export async function handleHtmlToWord(req: Request, res: Response): Promise<voi
 
     res.status(200).send(result.buffer);
   } catch (err: any) {
-    const errorMessage = err?.message || String(err);
+    const rawError = err?.message || String(err);
+    // Sanitize any internal paths, temp directories, or CLI flags
+    const sanitizedError = rawError
+      .replace(/(\/[\w.-]+)+/g, '[path]')
+      .replace(/--\w+(-\w+)*/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
     res.status(500).json({
       code: 'CONVERSION_FAILED',
       error: isFr
-        ? `Échec de la conversion du document HTML en Word: ${errorMessage}`
-        : `Failed to convert HTML document to Word: ${errorMessage}`,
+        ? `Échec de la conversion du document HTML en Word: ${sanitizedError || 'erreur interne'}`
+        : `Failed to convert HTML document to Word: ${sanitizedError || 'internal error'}`,
     });
   }
 }
