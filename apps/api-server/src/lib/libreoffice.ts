@@ -143,6 +143,8 @@ export async function convertWithLibreOffice(
       args.push("--infilter=writer_pdf_import", "--convert-to", normTarget);
     } else if (normTarget === "pdf") {
       args.push("--convert-to", getLibreOfficePdfExportFilter(normInput, options?.pdfa));
+    } else if (normTarget === "docx" && (normInput === "html" || normInput === "htm")) {
+      args.push("--convert-to", "docx:MS Word 2007 XML");
     } else {
       args.push("--convert-to", normTarget);
     }

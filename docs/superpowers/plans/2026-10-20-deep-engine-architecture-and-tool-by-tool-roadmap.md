@@ -1505,3 +1505,40 @@ Moteur PDF to RTF haute fidélité (LibreOffice 24.2+ Writer PDF Import via Proc
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #42.**
+
+---
+
+## Phase 45 : Quarante-troisième Outil — `html-to-word` (#43, Sprint 7)
+
+**Problème actuel identifié :**
+Actuellement, `html-to-word.tsx` utilise le hook custom `useHtmlToWordWorkflow.ts` (144 LOC) et appelle un endpoint générique legacy `/api/tools/document-convert`. Les scènes de conversion sont déclarées inline au sein du composant de page au lieu de composants modulaires réutilisables. Côté backend, il n'existe pas d'endpoint dédié `/convert/html-to-word` ou `/convert/html-to-docx` dans `convert-doc.ts` avec gestion d'erreurs (400, 413, 415), et LibreOffice headless requiert le filtre d'exportation explicite `docx:MS Word 2007 XML` pour convertir un document HTML (sans lequel il échoue avec `Error: no export filter for .docx found, aborting`). Côté client, il n'existe pas de moteur `htmlToWordEngine` conforme à `ToolEngineContract<File, HtmlToWordExecuteOptions, Blob>`.
+
+**Objectif du Deep-Dive :**
+Moteur HTML to Word DOCX haute fidélité (LibreOffice 24.2+ via ProcessPool avec filtre d'exportation `MS Word 2007 XML`) :
+1. Recherche d'état de l'art sur la conversion HTML vers DOCX (2026) : balises HTML5, CSS inline, tableaux, listes imbriquées, encodage UTF-8, filtre LibreOffice `docx:MS Word 2007 XML`, plafond strict de 50 Mo et en-têtes RFC 5987 (`docs/research/html-to-word-research.md`).
+2. Adaptation de `apps/api-server/src/lib/libreoffice.ts` pour injecter automatiquement `--convert-to "docx:MS Word 2007 XML"` lorsque la source est HTML/HTM et la cible DOCX.
+3. Handler backend dédié `html-to-word-handler.ts` (< 300 LOC) sous Express 5 avec support multipart (`file`), plafond de 50 Mo, conformité RFC 5987 et en-têtes télémétriques (`X-Original-Size`, `X-Converted-Size`, `X-Conversion-Engine`).
+4. Moteur frontend `htmlToWordEngine` conforme à `ToolEngineContract<File, HtmlToWordExecuteOptions, Blob>` branché sur l'API backend avec cycle d'annulation `AbortSignal` et progression fine.
+5. Composants modulaires `HtmlToWordOptions.tsx` et `HtmlToWordScenes.tsx` (< 300 LOC) avec refonte de `apps/everydaytools/src/pages/html-to-word.tsx` sur `useToolWorkflow` (préservation stricte des 4 scènes canoniques Awwwards : Dropzone, Staging, Conduit, Result avec `NextActionModal`).
+6. Suppression du hook obsolète `use-html-to-word-workflow.ts` (< 300 LOC respecté partout).
+
+### Task 45.1 : Recherche d'État de l'Art HTML to Word (2026)
+- [x] **Step 1: Benchmark empirique des moteurs HTML -> DOCX (`docs/research/html-to-word-research.md`).**
+- [x] **Step 2: Spécifier le comportement du filtre d'exportation `MS Word 2007 XML`, validation HTML, limites de taille et sécurité.**
+
+### Task 45.2 : Implémentation TDD du Moteur Backend Haute Fidélité
+- [x] **Step 1: Ajuster `libreoffice.ts` avec le filtre `--convert-to "docx:MS Word 2007 XML"` pour les conversions HTML/HTM vers DOCX.**
+- [x] **Step 2: Créer la suite de tests unitaires TDD RED (`html-to-word.test.ts`).**
+- [x] **Step 3: Implémenter le handler backend `html-to-word-handler.ts` et monter `/convert/html-to-word` et `/convert/html-to-docx` dans `convert-doc.ts`.**
+- [x] **Step 4: Vérifier que 100% des tests backend passent GREEN.**
+
+### Task 45.3 : Adaptateur Frontend & Branchage UI (Zéro Changement Visuel)
+- [x] **Step 1: Mettre à jour le module logique `html-to-word-logic.ts` et le moteur client `html-to-word-engine.ts` avec tests unitaires.**
+- [x] **Step 2: Créer les composants modulaires `HtmlToWordOptions.tsx` et `HtmlToWordScenes.tsx` (< 300 LOC).**
+- [x] **Step 3: Raccorder `apps/everydaytools/src/pages/html-to-word.tsx` sur `useToolWorkflow`.**
+- [x] **Step 4: Supprimer le hook obsolète `use-html-to-word-workflow.ts` et vérifier le modal continuum.**
+
+### Task 45.4 : Revue Indépendante & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #43.**
