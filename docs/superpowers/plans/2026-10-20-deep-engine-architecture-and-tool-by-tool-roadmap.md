@@ -1542,3 +1542,40 @@ Moteur HTML to Word DOCX haute fidélité (LibreOffice 24.2+ via ProcessPool ave
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #43.**
+
+---
+
+## Phase 46 : Quarante-quatrième Outil — `epub-to-pdf` (#44, Sprint 7)
+
+**Problème actuel identifié :**
+Actuellement, `epub-to-pdf.tsx` utilise le hook custom `useEpubToPdfWorkflow.ts` (152 LOC) et pointe vers l'ancien endpoint monolithique `/api/tools/document-convert`. Côté backend, il n'existe pas d'endpoint dédié `/convert/epub-to-pdf` dans `convert-doc.ts`. De plus, LibreOffice ne supporte pas le format EPUB en entrée (`Error: source file could not be loaded`). La conversion haute fidélité doit donc reposer sur PyMuPDF 2.0 (moteur C++ MuPDF haute fidélité supportant nativement le packaging EPUB 2/3, la refusion typographique, les polices vectorielles, les images et le transfert de métadonnées de livre). Côté client, il n'existe pas de moteur `epubToPdfEngine` conforme à `ToolEngineContract<File, EpubToPdfExecuteOptions, Blob>`.
+
+**Objectif du Deep-Dive :**
+Moteur EPUB to PDF haute fidélité (PyMuPDF 2.0 via ProcessPool avec transfert de métadonnées et optimisation de flux) :
+1. Recherche d'état de l'art sur la conversion EPUB vers PDF (2026) : parsing du conteneur OCF ZIP (`mimetype`, `META-INF/container.xml`, `content.opf`), rendu typographique XHTML/CSS via moteur MuPDF, préservation des chapitres et métadonnées (titre, auteur), plafond strict de 50 Mo et en-têtes statistiques RFC 5987 (`docs/research/epub-to-pdf-research.md`).
+2. Script Python dédié `apps/api-server/src/python/epub_to_pdf.py` (< 300 LOC) utilisant PyMuPDF pour convertir le document EPUB en flux PDF vectoriel optimisé (`garbage=4, deflate=True`) avec transfert de métadonnées.
+3. Handler backend dédié `epub-to-pdf-handler.ts` (< 300 LOC) sous Express 5 avec support multipart (`file`), plafond de 50 Mo, conformité RFC 5987 et en-têtes télémétriques (`X-Original-Size`, `X-Converted-Size`, `X-Conversion-Engine: pymupdf-2.0`, `X-Pdf-Page-Count`).
+4. Moteur frontend `epubToPdfEngine` conforme à `ToolEngineContract<File, EpubToPdfExecuteOptions, Blob>` branché sur l'API backend avec cycle d'annulation `AbortSignal` et progression fine.
+5. Composants modulaires `EpubToPdfOptions.tsx` et `EpubToPdfScenes.tsx` (< 300 LOC) avec refonte de `apps/everydaytools/src/pages/epub-to-pdf.tsx` sur `useToolWorkflow` (préservation stricte des 4 scènes canoniques Awwwards : Dropzone, Staging, Conduit, Result avec aperçu et `NextActionModal`).
+6. Suppression du hook obsolète `use-epub-to-pdf-workflow.ts` (< 300 LOC respecté partout).
+
+### Task 46.1 : Recherche d'État de l'Art EPUB to PDF (2026)
+- [x] **Step 1: Benchmark empirique des moteurs EPUB -> PDF (`docs/research/epub-to-pdf-research.md`).**
+- [x] **Step 2: Spécifier le comportement du moteur PyMuPDF, validation binaire EPUB, limites de taille et sécurité.**
+
+### Task 46.2 : Implémentation TDD du Moteur Backend Haute Fidélité
+- [x] **Step 1: Créer le script Python `apps/api-server/src/python/epub_to_pdf.py` pour la conversion haute fidélité.**
+- [x] **Step 2: Créer la suite de tests unitaires TDD RED (`epub-to-pdf.test.ts`).**
+- [x] **Step 3: Implémenter le handler backend `epub-to-pdf-handler.ts` et monter `/convert/epub-to-pdf` dans `convert-doc.ts`.**
+- [x] **Step 4: Vérifier que 100% des tests backend passent GREEN.**
+
+### Task 46.3 : Adaptateur Frontend & Branchage UI (Zéro Changement Visuel)
+- [x] **Step 1: Créer le module logique `epub-to-pdf-logic.ts` et le moteur client `epub-to-pdf-engine.ts` avec tests unitaires.**
+- [x] **Step 2: Créer les composants modulaires `EpubToPdfOptions.tsx` et `EpubToPdfScenes.tsx` (< 300 LOC).**
+- [x] **Step 3: Raccorder `apps/everydaytools/src/pages/epub-to-pdf.tsx` sur `useToolWorkflow`.**
+- [x] **Step 4: Supprimer le hook obsolète `use-epub-to-pdf-workflow.ts` et vérifier le modal continuum.**
+
+### Task 46.4 : Revue Indépendante & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #44.**

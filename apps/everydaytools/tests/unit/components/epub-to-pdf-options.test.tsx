@@ -1,0 +1,102 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import React, { act } from 'react';
+import { createRoot, Root } from 'react-dom/client';
+import { EpubToPdfOptionsComponent } from '@/components/epub-to-pdf/EpubToPdfOptions';
+
+(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
+
+describe('EpubToPdfOptionsComponent [TDD-Lock ECC]', () => {
+  let container: HTMLDivElement;
+  let root: Root;
+
+  beforeEach(() => {
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+  });
+
+  afterEach(() => {
+    act(() => {
+      root.unmount();
+    });
+    container.remove();
+  });
+
+  it('renders semantic reconstruction and compatibility cards in English', async () => {
+    await act(async () => {
+      root.render(
+        <EpubToPdfOptionsComponent
+          options={{}}
+          onChange={vi.fn()}
+          isFr={false}
+        />
+      );
+    });
+
+    expect(container.textContent).toContain('Typographic Reflow & Vector PDF Synthesis');
+    expect(container.textContent).toContain('PDF 1.7');
+  });
+
+  it('renders semantic reconstruction and compatibility cards in French', async () => {
+    await act(async () => {
+      root.render(
+        <EpubToPdfOptionsComponent
+          options={{}}
+          onChange={vi.fn()}
+          isFr={true}
+        />
+      );
+    });
+
+    expect(container.textContent).toContain('Refusion typographique et rendu vectoriel PDF');
+    expect(container.textContent).toContain('PDF 1.7');
+  });
+
+  it('renders file metrics when a file is provided', async () => {
+    const mockFile = new File(['PK\x03\x04 test'], 'roman.epub', {
+      type: 'application/epub+zip',
+    });
+    Object.defineProperty(mockFile, 'size', { value: 1.5 * 1024 * 1024 });
+
+    await act(async () => {
+      root.render(
+        <EpubToPdfOptionsComponent
+          options={{}}
+          onChange={vi.fn()}
+          isFr={false}
+          file={mockFile}
+        />
+      );
+    });
+
+    expect(container.textContent).toContain('Detected Format');
+    expect(container.textContent).toContain('Livre Numérique EPUB (.epub)');
+    expect(container.textContent).toContain('1.5 Mo');
+    expect(container.textContent).toContain('High Fidelity');
+  });
+
+  it('never displays backend infrastructure details or leaks', async () => {
+    const mockFile = new File(['PK\x03\x04 test'], 'roman.epub', {
+      type: 'application/epub+zip',
+    });
+
+    await act(async () => {
+      root.render(
+        <EpubToPdfOptionsComponent
+          options={{}}
+          onChange={vi.fn()}
+          isFr={false}
+          file={mockFile}
+        />
+      );
+    });
+
+    expect(container.textContent).not.toContain('PyMuPDF');
+    expect(container.textContent).not.toContain('MuPDF');
+    expect(container.textContent).not.toContain('Python');
+    expect(container.textContent).not.toContain('ProcessPool');
+    expect(container.textContent).not.toContain('Oracle');
+    expect(container.textContent).not.toContain('Docker');
+    expect(container.textContent).not.toContain('LibreOffice');
+  });
+});
