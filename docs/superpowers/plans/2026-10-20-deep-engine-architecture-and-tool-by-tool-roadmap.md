@@ -1691,3 +1691,41 @@ Moteur PPTX to Images haute fidélité (Rendu vectoriel des diapositives via Lib
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #47.**
+
+---
+
+## Phase 50 : Quarante-huitième Outil — `pdf-to-pptx` (#48, Sprint 8)
+
+**Problème actuel identifié :**
+Actuellement, `pdf-to-pptx.tsx` (209 LOC) ne dispose pas d'architecture modulaire dédiée (`PdfToPptxScenes.tsx`, `PdfToPptxOptions.tsx`), et n'a pas de module de logique métier unifié `pdf-to-pptx-logic.ts`. Son moteur `pdf-to-pptx-engine.ts` appelle l'ancien préfixe d'URL `/api/convert/pdf-to-pptx` au lieu du standard `/convert/pdf-to-pptx` (sans support fin de progression, de validation ni de formatage de taille client). Côté backend, `pdf_to_pptx.py` et `pdf-to-pptx-handler.ts` existent déjà mais manquent d'en-têtes télémétriques symétriques (`X-Original-Size`, `X-Converted-Size`, `X-Conversion-Engine`, `X-Slide-Count`) et d'un document d'état de l'art formalisé (`docs/research/pdf-to-pptx-research.md`).
+
+**Objectif du Deep-Dive :**
+Moteur PDF to PPTX haute fidélité (Restauration sémantique vectorielle via PyMuPDF 2.0 redaction + python-pptx reconstruction sans ghosting) :
+1. Recherche d'état de l'art sur la conversion PDF vers PowerPoint éditable (2026) : séparation de la plaque de fond et du texte par rédaction PyMuPDF 2.0 (suppression totale des artefacts de double texte/fantômes), superposition de zones de texte éditables OpenXML (`python-pptx`) avec typographie (tailles, couleurs RGB, graisse/italique), adaptation dynamique aux dimensions de la diapositive (16:9 / 4:3), plafond de 50 Mo et en-têtes RFC 5987 (`docs/research/pdf-to-pptx-research.md`).
+2. Consolidation du script Python `apps/api-server/src/python/pdf_to_pptx.py` (< 300 LOC) avec comptage de diapositives et télémétrie JSON.
+3. Consolidation du handler backend `pdf-to-pptx-handler.ts` (< 300 LOC) sous Express 5 avec support multipart (`file`), vérification de signature PDF (`%PDF-`), plafond de 50 Mo, conformité RFC 5987 et en-têtes télémétriques (`X-Original-Size`, `X-Converted-Size`, `X-Conversion-Engine: pymupdf-pptx-engine`, `X-Slide-Count`).
+4. Montage et vérification de `/convert/pdf-to-pptx` dans `apps/api-server/src/routes/convert/convert-doc.ts`.
+5. Moteur frontend `pdfToPptxEngine` conforme à `ToolEngineContract<File, PdfToPptxExecuteOptions, Blob>` branché sur `/convert/pdf-to-pptx` avec cycle d'annulation `AbortSignal` et progression fine (20%, 50%, 85%, 100%).
+6. Composants modulaires `PdfToPptxOptions.tsx` et `PdfToPptxScenes.tsx` (< 300 LOC) avec refonte de `apps/everydaytools/src/pages/pdf-to-pptx.tsx` sur `useToolWorkflow` (préservation stricte des 4 scènes canoniques Awwwards : Dropzone, Staging, Conduit, Result avec `DocumentNextActionModal`).
+
+### Task 50.1 : Recherche d'État de l'Art PDF to PPTX (2026)
+- [x] **Step 1: Benchmark empirique des moteurs PDF -> PPTX (`docs/research/pdf-to-pptx-research.md`).**
+- [x] **Step 2: Spécifier la dé-duplication de texte sans ghosting, reconstruction OpenXML, limites et sécurité.**
+
+### Task 50.2 : Consolidation Backend & Tests TDD
+- [x] **Step 1: Mettre à jour `pdf_to_pptx.py` et `pdf-to-pptx-handler.ts` avec télémétrie et conformité d'en-têtes.**
+- [x] **Step 2: Vérifier la suite de tests unitaires backend (`pdf-to-pptx.test.ts`).**
+
+### Task 50.3 : Adaptateur Frontend & Moteur Client
+- [x] **Step 1: Créer le module logique `pdf-to-pptx-logic.ts` et tests unitaires (`pdf-to-pptx-logic.test.ts`).**
+- [x] **Step 2: Moderniser le moteur client `pdf-to-pptx-engine.ts` avec contrat unifié et tests unitaires.**
+
+### Task 50.4 : Composants Modulaires & Page UI (Awwwards 4 Scènes)
+- [x] **Step 1: Créer `PdfToPptxOptions.tsx` et `PdfToPptxScenes.tsx` (< 300 LOC).**
+- [x] **Step 2: Refondre `apps/everydaytools/src/pages/pdf-to-pptx.tsx` avec `useToolWorkflow` et `DocumentNextActionModal`.**
+- [x] **Step 3: Mettre à jour et valider les tests UI (`pdf-to-pptx.test.tsx`).**
+
+### Task 50.5 : Pipeline Mécanique, Audits & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #48.**

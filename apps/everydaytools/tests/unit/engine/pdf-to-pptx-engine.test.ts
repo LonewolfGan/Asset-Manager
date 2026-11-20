@@ -1,61 +1,95 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { pdfToPptxEngine } from '@/engine/engines/pdf-to-pptx-engine';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import {
+  createPdfToPptxEngine,
+  pdfToPptxEngine,
+  type PdfToPptxExecuteEngineOptions,
+} from '@/engine/engines/pdf-to-pptx-engine';
 
-describe('PDF to PPTX Engine Contract (TDD)', () => {
+describe('pdfToPptxEngine [TDD RED/GREEN]', () => {
   beforeEach(() => {
-    vi.stubGlobal('fetch', vi.fn());
+    vi.restoreAllMocks();
   });
 
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
-  it('exposes contract metadata complying with ToolEngineContract', () => {
+  it('exposes contract compliant identifier and label', () => {
     expect(pdfToPptxEngine.id).toBe('pdf-to-pptx');
     expect(pdfToPptxEngine.name).toBe('PDF to PowerPoint Engine');
-    expect(typeof pdfToPptxEngine.execute).toBe('function');
   });
 
-  it('executes API conversion and returns ToolResult with data Blob, filename and resultSize', async () => {
-    const mockBlob = new Blob(['sample-pptx-binary'], {
+  it('converts a PDF file and invokes onProgress callback', async () => {
+    const mockFile = new File(['%PDF-1.4 mock pdf content'], 'presentation.pdf', {
+      type: 'application/pdf',
+    });
+    const mockPptxBlob = new Blob(['PK\x03\x04 mock pptx content'], {
       type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
     });
 
-    const fetchSpy = vi.fn().mockResolvedValue({
+    global.fetch = vi.fn().mockResolvedValue({
       ok: true,
-      blob: async () => mockBlob,
-    });
-    vi.stubGlobal('fetch', fetchSpy);
+      headers: new Headers({
+        'content-disposition': 'attachment; filename="presentation.pptx"',
+        'x-slide-count': '4',
+      }),
+      blob: async () => mockPptxBlob,
+    } as Response);
 
-    const testFile = new File(['%PDF-1.4 test presentation content'], 'pitch-deck.pdf', {
-      type: 'application/pdf',
-    });
+    const progressCalls: Array<{ percent: number; stage: string }> = [];
 
-    const result = await pdfToPptxEngine.execute(testFile);
+    const options: PdfToPptxExecuteEngineOptions = {
+      onProgress: (p) => progressCalls.push({ percent: p.percent, stage: p.stage }),
+    };
 
-    expect(fetchSpy).toHaveBeenCalledTimes(1);
-    const [calledUrl, calledOptions] = fetchSpy.mock.calls[0];
-    expect(calledUrl).toContain('/api/convert/pdf-to-pptx');
-    expect(calledOptions.method).toBe('POST');
-    expect(calledOptions.body).toBeInstanceOf(FormData);
+    const result = await pdfToPptxEngine.execute(mockFile, options);
 
-    expect(result.filename).toBe('pitch-deck.pptx');
-    expect(result.resultSize).toBe(mockBlob.size);
-    expect(result.originalSize).toBe(testFile.size);
-    expect(result.data).toBe(mockBlob);
+    expect(result.data).toBe(mockPptxBlob);
+    expect(result.filename).toBe('presentation.pptx');
+    expect(result.mimeType).toBe('application/vnd.openxmlformats-officedocument.presentationml.presentation');
+    expect(result.metadata?.originalSize).toBe(mockFile.size);
+    expect(result.metadata?.resultSize).toBe(mockPptxBlob.size);
+    expect(result.metadata?.slideCount).toBe(4);
+    expect(progressCalls.length).toBeGreaterThanOrEqual(3);
   });
 
-  it('throws descriptive error on server HTTP error response', async () => {
-    const fetchSpy = vi.fn().mockResolvedValue({
-      ok: false,
-      json: async () => ({ error: 'Corrupt or unreadable PDF presentation stream' }),
+  it('honors AbortSignal when cancelled early', async () => {
+    const mockFile = new File(['%PDF-1.4'], 'test.pdf', {
+      type: 'application/pdf',
     });
-    vi.stubGlobal('fetch', fetchSpy);
+    const controller = new AbortController();
+    controller.abort();
 
-    const testFile = new File(['corrupt'], 'bad.pdf', { type: 'application/pdf' });
+    await expect(
+      pdfToPptxEngine.execute(mockFile, { signal: controller.signal })
+    ).rejects.toThrow();
+  });
 
-    await expect(pdfToPptxEngine.execute(testFile)).rejects.toThrow(
-      'Corrupt or unreadable PDF presentation stream'
-    );
+  it('rejects oversized files exceeding 50MB', async () => {
+    const oversized = new File([''], 'huge.pdf', {
+      type: 'application/pdf',
+    });
+    Object.defineProperty(oversized, 'size', { value: 55 * 1024 * 1024 });
+
+    await expect(pdfToPptxEngine.execute(oversized)).rejects.toThrow();
+  });
+
+  it('supports custom baseName in options', async () => {
+    const mockFile = new File(['%PDF-1.4'], 'slides.pdf', {
+      type: 'application/pdf',
+    });
+    const mockPptxBlob = new Blob(['PK\x03\x04 mock'], {
+      type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    });
+
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      headers: new Headers({
+        'content-disposition': 'attachment; filename="slides.pptx"',
+      }),
+      blob: async () => mockPptxBlob,
+    } as Response);
+
+    const result = await pdfToPptxEngine.execute(mockFile, {
+      baseName: 'custom_output.pptx',
+    });
+
+    expect(result.filename).toBe('custom_output.pptx');
   });
 });

@@ -1,38 +1,113 @@
 import type { ToolEngineContract, ToolExecuteOptions, ToolResult } from '../tool-contract';
-import { apiUrl } from '@/lib/apiBase';
+import {
+  convertPdfToPptx,
+  buildPptxFilename,
+  validatePdfFile,
+  type PdfToPptxExecuteOptions,
+} from '@/lib/pdf-to-pptx-logic';
 
-/**
- * High-fidelity PDF to PowerPoint (.pptx) Engine contract adapter connecting the
- * unified reactive workflow hook with the dedicated server conversion pipeline.
- */
-export const pdfToPptxEngine: ToolEngineContract<File, ToolExecuteOptions, Blob> = {
-  id: 'pdf-to-pptx',
-  name: 'PDF to PowerPoint Engine',
+export interface PdfToPptxExecuteEngineOptions
+  extends ToolExecuteOptions,
+    Partial<PdfToPptxExecuteOptions> {
+  baseName?: string;
+  isFr?: boolean;
+}
 
-  async execute(file: File, options?: ToolExecuteOptions): Promise<ToolResult<Blob>> {
-    const fd = new FormData();
-    fd.append('file', file);
+export interface PdfToPptxMetadata extends Record<string, unknown> {
+  originalSize: number;
+  resultSize: number;
+  slideCount?: number;
+}
 
-    const res = await fetch(apiUrl('/api/convert/pdf-to-pptx'), {
-      method: 'POST',
-      body: fd,
-      signal: options?.signal,
-    });
+export function createPdfToPptxEngine(
+  defaultOptions?: Partial<PdfToPptxExecuteEngineOptions>
+): ToolEngineContract<File, PdfToPptxExecuteEngineOptions, Blob> {
+  return {
+    id: 'pdf-to-pptx',
+    name: 'PDF to PowerPoint Engine',
 
-    if (!res.ok) {
-      const err = (await res.json().catch(() => ({}))) as { error?: string };
-      throw new Error(err.error ?? 'PDF to PowerPoint conversion failed');
-    }
+    async execute(
+      file: File,
+      options?: PdfToPptxExecuteEngineOptions
+    ): Promise<ToolResult<Blob>> {
+      const merged = { ...defaultOptions, ...options };
+      const signal = merged.signal;
+      const onProgress = merged.onProgress;
+      const isFr = merged.isFr ?? false;
 
-    const blob = await res.blob();
-    const filename = file.name.replace(/\.pdf$/i, '.pptx');
+      if (signal?.aborted) {
+        throw new DOMException('Operation aborted', 'AbortError');
+      }
 
-    return {
-      data: blob,
-      filename,
-      originalSize: file.size,
-      resultSize: blob.size,
-      mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-    };
-  },
-};
+      const validation = validatePdfFile(file, isFr);
+      if (!validation.isValid) {
+        throw new Error(validation.errorDesc ?? 'Invalid PDF file');
+      }
+
+      onProgress?.({
+        percent: 20,
+        stage: 'reading',
+        message: isFr
+          ? 'Lecture et analyse du document PDF...'
+          : 'Reading and analyzing PDF presentation...',
+      });
+
+      if (signal?.aborted) {
+        throw new DOMException('Operation aborted', 'AbortError');
+      }
+
+      onProgress?.({
+        percent: 50,
+        stage: 'converting',
+        message: isFr
+          ? 'Rédaction sémantique et reconstruction des diapositives...'
+          : 'Redacting text and reconstructing PowerPoint slides...',
+      });
+
+      const conversionResult = await convertPdfToPptx(
+        file,
+        { isFr },
+        isFr,
+        signal
+      );
+
+      if (signal?.aborted) {
+        throw new DOMException('Operation aborted', 'AbortError');
+      }
+
+      onProgress?.({
+        percent: 85,
+        stage: 'formatting',
+        message: isFr
+          ? 'Finalisation de la présentation OpenXML (.pptx)...'
+          : 'Finalizing OpenXML presentation (.pptx)...',
+      });
+
+      onProgress?.({
+        percent: 100,
+        stage: 'done',
+        message: isFr
+          ? 'Présentation PowerPoint générée avec succès.'
+          : 'PowerPoint presentation generated successfully.',
+      });
+
+      const filename = merged.baseName
+        ? merged.baseName
+        : conversionResult.filename || buildPptxFilename(file.name);
+
+      return {
+        data: conversionResult.blob,
+        filename,
+        mimeType:
+          'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        metadata: {
+          originalSize: file.size,
+          resultSize: conversionResult.blob.size,
+          slideCount: conversionResult.slideCount,
+        },
+      };
+    },
+  };
+}
+
+export const pdfToPptxEngine = createPdfToPptxEngine();

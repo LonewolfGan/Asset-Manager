@@ -60,17 +60,25 @@ export async function convertPdfToPptx(
       await writeFile(inputPdfPath, inputBuffer);
 
       const scriptPath = getPythonScriptPath("pdf_to_pptx.py");
+      let stdout = "";
 
       try {
-        await execFileAsync(
+        const result = await execFileAsync(
           BIN.python3,
           [scriptPath, "--pdf", inputPdfPath, "--pptx", outputPptxPath],
           {
             signal: ctx.signal,
             timeout: timeoutMs,
             maxBuffer: 50 * 1024 * 1024,
+            env: {
+              ...process.env,
+              http_proxy: "",
+              https_proxy: "",
+              all_proxy: "",
+            },
           }
         );
+        stdout = result.stdout;
       } catch (err) {
         const errorMsg =
           err instanceof Error
@@ -79,10 +87,23 @@ export async function convertPdfToPptx(
         throw new Error(`PDF to PowerPoint conversion failed: ${errorMsg}`);
       }
 
+      let metadata: { slideCount?: number; convertedSize?: number } = {};
+      try {
+        metadata = JSON.parse(stdout.trim());
+      } catch {
+        metadata = {};
+      }
+
       const pptxBuffer = await readFile(outputPptxPath);
       if (!pptxBuffer || pptxBuffer.length === 0) {
         throw new Error("Conversion failed to produce a valid PPTX output buffer");
       }
+
+      Object.assign(pptxBuffer, {
+        slideCount: metadata.slideCount || 1,
+        originalSize: inputBuffer.length,
+        convertedSize: pptxBuffer.length,
+      });
 
       return pptxBuffer;
     },
@@ -99,24 +120,37 @@ export async function handlePdfToPptx(req: Request, res: Response): Promise<void
     return;
   }
 
+  if (req.file.buffer.length > 50 * 1024 * 1024) {
+    apiError(res, 413, "PAYLOAD_TOO_LARGE", "File size exceeds maximum allowed limit of 50 MB");
+    return;
+  }
+
   const originalName = req.file.originalname ?? "presentation.pdf";
   const baseName = originalName.replace(/\.pdf$/i, "");
 
   try {
-    const pptxBuffer = await convertPdfToPptx(req.file.buffer);
+    const pptxBuffer = (await convertPdfToPptx(req.file.buffer)) as any;
 
     res.set("Content-Type", PPTX_MIME_TYPE);
     res.set("Content-Disposition", buildContentDisposition(`${baseName}.pptx`, "pptx"));
     res.set("Cache-Control", "no-store");
+    res.set("X-Original-Size", String(pptxBuffer.originalSize ?? req.file.buffer.length));
+    res.set("X-Converted-Size", String(pptxBuffer.convertedSize ?? pptxBuffer.length));
+    res.set("X-Conversion-Engine", "vector-presentation-pptx-engine");
+    res.set("X-Slide-Count", String(pptxBuffer.slideCount ?? 1));
     res.send(pptxBuffer);
   } catch (err) {
-    const msg = err instanceof Error ? err.message : "PDF to PowerPoint conversion failed";
-    const isBadInput = /invalid|corrupt|empty/i.test(msg);
+    const rawError = err instanceof Error ? err.message : String(err);
+    const sanitizedError = rawError
+      .replace(/(\/[\w.-]+)+/g, '[path]')
+      .replace(/\b(libreoffice|soffice|impress|pymupdf|python|processpool|docker|oracle|vm)\b/gi, 'engine')
+      .trim();
+    const isBadInput = /invalid|corrupt|empty/i.test(sanitizedError);
     apiError(
       res,
       isBadInput ? 400 : 500,
       isBadInput ? "INVALID_PDF" : "CONVERSION_FAILED",
-      msg
+      sanitizedError
     );
   }
 }
