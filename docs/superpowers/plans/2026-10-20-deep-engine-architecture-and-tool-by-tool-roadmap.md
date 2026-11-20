@@ -1653,3 +1653,41 @@ Moteur PPTX to PDF haute fidélité (Rendu vectoriel via LibreOffice Impress ave
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #46.**
+
+---
+
+## Phase 49 : Quarante-septième Outil — `pptx-to-images` (#47, Sprint 8)
+
+**Problème actuel identifié :**
+Actuellement, `pptx-to-images.tsx` s'appuie sur le hook obsolète `usePptxToImagesWorkflow.ts` (149 LOC) qui consomme l'ancien endpoint non standardisé `/tools/pptx-to-images` de `office-to-pdf.ts`. Ce handler historique n'utilise pas le pool de processus isolé (`ProcessPool`) et appelle Ghostscript via un pattern intermédiaire rigide sans gestion fine du DPI ou du format image (PNG vs JPEG). Côté client, il n'existe pas de moteur `pptxToImagesEngine` conforme au contrat `ToolEngineContract<File, PptxToImagesExecuteOptions, Blob>`, pas de module de logique métier unifié `pptx-to-images-logic.ts`, et les composants UI ne sont pas découpés selon l'architecture modulaire (< 300 LOC).
+
+**Objectif du Deep-Dive :**
+Moteur PPTX to Images haute fidélité (Rendu vectoriel des diapositives via LibreOffice Impress + PyMuPDF haute résolution 150/300 DPI PNG/JPEG packagé en ZIP) :
+1. Recherche d'état de l'art sur la conversion PPTX/PPT vers images (2026) : pipeline hybride Impress vectoriel -> PyMuPDF rasterizer anti-aliasé, packaging ZIP avec compression niveau 6, options configurables (Format PNG/JPEG, Résolution 150/300 DPI), plafond strict de 50 Mo et en-têtes RFC 5987 (`docs/research/pptx-to-images-research.md`).
+2. Script Python dédié `apps/api-server/src/python/pptx_to_images.py` (< 300 LOC) qui prend en charge l'isolation temporaire du profil utilisateur, génère l'intermédiaire vectoriel et rasterise les diapositives au format et DPI demandés dans une archive ZIP ordonnée.
+3. Handler backend dédié `pptx-to-images-handler.ts` (< 300 LOC) sous Express 5 avec support multipart (`file`), options en query/body (`format`, `dpi`), plafond de 50 Mo, conformité RFC 5987 et en-têtes télémétriques (`X-Slide-Count`, `X-Original-Size`, `X-Converted-Size`, `X-Conversion-Engine: vector-presentation-images-engine`).
+4. Montage de `/convert/pptx-to-images` et de son alias `/convert/ppt-to-images` dans `apps/api-server/src/routes/convert/convert-doc.ts`.
+5. Moteur frontend `pptxToImagesEngine` conforme à `ToolEngineContract<File, PptxToImagesExecuteOptions, Blob>` branché sur l'API backend avec cycle d'annulation `AbortSignal` et progression fine.
+6. Composants modulaires `PptxToImagesOptions.tsx` et `PptxToImagesScenes.tsx` (< 300 LOC) avec refonte de `apps/everydaytools/src/pages/pptx-to-images.tsx` sur `useToolWorkflow` (préservation stricte des 4 scènes canoniques Awwwards : Dropzone, Staging, Conduit, Result avec `NextActionModal`).
+7. Suppression du hook obsolète `use-pptx-to-images-workflow.ts` (< 300 LOC respecté partout).
+
+### Task 49.1 : Recherche d'État de l'Art PPTX to Images (2026)
+- [x] **Step 1: Benchmark empirique des moteurs PPTX/PPT -> Images (`docs/research/pptx-to-images-research.md`).**
+- [x] **Step 2: Spécifier l'isolation Impress + PyMuPDF, options de rendu, limites et sécurité.**
+
+### Task 49.2 : Implémentation TDD du Moteur Backend Haute Fidélité
+- [x] **Step 1: Créer le script Python `apps/api-server/src/python/pptx_to_images.py` pour la rasterisation et création de l'archive ZIP.**
+- [x] **Step 2: Créer la suite de tests unitaires TDD RED (`pptx-to-images.test.ts`).**
+- [x] **Step 3: Implémenter le handler backend `pptx-to-images-handler.ts` et monter `/convert/pptx-to-images` dans `convert-doc.ts`.**
+- [x] **Step 4: Vérifier que 100% des tests backend passent GREEN.**
+
+### Task 49.3 : Adaptateur Frontend & Branchage UI (Zéro Changement Visuel)
+- [x] **Step 1: Créer le module logique `pptx-to-images-logic.ts` et le moteur client `pptx-to-images-engine.ts` avec tests unitaires.**
+- [x] **Step 2: Créer les composants modulaires `PptxToImagesOptions.tsx` et `PptxToImagesScenes.tsx` (< 300 LOC).**
+- [x] **Step 3: Raccorder `apps/everydaytools/src/pages/pptx-to-images.tsx` sur `useToolWorkflow`.**
+- [x] **Step 4: Supprimer le hook obsolète `use-pptx-to-images-workflow.ts` et vérifier le modal continuum.**
+
+### Task 49.4 : Revue Indépendante & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #47.**

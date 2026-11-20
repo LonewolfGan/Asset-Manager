@@ -46,6 +46,7 @@ import { handleHtmlToWord } from "./html-to-word-handler.js";
 import { handleEpubToPdf } from "./epub-to-pdf-handler.js";
 import { handleEpubToWord } from "./epub-to-word-handler.js";
 import { handlePptxToPdf } from "./pptx-to-pdf-handler.js";
+import { handlePptxToImages } from "./pptx-to-images-handler.js";
 
 const router: IRouter = Router();
 
@@ -181,6 +182,12 @@ router.post("/convert/epub-to-docx", mediumRateLimit, upload.single("file"), han
 router.post("/convert/pptx-to-pdf", mediumRateLimit, upload.single("file"), handlePptxToPdf);
 router.post("/convert/ppt-to-pdf", mediumRateLimit, upload.single("file"), handlePptxToPdf);
 router.post("/convert/powerpoint-to-pdf", mediumRateLimit, upload.single("file"), handlePptxToPdf);
+
+// ─────────────────────────────────────────────────────────
+// POST /convert/pptx-to-images & /convert/ppt-to-images (High-Fidelity PPTX to Slide Images ZIP)
+// ─────────────────────────────────────────────────────────
+router.post("/convert/pptx-to-images", mediumRateLimit, upload.single("file"), handlePptxToImages);
+router.post("/convert/ppt-to-images", mediumRateLimit, upload.single("file"), handlePptxToImages);
 
 // ─────────────────────────────────────────────────────────
 // POST /convert/pdf-to-word (High-Fidelity Engine via pdf2docx)

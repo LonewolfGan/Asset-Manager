@@ -2,7 +2,11 @@ import React from 'react';
 import { Download } from 'lucide-react';
 import { ActionTooltip } from '@/components/ui/tooltip';
 import type { ImageTargetFormat } from '@/lib/pptx-conversion-logic';
-import type { PptxSlide } from '@/hooks/use-pptx-to-images-workflow';
+
+export interface PptxSlide {
+  dataUrl: string;
+  name: string;
+}
 
 interface PptxSlidesGalleryProps {
   slides: PptxSlide[];
