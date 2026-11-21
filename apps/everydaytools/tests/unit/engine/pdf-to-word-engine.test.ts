@@ -1,61 +1,94 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { pdfToWordEngine } from '@/engine/engines/pdf-to-word-engine';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import {
+  pdfToWordEngine,
+  createPdfToWordEngine,
+} from '@/engine/engines/pdf-to-word-engine';
+import * as pdfToWordLogic from '@/lib/pdf-to-word-logic';
 
-describe('PDF to Word Engine Contract (TDD)', () => {
+describe('pdf-to-word-engine', () => {
   beforeEach(() => {
-    vi.stubGlobal('fetch', vi.fn());
+    vi.restoreAllMocks();
   });
 
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
-  it('exposes contract metadata complying with ToolEngineContract', () => {
+  it('exposes a valid default engine with proper identifier', () => {
     expect(pdfToWordEngine.id).toBe('pdf-to-word');
     expect(pdfToWordEngine.name).toBe('PDF to Word Engine');
-    expect(typeof pdfToWordEngine.execute).toBe('function');
   });
 
-  it('executes API conversion and returns ToolResult with data Blob, filename and resultSize', async () => {
-    const mockBlob = new Blob(['sample-docx-binary'], {
+  it('executes conversion and triggers progress stages', async () => {
+    const mockBlob = new Blob(['mock-docx-data'], {
       type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     });
-
-    const fetchSpy = vi.fn().mockResolvedValue({
-      ok: true,
-      blob: async () => mockBlob,
+    vi.spyOn(pdfToWordLogic, 'convertPdfToWord').mockResolvedValueOnce({
+      blob: mockBlob,
+      filename: 'report.docx',
+      sizeBefore: 100,
+      sizeAfter: 200,
+      pageCount: 2,
     });
-    vi.stubGlobal('fetch', fetchSpy);
 
-    const testFile = new File(['%PDF-1.4 test content'], 'financial-report.pdf', {
+    const progressReports: number[] = [];
+    const engine = createPdfToWordEngine();
+
+    const file = new File(['%PDF-1.4 content'], 'report.pdf', {
       type: 'application/pdf',
     });
 
-    const result = await pdfToWordEngine.execute(testFile);
+    const result = await engine.execute(file, {
+      onProgress: (p) => progressReports.push(p.percent),
+      isFr: false,
+    });
 
-    expect(fetchSpy).toHaveBeenCalledTimes(1);
-    const [calledUrl, calledOptions] = fetchSpy.mock.calls[0];
-    expect(calledUrl).toContain('/api/convert/pdf-to-word');
-    expect(calledOptions.method).toBe('POST');
-    expect(calledOptions.body).toBeInstanceOf(FormData);
-
-    expect(result.filename).toBe('financial-report.docx');
-    expect(result.resultSize).toBe(mockBlob.size);
-    expect(result.originalSize).toBe(testFile.size);
     expect(result.data).toBe(mockBlob);
+    expect(result.filename).toBe('report.docx');
+    expect(result.mimeType).toBe(
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+    );
+    expect(progressReports).toEqual([20, 50, 85, 100]);
   });
 
-  it('throws descriptive error on server HTTP error response', async () => {
-    const fetchSpy = vi.fn().mockResolvedValue({
-      ok: false,
-      json: async () => ({ error: 'Corrupt PDF document stream' }),
+  it('honors custom baseName in options', async () => {
+    const mockBlob = new Blob(['mock-docx-data'], {
+      type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     });
-    vi.stubGlobal('fetch', fetchSpy);
+    vi.spyOn(pdfToWordLogic, 'convertPdfToWord').mockResolvedValueOnce({
+      blob: mockBlob,
+      filename: 'report.docx',
+      sizeBefore: 100,
+      sizeAfter: 200,
+      pageCount: 2,
+    });
 
-    const testFile = new File(['corrupt'], 'bad.pdf', { type: 'application/pdf' });
+    const engine = createPdfToWordEngine();
+    const file = new File(['%PDF-1.4 content'], 'report.pdf', {
+      type: 'application/pdf',
+    });
 
-    await expect(pdfToWordEngine.execute(testFile)).rejects.toThrow(
-      'Corrupt PDF document stream'
+    const result = await engine.execute(file, {
+      baseName: 'custom-export.docx',
+      isFr: true,
+    });
+
+    expect(result.filename).toBe('custom-export.docx');
+  });
+
+  it('rejects invalid file immediately', async () => {
+    const engine = createPdfToWordEngine();
+    const file = new File(['txt'], 'report.txt', { type: 'text/plain' });
+
+    await expect(engine.execute(file)).rejects.toThrow(/Veuillez|Please|format/i);
+  });
+
+  it('aborts execution when signal is already aborted', async () => {
+    const engine = createPdfToWordEngine();
+    const file = new File(['%PDF-1.4 content'], 'report.pdf', {
+      type: 'application/pdf',
+    });
+    const controller = new AbortController();
+    controller.abort();
+
+    await expect(engine.execute(file, { signal: controller.signal })).rejects.toThrow(
+      /aborted/i
     );
   });
 });

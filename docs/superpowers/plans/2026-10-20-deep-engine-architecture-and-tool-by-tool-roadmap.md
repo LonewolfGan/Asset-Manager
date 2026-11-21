@@ -1729,3 +1729,43 @@ Moteur PDF to PPTX haute fidélité (Restauration sémantique vectorielle via Py
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #48.**
+
+---
+
+## Phase 51: Tool #49 — `pdf-to-word` (Sprint 8)
+
+### Contexte & Problématique
+`pdf-to-word.tsx` (197 LOC) est actuellement écrit comme un bloc monolithique sans composants d'options ou de scènes dédiés (`PdfToWordOptions.tsx`, `PdfToWordScenes.tsx`), sans module de logique métier unifié `pdf-to-word-logic.ts`, et sans `DocumentNextActionModal` pour assurer le continuum de workflow.
+Le moteur client `pdf-to-word-engine.ts` (38 LOC) appelle l'ancien préfixe `/api/convert/pdf-to-word` au lieu du standard `/convert/pdf-to-word`, ne gère pas de progression granulaire (`onProgress`) ni de typage d'options d'exécution.
+Côté backend, `apps/api-server/src/python/pdf_to_word.py` (51 LOC) et `pdf-to-word-handler.ts` (120 LOC) fonctionnent avec `pdf2docx`, mais nécessitent l'ajout d'en-têtes télémétriques symétriques (`X-Original-Size`, `X-Converted-Size`, `X-Conversion-Engine: document-pdf-word-engine`), la validation du plafond de 50 Mo, et un document d'état de l'art formalisé (`docs/research/pdf-to-word-research.md`).
+
+**Objectif du Deep-Dive :**
+Moteur PDF to Word haute fidélité (Restauration sémantique OpenXML via `pdf2docx` avec reconstruction des paragraphes, styles typographiques, tables `<w:tbl>` et images intégrées) :
+1. Recherche d'état de l'art sur la conversion PDF vers Word éditable (2026) : reconstruction de flux de mise en page, extraction de tableaux complexes, règles de sécurité sans fuite d'infrastructure (`docs/research/pdf-to-word-research.md`).
+2. Script Python `apps/api-server/src/python/pdf_to_word.py` (< 300 LOC) avec télémétrie propre.
+3. Handler backend `pdf-to-word-handler.ts` (< 300 LOC) sous Express 5 avec support multipart (`file`), vérification de signature PDF (`%PDF-`), plafond de 50 Mo, conformité RFC 5987 et en-têtes télémétriques (`X-Original-Size`, `X-Converted-Size`, `X-Conversion-Engine: document-pdf-word-engine`).
+4. Montage et vérification de `/convert/pdf-to-word` dans `apps/api-server/src/routes/convert/convert-doc.ts`.
+5. Moteur frontend `pdfToWordEngine` conforme à `ToolEngineContract<File, PdfToWordExecuteOptions, Blob>` branché sur `/convert/pdf-to-word` avec cycle d'annulation `AbortSignal` et progression fine (20%, 50%, 85%, 100%).
+6. Composants modulaires `PdfToWordOptions.tsx` et `PdfToWordScenes.tsx` (< 300 LOC) avec refonte de `apps/everydaytools/src/pages/pdf-to-word.tsx` sur `useToolWorkflow` (préservation stricte des 4 scènes canoniques Awwwards : Dropzone, Staging, Conduit, Result avec `DocumentNextActionModal` et toast d'erreur `useToast`).
+
+### Task 51.1 : Recherche d'État de l'Art PDF to Word (2026)
+- [x] **Step 1: Benchmark empirique des moteurs PDF -> Word (`docs/research/pdf-to-word-research.md`).**
+- [x] **Step 2: Spécifier la reconstruction de mise en page, tableaux, styles, limites et sécurité.**
+
+### Task 51.2 : Consolidation Backend & Tests TDD
+- [x] **Step 1: Mettre à jour `pdf_to_word.py` et `pdf-to-word-handler.ts` avec télémétrie et conformité d'en-têtes.**
+- [x] **Step 2: Vérifier la suite de tests unitaires backend (`pdf-to-word.test.ts`).**
+
+### Task 51.3 : Adaptateur Frontend & Moteur Client
+- [x] **Step 1: Créer le module logique `pdf-to-word-logic.ts` et tests unitaires (`pdf-to-word-logic.test.ts`).**
+- [x] **Step 2: Moderniser le moteur client `pdf-to-word-engine.ts` avec contrat unifié et tests unitaires.**
+
+### Task 51.4 : Composants Modulaires & Page UI (Awwwards 4 Scènes)
+- [x] **Step 1: Créer `PdfToWordOptions.tsx` et `PdfToWordScenes.tsx` (< 300 LOC).**
+- [x] **Step 2: Refondre `apps/everydaytools/src/pages/pdf-to-word.tsx` avec `useToolWorkflow` et `DocumentNextActionModal`.**
+- [x] **Step 3: Mettre à jour et valider les tests UI (`pdf-to-word.test.tsx`).**
+
+### Task 51.5 : Pipeline Mécanique, Audits & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #49.**
