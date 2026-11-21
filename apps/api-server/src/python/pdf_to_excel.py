@@ -7,6 +7,7 @@ header styling, freeze panes, number formats, and clean worksheet partitioning.
 import sys
 import os
 import re
+import json
 import argparse
 from typing import Any, Tuple, Optional
 
@@ -204,7 +205,8 @@ def write_excel(sheets_data, output_path: str) -> None:
             # Enable auto-filter and freeze pane for header
             if has_header and rows:
                 ws.freeze_panes = "A2"
-                last_col_letter = get_column_letter(max(len(r) for r in rows))
+                max_cols = max((len(r) for r in rows), default=1)
+                last_col_letter = get_column_letter(max(max_cols, 1))
                 ws.auto_filter.ref = f"A1:{last_col_letter}{len(rows)}"
 
             # Set adaptive column widths
@@ -224,6 +226,15 @@ def convert_pdf_to_excel(pdf_path: str, xlsx_path: str) -> None:
         sys.stderr.write("Error: invalid or empty PDF input file\n")
         sys.exit(1)
 
+    page_count = 1
+    try:
+        import pymupdf
+        doc = pymupdf.open(pdf_path)
+        page_count = doc.page_count
+        doc.close()
+    except Exception:
+        page_count = 1
+
     try:
         sheets_data = extract_tables_from_pdf(pdf_path)
         write_excel(sheets_data, xlsx_path)
@@ -234,6 +245,14 @@ def convert_pdf_to_excel(pdf_path: str, xlsx_path: str) -> None:
     if not os.path.isfile(xlsx_path) or os.path.getsize(xlsx_path) == 0:
         sys.stderr.write("Error: conversion failed to produce output XLSX file\n")
         sys.exit(1)
+
+    # Output structured telemetry to stdout for server handler
+    print(json.dumps({
+        "status": "ok",
+        "pageCount": page_count,
+        "tableCount": len(sheets_data),
+        "convertedSize": os.path.getsize(xlsx_path)
+    }))
 
 
 def main():

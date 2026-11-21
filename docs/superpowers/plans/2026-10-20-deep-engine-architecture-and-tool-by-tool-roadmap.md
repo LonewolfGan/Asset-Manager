@@ -1769,3 +1769,43 @@ Moteur PDF to Word haute fidélité (Restauration sémantique OpenXML via `pdf2d
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #49.**
+
+---
+
+## Phase 52: Tool #50 — `pdf-to-excel` (Sprint 8)
+
+### Contexte & Problématique
+`pdf-to-excel.tsx` (197 LOC) est actuellement écrit comme un bloc monolithique sans composants d'options ou de scènes dédiés (`PdfToExcelOptions.tsx`, `PdfToExcelScenes.tsx`), sans module de logique métier unifié `pdf-to-excel-logic.ts`, et sans `DocumentNextActionModal` pour assurer le continuum de workflow.
+Le moteur client `pdf-to-excel-engine.ts` (38 LOC) appelle l'ancien préfixe `/api/convert/pdf-to-excel` au lieu du standard `/convert/pdf-to-excel`, ne gère pas de progression granulaire (`onProgress`) ni de typage d'options d'exécution.
+Côté backend, `apps/api-server/src/python/pdf_to_excel.py` (249 LOC) et `pdf-to-excel-handler.ts` (122 LOC) fonctionnent avec `pymupdf` et `openpyxl`, mais nécessitent l'ajout d'en-têtes télémétriques symétriques (`X-Original-Size`, `X-Converted-Size`, `X-Conversion-Engine: document-pdf-excel-engine`, `X-Page-Count`, `X-Table-Count`), la validation du plafond de 50 Mo, et un document d'état de l'art formalisé (`docs/research/pdf-to-excel-research.md`).
+
+**Objectif du Deep-Dive :**
+Moteur PDF to Excel haute fidélité (Restauration sémantique tabulaire OpenXML via PyMuPDF 2.0 & `openpyxl` avec typage automatique des nombres/pourcentages/devises, mise en page auto-fit, auto-filter, freeze-panes et séparation intelligente des feuilles) :
+1. Recherche d'état de l'art sur la conversion PDF vers Excel éditable (2026) : détection géométrique de tableaux avec et sans bordures, inférence typologique des cellules, règles de sécurité sans fuite d'infrastructure (`docs/research/pdf-to-excel-research.md`).
+2. Script Python `apps/api-server/src/python/pdf_to_excel.py` (< 300 LOC) avec télémétrie JSON stdout (`pageCount`, `tableCount`, `convertedSize`).
+3. Handler backend `pdf-to-excel-handler.ts` (< 300 LOC) sous Express 5 avec support multipart (`file`), vérification de signature PDF (`%PDF-`), plafond de 50 Mo, conformité RFC 5987 et en-têtes télémétriques (`X-Original-Size`, `X-Converted-Size`, `X-Conversion-Engine: document-pdf-excel-engine`, `X-Page-Count`, `X-Table-Count`).
+4. Montage et vérification de `/convert/pdf-to-excel` dans `apps/api-server/src/routes/convert/convert-doc.ts`.
+5. Moteur frontend `pdfToExcelEngine` conforme à `ToolEngineContract<File, PdfToExcelExecuteOptions, Blob>` branché sur `/convert/pdf-to-excel` avec cycle d'annulation `AbortSignal` et progression fine (20%, 50%, 85%, 100%).
+6. Composants modulaires `PdfToExcelOptions.tsx` et `PdfToExcelScenes.tsx` (< 300 LOC) avec refonte de `apps/everydaytools/src/pages/pdf-to-excel.tsx` sur `useToolWorkflow` (préservation stricte des 4 scènes canoniques Awwwards : Dropzone, Staging, Conduit, Result avec `DocumentNextActionModal` et toast d'erreur `useToast`).
+
+### Task 52.1 : Recherche d'État de l'Art PDF to Excel (2026)
+- [x] **Step 1: Benchmark empirique des moteurs PDF -> Excel (`docs/research/pdf-to-excel-research.md`).**
+- [x] **Step 2: Spécifier l'extraction tabulaire, l'inférence typologique, limites et sécurité.**
+
+### Task 52.2 : Consolidation Backend & Tests TDD
+- [x] **Step 1: Mettre à jour `pdf_to_excel.py` et `pdf-to-excel-handler.ts` avec télémétrie et conformité d'en-têtes.**
+- [x] **Step 2: Vérifier la suite de tests unitaires backend (`pdf-to-excel.test.ts`).**
+
+### Task 52.3 : Adaptateur Frontend & Moteur Client
+- [x] **Step 1: Créer le module logique `pdf-to-excel-logic.ts` et tests unitaires (`pdf-to-excel-logic.test.ts`).**
+- [x] **Step 2: Moderniser le moteur client `pdf-to-excel-engine.ts` avec contrat unifié et tests unitaires.**
+
+### Task 52.4 : Composants Modulaires & Page UI (Awwwards 4 Scènes)
+- [x] **Step 1: Créer `PdfToExcelOptions.tsx` et `PdfToExcelScenes.tsx` (< 300 LOC).**
+- [x] **Step 2: Refondre `apps/everydaytools/src/pages/pdf-to-excel.tsx` avec `useToolWorkflow` et `DocumentNextActionModal`.**
+- [x] **Step 3: Mettre à jour et valider les tests UI (`pdf-to-excel.test.tsx`).**
+
+### Task 52.5 : Pipeline Mécanique, Audits & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #50.**

@@ -1,38 +1,120 @@
-import type { ToolEngineContract, ToolExecuteOptions, ToolResult } from '../tool-contract';
-import { apiUrl } from '@/lib/apiBase';
+import type {
+  ToolEngineContract,
+  ToolExecuteOptions,
+  ToolResult,
+} from '../tool-contract';
+import {
+  convertPdfToExcel,
+  buildXlsxFilename,
+  validatePdfFile,
+  type PdfToExcelExecuteOptions,
+} from '@/lib/pdf-to-excel-logic';
 
-/**
- * High-fidelity PDF to Excel Engine contract adapter connecting the unified
- * reactive workflow hook with the dedicated server conversion pipeline.
- */
-export const pdfToExcelEngine: ToolEngineContract<File, ToolExecuteOptions, Blob> = {
-  id: 'pdf-to-excel',
-  name: 'PDF to Excel Engine',
+export interface PdfToExcelExecuteEngineOptions
+  extends ToolExecuteOptions,
+    Partial<PdfToExcelExecuteOptions> {
+  baseName?: string;
+  isFr?: boolean;
+}
 
-  async execute(file: File, options?: ToolExecuteOptions): Promise<ToolResult<Blob>> {
-    const fd = new FormData();
-    fd.append('file', file);
+export interface PdfToExcelMetadata extends Record<string, unknown> {
+  originalSize: number;
+  resultSize: number;
+  pageCount?: number;
+  tableCount?: number;
+}
 
-    const res = await fetch(apiUrl('/api/convert/pdf-to-excel'), {
-      method: 'POST',
-      body: fd,
-      signal: options?.signal,
-    });
+export function createPdfToExcelEngine(
+  defaultOptions?: Partial<PdfToExcelExecuteEngineOptions>
+): ToolEngineContract<File, PdfToExcelExecuteEngineOptions, Blob> {
+  return {
+    id: 'pdf-to-excel',
+    name: 'PDF to Excel Engine',
 
-    if (!res.ok) {
-      const err = (await res.json().catch(() => ({}))) as { error?: string };
-      throw new Error(err.error ?? 'PDF to Excel conversion failed');
-    }
+    async execute(
+      file: File,
+      options?: PdfToExcelExecuteEngineOptions
+    ): Promise<ToolResult<Blob>> {
+      const merged = { ...defaultOptions, ...options };
+      const signal = merged.signal;
+      const onProgress = merged.onProgress;
+      const isFr = merged.isFr ?? false;
 
-    const blob = await res.blob();
-    const filename = file.name.replace(/\.pdf$/i, '.xlsx');
+      if (signal?.aborted) {
+        throw new DOMException('Operation aborted', 'AbortError');
+      }
 
-    return {
-      data: blob,
-      filename,
-      originalSize: file.size,
-      resultSize: blob.size,
-      mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    };
-  },
-};
+      const validation = validatePdfFile(file, isFr);
+      if (!validation.isValid) {
+        throw new Error(validation.errorDesc ?? 'Invalid PDF file');
+      }
+
+      onProgress?.({
+        percent: 20,
+        stage: 'reading',
+        message: isFr
+          ? 'Lecture et analyse du document PDF...'
+          : 'Reading and analyzing PDF document...',
+      });
+
+      if (signal?.aborted) {
+        throw new DOMException('Operation aborted', 'AbortError');
+      }
+
+      onProgress?.({
+        percent: 50,
+        stage: 'converting',
+        message: isFr
+          ? 'Extraction géométrique et typage intelligent des tableaux...'
+          : 'Extracting tables and inferring cell types...',
+      });
+
+      const conversionResult = await convertPdfToExcel(
+        file,
+        {
+          isFr,
+          signal,
+          onProgress,
+        }
+      );
+
+      if (signal?.aborted) {
+        throw new DOMException('Operation aborted', 'AbortError');
+      }
+
+      onProgress?.({
+        percent: 85,
+        stage: 'packaging',
+        message: isFr
+          ? 'Génération du classeur Excel et mise en page des feuilles...'
+          : 'Packaging Excel workbook and formatting worksheets...',
+      });
+
+      const finalFilename = merged.baseName
+        ? `${merged.baseName}.xlsx`
+        : buildXlsxFilename(conversionResult.filename);
+
+      onProgress?.({
+        percent: 100,
+        stage: 'done',
+        message: isFr ? 'Conversion terminée avec succès !' : 'Conversion completed successfully!',
+      });
+
+      return {
+        data: conversionResult.data,
+        filename: finalFilename,
+        originalSize: conversionResult.originalSize,
+        resultSize: conversionResult.resultSize,
+        mimeType: conversionResult.mimeType,
+        metadata: {
+          originalSize: conversionResult.originalSize,
+          resultSize: conversionResult.resultSize,
+          pageCount: conversionResult.metadata.pageCount,
+          tableCount: conversionResult.metadata.tableCount,
+        },
+      };
+    },
+  };
+}
+
+export const pdfToExcelEngine = createPdfToExcelEngine();
