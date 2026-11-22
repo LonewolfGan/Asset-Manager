@@ -1889,3 +1889,44 @@ Moteur PDF to Text haute fidélité (Extraction sémantique PyMuPDF 2.0 par bloc
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #52.**
+
+---
+
+## Phase 55: Tool #53 — `pdf-to-markdown` (Sprint 9)
+
+### Contexte & Problématique
+`pdf-to-markdown.tsx` (264 LOC) est actuellement écrit comme un composant monolithique avec scènes, aperçu et gestion d'erreurs en ligne, sans composants modulaires `PdfToMarkdownOptions.tsx` et `PdfToMarkdownScenes.tsx`.
+Côté frontend, `pdf-to-markdown-engine.ts` (38 LOC) appelle l'ancien chemin `/api/convert/pdf-to-markdown` sans progression granulaire (`onProgress`) ni typage d'options d'exécution.
+Côté client logique, `pdf-to-markdown-logic.ts` (261 LOC) contient un parseur client basé sur un vieux pdfjs mort et une limite de taille obsolète de 100 Mo au lieu du standard de 50 Mo.
+Côté backend, `apps/api-server/src/python/pdf_to_markdown.py` (70 LOC) et `pdf-to-markdown-handler.ts` (121 LOC) effectuent la conversion via `PyMuPDF4LLM 2.0`, mais nécessitent l'émission de télémétrie JSON standard sur stdout (`pageCount`, `convertedSize`), le respect du plafond strict de 50 Mo (HTTP 413 `PAYLOAD_TOO_LARGE`), la fourniture d'en-têtes télémétriques symétriques (`X-Original-Size`, `X-Converted-Size`, `X-Conversion-Engine: pymupdf4llm-engine`, `X-Page-Count`), la désinfection stricte de tout message d'erreur, et la documentation d'état de l'art formalisée (`docs/research/pdf-to-markdown-research.md`).
+
+**Objectif du Deep-Dive :**
+Moteur PDF to Markdown haute fidélité (Conversion structurelle GFM via PyMuPDF4LLM 2.0 : tableaux Markdown, en-têtes hiérarchiques H1-H6, listes imbriquées, blocs de code, et prévisualisation directe avec copie rapide et dialogue d'aperçu) :
+1. Recherche d'état de l'art sur la conversion PDF vers Markdown (2026) : reconnaissance structurelle des tableaux, titres, listes et typographie, normalisation Unicode NFKC, plafond de 50 Mo, sécurité et isolation sans fuite d'infrastructure (`docs/research/pdf-to-markdown-research.md`).
+2. Script Python `apps/api-server/src/python/pdf_to_markdown.py` (< 300 LOC) avec télémétrie JSON stdout (`pageCount`, `convertedSize`).
+3. Handler backend `pdf-to-markdown-handler.ts` (< 300 LOC) sous Express 5 avec vérification de signature PDF (`%PDF-`), plafond de 50 Mo (HTTP 413), conformité RFC 5987, en-têtes télémétriques (`X-Original-Size`, `X-Converted-Size`, `X-Conversion-Engine: pymupdf4llm-engine`, `X-Page-Count`) et désinfection regex des erreurs.
+4. Moteur frontend `pdfToMarkdownEngine` conforme à `ToolEngineContract<File, PdfToMarkdownExecuteEngineOptions, Blob>` branché sur `/convert/pdf-to-markdown` avec cycle d'annulation `AbortSignal` et progression fine (20%, 50%, 85%, 100%).
+5. Module logique `pdf-to-markdown-logic.ts` (< 300 LOC) avec plafond de 50 Mo, validation bilingue et assainissement d'erreurs.
+6. Composants modulaires `PdfToMarkdownOptions.tsx` et `PdfToMarkdownScenes.tsx` (< 300 LOC) avec refonte de `apps/everydaytools/src/pages/pdf-to-markdown.tsx` sur `useToolWorkflow` (préservation des 4 scènes canoniques Awwwards : Dropzone, Staging, Conduit, Result avec copie rapide `CopyButton`, dialogue de prévisualisation `TextPreviewDialog` avec tag `MD · GFM`, continuum `DocumentNextActionModal` et toast d'erreur `useToast`).
+
+### Task 55.1 : Recherche d'État de l'Art PDF to Markdown (2026)
+- [x] **Step 1: Benchmark empirique de la conversion PDF vers Markdown GFM (`docs/research/pdf-to-markdown-research.md`).**
+- [x] **Step 2: Spécifier la restitution structurelle des tableaux, en-têtes, listes, normalisation et sécurité.**
+
+### Task 55.2 : Consolidation Backend & Tests TDD
+- [x] **Step 1: Mettre à jour `pdf_to_markdown.py` et `pdf-to-markdown-handler.ts` avec télémétrie JSON et conformité d'en-têtes.**
+- [x] **Step 2: Vérifier et étendre la suite de tests unitaires backend (`pdf-to-markdown.test.ts`).**
+
+### Task 55.3 : Adaptateur Frontend & Moteur Client
+- [x] **Step 1: Nettoyer et mettre à jour le module logique `pdf-to-markdown-logic.ts` et tests unitaires (`pdf-to-markdown-logic.test.ts`).**
+- [x] **Step 2: Moderniser le moteur client `pdf-to-markdown-engine.ts` avec contrat unifié et tests unitaires.**
+
+### Task 55.4 : Composants Modulaires & Page UI (Awwwards 4 Scènes)
+- [x] **Step 1: Créer `PdfToMarkdownOptions.tsx` et `PdfToMarkdownScenes.tsx` (< 300 LOC).**
+- [x] **Step 2: Refondre `apps/everydaytools/src/pages/pdf-to-markdown.tsx` avec `useToolWorkflow`, copie rapide, aperçu et `DocumentNextActionModal`.**
+- [x] **Step 3: Mettre à jour et valider les tests UI (`pdf-to-markdown.test.tsx` et `pdf-to-markdown.test.ts`).**
+
+### Task 55.5 : Pipeline Mécanique, Audits & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #53.**

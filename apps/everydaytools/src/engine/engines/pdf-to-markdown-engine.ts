@@ -1,38 +1,115 @@
-import type { ToolEngineContract, ToolExecuteOptions, ToolResult } from '../tool-contract';
-import { apiUrl } from '@/lib/apiBase';
+import type {
+  ToolEngineContract,
+  ToolExecuteOptions,
+  ToolResult,
+} from '../tool-contract';
+import {
+  convertPdfToMarkdown,
+  buildMarkdownFilename,
+  validatePdfFile,
+  MARKDOWN_MIME_TYPE,
+  type PdfToMarkdownExecuteOptions,
+} from '@/lib/pdf-to-markdown-logic';
 
-/**
- * High-fidelity PDF to Markdown Engine contract adapter connecting the
- * unified reactive workflow hook with the dedicated server extraction pipeline.
- */
-export const pdfToMarkdownEngine: ToolEngineContract<File, ToolExecuteOptions, Blob> = {
-  id: 'pdf-to-markdown',
-  name: 'PDF to Markdown',
+export interface PdfToMarkdownExecuteEngineOptions
+  extends ToolExecuteOptions,
+    Partial<PdfToMarkdownExecuteOptions> {
+  baseName?: string;
+  isFr?: boolean;
+}
 
-  async execute(file: File, options?: ToolExecuteOptions): Promise<ToolResult<Blob>> {
-    const fd = new FormData();
-    fd.append('file', file);
+export interface PdfToMarkdownMetadata extends Record<string, unknown> {
+  originalSize: number;
+  resultSize: number;
+  pageCount?: number;
+}
 
-    const res = await fetch(apiUrl('/api/convert/pdf-to-markdown'), {
-      method: 'POST',
-      body: fd,
-      signal: options?.signal,
-    });
+export function createPdfToMarkdownEngine(
+  defaultOptions?: Partial<PdfToMarkdownExecuteEngineOptions>
+): ToolEngineContract<File, PdfToMarkdownExecuteEngineOptions, Blob> {
+  return {
+    id: 'pdf-to-markdown',
+    name: 'PDF to Markdown Engine',
 
-    if (!res.ok) {
-      const err = (await res.json().catch(() => ({}))) as { error?: string; message?: string };
-      throw new Error(err.message ?? err.error ?? 'PDF to Markdown conversion failed');
-    }
+    async execute(
+      file: File,
+      options?: PdfToMarkdownExecuteEngineOptions
+    ): Promise<ToolResult<Blob>> {
+      const merged = { ...defaultOptions, ...options };
+      const signal = merged.signal;
+      const onProgress = merged.onProgress;
+      const isFr = merged.isFr ?? false;
 
-    const blob = await res.blob();
-    const filename = `${file.name.replace(/\.pdf$/i, '')}.md`;
+      if (signal?.aborted) {
+        throw new DOMException('Operation aborted', 'AbortError');
+      }
 
-    return {
-      data: blob,
-      filename,
-      originalSize: file.size,
-      resultSize: blob.size,
-      mimeType: 'text/markdown; charset=utf-8',
-    };
-  },
-};
+      const validation = validatePdfFile(file, isFr);
+      if (!validation.isValid) {
+        throw new Error(validation.error ?? validation.errorDesc ?? 'Invalid PDF file');
+      }
+
+      onProgress?.({
+        percent: 20,
+        stage: 'reading',
+        message: isFr
+          ? 'Lecture et analyse structurelle du document PDF...'
+          : 'Reading and analyzing PDF structural layout...',
+      });
+
+      if (signal?.aborted) {
+        throw new DOMException('Operation aborted', 'AbortError');
+      }
+
+      onProgress?.({
+        percent: 50,
+        stage: 'converting',
+        message: isFr
+          ? 'Extraction des tableaux, titres et listes Markdown...'
+          : 'Extracting Markdown tables, headings and lists...',
+      });
+
+      const conversionResult = await convertPdfToMarkdown(file, {
+        isFr,
+        signal,
+      });
+
+      if (signal?.aborted) {
+        throw new DOMException('Operation aborted', 'AbortError');
+      }
+
+      onProgress?.({
+        percent: 85,
+        stage: 'packaging',
+        message: isFr
+          ? 'Normalisation CommonMark et encodage UTF-8...'
+          : 'Applying CommonMark normalization and UTF-8 encoding...',
+      });
+
+      const finalFilename = merged.baseName
+        ? `${merged.baseName}.md`
+        : buildMarkdownFilename(conversionResult.filename);
+
+      onProgress?.({
+        percent: 100,
+        stage: 'done',
+        message: isFr ? 'Conversion terminée avec succès !' : 'Conversion completed successfully!',
+      });
+
+      return {
+        data: conversionResult.blob,
+        filename: finalFilename,
+        originalSize: conversionResult.sizeBefore,
+        resultSize: conversionResult.sizeAfter,
+        mimeType: MARKDOWN_MIME_TYPE,
+        metadata: {
+          originalSize: conversionResult.sizeBefore,
+          resultSize: conversionResult.sizeAfter,
+          pageCount: conversionResult.metadata?.pageCount,
+        },
+      };
+    },
+  };
+}
+
+export const pdfToMarkdownEngine = createPdfToMarkdownEngine();

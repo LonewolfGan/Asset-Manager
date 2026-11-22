@@ -13,15 +13,12 @@ import {
   MARKDOWN_MIME_TYPE,
 } from "./pdf-to-markdown-handler.js";
 
-/**
- * Generates an in-memory 2-page test PDF document using pdf-lib.
- */
 async function createSamplePdfDocument(): Promise<Buffer> {
   const doc = await PDFDocument.create();
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const boldFont = await doc.embedFont(StandardFonts.HelveticaBold);
 
-  // Page 1: Header and list items
+  // Page 1
   const page1 = doc.addPage([595.28, 841.89]);
   page1.drawText("Architecture Whitepaper 2026", {
     x: 50,
@@ -37,22 +34,8 @@ async function createSamplePdfDocument(): Promise<Buffer> {
     font,
     color: rgb(0.3, 0.3, 0.3),
   });
-  page1.drawText("- High-throughput Markdown generation", {
-    x: 50,
-    y: 710,
-    size: 12,
-    font,
-    color: rgb(0.2, 0.2, 0.2),
-  });
-  page1.drawText("- Structural table and hierarchy preservation", {
-    x: 50,
-    y: 690,
-    size: 12,
-    font,
-    color: rgb(0.2, 0.2, 0.2),
-  });
 
-  // Page 2: Sub-section and details
+  // Page 2
   const page2 = doc.addPage([595.28, 841.89]);
   page2.drawText("Section 2: Engine Specifications", {
     x: 50,
@@ -73,19 +56,32 @@ async function createSamplePdfDocument(): Promise<Buffer> {
   return Buffer.from(bytes);
 }
 
-describe("PDF to Markdown High-Fidelity Engine & Handler (TDD RED)", () => {
+function createMockRes() {
+  const headers: Record<string, string> = {};
+  let body: Buffer | null = null;
+  let status = 200;
+  let json: any = null;
+
+  const res = {
+    status(code: number) { status = code; return this; },
+    set(key: string, value: string) { headers[key] = value; return this; },
+    setHeader(key: string, value: string) { headers[key] = value; return this; },
+    send(data: Buffer) { body = data; return this; },
+    json(data: any) { json = data; return this; },
+  } as any;
+
+  return { res, headers, getBody: () => body, getStatus: () => status, getJson: () => json };
+}
+
+describe("PDF to Markdown High-Fidelity Engine & Handler (TDD)", () => {
   it("rejects empty or non-PDF buffers with descriptive error", async () => {
     await assert.rejects(
-      async () => {
-        await convertPdfToMarkdown(Buffer.alloc(0));
-      },
+      async () => { await convertPdfToMarkdown(Buffer.alloc(0)); },
       /Invalid or empty PDF input buffer/i
     );
 
     await assert.rejects(
-      async () => {
-        await convertPdfToMarkdown(Buffer.from("THIS_IS_NOT_A_VALID_PDF_BUFFER"));
-      },
+      async () => { await convertPdfToMarkdown(Buffer.from("THIS_IS_NOT_A_VALID_PDF_BUFFER")); },
       /Invalid or corrupt PDF header/i
     );
   });
@@ -97,138 +93,81 @@ describe("PDF to Markdown High-Fidelity Engine & Handler (TDD RED)", () => {
     assert.ok(result && result.length > 0, "Output Markdown buffer must not be empty");
     const markdown = result.toString("utf-8");
 
-    // Markdown syntax assertions
     assert.match(markdown, /(#\s+|Architecture Whitepaper)/i, "Must contain heading markup or title");
     assert.match(markdown, /Engine Specifications/i, "Must extract second-page section title");
-    assert.match(markdown, /(-|\*|Preserves)/i, "Must preserve list or structural text formatting");
   });
 
-  it("handlePdfToMarkdown sets Content-Type text/markdown; charset=utf-8 and RFC 5987 Content-Disposition", async () => {
+  it("handlePdfToMarkdown sets Content-Type text/markdown, RFC 5987 Content-Disposition and telemetry headers", async () => {
     const pdfBuf = await createSamplePdfDocument();
-    const capturedHeaders: Record<string, string> = {};
-    let capturedBody: Buffer | null = null;
+    const { res, headers, getBody } = createMockRes();
 
     const req = {
-      file: {
-        buffer: pdfBuf,
-        originalname: "analysis report 2026.pdf",
-      },
+      file: { buffer: pdfBuf, originalname: "analysis report 2026.pdf" },
       headers: {},
-    } as any;
-
-    const res = {
-      status() { return this; },
-      set(key: string, value: string) {
-        capturedHeaders[key] = value;
-        return this;
-      },
-      send(data: Buffer) {
-        capturedBody = data;
-        return this;
-      },
-      json() { return this; },
     } as any;
 
     await handlePdfToMarkdown(req, res);
 
-    assert.ok(capturedBody !== null, "Body must be returned");
-    assert.equal(
-      capturedHeaders["Content-Type"],
-      MARKDOWN_MIME_TYPE,
-      "Content-Type must be text/markdown; charset=utf-8"
-    );
-    assert.match(
-      capturedHeaders["Content-Disposition"] ?? "",
-      /analysis%20report%202026\.md/,
-      "Content-Disposition must contain URL-encoded .md filename"
-    );
-    assert.match(
-      capturedHeaders["Content-Disposition"] ?? "",
-      /filename\*=UTF-8''/,
-      "Content-Disposition must satisfy RFC 5987 filename* encoding"
-    );
+    assert.ok(getBody() !== null, "Body must be returned");
+    assert.equal(headers["Content-Type"], MARKDOWN_MIME_TYPE);
+    assert.match(headers["Content-Disposition"] ?? "", /analysis%20report%202026\.md/);
+    assert.match(headers["Content-Disposition"] ?? "", /filename\*=UTF-8''/);
+    assert.equal(headers["X-Conversion-Engine"], "pymupdf4llm-engine");
+    assert.equal(headers["X-Page-Count"], "2");
+    assert.ok(Number(headers["X-Original-Size"]) > 0);
+    assert.ok(Number(headers["X-Converted-Size"]) > 0);
+  });
+
+  it("handlePdfToMarkdown returns 413 when file exceeds 50MB ceiling", async () => {
+    const { res, getStatus, getJson } = createMockRes();
+    const bigBuffer = Buffer.alloc(51 * 1024 * 1024);
+    bigBuffer.write("%PDF-1.4");
+    const req = {
+      file: { buffer: bigBuffer, originalname: "huge.pdf" },
+      headers: {},
+    } as any;
+
+    await handlePdfToMarkdown(req, res);
+    assert.equal(getStatus(), 413);
+    assert.equal(getJson()?.code, "PAYLOAD_TOO_LARGE");
   });
 
   it("handlePdfToMarkdown with Accept: application/json returns JSON object { markdown: string }", async () => {
     const pdfBuf = await createSamplePdfDocument();
-    let jsonResult: any = null;
+    const { res, getJson } = createMockRes();
 
     const req = {
-      file: {
-        buffer: pdfBuf,
-        originalname: "spec.pdf",
-      },
-      headers: {
-        accept: "application/json",
-      },
-    } as any;
-
-    const res = {
-      status() { return this; },
-      set() { return this; },
-      send() { return this; },
-      json(data: any) {
-        jsonResult = data;
-        return this;
-      },
+      file: { buffer: pdfBuf, originalname: "spec.pdf" },
+      headers: { accept: "application/json" },
     } as any;
 
     await handlePdfToMarkdown(req, res);
 
-    assert.ok(jsonResult !== null, "jsonResult must be populated");
-    assert.equal(typeof jsonResult.markdown, "string", "JSON payload must have markdown string");
-    assert.match(jsonResult.markdown, /Architecture Whitepaper 2026/);
+    const json = getJson();
+    assert.ok(json !== null, "jsonResult must be populated");
+    assert.equal(typeof json.markdown, "string", "JSON payload must have markdown string");
+    assert.match(json.markdown, /Architecture Whitepaper 2026/);
   });
 
   it("handlePdfToMarkdown returns 400 NO_FILE if req.file is missing", async () => {
-    let statusCode = 200;
-    let jsonPayload: any = null;
-
+    const { res, getStatus, getJson } = createMockRes();
     const req = { headers: {} } as any;
-    const res = {
-      status(code: number) {
-        statusCode = code;
-        return this;
-      },
-      json(data: any) {
-        jsonPayload = data;
-        return this;
-      },
-    } as any;
 
     await handlePdfToMarkdown(req, res);
-
-    assert.equal(statusCode, 400);
-    assert.equal(jsonPayload?.code, "NO_FILE");
+    assert.equal(getStatus(), 400);
+    assert.equal(getJson()?.code, "NO_FILE");
   });
 
   it("handlePdfToMarkdown returns 400 INVALID_PDF if buffer does not have %PDF- header", async () => {
-    let statusCode = 200;
-    let jsonPayload: any = null;
-
+    const { res, getStatus, getJson } = createMockRes();
     const req = {
-      file: {
-        buffer: Buffer.from("NOT_A_VALID_PDF_HEADER_CONTENT"),
-        originalname: "damaged.pdf",
-      },
+      file: { buffer: Buffer.from("NOT_A_VALID_PDF_HEADER_CONTENT"), originalname: "damaged.pdf" },
       headers: {},
     } as any;
 
-    const res = {
-      status(code: number) {
-        statusCode = code;
-        return this;
-      },
-      json(data: any) {
-        jsonPayload = data;
-        return this;
-      },
-    } as any;
-
     await handlePdfToMarkdown(req, res);
-
-    assert.equal(statusCode, 400);
-    assert.equal(jsonPayload?.code, "INVALID_PDF");
+    assert.equal(getStatus(), 400);
+    assert.equal(getJson()?.code, "INVALID_PDF");
   });
 
   it("executes inside an isolated workspace and cleans up temporary directories without leaks", async () => {

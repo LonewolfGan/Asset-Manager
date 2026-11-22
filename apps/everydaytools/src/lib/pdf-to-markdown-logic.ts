@@ -1,5 +1,20 @@
+import { apiUrl } from '@/lib/apiBase';
 import { downloadBlob } from '@/lib/download';
 import type { ConversionFormat } from '@/components/conversion';
+
+export const MARKDOWN_MIME_TYPE = 'text/markdown; charset=utf-8';
+
+export interface PdfToMarkdownExecuteOptions {
+  isFr?: boolean;
+  signal?: AbortSignal;
+  onProgress?: (progress: { percent: number; stage?: string; message?: string }) => void;
+}
+
+export interface PdfToMarkdownMetadata {
+  pageCount?: number;
+  originalSize: number;
+  resultSize: number;
+}
 
 export interface PdfToMarkdownResult {
   blob: Blob;
@@ -7,12 +22,7 @@ export interface PdfToMarkdownResult {
   sizeBefore: number;
   sizeAfter: number;
   textOutput: string;
-}
-
-export interface PdfFileValidationResult {
-  isValid: boolean;
-  errorTitle?: string;
-  errorDesc?: string;
+  metadata?: PdfToMarkdownMetadata;
 }
 
 export const getSourceFormat = (isFr: boolean): ConversionFormat => ({
@@ -31,231 +41,207 @@ export const getTargetFormat = (isFr: boolean): ConversionFormat => ({
   subLabel: isFr ? 'Format CommonMark / GFM' : 'CommonMark / GFM',
 });
 
-const MAX_PDF_FILE_SIZE = 100 * 1024 * 1024; // 100 MB
+export function buildMarkdownFilename(originalName: string): string {
+  if (!originalName || !originalName.trim()) {
+    return 'document.md';
+  }
 
-export function buildMarkdownFilename(filename: string): string {
-  return filename.replace(/\.[^/.]+$/, '') + '.md';
+  const base = originalName
+    .replace(/[/\\]/g, '')
+    .replace(/[:*?"<>|]/g, '')
+    .replace(/\.(pdf|md)$/i, '')
+    .trim();
+
+  return `${base || 'document'}.md`;
 }
 
-export function validatePdfFile(
-  selectedFile: File,
-  isFr: boolean
-): PdfFileValidationResult {
-  const isPdf =
-    selectedFile.type === 'application/pdf' ||
-    selectedFile.name.toLowerCase().endsWith('.pdf');
+export const MAX_PDF_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
 
-  if (!isPdf) {
+export function validatePdfFile(
+  file: File,
+  isFr: boolean
+): { isValid: boolean; error?: string; errorDesc?: string; errorTitle?: string } {
+  if (!file) {
+    const msg = isFr ? 'Aucun fichier sélectionné.' : 'No file selected.';
     return {
       isValid: false,
-      errorTitle: isFr ? 'Format non supporté' : 'Unsupported format',
-      errorDesc: isFr
-        ? 'Veuillez sélectionner un document au format PDF valide.'
-        : 'Please select a valid PDF document.',
+      error: msg,
+      errorDesc: msg,
+      errorTitle: isFr ? 'Fichier manquant' : 'Missing file',
     };
   }
 
-  if (selectedFile.size > MAX_PDF_FILE_SIZE) {
+  if (file.size === 0) {
+    const msg = isFr
+      ? 'Le fichier PDF sélectionné est vide.'
+      : 'The selected PDF file is empty.';
     return {
       isValid: false,
+      error: msg,
+      errorDesc: msg,
+      errorTitle: isFr ? 'Fichier vide' : 'Empty file',
+    };
+  }
+
+  if (file.size > MAX_PDF_FILE_SIZE) {
+    const msg = isFr
+      ? 'Le fichier dépasse la taille maximale autorisée de 50 Mo.'
+      : 'File exceeds maximum allowed size of 50 MB.';
+    return {
+      isValid: false,
+      error: msg,
+      errorDesc: msg,
       errorTitle: isFr ? 'Fichier trop volumineux' : 'File too large',
-      errorDesc: isFr
-        ? 'Le fichier dépasse la taille maximale autorisée de 100 Mo.'
-        : 'File exceeds maximum allowed size of 100 MB.',
+    };
+  }
+
+  const isPdfExtension = /\.pdf$/i.test(file.name);
+  const isPdfMime = file.type === 'application/pdf' || file.type === '';
+
+  if (!isPdfExtension && !isPdfMime) {
+    const msg = isFr
+      ? 'Veuillez sélectionner un document au format PDF valide.'
+      : 'Please select a valid PDF document.';
+    return {
+      isValid: false,
+      error: msg,
+      errorDesc: msg,
+      errorTitle: isFr ? 'Format non supporté' : 'Unsupported format',
     };
   }
 
   return { isValid: true };
 }
 
-interface ExtractedItem {
-  str: string;
-  fontSize: number;
-  x: number;
-  y: number;
-}
+export function cleanErrorMessage(err: unknown, isFr: boolean): string {
+  const rawMsg = err instanceof Error ? err.message : String(err || '');
 
-interface LineGroup {
-  y: number;
-  maxFontSize: number;
-  items: ExtractedItem[];
-}
+  // Strip path and framework leaks
+  const sanitized = rawMsg
+    .replace(/(\/[\w.-]+)+/g, '')
+    .replace(
+      /\b(libreoffice|soffice|impress|pymupdf|pymupdf4llm|pdf2docx|fitz|python|processpool|docker|oracle|vm)\b/gi,
+      'engine'
+    )
+    .trim();
 
-interface FormattedLine {
-  text: string;
-  isHeader: boolean;
-  isBullet: boolean;
-  y: number;
-  fontSize: number;
-}
-
-function formatPageToMarkdown(textContent: { items: unknown[] }): string {
-  const validItems: ExtractedItem[] = [];
-  for (const raw of textContent.items) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const it = raw as any;
-    if (typeof it?.str === 'string' && Array.isArray(it.transform)) {
-      validItems.push({
-        str: it.str,
-        fontSize: Math.abs(it.transform[0]) || 0,
-        x: it.transform[4] ?? 0,
-        y: it.transform[5] ?? 0,
-      });
-    }
+  if (/invalid|corrupt/i.test(sanitized)) {
+    return isFr
+      ? 'Le document PDF est corrompu ou illisible.'
+      : 'The PDF document is invalid or corrupted.';
   }
 
-  if (validItems.length === 0) return '';
-
-  const lineGroups: LineGroup[] = [];
-  for (const item of validItems) {
-    const lastGroup = lineGroups[lineGroups.length - 1];
-    if (lastGroup && Math.abs(item.y - lastGroup.y) <= 3) {
-      lastGroup.items.push(item);
-      if (item.fontSize > lastGroup.maxFontSize) {
-        lastGroup.maxFontSize = item.fontSize;
-      }
-    } else {
-      lineGroups.push({
-        y: item.y,
-        maxFontSize: item.fontSize,
-        items: [item],
-      });
-    }
+  if (/encrypted|password/i.test(sanitized)) {
+    return isFr
+      ? 'Le document PDF est protégé par un mot de passe.'
+      : 'The PDF document is password-protected.';
   }
 
-  const formattedLines: FormattedLine[] = [];
-  for (const group of lineGroups) {
-    group.items.sort((a, b) => a.x - b.x);
-    let lineText = '';
-    for (const it of group.items) {
-      const s = it.str;
-      if (!s) continue;
-      if (!lineText) {
-        lineText = s;
-      } else if (lineText.endsWith(' ') || s.startsWith(' ')) {
-        lineText += s;
-      } else {
-        lineText += ' ' + s;
-      }
-    }
-    lineText = lineText.trim();
-    if (!lineText) continue;
-
-    const isBullet = /^[-*•–—\u2022\u25E6\u25AA\u25B8]\s+/.test(lineText);
-    let isHeader = false;
-    let text = lineText;
-
-    if (isBullet) {
-      text = `- ${lineText.replace(/^[-*•–—\u2022\u25E6\u25AA\u25B8]\s+/, '')}`;
-    } else if (group.maxFontSize >= 18) {
-      isHeader = true;
-      text = lineText.startsWith('#') ? lineText : `# ${lineText}`;
-    } else if (group.maxFontSize >= 14) {
-      isHeader = true;
-      text = lineText.startsWith('#') ? lineText : `## ${lineText}`;
-    }
-
-    formattedLines.push({
-      text,
-      isHeader,
-      isBullet,
-      y: group.y,
-      fontSize: group.maxFontSize,
-    });
+  if (/limit|payload|too large/i.test(sanitized)) {
+    return isFr
+      ? 'Le fichier dépasse la taille maximale autorisée (50 Mo).'
+      : 'The file exceeds the maximum allowed limit (50 MB).';
   }
 
-  if (formattedLines.length === 0) return '';
-
-  const blocks: string[] = [];
-  let currentBlock = '';
-  let prevLine: FormattedLine | null = null;
-
-  for (const line of formattedLines) {
-    if (!prevLine) {
-      currentBlock = line.text;
-      prevLine = line;
-      continue;
-    }
-
-    if (prevLine.isBullet && line.isBullet) {
-      currentBlock += '\n' + line.text;
-    } else if (prevLine.isHeader || line.isHeader || prevLine.isBullet || line.isBullet) {
-      blocks.push(currentBlock);
-      currentBlock = line.text;
-    } else {
-      const isNewParagraph =
-        prevLine.y === line.y
-          ? true
-          : prevLine.y - line.y > prevLine.fontSize * 1.6;
-
-      if (isNewParagraph) {
-        blocks.push(currentBlock);
-        currentBlock = line.text;
-      } else {
-        if (currentBlock.endsWith('-')) {
-          currentBlock = currentBlock.slice(0, -1) + line.text;
-        } else {
-          currentBlock += ' ' + line.text;
-        }
-      }
-    }
-    prevLine = line;
+  if (
+    sanitized.toLowerCase().includes('engine') ||
+    sanitized.toLowerCase().includes('internal') ||
+    sanitized.toLowerCase().includes('failed') ||
+    sanitized.toLowerCase().includes('crash')
+  ) {
+    return isFr
+      ? 'La conversion du document PDF en Markdown a échoué. Veuillez vérifier le fichier et réessayer.'
+      : 'PDF to Markdown conversion failed. Please verify the document and try again.';
   }
 
-  if (currentBlock) {
-    blocks.push(currentBlock);
-  }
-
-  return blocks.join('\n\n');
+  return isFr
+    ? sanitized || 'La conversion du document PDF en Markdown a échoué. Veuillez vérifier le fichier et réessayer.'
+    : sanitized || 'PDF to Markdown conversion failed. Please verify the document and try again.';
 }
 
 export async function convertPdfToMarkdown(
   file: File,
-  options: { isFr: boolean; errorFallback?: string }
+  options?: {
+    isFr?: boolean;
+    errorFallback?: string;
+    signal?: AbortSignal;
+  },
+  baseUrl?: string
 ): Promise<PdfToMarkdownResult> {
-  const { isFr } = options;
+  const isFr = options?.isFr ?? false;
+  const validation = validatePdfFile(file, isFr);
+  if (!validation.isValid) {
+    throw new Error(validation.error ?? validation.errorDesc);
+  }
 
-  const pdfjsLib = await import('pdfjs-dist');
-  pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
-    'pdfjs-dist/build/pdf.worker.mjs',
-    import.meta.url
-  ).href;
+  const fd = new FormData();
+  fd.append('file', file);
 
-  const arrayBuffer = await file.arrayBuffer();
-  const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+  const endpoint = baseUrl ? `${baseUrl}/convert/pdf-to-markdown` : apiUrl('/convert/pdf-to-markdown');
 
-  const pagesMarkdown: string[] = [];
-  for (let i = 1; i <= pdf.numPages; i++) {
-    const page = await pdf.getPage(i);
-    const textContent = await page.getTextContent();
-    const pageMd = formatPageToMarkdown(textContent);
-    if (pageMd.trim()) {
-      pagesMarkdown.push(pageMd.trim());
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      body: fd,
+      signal: options?.signal,
+      headers: {
+        Accept: 'text/markdown, application/json',
+      },
+    });
+
+    if (!res.ok) {
+      let serverErr = '';
+      try {
+        const json = await res.clone().json();
+        serverErr = json.message || json.error || '';
+      } catch {
+        serverErr = await res.text().catch(() => '');
+      }
+      throw new Error(cleanErrorMessage(serverErr || `HTTP ${res.status}`, isFr));
     }
+
+    let rawMarkdown = '';
+    const contentType = res.headers.get('Content-Type') || '';
+    if (contentType.includes('application/json')) {
+      const data = (await res.json()) as { markdown?: string };
+      rawMarkdown = data.markdown ?? '';
+    } else {
+      rawMarkdown = await res.text();
+    }
+
+    const blob = new Blob([rawMarkdown], { type: MARKDOWN_MIME_TYPE });
+    const filename = buildMarkdownFilename(file.name);
+    const pageCountHeader = res.headers.get('X-Page-Count');
+
+    return {
+      blob,
+      filename,
+      sizeBefore: file.size,
+      sizeAfter: blob.size,
+      textOutput: rawMarkdown,
+      metadata: {
+        pageCount: pageCountHeader ? Number(pageCountHeader) : undefined,
+        originalSize: file.size,
+        resultSize: blob.size,
+      },
+    };
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      throw err;
+    }
+    throw new Error(cleanErrorMessage(err, isFr));
   }
-
-  const markdownText = pagesMarkdown.join('\n\n---\n\n').trim();
-
-  if (!markdownText) {
-    throw new Error(
-      isFr
-        ? 'Aucun texte extractible trouvé dans ce document PDF.'
-        : 'No extractable text found in this PDF document.'
-    );
-  }
-
-  const blob = new Blob([markdownText], { type: 'text/markdown;charset=utf-8' });
-  const filename = buildMarkdownFilename(file.name);
-
-  return {
-    blob,
-    filename,
-    sizeBefore: file.size,
-    sizeAfter: blob.size,
-    textOutput: markdownText,
-  };
 }
 
-export function triggerDownload(blob: Blob, filename: string): void {
-  downloadBlob(blob, filename);
+export function downloadPdfToMarkdownResult(
+  result: PdfToMarkdownResult,
+  onAfterDownload?: () => void
+): void {
+  downloadBlob(result.blob, result.filename);
+
+  if (onAfterDownload) {
+    onAfterDownload();
+  }
 }
+
+export const triggerDownload = downloadPdfToMarkdownResult;

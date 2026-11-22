@@ -1,23 +1,19 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import {
   getSourceFormat,
   getTargetFormat,
   validatePdfFile,
   buildMarkdownFilename,
   convertPdfToMarkdown,
+  downloadPdfToMarkdownResult,
   triggerDownload,
+  cleanErrorMessage,
+  type PdfToMarkdownResult,
 } from '@/lib/pdf-to-markdown-logic';
-
-const mockGetDocument = vi.fn();
-vi.mock('pdfjs-dist', () => ({
-  GlobalWorkerOptions: { workerSrc: '' },
-  getDocument: (...args: any[]) => mockGetDocument(...args),
-}));
 
 describe('pdf-to-markdown-logic', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
-    mockGetDocument.mockReset();
   });
 
   describe('Format descriptors', () => {
@@ -47,15 +43,30 @@ describe('pdf-to-markdown-logic', () => {
   });
 
   describe('buildMarkdownFilename', () => {
-    it('replaces extension with .md', () => {
+    it('replaces extension with .md and cleans invalid characters', () => {
       expect(buildMarkdownFilename('article.pdf')).toBe('article.md');
       expect(buildMarkdownFilename('DOCUMENT.PDF')).toBe('DOCUMENT.md');
-      expect(buildMarkdownFilename('complex.name.pdf')).toBe('complex.name.md');
+      expect(buildMarkdownFilename('')).toBe('document.md');
+      expect(buildMarkdownFilename('foo/bar:test*.pdf')).toBe('foobartest.md');
+    });
+  });
+
+  describe('cleanErrorMessage', () => {
+    it('sanitizes internal infrastructure leaks and provides localized fallback', () => {
+      const err = new Error('Failure in /var/task/pymupdf4llm/engine.py processpool error');
+      const sanitizedFr = cleanErrorMessage(err, true);
+      expect(sanitizedFr).not.toContain('/var/task');
+      expect(sanitizedFr).not.toContain('pymupdf4llm');
+      expect(sanitizedFr).not.toContain('processpool');
+
+      const corruptErr = new Error('corrupted stream data');
+      expect(cleanErrorMessage(corruptErr, true)).toBe('Le document PDF est corrompu ou illisible.');
+      expect(cleanErrorMessage(corruptErr, false)).toBe('The PDF document is invalid or corrupted.');
     });
   });
 
   describe('validatePdfFile', () => {
-    it('accepts valid pdf files under 100MB', () => {
+    it('accepts valid pdf files under 50MB', () => {
       const pdf = new File(['%PDF-1.5 content'], 'sample.pdf', {
         type: 'application/pdf',
       });
@@ -77,127 +88,80 @@ describe('pdf-to-markdown-logic', () => {
       expect(enRes.errorTitle).toBe('Unsupported format');
     });
 
-    it('rejects files larger than 100MB', () => {
-      const large = new File(['mock'], 'large.pdf', { type: 'application/pdf' });
-      Object.defineProperty(large, 'size', { value: 101 * 1024 * 1024 });
+    it('rejects files larger than 50MB', () => {
+      const huge = new File([''], 'huge.pdf', { type: 'application/pdf' });
+      Object.defineProperty(huge, 'size', { value: 51 * 1024 * 1024 });
 
-      const frRes = validatePdfFile(large, true);
-      expect(frRes.isValid).toBe(false);
-      expect(frRes.errorTitle).toBe('Fichier trop volumineux');
-      expect(frRes.errorDesc).toContain('100 Mo');
-
-      const enRes = validatePdfFile(large, false);
-      expect(enRes.isValid).toBe(false);
-      expect(enRes.errorTitle).toBe('File too large');
-      expect(enRes.errorDesc).toContain('100 MB');
+      const res = validatePdfFile(huge, true);
+      expect(res.isValid).toBe(false);
+      expect(res.errorTitle).toBe('Fichier trop volumineux');
+      expect(res.errorDesc).toContain('50 Mo');
     });
   });
 
-  describe('convertPdfToMarkdown (In-Browser pdfjs-dist)', () => {
-    it('extracts text to structured markdown without fetch or artificial delay', async () => {
-      const mockFile = new File(['%PDF-1.7 sample data'], 'sample.pdf', {
+  describe('convertPdfToMarkdown', () => {
+    it('extracts Markdown and constructs result object from text response', async () => {
+      const mockFile = new File(['%PDF fake data'], 'report.pdf', {
         type: 'application/pdf',
       });
 
-      const fetchSpy = vi.spyOn(globalThis, 'fetch');
-      const setTimeoutSpy = vi.spyOn(globalThis, 'setTimeout');
-
-      mockGetDocument.mockReturnValue({
-        promise: Promise.resolve({
-          numPages: 1,
-          getPage: vi.fn().mockResolvedValue({
-            getTextContent: vi.fn().mockResolvedValue({
-              items: [
-                { str: 'Document Title', transform: [20, 0, 0, 20, 10, 200] },
-                { str: 'Subtitle Section', transform: [15, 0, 0, 15, 10, 160] },
-                { str: 'This is the first paragraph.', transform: [12, 0, 0, 12, 10, 120] },
-                { str: '• First bullet item', transform: [12, 0, 0, 12, 10, 90] },
-                { str: '• Second bullet item', transform: [12, 0, 0, 12, 10, 75] },
-              ],
-            }),
-          }),
+      vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+        ok: true,
+        headers: new Headers({
+          'Content-Type': 'text/markdown; charset=utf-8',
+          'X-Page-Count': '4',
         }),
-      });
+        text: async () => '# Converted Markdown\n\n| Col 1 | Col 2 |\n| --- | --- |',
+      } as Response);
 
       const result = await convertPdfToMarkdown(mockFile, { isFr: false });
 
-      expect(fetchSpy).not.toHaveBeenCalled();
-      expect(setTimeoutSpy).not.toHaveBeenCalled();
-      expect(result.filename).toBe('sample.md');
+      expect(result.filename).toBe('report.md');
+      expect(result.textOutput).toContain('# Converted Markdown');
       expect(result.sizeBefore).toBe(mockFile.size);
       expect(result.sizeAfter).toBeGreaterThan(0);
       expect(result.blob).toBeInstanceOf(Blob);
-
-      expect(result.textOutput).toContain('# Document Title');
-      expect(result.textOutput).toContain('## Subtitle Section');
-      expect(result.textOutput).toContain('This is the first paragraph.');
-      expect(result.textOutput).toContain('- First bullet item');
-      expect(result.textOutput).toContain('- Second bullet item');
+      expect(result.metadata?.pageCount).toBe(4);
     });
 
-    it('extracts multi-page documents cleanly', async () => {
-      const mockFile = new File(['%PDF-1.7 multipage'], 'multi.pdf', {
+    it('extracts Markdown from json response for backward compatibility', async () => {
+      const mockFile = new File(['%PDF fake data'], 'report.pdf', {
         type: 'application/pdf',
       });
 
-      mockGetDocument.mockReturnValue({
-        promise: Promise.resolve({
-          numPages: 2,
-          getPage: vi.fn().mockImplementation((pageNum: number) => {
-            if (pageNum === 1) {
-              return Promise.resolve({
-                getTextContent: vi.fn().mockResolvedValue({
-                  items: [{ str: 'Page One Heading', transform: [20, 0, 0, 20, 10, 100] }],
-                }),
-              });
-            }
-            return Promise.resolve({
-              getTextContent: vi.fn().mockResolvedValue({
-                items: [{ str: 'Page Two Heading', transform: [20, 0, 0, 20, 10, 100] }],
-              }),
-            });
-          }),
-        }),
-      });
+      vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+        ok: true,
+        headers: new Headers({ 'Content-Type': 'application/json' }),
+        json: async () => ({ markdown: '# JSON Markdown' }),
+      } as Response);
 
       const result = await convertPdfToMarkdown(mockFile, { isFr: false });
-      expect(result.textOutput).toContain('# Page One Heading');
-      expect(result.textOutput).toContain('# Page Two Heading');
+      expect(result.filename).toBe('report.md');
+      expect(result.textOutput).toBe('# JSON Markdown');
     });
 
-    it('throws localized error when document contains no extractable text', async () => {
-      const emptyFile = new File(['%PDF empty'], 'empty.pdf', { type: 'application/pdf' });
-
-      mockGetDocument.mockReturnValue({
-        promise: Promise.resolve({
-          numPages: 1,
-          getPage: vi.fn().mockResolvedValue({
-            getTextContent: vi.fn().mockResolvedValue({ items: [] }),
-          }),
-        }),
+    it('throws sanitized server error message if response not ok', async () => {
+      const mockFile = new File(['bad pdf'], 'corrupt.pdf', {
+        type: 'application/pdf',
       });
 
-      await expect(
-        convertPdfToMarkdown(emptyFile, { isFr: true })
-      ).rejects.toThrow('Aucun texte extractible trouvé dans ce document PDF.');
+      vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+        ok: false,
+        clone: () => ({
+          json: async () => ({ error: 'PDF is password-protected' }),
+        }),
+      } as any);
 
       await expect(
-        convertPdfToMarkdown(emptyFile, { isFr: false })
-      ).rejects.toThrow('No extractable text found in this PDF document.');
+        convertPdfToMarkdown(mockFile, { isFr: true })
+      ).rejects.toThrow('Le document PDF est protégé par un mot de passe.');
     });
   });
 
-  describe('triggerDownload', () => {
-    beforeEach(() => {
+  describe('downloadPdfToMarkdownResult & triggerDownload', () => {
+    it('creates download anchor and clicks it', () => {
       vi.useFakeTimers();
-    });
-
-    afterEach(() => {
-      vi.useRealTimers();
-    });
-
-    it('triggers click and defers URL.revokeObjectURL cleanup by 1000ms', () => {
-      const createObjectURLMock = vi.fn().mockReturnValue('blob:mock-md-url');
+      const createObjectURLMock = vi.fn().mockReturnValue('blob:mock-url');
       const revokeObjectURLMock = vi.fn();
       globalThis.URL.createObjectURL = createObjectURLMock;
       globalThis.URL.revokeObjectURL = revokeObjectURLMock;
@@ -205,19 +169,28 @@ describe('pdf-to-markdown-logic', () => {
       const appendChildSpy = vi.spyOn(document.body, 'appendChild');
       const removeChildSpy = vi.spyOn(document.body, 'removeChild');
 
-      const blob = new Blob(['# Markdown content'], { type: 'text/markdown' });
-      triggerDownload(blob, 'result.md');
+      const mockResult: PdfToMarkdownResult = {
+        blob: new Blob(['# Hello'], { type: 'text/markdown' }),
+        filename: 'test.md',
+        sizeBefore: 100,
+        sizeAfter: 7,
+        textOutput: '# Hello',
+      };
 
-      expect(createObjectURLMock).toHaveBeenCalledWith(blob);
+      const onAfterDownload = vi.fn();
+      downloadPdfToMarkdownResult(mockResult, onAfterDownload);
+
+      expect(createObjectURLMock).toHaveBeenCalledWith(mockResult.blob);
       expect(appendChildSpy).toHaveBeenCalled();
       expect(removeChildSpy).toHaveBeenCalled();
+      vi.advanceTimersByTime(1500);
+      expect(revokeObjectURLMock).toHaveBeenCalledWith('blob:mock-url');
+      expect(onAfterDownload).toHaveBeenCalled();
+      vi.useRealTimers();
+    });
 
-      // Revoke must NOT be called synchronously
-      expect(revokeObjectURLMock).not.toHaveBeenCalled();
-
-      // Advance by 1000ms
-      vi.advanceTimersByTime(1000);
-      expect(revokeObjectURLMock).toHaveBeenCalledWith('blob:mock-md-url');
+    it('triggerDownload alias works identically', () => {
+      expect(triggerDownload).toBe(downloadPdfToMarkdownResult);
     });
   });
 });
