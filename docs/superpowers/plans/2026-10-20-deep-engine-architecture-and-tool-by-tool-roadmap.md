@@ -1809,3 +1809,43 @@ Moteur PDF to Excel haute fidélité (Restauration sémantique tabulaire OpenXML
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #50.**
+
+---
+
+## Phase 53: Tool #51 — `pdf-to-html` (Sprint 9 Kickoff)
+
+### Contexte & Problématique
+`pdf-to-html.tsx` (261 LOC) est actuellement écrit comme un bloc monolithique sans composants d'options ou de scènes dédiés (`PdfToHtmlOptions.tsx`, `PdfToHtmlScenes.tsx`), sans module de logique métier unifié `pdf-to-html-logic.ts`, et mélangeant l'état de prévisualisation HTML avec le cycle principal.
+Le moteur client `pdf-to-html-engine.ts` (38 LOC) appelle l'ancien endpoint `/api/convert/pdf-to-html` au lieu du standard `/convert/pdf-to-html`, ne supporte pas de progression granulaire (`onProgress`) ni de typage d'options d'exécution.
+Côté backend, `apps/api-server/src/python/pdf_to_html.py` (231 LOC) et `pdf-to-html-handler.ts` (133 LOC) génèrent un conteneur SVG vectoriel réactif avec texte sélectionnable, mais nécessitent l'ajout d'en-têtes télémétriques symétriques (`X-Original-Size`, `X-Converted-Size`, `X-Conversion-Engine: pymupdf-html5-engine`, `X-Page-Count`), la validation du plafond de 50 Mo, et un document d'état de l'art formalisé (`docs/research/pdf-to-html-research.md`).
+
+**Objectif du Deep-Dive :**
+Moteur PDF to HTML5 haute fidélité (Rendu vectoriel autonome SVG/HTML5 via PyMuPDF 2.0 avec texte sélectionnable, styles responsive, contrôles de navigation sticky, et prévisualisation directe du code HTML) :
+1. Recherche d'état de l'art sur la conversion PDF vers HTML5 (2026) : conteneur SVG multi-pages, autonomie sans dépendances CDN externes, sécurité sans fuite d'infrastructure (`docs/research/pdf-to-html-research.md`).
+2. Script Python `apps/api-server/src/python/pdf_to_html.py` (< 300 LOC) avec télémétrie JSON stdout (`pageCount`, `convertedSize`).
+3. Handler backend `pdf-to-html-handler.ts` (< 300 LOC) sous Express 5 avec support multipart (`file`), vérification de signature PDF (`%PDF-`), plafond de 50 Mo, conformité RFC 5987 et en-têtes télémétriques (`X-Original-Size`, `X-Converted-Size`, `X-Conversion-Engine: pymupdf-html5-engine`, `X-Page-Count`).
+4. Montage et vérification de `/convert/pdf-to-html` dans `apps/api-server/src/routes/convert/convert-doc.ts`.
+5. Moteur frontend `pdfToHtmlEngine` conforme à `ToolEngineContract<File, PdfToHtmlExecuteEngineOptions, Blob>` branché sur `/convert/pdf-to-html` avec cycle d'annulation `AbortSignal` et progression fine (20%, 50%, 85%, 100%).
+6. Composants modulaires `PdfToHtmlOptions.tsx` et `PdfToHtmlScenes.tsx` (< 300 LOC) avec refonte de `apps/everydaytools/src/pages/pdf-to-html.tsx` sur `useToolWorkflow` (préservation stricte des 4 scènes canoniques Awwwards : Dropzone, Staging, Conduit, Result avec dialogue de prévisualisation HTML `TextPreviewDialog`, `DocumentNextActionModal` et toast d'erreur `useToast`).
+
+### Task 53.1 : Recherche d'État de l'Art PDF to HTML5 (2026)
+- [x] **Step 1: Benchmark empirique des moteurs PDF -> HTML5 (`docs/research/pdf-to-html-research.md`).**
+- [x] **Step 2: Spécifier le conteneur vectoriel SVG, autonomie, limites et sécurité.**
+
+### Task 53.2 : Consolidation Backend & Tests TDD
+- [x] **Step 1: Mettre à jour `pdf_to_html.py` et `pdf-to-html-handler.ts` avec télémétrie et conformité d'en-têtes.**
+- [x] **Step 2: Vérifier la suite de tests unitaires backend (`pdf-to-html.test.ts`).**
+
+### Task 53.3 : Adaptateur Frontend & Moteur Client
+- [x] **Step 1: Créer le module logique `pdf-to-html-logic.ts` et tests unitaires (`pdf-to-html-logic.test.ts`).**
+- [x] **Step 2: Moderniser le moteur client `pdf-to-html-engine.ts` avec contrat unifié et tests unitaires.**
+
+### Task 53.4 : Composants Modulaires & Page UI (Awwwards 4 Scènes)
+- [x] **Step 1: Créer `PdfToHtmlOptions.tsx` et `PdfToHtmlScenes.tsx` (< 300 LOC).**
+- [x] **Step 2: Refondre `apps/everydaytools/src/pages/pdf-to-html.tsx` avec `useToolWorkflow`, aperçu de code et `DocumentNextActionModal`.**
+- [x] **Step 3: Mettre à jour et valider les tests UI (`pdf-to-html.test.tsx`).**
+
+### Task 53.5 : Pipeline Mécanique, Audits & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #51.**

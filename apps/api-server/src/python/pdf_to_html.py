@@ -6,6 +6,7 @@ PyMuPDF 2.0 SVG container, wrapped in a responsive, self-contained HTML5 shell.
 """
 import sys
 import os
+import json
 import argparse
 import html
 
@@ -215,6 +216,13 @@ def convert_pdf_to_html(pdf_path: str, html_path: str, doc_title: str = None) ->
     if not os.path.isfile(html_path) or os.path.getsize(html_path) == 0:
         sys.stderr.write("Error: conversion failed to produce output HTML file\n")
         sys.exit(1)
+
+    # Output structured telemetry to stdout for server handler
+    print(json.dumps({
+        "status": "ok",
+        "pageCount": page_count,
+        "convertedSize": os.path.getsize(html_path)
+    }))
 
 
 def main():

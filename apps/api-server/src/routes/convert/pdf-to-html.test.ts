@@ -124,6 +124,34 @@ describe("PDF to HTML High-Fidelity Engine — Unit & Integration (TDD RED)", ()
     );
   });
 
+  it("handlePdfToHtml returns 400 when no file is uploaded", async () => {
+    let statusCode = 0;
+    let jsonPayload: any = null;
+    const req = {} as any;
+    const res = {
+      status(c: number) { statusCode = c; return this; },
+      json(p: any) { jsonPayload = p; return this; },
+    } as any;
+    await handlePdfToHtml(req, res);
+    assert.strictEqual(statusCode, 400);
+    assert.strictEqual(jsonPayload?.code, "NO_FILE");
+  });
+
+  it("handlePdfToHtml returns 413 when file exceeds 50MB ceiling", async () => {
+    let statusCode = 0;
+    let jsonPayload: any = null;
+    const req = {
+      file: { buffer: Buffer.alloc(51 * 1024 * 1024), originalname: "huge.pdf" },
+    } as any;
+    const res = {
+      status(c: number) { statusCode = c; return this; },
+      json(p: any) { jsonPayload = p; return this; },
+    } as any;
+    await handlePdfToHtml(req, res);
+    assert.strictEqual(statusCode, 413);
+    assert.strictEqual(jsonPayload?.code, "PAYLOAD_TOO_LARGE");
+  });
+
   it("handlePdfToHtml returns 400 with INVALID_PDF for corrupted file upload", async () => {
     let statusCode = 0;
     let jsonPayload: any = null;
@@ -158,10 +186,10 @@ describe("PDF to HTML High-Fidelity Engine — Unit & Integration (TDD RED)", ()
     assert.equal(jsonPayload?.code, "INVALID_PDF", "Should return INVALID_PDF error code");
   });
 
-  it("handlePdfToHtml sends HTML with correct MIME type and Content-Disposition headers", async () => {
+  it("handlePdfToHtml sends HTML with correct MIME type, Content-Disposition and telemetry headers", async () => {
     const pdfBuf = await createSamplePdfDocument();
     let capturedHeaders: Record<string, string> = {};
-    let sentBuffer: Buffer | null = null;
+    let sentBuffer: any = null;
 
     const fakeReq: any = {
       file: {
@@ -195,6 +223,10 @@ describe("PDF to HTML High-Fidelity Engine — Unit & Integration (TDD RED)", ()
 
     assert.ok(sentBuffer && (sentBuffer as Buffer).length > 0, "Sent buffer must not be empty");
     assert.equal(capturedHeaders["Content-Type"], HTML_MIME_TYPE, "Content-Type must be text/html; charset=utf-8");
+    assert.strictEqual(capturedHeaders["X-Conversion-Engine"], "pymupdf-html5-engine");
+    assert.ok(capturedHeaders["X-Original-Size"]);
+    assert.ok(capturedHeaders["X-Converted-Size"]);
+    assert.strictEqual(capturedHeaders["X-Page-Count"], "2");
     assert.match(
       capturedHeaders["Content-Disposition"] ?? "",
       /presentation%20doc\.html/,

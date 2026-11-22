@@ -1,151 +1,157 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import {
   getSourceFormat,
   getTargetFormat,
-  validatePdfFile,
   buildHtmlFilename,
+  validatePdfFile,
+  cleanErrorMessage,
   convertPdfToHtml,
-  triggerDownload,
+  type PdfToHtmlExecuteOptions,
 } from '@/lib/pdf-to-html-logic';
 
-describe('pdf-to-html-logic', () => {
-  describe('Format descriptors', () => {
-    it('returns valid source format metadata', () => {
-      const sourceFr = getSourceFormat(true);
-      expect(sourceFr.name).toBe('PDF');
-      expect(sourceFr.extension).toBe('pdf');
-      expect(sourceFr.icon).toBe('/icons/pdf.svg');
-      expect(sourceFr.color).toBe('#EC1C24');
-      expect(sourceFr.subLabel).toBe('Document Adobe Acrobat');
+describe('PDF to HTML Logic & Formatter Unit Tests', () => {
+  describe('Format Descriptors', () => {
+    it('returns French source and target format descriptions', () => {
+      const src = getSourceFormat(true);
+      const tgt = getTargetFormat(true);
 
-      const sourceEn = getSourceFormat(false);
-      expect(sourceEn.subLabel).toBe('Adobe Acrobat Document');
+      expect(src.name).toBe('PDF');
+      expect(src.extension).toBe('pdf');
+      expect(src.subLabel).toContain('Acrobat');
+
+      expect(tgt.name).toBe('HTML');
+      expect(tgt.extension).toBe('html');
+      expect(tgt.subLabel).toContain('Page web HTML5');
     });
 
-    it('returns valid target format metadata', () => {
-      const targetFr = getTargetFormat(true);
-      expect(targetFr.name).toBe('HTML');
-      expect(targetFr.extension).toBe('html');
-      expect(targetFr.icon).toBe('/icons/html.svg');
-      expect(targetFr.color).toBe('#E34F26');
-      expect(targetFr.subLabel).toBe('Page web HTML5');
+    it('returns English source and target format descriptions', () => {
+      const src = getSourceFormat(false);
+      const tgt = getTargetFormat(false);
 
-      const targetEn = getTargetFormat(false);
-      expect(targetEn.subLabel).toBe('HTML5 Webpage');
+      expect(src.name).toBe('PDF');
+      expect(src.subLabel).toContain('Adobe Acrobat Document');
+
+      expect(tgt.name).toBe('HTML');
+      expect(tgt.subLabel).toContain('HTML5 Webpage');
     });
   });
 
   describe('buildHtmlFilename', () => {
-    it('replaces extension with .html', () => {
-      expect(buildHtmlFilename('document.pdf')).toBe('document.html');
-      expect(buildHtmlFilename('REPORT.PDF')).toBe('REPORT.html');
-      expect(buildHtmlFilename('my.resume.pdf')).toBe('my.resume.html');
+    it('replaces .pdf extension with .html', () => {
+      expect(buildHtmlFilename('report.pdf')).toBe('report.html');
+      expect(buildHtmlFilename('document.PDF')).toBe('document.html');
+    });
+
+    it('handles files without extension or with invalid characters', () => {
+      expect(buildHtmlFilename('whitepaper')).toBe('whitepaper.html');
+      expect(buildHtmlFilename('bad:name?file.pdf')).toBe('badnamefile.html');
+      expect(buildHtmlFilename('')).toBe('document.html');
     });
   });
 
   describe('validatePdfFile', () => {
-    it('accepts valid pdf files under 50MB', () => {
-      const pdf = new File(['%PDF-1.4 content'], 'document.pdf', {
+    it('accepts a valid PDF file under 50MB', () => {
+      const file = new File(['%PDF-1.4 mock content'], 'sample.pdf', {
         type: 'application/pdf',
       });
-      expect(validatePdfFile(pdf, false)).toEqual({ isValid: true });
-
-      const nameOnlyPdf = new File(['%PDF'], 'invoice.pdf', { type: '' });
-      expect(validatePdfFile(nameOnlyPdf, true)).toEqual({ isValid: true });
+      const res = validatePdfFile(file, false);
+      expect(res.isValid).toBe(true);
+      expect(res.errorDesc).toBeUndefined();
     });
 
-    it('rejects non-pdf files with localized errors', () => {
-      const docx = new File(['PK'], 'document.docx', {
-        type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-      });
-      const frRes = validatePdfFile(docx, true);
-      expect(frRes.isValid).toBe(false);
-      expect(frRes.errorTitle).toBe('Format non supporté');
-      expect(frRes.errorDesc).toContain('PDF');
+    it('rejects a file exceeding the 50MB ceiling', () => {
+      const largeFile = new File([''], 'huge.pdf', { type: 'application/pdf' });
+      Object.defineProperty(largeFile, 'size', { value: 55 * 1024 * 1024 });
 
-      const enRes = validatePdfFile(docx, false);
-      expect(enRes.isValid).toBe(false);
-      expect(enRes.errorTitle).toBe('Unsupported format');
+      const resFr = validatePdfFile(largeFile, true);
+      expect(resFr.isValid).toBe(false);
+      expect(resFr.errorDesc).toContain('50 Mo');
+
+      const resEn = validatePdfFile(largeFile, false);
+      expect(resEn.isValid).toBe(false);
+      expect(resEn.errorDesc).toContain('50 MB');
     });
 
-    it('rejects files larger than 50MB', () => {
-      const large = new File(['big pdf'], 'big.pdf', { type: 'application/pdf' });
-      Object.defineProperty(large, 'size', { value: 51 * 1024 * 1024 });
+    it('rejects a non-PDF file extension or mime type', () => {
+      const txtFile = new File(['hello'], 'doc.txt', { type: 'text/plain' });
+      const res = validatePdfFile(txtFile, true);
+      expect(res.isValid).toBe(false);
+      expect(res.errorDesc).toContain('.pdf');
+    });
 
-      const frRes = validatePdfFile(large, true);
-      expect(frRes.isValid).toBe(false);
-      expect(frRes.errorTitle).toBe('Fichier trop volumineux');
-      expect(frRes.errorDesc).toContain('50 Mo');
-
-      const enRes = validatePdfFile(large, false);
-      expect(enRes.isValid).toBe(false);
-      expect(enRes.errorTitle).toBe('File too large');
-      expect(enRes.errorDesc).toContain('50 MB');
+    it('rejects an empty file', () => {
+      const emptyFile = new File([], 'empty.pdf', { type: 'application/pdf' });
+      const res = validatePdfFile(emptyFile, false);
+      expect(res.isValid).toBe(false);
+      expect(res.errorDesc).toContain('empty');
     });
   });
 
-  describe('convertPdfToHtml', () => {
+  describe('cleanErrorMessage', () => {
+    it('sanitizes internal infrastructure leaks (pymupdf, fitz, python, docker, paths)', () => {
+      const leakedErr = new Error(
+        'Traceback in /tmp/everydaytools/usr/bin/python: pymupdf.open() fitz internal stream error'
+      );
+      const cleaned = cleanErrorMessage(leakedErr, false);
+      expect(cleaned).not.toContain('/tmp/everydaytools');
+      expect(cleaned).not.toContain('pymupdf');
+      expect(cleaned).not.toContain('fitz');
+      expect(cleaned).toContain('PDF to HTML conversion failed');
+    });
+
+    it('returns French localized fallback on generic error', () => {
+      const cleaned = cleanErrorMessage('random internal server crash', true);
+      expect(cleaned).toContain('La conversion du document PDF en page web HTML5 a échoué');
+    });
+  });
+
+  describe('convertPdfToHtml Network Adapter', () => {
+    const originalFetch = globalThis.fetch;
+
     beforeEach(() => {
       vi.restoreAllMocks();
     });
 
-    it('converts pdf to html result object', async () => {
-      const mockFile = new File(['%PDF mock content'], 'doc.pdf', {
-        type: 'application/pdf',
+    afterEach(() => {
+      globalThis.fetch = originalFetch;
+    });
+
+    it('sends POST request to /convert/pdf-to-html and returns converted Blob with metadata', async () => {
+      const mockBlob = new Blob(['<!DOCTYPE html><html><body>mock html</body></html>'], {
+        type: 'text/html; charset=utf-8',
       });
 
-      vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+      globalThis.fetch = vi.fn().mockResolvedValue({
         ok: true,
-        text: async () => '<!DOCTYPE html><html><body><h1>Document</h1></body></html>',
-      } as Response);
-
-      const result = await convertPdfToHtml(mockFile, { isFr: false });
-
-      expect(result.filename).toBe('doc.html');
-      expect(result.htmlOutput).toBe(
-        '<!DOCTYPE html><html><body><h1>Document</h1></body></html>'
-      );
-      expect(result.sizeBefore).toBe(mockFile.size);
-      expect(result.sizeAfter).toBeGreaterThan(0);
-      expect(result.blob).toBeInstanceOf(Blob);
-    });
-
-    it('throws server error message if response is not ok', async () => {
-      const mockFile = new File(['corrupted'], 'corrupt.pdf', {
-        type: 'application/pdf',
+        blob: () => Promise.resolve(mockBlob),
+        headers: new Headers({
+          'X-Page-Count': '2',
+        }),
       });
 
-      vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
-        ok: false,
-        json: async () => ({ error: 'Corrupt PDF file' }),
-      } as Response);
+      const file = new File(['%PDF-1.4 test'], 'whitepaper.pdf', { type: 'application/pdf' });
+      const result = await convertPdfToHtml(file, { isFr: false });
 
-      await expect(
-        convertPdfToHtml(mockFile, { isFr: true })
-      ).rejects.toThrow('Corrupt PDF file');
+      expect(globalThis.fetch).toHaveBeenCalledWith(
+        expect.stringContaining('/convert/pdf-to-html'),
+        expect.objectContaining({ method: 'POST' })
+      );
+      expect(result.filename).toBe('whitepaper.html');
+      expect(result.data).toBe(mockBlob);
+      expect(result.metadata.pageCount).toBe(2);
     });
-  });
 
-  describe('triggerDownload', () => {
-    it('creates anchor and triggers click for download', () => {
-      vi.useFakeTimers();
-      const createObjectURLMock = vi.fn().mockReturnValue('blob:mock-html');
-      const revokeObjectURLMock = vi.fn();
-      globalThis.URL.createObjectURL = createObjectURLMock;
-      globalThis.URL.revokeObjectURL = revokeObjectURLMock;
+    it('handles server-side failure response cleanly', async () => {
+      globalThis.fetch = vi.fn().mockResolvedValue({
+        ok: false,
+        status: 400,
+        clone() { return this; },
+        json: () => Promise.resolve({ error: 'INVALID_PDF', message: 'PDF corrupted' }),
+        text: () => Promise.resolve('PDF corrupted'),
+      });
 
-      const appendChildSpy = vi.spyOn(document.body, 'appendChild');
-      const removeChildSpy = vi.spyOn(document.body, 'removeChild');
-
-      const blob = new Blob(['<html></html>'], { type: 'text/html' });
-      triggerDownload(blob, 'export.html');
-
-      expect(createObjectURLMock).toHaveBeenCalledWith(blob);
-      expect(appendChildSpy).toHaveBeenCalled();
-      expect(removeChildSpy).toHaveBeenCalled();
-      vi.advanceTimersByTime(1500);
-      expect(revokeObjectURLMock).toHaveBeenCalledWith('blob:mock-html');
-      vi.useRealTimers();
+      const file = new File(['%PDF-1.4 test'], 'whitepaper.pdf', { type: 'application/pdf' });
+      await expect(convertPdfToHtml(file, { isFr: true })).rejects.toThrow();
     });
   });
 });
