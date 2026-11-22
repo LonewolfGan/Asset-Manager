@@ -1,38 +1,115 @@
-import type { ToolEngineContract, ToolExecuteOptions, ToolResult } from '../tool-contract';
-import { apiUrl } from '@/lib/apiBase';
+import type {
+  ToolEngineContract,
+  ToolExecuteOptions,
+  ToolResult,
+} from '../tool-contract';
+import {
+  convertPdfToText,
+  buildTextFilename,
+  validatePdfFile,
+  TEXT_MIME_TYPE,
+  type PdfToTextExecuteOptions,
+} from '@/lib/pdf-to-text-logic';
 
-/**
- * High-fidelity PDF to plain text (UTF-8) Engine contract adapter connecting the
- * unified reactive workflow hook with the dedicated server extraction pipeline.
- */
-export const pdfToTextEngine: ToolEngineContract<File, ToolExecuteOptions, Blob> = {
-  id: 'pdf-to-text',
-  name: 'PDF to Text Engine',
+export interface PdfToTextExecuteEngineOptions
+  extends ToolExecuteOptions,
+    Partial<PdfToTextExecuteOptions> {
+  baseName?: string;
+  isFr?: boolean;
+}
 
-  async execute(file: File, options?: ToolExecuteOptions): Promise<ToolResult<Blob>> {
-    const fd = new FormData();
-    fd.append('file', file);
+export interface PdfToTextMetadata extends Record<string, unknown> {
+  originalSize: number;
+  resultSize: number;
+  pageCount?: number;
+}
 
-    const res = await fetch(apiUrl('/api/convert/pdf-to-text'), {
-      method: 'POST',
-      body: fd,
-      signal: options?.signal,
-    });
+export function createPdfToTextEngine(
+  defaultOptions?: Partial<PdfToTextExecuteEngineOptions>
+): ToolEngineContract<File, PdfToTextExecuteEngineOptions, Blob> {
+  return {
+    id: 'pdf-to-text',
+    name: 'PDF to Text Engine',
 
-    if (!res.ok) {
-      const err = (await res.json().catch(() => ({}))) as { error?: string; message?: string };
-      throw new Error(err.message ?? err.error ?? 'PDF to Text extraction failed');
-    }
+    async execute(
+      file: File,
+      options?: PdfToTextExecuteEngineOptions
+    ): Promise<ToolResult<Blob>> {
+      const merged = { ...defaultOptions, ...options };
+      const signal = merged.signal;
+      const onProgress = merged.onProgress;
+      const isFr = merged.isFr ?? false;
 
-    const blob = await res.blob();
-    const filename = file.name.replace(/\.pdf$/i, '.txt');
+      if (signal?.aborted) {
+        throw new DOMException('Operation aborted', 'AbortError');
+      }
 
-    return {
-      data: blob,
-      filename,
-      originalSize: file.size,
-      resultSize: blob.size,
-      mimeType: 'text/plain; charset=utf-8',
-    };
-  },
-};
+      const validation = validatePdfFile(file, isFr);
+      if (!validation.isValid) {
+        throw new Error(validation.error ?? 'Invalid PDF file');
+      }
+
+      onProgress?.({
+        percent: 20,
+        stage: 'reading',
+        message: isFr
+          ? 'Lecture et analyse sémantique du document PDF...'
+          : 'Reading and analyzing PDF document semantics...',
+      });
+
+      if (signal?.aborted) {
+        throw new DOMException('Operation aborted', 'AbortError');
+      }
+
+      onProgress?.({
+        percent: 50,
+        stage: 'converting',
+        message: isFr
+          ? 'Extraction du texte brut et détection de mise en page...'
+          : 'Extracting plain text and analyzing layout reading order...',
+      });
+
+      const conversionResult = await convertPdfToText(file, {
+        isFr,
+        signal,
+      });
+
+      if (signal?.aborted) {
+        throw new DOMException('Operation aborted', 'AbortError');
+      }
+
+      onProgress?.({
+        percent: 85,
+        stage: 'packaging',
+        message: isFr
+          ? 'Normalisation typographique Unicode NFKC...'
+          : 'Applying Unicode NFKC typographic normalization...',
+      });
+
+      const finalFilename = merged.baseName
+        ? `${merged.baseName}.txt`
+        : buildTextFilename(conversionResult.filename);
+
+      onProgress?.({
+        percent: 100,
+        stage: 'done',
+        message: isFr ? 'Extraction terminée avec succès !' : 'Text extraction completed successfully!',
+      });
+
+      return {
+        data: conversionResult.blob,
+        filename: finalFilename,
+        originalSize: conversionResult.sizeBefore,
+        resultSize: conversionResult.sizeAfter,
+        mimeType: TEXT_MIME_TYPE,
+        metadata: {
+          originalSize: conversionResult.sizeBefore,
+          resultSize: conversionResult.sizeAfter,
+          pageCount: conversionResult.metadata?.pageCount,
+        },
+      };
+    },
+  };
+}
+
+export const pdfToTextEngine = createPdfToTextEngine();

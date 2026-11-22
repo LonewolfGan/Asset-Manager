@@ -1,1 +1,2 @@
-export { PdfToTextErrorBanner } from './PdfToTextErrorBanner';
+export * from './PdfToTextOptions';
+export * from './PdfToTextScenes';

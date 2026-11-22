@@ -53,7 +53,7 @@ const router: IRouter = Router();
 // ─────────────────────────────────────────────────────────
 // POST /convert/pdf-to-text (High-Fidelity Engine via PyMuPDF 2.0 & OCR)
 // ─────────────────────────────────────────────────────────
-router.post("/convert/pdf-to-text", upload.single("file"), guardDocument, handlePdfToText);
+router.post("/convert/pdf-to-text", mediumRateLimit, upload.single("file"), guardDocument, handlePdfToText);
 
 // ─────────────────────────────────────────────────────────
 // POST /convert/docx-to-html & /convert/word-to-html (High-Fidelity HTML5 Engine)

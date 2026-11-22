@@ -1849,3 +1849,43 @@ Moteur PDF to HTML5 haute fidélité (Rendu vectoriel autonome SVG/HTML5 via PyM
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #51.**
+
+---
+
+## Phase 54: Tool #52 — `pdf-to-text` (Sprint 9)
+
+### Contexte & Problématique
+`pdf-to-text.tsx` (259 LOC) est actuellement implémenté sous forme d'un composant monolithique avec scènes, états d'aperçu, et gestion d'erreurs en ligne, sans composants modulaires `PdfToTextOptions.tsx` et `PdfToTextScenes.tsx`.
+Côté frontend, `pdf-to-text-engine.ts` (38 LOC) appelle l'ancien chemin `/api/convert/pdf-to-text` sans progression granulaire (`onProgress`) ni typage d'options d'exécution.
+Côté backend, `apps/api-server/src/python/pdf_to_text.py` (116 LOC) et `pdf-to-text-handler.ts` (131 LOC) extraient le texte sémantique et gèrent le fallback OCR Tesseract, mais nécessitent l'émission de télémétrie JSON standard sur stdout (`pageCount`, `convertedSize`), le respect du plafond de 50 Mo (HTTP 413 `PAYLOAD_TOO_LARGE`), la fourniture d'en-têtes télémétriques symétriques (`X-Original-Size`, `X-Converted-Size`, `X-Conversion-Engine: pymupdf-text-engine`, `X-Page-Count`), la désinfection stricte de tout message d'erreur, et la documentation d'état de l'art formalisée (`docs/research/pdf-to-text-research.md`).
+
+**Objectif du Deep-Dive :**
+Moteur PDF to Text haute fidélité (Extraction sémantique PyMuPDF 2.0 par blocs ordonnés et colonnes, fallback OCR Tesseract pour pages scannées, normalisation Unicode NFKC, suppression des césures de fin de ligne, restitution immédiate avec copie rapide et dialogue d'aperçu de texte) :
+1. Recherche d'état de l'art sur l'extraction de texte PDF (2026) : ordre de lecture sémantique, détection de colonnes, fallback OCR Tesseract, désimbrication des césures, plafond 50 Mo, sécurité et isolation sans fuite d'infrastructure (`docs/research/pdf-to-text-research.md`).
+2. Script Python `apps/api-server/src/python/pdf_to_text.py` (< 300 LOC) avec télémétrie JSON stdout (`pageCount`, `convertedSize`).
+3. Handler backend `pdf-to-text-handler.ts` (< 300 LOC) sous Express 5 avec vérification de signature PDF (`%PDF-`), plafond de 50 Mo (HTTP 413), conformité RFC 5987, en-têtes télémétriques (`X-Original-Size`, `X-Converted-Size`, `X-Conversion-Engine: pymupdf-text-engine`, `X-Page-Count`) et désinfection regex des erreurs.
+4. Moteur frontend `pdfToTextEngine` conforme à `ToolEngineContract<File, PdfToTextExecuteEngineOptions, Blob>` branché sur `/convert/pdf-to-text` avec cycle d'annulation `AbortSignal` et progression fine (20%, 50%, 85%, 100%).
+5. Module logique `pdf-to-text-logic.ts` (< 300 LOC) avec plafond de 50 Mo, validation bilingue et assainissement d'erreurs.
+6. Composants modulaires `PdfToTextOptions.tsx` et `PdfToTextScenes.tsx` (< 300 LOC) avec refonte de `apps/everydaytools/src/pages/pdf-to-text.tsx` sur `useToolWorkflow` (préservation des 4 scènes canoniques Awwwards : Dropzone, Staging, Conduit, Result avec copie rapide `CopyButton`, dialogue de prévisualisation `TextPreviewDialog`, continuum `DocumentNextActionModal` et toast d'erreur `useToast`).
+
+### Task 54.1 : Recherche d'État de l'Art PDF to Plain Text (2026)
+- [x] **Step 1: Benchmark empirique de l'extraction de texte PDF (`docs/research/pdf-to-text-research.md`).**
+- [x] **Step 2: Spécifier l'ordre sémantique de lecture, le tri en colonnes, l'OCR fallback et la normalisation Unicode.**
+
+### Task 54.2 : Consolidation Backend & Tests TDD
+- [x] **Step 1: Mettre à jour `pdf_to_text.py` et `pdf-to-text-handler.ts` avec télémétrie JSON et conformité d'en-têtes.**
+- [x] **Step 2: Vérifier et étendre la suite de tests unitaires backend (`pdf-to-text.test.ts`).**
+
+### Task 54.3 : Adaptateur Frontend & Moteur Client
+- [x] **Step 1: Mettre à jour le module logique `pdf-to-text-logic.ts` et tests unitaires (`pdf-to-text-logic.test.ts`).**
+- [x] **Step 2: Moderniser le moteur client `pdf-to-text-engine.ts` avec contrat unifié et tests unitaires.**
+
+### Task 54.4 : Composants Modulaires & Page UI (Awwwards 4 Scènes)
+- [x] **Step 1: Créer `PdfToTextOptions.tsx` et `PdfToTextScenes.tsx` (< 300 LOC).**
+- [x] **Step 2: Refondre `apps/everydaytools/src/pages/pdf-to-text.tsx` avec `useToolWorkflow`, copie rapide, aperçu et `DocumentNextActionModal`.**
+- [x] **Step 3: Mettre à jour et valider les tests UI (`pdf-to-text.test.tsx` et `pdf-to-text.test.ts`).**
+
+### Task 54.5 : Pipeline Mécanique, Audits & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #52.**
