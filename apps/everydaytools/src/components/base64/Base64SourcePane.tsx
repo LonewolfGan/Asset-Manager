@@ -2,7 +2,7 @@ import React from 'react';
 import { FileText, Upload, FileCode, X, AlertCircle } from 'lucide-react';
 import { ActionTooltip } from '@/components/ui/tooltip';
 import { formatBytes } from '@/lib/base64-logic';
-import type { Mode } from '@/hooks/use-base64-workflow';
+import type { Mode } from '@/hooks/use-base64-state';
 
 export interface Base64SourcePaneProps {
   mode: Mode;

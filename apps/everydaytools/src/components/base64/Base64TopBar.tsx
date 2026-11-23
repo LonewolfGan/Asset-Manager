@@ -3,7 +3,7 @@ import { ArrowRightLeft, Settings2, ChevronDown, Undo2, Trash2, Download } from 
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { ActionTooltip } from '@/components/ui/tooltip';
 import { CopyButton } from '@/components/ui/copy-button';
-import type { Mode } from '@/hooks/use-base64-workflow';
+import type { Mode } from '@/hooks/use-base64-state';
 import type { ChunkSize, DetectedBase64Binary } from '@/lib/base64-logic';
 
 export interface Base64TopBarProps {
@@ -222,15 +222,17 @@ export function Base64TopBar({
           </ActionTooltip>
         )}
 
-        {output && (
+        {(Boolean(output) || Boolean(mode === 'decode' && detectedBinary?.dataUrl)) && (
           <>
-            <CopyButton
-              text={output}
-              label={isFr ? "Copier" : "Copy"}
-              copiedLabel={isFr ? "Copié !" : "Copied!"}
-              size="sm"
-              toastMessage={isFr ? "Résultat Base64 copié" : "Base64 result copied"}
-            />
+            {output && (
+              <CopyButton
+                text={output}
+                label={isFr ? "Copier" : "Copy"}
+                copiedLabel={isFr ? "Copié !" : "Copied!"}
+                size="sm"
+                toastMessage={isFr ? "Résultat Base64 copié" : "Base64 result copied"}
+              />
+            )}
 
             <ActionTooltip label={isFr ? "Télécharger le résultat" : "Download output"}>
               <button

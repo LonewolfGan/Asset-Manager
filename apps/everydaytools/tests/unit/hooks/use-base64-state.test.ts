@@ -1,11 +1,11 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import React, { act } from 'react';
 import { createRoot, Root } from 'react-dom/client';
-import { useBase64Workflow } from '@/hooks/use-base64-workflow';
+import { useBase64State } from '@/hooks/use-base64-state';
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
-describe('useBase64Workflow', () => {
+describe('useBase64State', () => {
   let container: HTMLDivElement;
   let root: Root;
 
@@ -23,9 +23,9 @@ describe('useBase64Workflow', () => {
   });
 
   it('initializes in encode mode and computes Base64 output reactively', async () => {
-    let hook!: ReturnType<typeof useBase64Workflow>;
+    let hook!: ReturnType<typeof useBase64State>;
     function Harness() {
-      hook = useBase64Workflow({ isFr: true });
+      hook = useBase64State({ isFr: true });
       return null;
     }
 
@@ -37,7 +37,7 @@ describe('useBase64Workflow', () => {
     expect(hook.input).toBe('');
     expect(hook.output).toBe('');
 
-    act(() => {
+    await act(async () => {
       hook.handleInputChange('Hello World');
     });
 
@@ -45,9 +45,9 @@ describe('useBase64Workflow', () => {
   });
 
   it('swaps encode and decode mode with input and output reversal', async () => {
-    let hook!: ReturnType<typeof useBase64Workflow>;
+    let hook!: ReturnType<typeof useBase64State>;
     function Harness() {
-      hook = useBase64Workflow({ isFr: true });
+      hook = useBase64State({ isFr: true });
       return null;
     }
 
@@ -55,14 +55,14 @@ describe('useBase64Workflow', () => {
       root.render(React.createElement(Harness));
     });
 
-    act(() => {
+    await act(async () => {
       hook.handleInputChange('Bonjour');
     });
 
     const encoded = hook.output;
     expect(encoded).toBeTruthy();
 
-    act(() => {
+    await act(async () => {
       hook.handleSwap();
     });
 
@@ -72,9 +72,9 @@ describe('useBase64Workflow', () => {
   });
 
   it('throttles rapid typing so history does not flood', async () => {
-    let hook!: ReturnType<typeof useBase64Workflow>;
+    let hook!: ReturnType<typeof useBase64State>;
     function Harness() {
-      hook = useBase64Workflow({ isFr: true });
+      hook = useBase64State({ isFr: true });
       return null;
     }
 
@@ -82,7 +82,7 @@ describe('useBase64Workflow', () => {
       root.render(React.createElement(Harness));
     });
 
-    act(() => {
+    await act(async () => {
       hook.handleInputChange('a');
       hook.handleInputChange('ab');
       hook.handleInputChange('abc');
@@ -97,9 +97,9 @@ describe('useBase64Workflow', () => {
     const downloadSpy = vi.spyOn(downloadModule, 'downloadBlob').mockImplementation(() => {});
     const createElementSpy = vi.spyOn(document, 'createElement');
 
-    let hook!: ReturnType<typeof useBase64Workflow>;
+    let hook!: ReturnType<typeof useBase64State>;
     function Harness() {
-      hook = useBase64Workflow({ isFr: true });
+      hook = useBase64State({ isFr: true });
       return null;
     }
 
@@ -108,20 +108,43 @@ describe('useBase64Workflow', () => {
     });
 
     await act(async () => {
-      hook.handleInputChange('Text to encode');
+      hook.handleInputChange('Test Download');
     });
-
-    createElementSpy.mockClear();
 
     await act(async () => {
       hook.handleDownload();
     });
 
     expect(downloadSpy).toHaveBeenCalled();
-    const anchorCalls = createElementSpy.mock.calls.filter(([tag]) => tag.toLowerCase() === 'a');
-    expect(anchorCalls).toHaveLength(0);
+    const anchorCalls = createElementSpy.mock.calls.filter((call) => call[0] === 'a');
+    expect(anchorCalls.length).toBe(0);
 
     downloadSpy.mockRestore();
     createElementSpy.mockRestore();
+  });
+
+  it('handles workspace clear and resets state', async () => {
+    let hook!: ReturnType<typeof useBase64State>;
+    function Harness() {
+      hook = useBase64State({ isFr: true });
+      return null;
+    }
+
+    await act(async () => {
+      root.render(React.createElement(Harness));
+    });
+
+    await act(async () => {
+      hook.handleInputChange('Some content');
+    });
+    expect(hook.input).toBe('Some content');
+
+    await act(async () => {
+      hook.handleClear();
+    });
+
+    expect(hook.input).toBe('');
+    expect(hook.output).toBe('');
+    expect(hook.error).toBe('');
   });
 });

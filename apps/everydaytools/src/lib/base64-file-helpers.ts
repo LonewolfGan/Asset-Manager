@@ -27,26 +27,21 @@ export function prepareEncodedFileResult(
   dataUrl: string,
   options: FileEncodeOptions
 ): string {
-  let b64 = dataUrl;
-
-  if (!options.dataUriPrefix) {
-    const match = dataUrl.match(/^data:[^;]+;base64,(.+)$/);
-    if (match) {
-      b64 = match[1];
-    }
-  }
+  const match = dataUrl.match(/^(data:[^;]+;base64,)([\s\S]+)$/i);
+  const prefix = match ? match[1] : '';
+  let payload = match ? match[2] : dataUrl;
 
   if (options.urlSafe) {
-    b64 = b64.replace(/\+/g, '-').replace(/\//g, '_');
+    payload = payload.replace(/\+/g, '-').replace(/\//g, '_');
   }
   if (options.stripPadding) {
-    b64 = b64.replace(/=+$/, '');
+    payload = payload.replace(/=+$/, '');
   }
   if (options.chunkSize > 0) {
-    b64 = applyLineBreaks(b64, options.chunkSize);
+    payload = applyLineBreaks(payload, options.chunkSize);
   }
 
-  return b64;
+  return options.dataUriPrefix && prefix ? `${prefix}${payload}` : payload;
 }
 
 /**

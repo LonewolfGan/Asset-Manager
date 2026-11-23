@@ -2418,3 +2418,40 @@ Moteur Checksum universel et haute fidélité (In-browser SubtleCrypto matériel
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #66.**
+
+---
+
+## Phase 69: Tool #67 — `base64` (Sprint 11 Kickoff)
+
+### Contexte & Problématique
+`base64.tsx` (137 LOC) s'appuie sur le hook custom `use-base64-workflow.ts` (286 LOC) qui mélange la gestion du drag-and-drop, l'encodage/décodage texte inline, la conversion asynchrone de fichiers binaires via `FileReader`, la gestion de l'historique d'annulation et le téléchargement direct de Blob sans passer par le contrat universel `ToolEngineContract<Base64EngineInput, Base64ExecuteOptions, Base64ResultData>`.
+Il n'existe pas de moteur client universel `base64Engine` implémentant `ToolEngineContract` avec suivi de progression fine (`onProgress`), cycle d'annulation `AbortSignal`, validation préalable de fichiers binaires (plafond strict 50 Mo pour prévenir les crashs d'allocation de chaînes V8 dans le thread UI), protection mémoire sur les chaînes de décodage (> 100M caractères), et assainissement strict des erreurs bilingues (`cleanErrorMessage`).
+Le hook obsolète `use-base64-workflow.ts` doit être supprimé et remplacé par une séparation stricte entre le moteur client d'exécution `base64-engine.ts` (< 150 LOC), un hook d'état léger `use-base64-state.ts` (< 250 LOC) et la page `base64.tsx` (< 100 LOC) avec préservation intégrale de la vitrine Awwwards (`Base64TopBar`, `Base64Workbench`, `Base64SourcePane`, `Base64ResultPane`).
+
+**Objectif du Deep-Dive :**
+Moteur Base64 universel et haute fidélité (In-browser TextEncoder/TextDecoder UTF-8 natif, URL-safe RFC 4648 §5, détection binaire via magic bytes PNG/JPEG/GIF/WebP/PDF/SVG, Data URI, suivi de progression, cycle d'annulation, et vitrine Awwwards sanctuarisée) :
+1. Recherche d'état de l'art sur l'encodage/décodage Base64 en 2026 : performances `TextEncoder`/`TextDecoder` vs `btoa`/`atob`, support RFC 4648 standard et URL-safe, plafonds de taille de mémoire V8 (50 Mo max fichier, 100M caractères texte), gestion des erreurs d'encodage invalide (`InvalidCharacterError`, `URIError`), et protocole 100% in-browser (`docs/research/base64-research.md`).
+2. Moteur client `base64-engine.ts` (< 150 LOC) conforme à `ToolEngineContract<Base64EngineInput, Base64ExecuteOptions, Base64ResultData>` avec support de progression (10%, 40%, 85%, 100%) et `AbortSignal`.
+3. Module logique `base64-logic.ts` (< 300 LOC) enrichi avec constante de plafond (50 Mo), validation de fichiers (`validateBase64File`), et assainissement strict des erreurs bilingues (`cleanErrorMessage`).
+4. Hook d'interaction léger `use-base64-state.ts` (< 250 LOC) et refonte de `apps/everydaytools/src/pages/base64.tsx` (< 100 LOC), suppression de `use-base64-workflow.ts`.
+5. Tests complets TDD RED-GREEN (engine, logic, file-helpers, state, UI workbench).
+
+### Task 69.1 : Recherche d'État de l'Art Base64 (2026)
+- [x] **Step 1: Rédiger le document de recherche d'architecture (`docs/research/base64-research.md`).**
+- [x] **Step 2: Documenter les spécifications RFC 4648, les plafonds mémoire V8 (50 Mo fichier), la détection de formats binaires et la politique 100% in-browser.**
+
+### Task 69.2 : Moteur Client & Logique Métier TDD
+- [x] **Step 1: Écrire les tests unitaires TDD RED pour la logique et le moteur client (`base64.test.ts`, `base64-engine.test.ts`).**
+- [x] **Step 2: Mettre à jour `base64-logic.ts` (< 300 LOC) avec validation de fichiers et assainissement d'erreurs.**
+- [x] **Step 3: Implémenter `base64-engine.ts` (< 150 LOC) conforme à `ToolEngineContract`.**
+- [x] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
+
+### Task 69.3 : Raccordement UI & Awwwards Scènes
+- [x] **Step 1: Créer le hook léger `use-base64-state.ts` (< 250 LOC) et refondre `apps/everydaytools/src/pages/base64.tsx` (< 100 LOC).**
+- [x] **Step 2: Supprimer le hook obsolète `use-base64-workflow.ts` et son test obsolète `use-base64-workflow.test.ts`.**
+- [x] **Step 3: Mettre à jour et valider les tests UI (`base64-workbench.test.ts`, `use-base64-state.test.ts`).**
+
+### Task 69.4 : Pipeline Mécanique, Audits & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #67.**
