@@ -1930,3 +1930,45 @@ Moteur PDF to Markdown haute fidélité (Conversion structurelle GFM via PyMuPDF
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #53.**
+
+---
+
+## Phase 56: Tool #54 — `image-to-pdf` (Sprint 9)
+
+### Contexte & Problématique
+`image-to-pdf.tsx` (185 LOC) utilise actuellement un hook personnalisé obsolète `use-image-to-pdf-workflow.ts` (210 LOC) au lieu du contrat d'orchestration standardisé `useToolWorkflow<File[], Blob>`.
+Les scènes sont rédigées de manière inline sans découpage en composants modulaires `ImageToPdfOptions.tsx` et `ImageToPdfScenes.tsx`.
+Il n'existe pas de moteur client formalisé `imageToPdfEngine` implémentant `ToolEngineContract<File[], ImageToPdfExecuteEngineOptions, Blob>` avec gestion fine de la progression (`onProgress`), cycle d'annulation `AbortSignal` et options configurables (taille de page : Fit / A4, orientation : auto / portrait / landscape, marges : none / small / normal).
+Le module logique existant `image-to-pdf-logic.ts` (134 LOC) ne prend pas en charge les calculs d'orientation A4 ou de marges personnalisées et effectue des appels vers un endpoint `/api/convert/image` non aligné.
+Une recherche d'état de l'art formalisée doit être rédigée dans `docs/research/image-to-pdf-research.md`.
+
+**Objectif du Deep-Dive :**
+Moteur Image to PDF haute fidélité (combinaison multi-images in-browser via pdf-lib avec fallback normalisé Sharp, dimensions A4/Fit, orientation adaptative et marges réglables) :
+1. Recherche d'état de l'art sur la compilation d'images vers PDF (2026) : encodages supportés en natif (JPEG/PNG), décodage Canvas/WebWorker (WebP, BMP, GIF), conversion serveur Sharp (HEIC, TIFF), géométrie de page A4 et calculs d'échelle (`docs/research/image-to-pdf-research.md`).
+2. Module logique enrichi `image-to-pdf-logic.ts` (< 300 LOC) avec support des formats de page ('fit' | 'a4'), orientations ('auto' | 'portrait' | 'landscape'), marges ('none' | 'small' | 'normal') et tests unitaires complets.
+3. Moteur client `image-to-pdf-engine.ts` (< 300 LOC) conforme à `ToolEngineContract<File[], ImageToPdfExecuteEngineOptions, Blob>` avec progression granulaire (10%, 40%, 75%, 100%) et cycle d'annulation `AbortSignal`.
+4. Composants modulaires `ImageToPdfOptions.tsx` (< 300 LOC) et `ImageToPdfScenes.tsx` (< 300 LOC).
+5. Refonte de `apps/everydaytools/src/pages/image-to-pdf.tsx` (< 300 LOC) sur `useToolWorkflow` avec préservation stricte des 4 scènes canoniques Awwwards, suppression de `use-image-to-pdf-workflow.ts` et continuum `DocumentNextActionModal`.
+6. Tests complets TDD RED-GREEN (formatters, engine, options, UI integration).
+
+### Task 56.1 : Recherche d'État de l'Art Image to PDF (2026)
+- [x] **Step 1: Rédiger le benchmark empirique et la spécification géométrique (`docs/research/image-to-pdf-research.md`).**
+- [x] **Step 2: Définir les matrices de compatibilité (JPEG, PNG, WebP, HEIC, TIFF, AVIF, BMP, SVG).**
+
+### Task 56.2 : Logique Métier & Moteur Client TDD
+- [x] **Step 1: Écrire les tests unitaires TDD RED pour les calculs de géométrie et le moteur (`image-to-pdf-logic.test.ts` et `image-to-pdf-engine.test.ts`).**
+- [x] **Step 2: Implémenter les options de mise en page et normalisation dans `image-to-pdf-logic.ts` (< 300 LOC).**
+- [x] **Step 3: Implémenter `image-to-pdf-engine.ts` (< 300 LOC) conforme à `ToolEngineContract`.**
+- [x] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
+
+### Task 56.3 : Composants Modulaires & Page UI (Awwwards 4 Scènes)
+- [x] **Step 1: Créer `ImageToPdfOptions.tsx` (< 300 LOC) avec sélecteurs tactiles de format, marges et orientation.**
+- [x] **Step 2: Créer `ImageToPdfScenes.tsx` (< 300 LOC) intégrant `ImageToPdfFileList` et les 4 scènes canoniques.**
+- [x] **Step 3: Refondre `apps/everydaytools/src/pages/image-to-pdf.tsx` (< 300 LOC) sur `useToolWorkflow`.**
+- [x] **Step 4: Supprimer le hook obsolète `use-image-to-pdf-workflow.ts`.**
+- [x] **Step 5: Mettre à jour et valider les tests UI (`image-to-pdf.test.tsx` et `image-to-pdf-options.test.tsx`).**
+
+### Task 56.4 : Pipeline Mécanique, Audits & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #54.**
