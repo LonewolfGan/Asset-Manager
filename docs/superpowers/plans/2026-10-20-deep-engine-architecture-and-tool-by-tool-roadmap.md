@@ -2233,3 +2233,40 @@ Moteur Image Upscale universel et haute fidélité (Sharp Lanczos3 serveur, fall
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #61.**
+
+---
+
+## Phase 64: Tool #62 — `favicon-generator` (Sprint 9)
+
+### Contexte & Problématique
+`favicon-generator.tsx` (184 LOC) utilise un hook monolithique personnalisé `use-favicon-workflow.ts` (256 LOC) qui orchestre directement les événements de drag-and-drop, le dimensionnement, les appels directs `fetch('/api/tools/favicon-generate')`, la génération client ZIP/ICO et le cycle de vie sans se conformer au contrat universel `useToolWorkflow<File, Blob>`.
+Il n'existe pas de moteur client dédié `faviconGeneratorEngine` implémentant `ToolEngineContract<File, FaviconGeneratorExecuteOptions, Blob>` avec suivi de progression fine (`onProgress`), cycle d'annulation `AbortSignal`, exécution primaire serveur Express 5 `POST /api/tools/favicon-generate` (Sharp libvips 0.34 avec génération multi-résolution 16x16, 32x32, 48x48, 180x180, 192x192, 512x512, ICO multi-images standard, `site.webmanifest`, `favicon-snippet.html` et empaquetage ZIP fflate) et couche de résilience in-browser Canvas 2D (`renderCompositedCanvas` + `buildClientFaviconZip`), et assainissement strict des erreurs (zéro fuite de détails d'infrastructure Sharp/libvips/C++ ni de chemins système).
+Le hook obsolète `use-favicon-workflow.ts` doit être supprimé et remplacé par une séparation stricte entre le moteur client d'exécution `favicon-generator-engine.ts` (< 300 LOC), un hook léger de contrôles d'interaction `use-favicon-state.ts` (< 200 LOC) et la page `favicon-generator.tsx` (< 250 LOC) refondue sur `useToolWorkflow` avec préservation intégrale des scènes Awwwards (`ConversionDropzone`, Atelier Studio pleine largeur avec `FaviconTopBar`, `FaviconControlBar`, `FaviconAlerts`, prévisualisations multi-écrans `FaviconBrowserPreview`, `FaviconMobilePreview`, `FaviconSearchPreview`, grille `FaviconSizesGrid`, et panneau de code `FaviconCodePanel`).
+
+**Objectif du Deep-Dive :**
+Moteur Favicon Generator universel et haute fidélité (Sharp + png2ico serveur, fallback Canvas 2D + JSZip haute qualité, export complet ZIP / ICO / PNG, 5 vues interactives et vitrine Awwwards préservée) :
+1. Recherche d'état de l'art sur la génération de favicons en 2026 : spécifications modernes Web App Manifest, Apple Touch Icons (180x180), conteneurs ICO multi-tailles (16, 32, 48), SVG vectoriels `mask-icon`, normalisation sRGB, padding/rayonnement de forme (squircle, rounded, circle) et protocole hybride serveur/in-browser (`docs/research/favicon-generator-research.md`).
+2. Moteur client `favicon-generator-engine.ts` (< 300 LOC) conforme à `ToolEngineContract<File, FaviconGeneratorExecuteOptions, Blob>` avec support serveur primaire `/api/tools/favicon-generate`, fallback in-browser Canvas 2D / JSZip, suivi de progression et `AbortSignal`.
+3. Module logique `favicon-logic.ts` (< 300 LOC) avec constantes de taille/mimes, validation de fichiers, génération de snippets (HTML, WebManifest, Next.js Metadata), calculs de formats et assainissement d'erreurs bilingue (neutralisation des chemins système et leaks C++/Sharp/libvips).
+4. Hook d'interaction léger `use-favicon-state.ts` (< 200 LOC) et refonte de `apps/everydaytools/src/pages/favicon-generator.tsx` (< 250 LOC) sur `useToolWorkflow`, suppression de `use-favicon-workflow.ts`.
+5. Tests complets TDD RED-GREEN (engine, logic, snippets, in-browser, UI page).
+
+### Task 64.1 : Recherche d'État de l'Art Favicon Generator (2026)
+- [x] **Step 1: Rédiger le document de recherche d'architecture (`docs/research/favicon-generator-research.md`).**
+- [x] **Step 2: Documenter la matrice de résolutions (ICO 16/32/48, Touch Icon 180, PWA 192/512), les calculs de padding/squircle et le protocole hybride serveur/client.**
+
+### Task 64.2 : Moteur Client & Logique Métier TDD
+- [x] **Step 1: Écrire les tests unitaires TDD RED pour la logique et le moteur client (`favicon-logic.test.ts`, `favicon-generator-engine.test.ts`).**
+- [x] **Step 2: Mettre à jour `favicon-logic.ts` (< 300 LOC) avec validation et assainissement d'erreurs.**
+- [x] **Step 3: Implémenter `favicon-generator-engine.ts` (< 300 LOC) conforme à `ToolEngineContract`.**
+- [x] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
+
+### Task 64.3 : Raccordement UI & Awwwards Scènes
+- [x] **Step 1: Créer le hook léger `use-favicon-state.ts` (< 200 LOC) et refondre `apps/everydaytools/src/pages/favicon-generator.tsx` (< 250 LOC) sur `useToolWorkflow`.**
+- [x] **Step 2: Supprimer le hook obsolète `use-favicon-workflow.ts` et son test obsolète `use-favicon-workflow.test.ts`.**
+- [x] **Step 3: Mettre à jour et valider les tests UI (`favicon-control-bar.test.ts`, `favicon.test.ts` et suites existantes).**
+
+### Task 64.4 : Pipeline Mécanique, Audits & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #62.**

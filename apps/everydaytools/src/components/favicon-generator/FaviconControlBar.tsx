@@ -9,7 +9,7 @@ import {
   SHAPE_OPTIONS,
 } from '@/lib/favicon-logic';
 import { ShapeGlyph } from './ShapeGlyph';
-import type { StageView } from '@/hooks/use-favicon-workflow';
+import type { StageView } from '@/hooks/use-favicon-state';
 
 interface FaviconControlBarProps {
   previewShape: IconShape;

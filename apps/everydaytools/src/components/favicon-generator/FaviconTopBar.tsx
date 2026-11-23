@@ -3,7 +3,7 @@ import { ArrowLeft, Download, Undo2, Globe, Smartphone, Search, Layers, Code2, L
 import { ActionTooltip } from '@/components/ui/tooltip';
 import { formatBytes, cn } from '@/lib/utils';
 import { getFileFormatIcon } from '@/lib/file-format-icon';
-import type { StageView } from '@/hooks/use-favicon-workflow';
+import type { StageView } from '@/hooks/use-favicon-state';
 
 interface FaviconTopBarProps {
   file: File;

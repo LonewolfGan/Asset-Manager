@@ -1,10 +1,13 @@
-import React from 'react';
+import React, { useMemo, useEffect, useCallback, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
 import { useLocale } from '@/hooks/use-locale';
+import { useFileDrop } from '@/hooks/use-file-drop';
+import { useToolWorkflow } from '@/engine/use-tool-workflow';
+import { createFaviconGeneratorEngine } from '@/engine/engines/favicon-generator-engine';
+import { useFaviconState, type FaviconWorkflowResult } from '@/hooks/use-favicon-state';
 import { ConversionDropzone, type ConversionFormat } from '@/components/conversion';
-import { useFaviconWorkflow } from '@/hooks/use-favicon-workflow';
 import { FaviconTopBar } from '@/components/favicon-generator/FaviconTopBar';
 import { FaviconControlBar } from '@/components/favicon-generator/FaviconControlBar';
 import { FaviconAlerts } from '@/components/favicon-generator/FaviconAlerts';
@@ -13,6 +16,11 @@ import { FaviconMobilePreview } from '@/components/favicon-generator/FaviconMobi
 import { FaviconSearchPreview } from '@/components/favicon-generator/FaviconSearchPreview';
 import { FaviconSizesGrid } from '@/components/favicon-generator/FaviconSizesGrid';
 import { FaviconCodePanel } from '@/components/favicon-generator/FaviconCodePanel';
+import {
+  ACCEPTED_FAVICON_MIMES,
+  MAX_FAVICON_IMAGE_BYTES,
+} from '@/lib/favicon-logic';
+import { downloadBlob } from '@/lib/download';
 
 const SOURCE_IMAGE_FORMAT: ConversionFormat = {
   name: 'Image',
@@ -26,38 +34,90 @@ export default function FaviconGenerator() {
   const { t, locale } = useLocale();
   const isFr = locale === 'FR';
 
+  const [cachedResult, setCachedResult] = useState<FaviconWorkflowResult | null>(null);
+  const [stagedFile, setStagedFile] = useState<File | null>(null);
+
+  const state = useFaviconState(stagedFile, isFr);
+
+  const engine = useMemo(
+    () =>
+      createFaviconGeneratorEngine({
+        padding: state.padding,
+        bgColor: state.bgColor,
+        shape: state.previewShape,
+        isFr,
+      }),
+    [state.padding, state.bgColor, state.previewShape, isFr]
+  );
+
   const {
-    file,
-    sourceUrl,
-    dimensions,
-    isDragging,
-    setIsDragging,
-    handleFiles,
-    padding,
-    setPadding,
-    bgColor,
-    setBgColor,
-    previewShape,
-    setPreviewShape,
-    stageView,
-    setStageView,
-    browserTheme,
-    setBrowserTheme,
-    compositedUrl,
+    inputFile: file,
     isProcessing,
     error,
-    result,
-    activeCodeTab,
-    setActiveCodeTab,
-    isModified,
-    handleResetAdjustments,
-    handleFullReset,
-    handleGenerateZip,
-    handleDownloadSingle,
-    handleDownloadCachedZip,
-    activeCodeSnippet,
-    handleDownloadManifestFile,
-  } = useFaviconWorkflow(isFr);
+    handleFileSelect: handleWorkflowFileSelect,
+    handleExecute,
+    handleReset: resetWorkflow,
+  } = useToolWorkflow<File, Blob>({
+    engine,
+    toolSlug: 'favicon-generator',
+    category: 'image',
+    acceptedMimeTypes: ACCEPTED_FAVICON_MIMES,
+    maxFileSizeBytes: MAX_FAVICON_IMAGE_BYTES,
+    autoConsumeHandoff: true,
+  });
+
+  useEffect(() => {
+    if (file && file !== stagedFile) {
+      setStagedFile(file);
+    }
+  }, [file, stagedFile]);
+
+  const handleFileSelect = useCallback(
+    (selectedFile: File) => {
+      setStagedFile(selectedFile);
+      return handleWorkflowFileSelect(selectedFile);
+    },
+    [handleWorkflowFileSelect]
+  );
+
+  const { isDragging, handleDragOver, handleDragLeave, handleDrop } = useFileDrop({
+    onFileSelected: handleFileSelect,
+    accept: ACCEPTED_FAVICON_MIMES,
+  });
+
+  const rawBase = file ? file.name.replace(/\.[^.]+$/, '') || 'favicon' : 'favicon';
+  const zipFilename = `${rawBase}_favicons.zip`;
+
+  const handleGenerateZip = useCallback(async () => {
+    if (!stagedFile) return;
+    try {
+      const res = await handleExecute(stagedFile);
+      if (res?.data) {
+        downloadBlob(res.data, zipFilename);
+        setCachedResult({
+          blob: res.data,
+          filename: zipFilename,
+          sizeBefore: stagedFile.size,
+          sizeAfter: res.data.size,
+        });
+      }
+    } catch {
+      // Error is caught and surfaced via useToolWorkflow error
+    }
+  }, [handleExecute, stagedFile, zipFilename]);
+
+  const handleDownloadCachedZip = useCallback(() => {
+    if (cachedResult?.blob) {
+      downloadBlob(cachedResult.blob, cachedResult.filename);
+    }
+  }, [cachedResult]);
+
+  const handleFullReset = useCallback(() => {
+    setStagedFile(null);
+    state.resetState();
+    setCachedResult(null);
+    resetWorkflow();
+  }, [state, resetWorkflow]);
 
   const pageTitle = t.tools?.['favicon-generator']?.title ?? (isFr ? 'Générateur de Favicon' : 'Favicon Generator');
   const pageDesc =
@@ -87,25 +147,22 @@ export default function FaviconGenerator() {
               >
                 <ConversionDropzone
                   sourceFormat={SOURCE_IMAGE_FORMAT}
-                  title={isFr ? "Glissez votre logo ou icône pour générer tous vos favicons" : "Drag and drop your logo or icon to generate all favicons"}
-                  description={isFr ? "Résolution recommandée de 512×512 px minimum au format PNG, SVG, JPG, WebP ou AVIF." : "Recommended resolution 512×512 px minimum in PNG, SVG, JPG, WebP or AVIF."}
-                  buttonLabel={isFr ? "Sélectionner une image" : "Select an image"}
+                  title={isFr ? 'Glissez votre logo ou icône pour générer tous vos favicons' : 'Drag and drop your logo or icon to generate all favicons'}
+                  description={isFr ? 'Résolution recommandée de 512×512 px minimum au format PNG, SVG, JPG, WebP ou AVIF.' : 'Recommended resolution 512×512 px minimum in PNG, SVG, JPG, WebP or AVIF.'}
+                  buttonLabel={isFr ? 'Sélectionner une image' : 'Select an image'}
                   accept="image/png,image/jpeg,image/webp,image/svg+xml,image/avif"
                   multiple={false}
                   isDragging={isDragging}
-                  onFilesSelected={handleFiles}
-                  onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
-                  onDragLeave={() => setIsDragging(false)}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    setIsDragging(false);
-                    if (e.dataTransfer.files?.length) handleFiles(Array.from(e.dataTransfer.files));
-                  }}
+                  onFileSelected={handleFileSelect}
+                  onFilesSelected={(files) => files[0] && handleFileSelect(files[0])}
+                  onDragOver={handleDragOver}
+                  onDragLeave={handleDragLeave}
+                  onDrop={handleDrop}
                 />
               </motion.div>
             )}
 
-            {file && sourceUrl && (
+            {file && (
               <motion.div
                 key="favicon-studio"
                 initial={{ opacity: 0, y: 10 }}
@@ -116,13 +173,13 @@ export default function FaviconGenerator() {
               >
                 <FaviconTopBar
                   file={file}
-                  dimensions={dimensions}
-                  stageView={stageView}
-                  onStageViewChange={setStageView}
-                  isModified={isModified}
+                  dimensions={state.dimensions}
+                  stageView={state.stageView}
+                  onStageViewChange={state.setStageView}
+                  isModified={state.isModified}
                   isProcessing={isProcessing}
                   onFullReset={handleFullReset}
-                  onResetAdjustments={handleResetAdjustments}
+                  onResetAdjustments={state.handleResetAdjustments}
                   onGenerateZip={handleGenerateZip}
                   isFr={isFr}
                   sourceFormatIcon={SOURCE_IMAGE_FORMAT.icon}
@@ -130,7 +187,7 @@ export default function FaviconGenerator() {
 
                 <FaviconAlerts
                   error={error}
-                  result={result}
+                  result={cachedResult}
                   onRetry={handleGenerateZip}
                   onDownloadCachedZip={handleDownloadCachedZip}
                   isFr={isFr}
@@ -138,37 +195,37 @@ export default function FaviconGenerator() {
 
                 <div className="w-full space-y-4">
                   <FaviconControlBar
-                    previewShape={previewShape}
-                    onShapeChange={setPreviewShape}
-                    padding={padding}
-                    onPaddingChange={setPadding}
-                    bgColor={bgColor}
-                    onBgColorChange={setBgColor}
-                    stageView={stageView}
-                    browserTheme={browserTheme}
-                    onBrowserThemeChange={setBrowserTheme}
+                    previewShape={state.previewShape}
+                    onShapeChange={state.setPreviewShape}
+                    padding={state.padding}
+                    onPaddingChange={state.setPadding}
+                    bgColor={state.bgColor}
+                    onBgColorChange={state.setBgColor}
+                    stageView={state.stageView}
+                    browserTheme={state.browserTheme}
+                    onBrowserThemeChange={state.setBrowserTheme}
                     isFr={isFr}
                   />
 
                   <div className="w-full min-h-[440px] rounded-2xl bg-zinc-100/60 dark:bg-zinc-900/60 border border-zinc-200/80 dark:border-white/10 p-6 sm:p-10 flex flex-col justify-center items-center shadow-xs">
-                    {stageView === 'browser' && (
-                      <FaviconBrowserPreview compositedUrl={compositedUrl} browserTheme={browserTheme} isFr={isFr} />
+                    {state.stageView === 'browser' && (
+                      <FaviconBrowserPreview compositedUrl={state.compositedUrl} browserTheme={state.browserTheme} isFr={isFr} />
                     )}
-                    {stageView === 'mobile' && (
-                      <FaviconMobilePreview compositedUrl={compositedUrl} isFr={isFr} />
+                    {state.stageView === 'mobile' && (
+                      <FaviconMobilePreview compositedUrl={state.compositedUrl} isFr={isFr} />
                     )}
-                    {stageView === 'search' && (
-                      <FaviconSearchPreview compositedUrl={compositedUrl} isFr={isFr} />
+                    {state.stageView === 'search' && (
+                      <FaviconSearchPreview compositedUrl={state.compositedUrl} isFr={isFr} />
                     )}
-                    {stageView === 'manifest' && (
-                      <FaviconSizesGrid compositedUrl={compositedUrl} onDownloadSingle={handleDownloadSingle} isFr={isFr} />
+                    {state.stageView === 'manifest' && (
+                      <FaviconSizesGrid compositedUrl={state.compositedUrl} onDownloadSingle={state.handleDownloadSingle} isFr={isFr} />
                     )}
-                    {stageView === 'code' && (
+                    {state.stageView === 'code' && (
                       <FaviconCodePanel
-                        activeCodeTab={activeCodeTab}
-                        onTabChange={setActiveCodeTab}
-                        activeCodeSnippet={activeCodeSnippet}
-                        onDownloadManifestFile={handleDownloadManifestFile}
+                        activeCodeTab={state.activeCodeTab}
+                        onTabChange={state.setActiveCodeTab}
+                        activeCodeSnippet={state.activeCodeSnippet}
+                        onDownloadManifestFile={state.handleDownloadManifestFile}
                         isFr={isFr}
                       />
                     )}

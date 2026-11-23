@@ -1,6 +1,68 @@
 import JSZip from 'jszip';
 import { renderCompositedCanvas, canvasToPngBytes } from './favicon-canvas-renderer';
 
+export const MAX_FAVICON_IMAGE_BYTES = 25 * 1024 * 1024; // 25 MB
+
+export const ACCEPTED_FAVICON_MIMES = [
+  'image/png',
+  'image/jpeg',
+  'image/webp',
+  'image/svg+xml',
+  'image/avif',
+];
+
+export interface FaviconValidationResult {
+  valid: boolean;
+  error?: string;
+}
+
+export function validateFaviconFile(file: File | null | undefined, isFr: boolean = true): FaviconValidationResult {
+  if (!file || typeof file !== 'object' || !('size' in file)) {
+    return { valid: false, error: isFr ? 'Aucun fichier valide fourni.' : 'No valid file provided.' };
+  }
+  if (file.size > MAX_FAVICON_IMAGE_BYTES) {
+    return {
+      valid: false,
+      error: isFr
+        ? 'Le fichier dépasse la limite maximale autorisée de 25 Mo.'
+        : 'File exceeds the maximum allowed limit of 25 MB.',
+    };
+  }
+  const isSvgByName = typeof file.name === 'string' && file.name.toLowerCase().endsWith('.svg');
+  const isImageMime = typeof file.type === 'string' && (ACCEPTED_FAVICON_MIMES.includes(file.type) || file.type.startsWith('image/'));
+
+  if (!isImageMime && !isSvgByName) {
+    return {
+      valid: false,
+      error: isFr
+        ? 'Format non supporté. Veuillez sélectionner une image PNG, JPG, WebP, AVIF ou SVG.'
+        : 'Unsupported format. Please select a PNG, JPG, WebP, AVIF or SVG image.',
+    };
+  }
+  return { valid: true };
+}
+
+export function cleanErrorMessage(error: unknown, isFr: boolean = true): string {
+  if (!error) {
+    return isFr
+      ? 'Impossible de générer les favicons. Veuillez vérifier le fichier et réessayer.'
+      : 'Unable to generate favicons. Please check the file and try again.';
+  }
+  const rawMsg = typeof error === 'string' ? error : error instanceof Error ? error.message : String(error);
+  const lower = rawMsg.toLowerCase();
+  const hasInfrastructureLeak =
+    lower.includes('sharp') || lower.includes('libvips') || lower.includes('vips') ||
+    lower.includes('c++') || lower.includes('buffer') || lower.includes('/tmp/') ||
+    lower.includes('/var/') || lower.includes('\\tmp\\') || lower.includes('segmentation');
+
+  if (hasInfrastructureLeak) {
+    return isFr
+      ? 'Une erreur est survenue lors de la génération des favicons. Veuillez réessayer avec une autre image.'
+      : 'An error occurred during favicon generation. Please try again with another image.';
+  }
+  return rawMsg;
+}
+
 export interface FaviconSizeInfo {
   size: number;
   label: string;
@@ -85,36 +147,20 @@ export function generateHtmlSnippet(bgColor: string = '#ffffff', isFr: boolean =
 <meta name="theme-color" content="${themeColor}">`;
 }
 
-export function generateWebManifestSnippet(
-  bgColor: string = '#ffffff',
-  isFr: boolean = true,
-  appName?: string
-): string {
+export function generateWebManifestSnippet(bgColor: string = '#ffffff', isFr: boolean = true, appName?: string): string {
   const resolvedAppName = appName ?? (isFr ? 'Mon Application' : 'My Application');
   const themeColor = bgColor !== 'transparent' ? bgColor : '#ffffff';
-  return JSON.stringify(
-    {
-      name: resolvedAppName,
-      short_name: isFr ? 'App' : 'App',
-      icons: [
-        {
-          src: '/android-chrome-192x192.png',
-          sizes: '192x192',
-          type: 'image/png',
-        },
-        {
-          src: '/android-chrome-512x512.png',
-          sizes: '512x512',
-          type: 'image/png',
-        },
-      ],
-      theme_color: themeColor,
-      background_color: themeColor,
-      display: 'standalone',
-    },
-    null,
-    2
-  );
+  return JSON.stringify({
+    name: resolvedAppName,
+    short_name: isFr ? 'App' : 'App',
+    icons: [
+      { src: '/android-chrome-192x192.png', sizes: '192x192', type: 'image/png' },
+      { src: '/android-chrome-512x512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    theme_color: themeColor,
+    background_color: themeColor,
+    display: 'standalone',
+  }, null, 2);
 }
 
 export function generateNextJsSnippet(): string {
@@ -126,9 +172,7 @@ export const metadata = {
       { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
       { url: '/favicon.ico' },
     ],
-    apple: [
-      { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
-    ],
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
   manifest: '/site.webmanifest',
 };`;
@@ -143,12 +187,10 @@ export function buildClientIco(images: Array<{ size: number; bytes: Uint8Array }
   const view = new DataView(buffer);
   const u8 = new Uint8Array(buffer);
 
-  // 1. Header (6 bytes): Reserved = 0, Type = 1 (ICO), Image count
   view.setUint16(0, 0, true);
   view.setUint16(2, 1, true);
   view.setUint16(4, count, true);
 
-  // 2. Directory entries & raw PNG byte stream
   let dataOffset = headerSize + dirSize;
   for (let i = 0; i < count; i++) {
     const img = images[i];
@@ -167,7 +209,6 @@ export function buildClientIco(images: Array<{ size: number; bytes: Uint8Array }
     u8.set(img.bytes, dataOffset);
     dataOffset += len;
   }
-
   return new Blob([buffer], { type: 'image/x-icon' });
 }
 
@@ -180,7 +221,6 @@ export async function buildClientFaviconZip(
 ): Promise<Blob> {
   const zip = new JSZip();
 
-  // 1. Build multi-frame favicon.ico (16, 32, 48)
   const c16 = renderCompositedCanvas(sourceImg, padding, bgColor, shape, 16, true);
   const c32 = renderCompositedCanvas(sourceImg, padding, bgColor, shape, 32, true);
   const c48 = renderCompositedCanvas(sourceImg, padding, bgColor, shape, 48, true);
@@ -198,7 +238,6 @@ export async function buildClientFaviconZip(
   ]);
   zip.file('favicon.ico', await icoBlob.arrayBuffer());
 
-  // 2. Build standard PNG icons
   const pngAssets: Array<{ name: string; size: number }> = [
     { name: 'favicon-16x16.png', size: 16 },
     { name: 'favicon-32x32.png', size: 32 },
@@ -213,10 +252,8 @@ export async function buildClientFaviconZip(
     zip.file(asset.name, pngBytes);
   }
 
-  // 3. Web App Manifest
   const manifestContent = generateWebManifestSnippet(bgColor, isFr);
   zip.file('site.webmanifest', manifestContent);
 
   return await zip.generateAsync({ type: 'blob', mimeType: 'application/zip' });
 }
-
