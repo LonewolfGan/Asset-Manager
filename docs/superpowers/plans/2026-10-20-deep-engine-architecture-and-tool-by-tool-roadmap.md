@@ -2047,3 +2047,41 @@ Moteur Image Resize haute fidélité (In-browser Canvas 2D bicubique/Lanczos, fa
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #56.**
+
+---
+
+## Phase 59: Tool #57 — `image-crop` (Sprint 9)
+
+### Contexte & Problématique
+`image-crop.tsx` (195 LOC) utilise actuellement un hook personnalisé `use-image-crop-workflow.ts` (291 LOC) gérant l'orchestration, le drag & drop, les calculs de ratios, et les appels API direct au lieu du contrat universel `useToolWorkflow<File, Blob>`.
+Il n'existe pas de moteur client dédié `imageCropEngine` implémentant `ToolEngineContract<File, ImageCropExecuteOptions, Blob>` avec suivi de progression fine (`onProgress`), cycle d'annulation `AbortSignal`, exécution in-browser Canvas 2D haute fidélité (`imageSmoothingQuality = 'high'`) avec fallback serveur Express 5 `POST /api/tools/image-crop` (Sharp libvips 0.34 avec auto-orientation EXIF, color management sRGB et coordonnées clampées), et assainissement strict des erreurs (zéro fuite de détails d'infrastructure Sharp/libvips/C++).
+De plus, `image-crop-logic.ts` (294 LOC) flirte avec le plafond strict des 300 LOC et doit être modularisé via `image-crop-presets.ts` (< 100 LOC) pour isoler les définitions de formats et ratios, tout en intégrant `cleanErrorMessage` et la validation sans franchir le seuil anti-monolithe.
+Le hook obsolète `use-image-crop-workflow.ts` et le service `image-crop-api.ts` doivent être supprimés et `image-crop.tsx` doit être refondu sur `useToolWorkflow` avec préservation intégrale des scènes Awwwards (`ConversionDropzone`, `ImageCropWorkbench` avec canvas interactif, poignées tactiles et inspecteur, `ImageCropResultShowcase` avec `StudioGeometryResult`, et `ImageNextActionModal`).
+
+**Objectif du Deep-Dive :**
+Moteur Image Crop universel et haute fidélité (In-browser Canvas 2D avec blit 1:1, fallback Sharp libvips 0.34, validation stricte, coordonnées normalisées, préservation 100% de la vitrine Awwwards) :
+1. Recherche d'état de l'art sur le recadrage photographique en 2026 : blit Canvas 2D sans perte de résolution, respect de l'espace colorimétrique sRGB, orientation EXIF mobile (tags 5 à 8), gestion des limites de mémoire sur mobile et protocole hybride in-browser/serveur (`docs/research/image-crop-research.md`).
+2. Modularisation des presets et formats via `image-crop-presets.ts` (< 100 LOC) et durcissement de `image-crop-logic.ts` (< 300 LOC) avec validation et assainissement d'erreurs bilingue.
+3. Moteur client `image-crop-engine.ts` (< 300 LOC) conforme à `ToolEngineContract<File, ImageCropExecuteOptions, Blob>` avec support in-browser Canvas et fallback serveur `/api/tools/image-crop`, suivi de progression et `AbortSignal`.
+4. Refonte de `apps/everydaytools/src/pages/image-crop.tsx` (< 300 LOC) sur `useToolWorkflow`, suppression de `use-image-crop-workflow.ts` et `image-crop-api.ts`.
+5. Tests complets TDD RED-GREEN (engine, logic, workbench, result-showcase, UI page).
+
+### Task 59.1 : Recherche d'État de l'Art Image Crop (2026)
+- [x] **Step 1: Rédiger le document de recherche d'architecture (`docs/research/image-crop-research.md`).**
+- [x] **Step 2: Documenter la matrice des coordonnées et le protocole hybride in-browser/serveur.**
+
+### Task 59.2 : Modularisation Presets & Logique Métier TDD
+- [x] **Step 1: Créer `image-crop-presets.ts` (< 100 LOC) et mettre à jour `image-crop-logic.ts` (< 300 LOC) avec validation et assainissement d'erreurs.**
+- [x] **Step 2: Écrire les tests unitaires TDD RED pour la logique et le moteur client (`image-crop-logic.test.ts`, `image-crop-engine.test.ts`).**
+- [x] **Step 3: Implémenter `image-crop-engine.ts` (< 300 LOC) conforme à `ToolEngineContract`.**
+- [x] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
+
+### Task 59.3 : Raccordement UI & Awwwards Scènes
+- [x] **Step 1: Refondre `apps/everydaytools/src/pages/image-crop.tsx` (< 300 LOC) sur `useToolWorkflow`.**
+- [x] **Step 2: Supprimer le hook obsolète `use-image-crop-workflow.ts`, le service `image-crop-api.ts` et leurs tests obsolètes.**
+- [x] **Step 3: Mettre à jour et valider les tests UI (`image-crop.test.tsx` et suites existantes).**
+
+### Task 59.4 : Pipeline Mécanique, Audits & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #57.**

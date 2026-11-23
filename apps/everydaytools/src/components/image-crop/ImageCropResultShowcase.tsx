@@ -1,8 +1,7 @@
 import React from 'react';
 import { StudioGeometryResult } from '@workspace/ui';
 import { useLocale } from '@/hooks/use-locale';
-import { getAspectRatioLabel } from '../../lib/image-crop-logic';
-import type { CropResult } from '../../services/image-crop-api';
+import { getAspectRatioLabel, type CropResult } from '../../lib/image-crop-logic';
 
 export interface ImageCropResultShowcaseProps {
   result: CropResult;

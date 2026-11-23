@@ -54,7 +54,7 @@ export function ImageCropInspector({
         <button
           type="button"
           onClick={onSwapOrientation}
-          className="w-full h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-neutral-100 dark:hover:bg-zinc-800 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer mt-1"
+          className="w-full h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-neutral-100 dark:hover:bg-zinc-800 active:scale-98 transition-colors duration-150 flex items-center justify-center gap-2 cursor-pointer mt-1"
         >
           <ArrowLeftRight size={13} />
           <span>

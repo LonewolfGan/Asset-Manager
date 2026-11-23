@@ -1,53 +1,146 @@
-import React from 'react';
+import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertCircle } from 'lucide-react';
 import { useLocale } from '@/hooks/use-locale';
-import { IMAGE_FORMAT } from '../lib/image-crop-logic';
-import { ConversionDropzone } from '../components/conversion/ConversionDropzone';
-import { ImageNextActionModal } from '../components/conversion/ImageNextActionModal';
+import { useFileDrop } from '@/hooks/use-file-drop';
+import { downloadBlob } from '@/lib/download';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
-import { useImageCropWorkflow } from '../hooks/use-image-crop-workflow';
+import { ConversionDropzone } from '../components/conversion/ConversionDropzone';
+import { ImageNextActionModal } from '../components/conversion/ImageNextActionModal';
 import { ImageCropWorkbench } from '../components/image-crop/ImageCropWorkbench';
 import { ImageCropResultShowcase } from '../components/image-crop/ImageCropResultShowcase';
+import {
+  IMAGE_FORMAT,
+  MAX_IMAGE_CROP_BYTES,
+  ACCEPTED_CROP_MIMES,
+  type CropResult,
+} from '../lib/image-crop-logic';
+import {
+  createImageCropEngine,
+  type ImageCropMetadata,
+} from '@/engine/engines/image-crop-engine';
+import { useToolWorkflow } from '@/engine/use-tool-workflow';
+import { useImageCropState } from '../hooks/use-image-crop-state';
 
 export default function ImageCrop() {
   const { t, isFr } = useLocale();
+  const isFrRef = useRef(isFr);
+  isFrRef.current = isFr;
+
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [resultPreviewUrl, setResultPreviewUrl] = useState<string | null>(null);
+  const [imgObj, setImgObj] = useState<HTMLImageElement | null>(null);
+  const [origW, setOrigW] = useState(0);
+  const [origH, setOrigH] = useState(0);
+  const [isNextActionOpen, setIsNextActionOpen] = useState(false);
+
+  const cropState = useImageCropState(origW, origH);
+  const { crop, resetCropToImage, resetCropState } = cropState;
+
+  const engine = useMemo(
+    () => createImageCropEngine({ crop, isFr }),
+    [crop, isFr]
+  );
 
   const {
-    file,
-    crop,
-    setCrop,
-    origW,
-    origH,
-    aspectRatio,
-    imgObj,
-    resultPreviewUrl,
+    inputFile,
     result,
-    isDragging,
     isProcessing,
     error,
+    handleFileSelect,
+    handleExecute,
+    handleReset: resetWorkflow,
+    setResult,
     setError,
-    isModified,
-    isNextActionOpen,
-    setIsNextActionOpen,
-    validateAndSetFile,
-    handleDragOver,
-    handleDragLeave,
-    handleDrop,
-    handleSelectAspectPreset,
-    handleSwapOrientation,
-    handleCenterCrop,
-    handleMaximizeCrop,
-    handleResetCrop,
-    handleProcessCrop,
-    handleDownload,
-    handleFullReset,
-    handleBackToEditor,
-    originalRatioLabel,
-    croppedRatioLabel,
-    surfaceRetainedPct,
-  } = useImageCropWorkflow();
+  } = useToolWorkflow<File, Blob>({
+    engine,
+    acceptedMimeTypes: ACCEPTED_CROP_MIMES,
+    maxFileSizeBytes: MAX_IMAGE_CROP_BYTES,
+    toolSlug: 'image-crop',
+    category: 'image',
+    autoConsumeHandoff: true,
+  });
+
+  const { isDragging, handleDragOver, handleDragLeave, handleDrop } = useFileDrop({
+    onFileSelected: handleFileSelect,
+  });
+
+  useEffect(() => {
+    if (!inputFile) {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      setPreviewUrl(null);
+      setImgObj(null);
+      setOrigW(0);
+      setOrigH(0);
+      return;
+    }
+    const objectUrl = URL.createObjectURL(inputFile);
+    setPreviewUrl(objectUrl);
+    const img = new Image();
+    img.onload = () => {
+      const nw = img.naturalWidth || 800;
+      const nh = img.naturalHeight || 600;
+      setImgObj(img);
+      setOrigW(nw);
+      setOrigH(nh);
+      resetCropToImage(nw, nh);
+    };
+    img.onerror = () => {
+      setError(
+        isFrRef.current
+          ? 'Impossible de lire les dimensions de cette image.'
+          : 'Unable to read the dimensions of this image.'
+      );
+    };
+    img.src = objectUrl;
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [inputFile, setError, resetCropToImage]);
+
+  useEffect(() => {
+    if (!result?.data) {
+      if (resultPreviewUrl) URL.revokeObjectURL(resultPreviewUrl);
+      setResultPreviewUrl(null);
+      return;
+    }
+    const resUrl = URL.createObjectURL(result.data);
+    setResultPreviewUrl(resUrl);
+    return () => URL.revokeObjectURL(resUrl);
+  }, [result?.data]);
+
+  const cropResult: CropResult | null = useMemo(() => {
+    if (!result?.data || !inputFile) return null;
+    const meta = (result.metadata ?? engine.lastMetadata) as ImageCropMetadata | null;
+    const outputFilename = inputFile.name.replace(/\.(png|jpe?g|webp|avif)$/i, '_cropped.$1');
+    const finalFilename = meta?.filename ?? (outputFilename !== inputFile.name ? outputFilename : `cropped_${inputFile.name}`);
+    return {
+      blob: result.data,
+      filename: finalFilename,
+      sizeBefore: inputFile.size,
+      sizeAfter: result.data.size,
+      finalW: meta?.finalW ?? Math.round(crop.w),
+      finalH: meta?.finalH ?? Math.round(crop.h),
+    };
+  }, [result?.data, result?.metadata, inputFile, engine.lastMetadata, crop.w, crop.h]);
+
+  const handleDownload = useCallback(() => {
+    if (!cropResult) return;
+    downloadBlob(cropResult.blob, cropResult.filename);
+    setTimeout(() => setIsNextActionOpen(true), 450);
+  }, [cropResult]);
+
+  const handleFullReset = useCallback(() => {
+    resetWorkflow();
+    setImgObj(null);
+    setOrigW(0);
+    setOrigH(0);
+    resetCropState();
+    setIsNextActionOpen(false);
+  }, [resetWorkflow, resetCropState]);
+
+  const handleBackToEditor = useCallback(() => {
+    setResult(null);
+  }, [setResult]);
 
   const titleText = t.tools?.['image-crop']?.title ?? (isFr ? 'Recadrer une image' : 'Crop Image');
   const descText =
@@ -69,7 +162,6 @@ export default function ImageCrop() {
     >
       <ToolWorkspace noGrid>
         <div className="w-full">
-          {/* Alerte Erreur */}
           <AnimatePresence>
             {error && (
               <motion.div
@@ -95,8 +187,7 @@ export default function ImageCrop() {
           </AnimatePresence>
 
           <AnimatePresence mode="wait">
-            {/* ─── SCÈNE 1 : DROPZONE CANONIQUE (max-w-5xl mx-auto) ─── */}
-            {!file && (
+            {!inputFile && (
               <motion.div
                 key="dropzone-scene"
                 initial={{ opacity: 0, y: 12 }}
@@ -116,7 +207,7 @@ export default function ImageCrop() {
                   buttonLabel={isFr ? 'Sélectionner une image' : 'Select an image'}
                   accept="image/jpeg,image/png,image/webp,image/avif"
                   isDragging={isDragging}
-                  onFileSelected={validateAndSetFile}
+                  onFileSelected={handleFileSelect}
                   onDragOver={handleDragOver}
                   onDragLeave={handleDragLeave}
                   onDrop={handleDrop}
@@ -124,8 +215,7 @@ export default function ImageCrop() {
               </motion.div>
             )}
 
-            {/* ─── SCÈNE 2 : L'ATELIER STUDIO PRO ─── */}
-            {file && !result && (
+            {inputFile && !cropResult && (
               <motion.div
                 key="studio-scene"
                 initial={{ opacity: 0, y: 14 }}
@@ -135,30 +225,30 @@ export default function ImageCrop() {
                 className="w-full space-y-6"
               >
                 <ImageCropWorkbench
-                  file={file}
+                  file={inputFile}
                   origW={origW}
                   origH={origH}
-                  isModified={isModified}
+                  isModified={cropState.isModified}
                   isProcessing={isProcessing}
+                  isFr={isFr}
                   onFullReset={handleFullReset}
-                  onResetCrop={handleResetCrop}
-                  onProcessCrop={handleProcessCrop}
+                  onResetCrop={cropState.handleResetCrop}
+                  onProcessCrop={handleExecute}
                   imgObj={imgObj}
-                  crop={crop}
-                  setCrop={setCrop}
-                  aspectRatio={aspectRatio}
-                  onCenterCrop={handleCenterCrop}
-                  onMaximizeCrop={handleMaximizeCrop}
-                  onSelectAspectPreset={handleSelectAspectPreset}
-                  onSwapOrientation={handleSwapOrientation}
-                  croppedRatioLabel={croppedRatioLabel}
-                  surfaceRetainedPct={surfaceRetainedPct}
+                  crop={cropState.crop}
+                  setCrop={cropState.setCrop}
+                  aspectRatio={cropState.aspectRatio}
+                  onCenterCrop={cropState.handleCenterCrop}
+                  onMaximizeCrop={cropState.handleMaximizeCrop}
+                  onSelectAspectPreset={cropState.handleSelectAspectPreset}
+                  onSwapOrientation={cropState.handleSwapOrientation}
+                  croppedRatioLabel={cropState.croppedRatioLabel}
+                  surfaceRetainedPct={cropState.surfaceRetainedPct}
                 />
               </motion.div>
             )}
 
-            {/* ─── SCÈNE 3 : SCÈNE DE RÉSULTAT COMPACTE & DIRECTE ─── */}
-            {file && result && !isProcessing && (
+            {inputFile && cropResult && !isProcessing && (
               <motion.div
                 key="result-scene"
                 initial={{ opacity: 0, y: 12 }}
@@ -168,11 +258,11 @@ export default function ImageCrop() {
                 className="w-full"
               >
                 <ImageCropResultShowcase
-                  result={result}
+                  result={cropResult}
                   resultPreviewUrl={resultPreviewUrl}
                   origW={origW}
                   origH={origH}
-                  originalRatioLabel={originalRatioLabel}
+                  originalRatioLabel={cropState.originalRatioLabel}
                   onDownload={handleDownload}
                   onBackToEditor={handleBackToEditor}
                   onFullReset={handleFullReset}
@@ -187,8 +277,8 @@ export default function ImageCrop() {
         toolId="image-crop"
         isOpen={isNextActionOpen}
         onClose={() => setIsNextActionOpen(false)}
-        resultBlob={result?.blob}
-        resultFilename={result?.filename}
+        resultBlob={cropResult?.blob}
+        resultFilename={cropResult?.filename}
       />
     </ToolPageLayout>
   );

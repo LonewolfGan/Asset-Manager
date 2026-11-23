@@ -1,53 +1,65 @@
-import type { ConversionFormat } from '../components/conversion/types';
-
-export const IMAGE_FORMAT: ConversionFormat = {
-  name: 'Image',
-  extension: 'jpg',
-  icon: '/icons/image.svg',
-  color: '#FF6B35',
-  subLabel: 'JPEG, PNG, WebP, AVIF',
-};
-
-export interface CropPreset {
-  id: string;
-  name: string;
-  ratio: number | null;
-  description: string;
-}
-
-export const CROP_ASPECT_PRESETS: CropPreset[] = [
-  { id: 'free', name: 'Libre', ratio: null, description: 'Recadrage libre personnalisé' },
-  { id: '1-1', name: '1:1 Carré', ratio: 1, description: 'Instagram Post / Photo de profil' },
-  { id: '4-5', name: '4:5 Portrait', ratio: 4 / 5, description: 'Instagram Feed Portrait' },
-  { id: '16-9', name: '16:9 Paysage', ratio: 16 / 9, description: 'YouTube / Écran / TV' },
-  { id: '9-16', name: '9:16 Story', ratio: 9 / 16, description: 'TikTok / Reels / Shorts' },
-  { id: '4-3', name: '4:3 Standard', ratio: 4 / 3, description: 'Format photo / iPad' },
-  { id: '3-2', name: '3:2 Reflex', ratio: 3 / 2, description: 'Format reflex 35mm' },
-];
-
-export interface AspectPreset {
-  id: string;
-  name: string;
-  sub?: string;
-  ratio: number | null;
-}
-
-export const getAspectPresets = (isFr: boolean): AspectPreset[] => [
-  { id: 'free', name: isFr ? 'Libre' : 'Free', sub: isFr ? 'Personnalisé' : 'Custom', ratio: null },
-  { id: '1-1', name: '1:1', sub: isFr ? 'Carré' : 'Square', ratio: 1 },
-  { id: '16-9', name: '16:9', sub: isFr ? 'Paysage' : 'Landscape', ratio: 16 / 9 },
-  { id: '9-16', name: '9:16', sub: 'Story', ratio: 9 / 16 },
-  { id: '4-5', name: '4:5', sub: 'Portrait', ratio: 4 / 5 },
-  { id: '4-3', name: '4:3', sub: 'Standard', ratio: 4 / 3 },
-  { id: '3-2', name: '3:2', sub: isFr ? 'Reflex' : 'Classic', ratio: 3 / 2 },
-  { id: '2-3', name: '2:3', sub: isFr ? 'Affiche' : 'Poster', ratio: 2 / 3 },
-];
+export * from './image-crop-presets';
 
 export interface CropRect {
   x: number;
   y: number;
   w: number;
   h: number;
+}
+
+export interface CropResult {
+  blob: Blob;
+  filename: string;
+  sizeBefore: number;
+  sizeAfter: number;
+  finalW: number;
+  finalH: number;
+}
+
+export function validateCropRect(rect: unknown): { valid: boolean; reason?: string } {
+  if (!rect || typeof rect !== 'object') {
+    return { valid: false, reason: 'invalid_crop_object' };
+  }
+  const r = rect as Record<string, unknown>;
+  const x = Number(r.x);
+  const y = Number(r.y);
+  const w = Number(r.w);
+  const h = Number(r.h);
+
+  if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(w) || !Number.isFinite(h)) {
+    return { valid: false, reason: 'non_finite_coordinates' };
+  }
+  if (w <= 0 || h <= 0) {
+    return { valid: false, reason: 'zero_or_negative_dimensions' };
+  }
+  if (x < 0 || y < 0) {
+    return { valid: false, reason: 'negative_coordinates' };
+  }
+  return { valid: true };
+}
+
+export function cleanErrorMessage(rawError: unknown, isFr: boolean = true): string {
+  const rawMsg = rawError instanceof Error ? rawError.message : String(rawError || '');
+  const msg = rawMsg
+    .replace(/([a-zA-Z]:)?[\\/]([a-zA-Z0-9_.-]+[\\/])+[a-zA-Z0-9_.-]*/g, '')
+    .trim();
+
+  if (/sharp|vips|libvips|buffer|memory|c\+\+|segmentation/i.test(rawMsg)) {
+    return isFr
+      ? 'Une erreur interne est survenue lors du recadrage.'
+      : 'An internal error occurred while cropping the image.';
+  }
+  if (/dimension|bounds|positive|negative|range|non_finite/i.test(rawMsg)) {
+    return isFr
+      ? 'Les dimensions de recadrage sont invalides ou hors limites.'
+      : 'Crop dimensions are invalid or out of bounds.';
+  }
+  if (/context|canvas|blob/i.test(rawMsg)) {
+    return isFr
+      ? 'Impossible de traiter le recadrage graphique dans ce navigateur.'
+      : 'Unable to process image crop in this browser.';
+  }
+  return msg || (isFr ? 'Erreur lors du recadrage.' : 'Error during cropping.');
 }
 
 export function clampCropRect(
@@ -135,22 +147,12 @@ export function getAspectRatioLabel(w: number, h: number): string {
   const gcd = calculateGcd(Math.round(w), Math.round(h));
   const rw = Math.round(w) / gcd;
   const rh = Math.round(h) / gcd;
-  const commonRatios: Record<string, string> = {
-    '16:9': '16:9',
-    '9:16': '9:16',
-    '4:3': '4:3',
-    '3:4': '3:4',
-    '1:1': '1:1',
-    '3:2': '3:2',
-    '2:3': '2:3',
-    '4:5': '4:5',
-    '5:4': '5:4',
-    '21:9': '21:9',
-  };
+  const COMMON_RATIOS = new Set([
+    '16:9', '9:16', '4:3', '3:4', '1:1', '3:2', '2:3', '4:5', '5:4', '21:9',
+  ]);
   const key = `${rw}:${rh}`;
-  if (commonRatios[key]) return commonRatios[key];
-  const decimal = (w / h).toFixed(2);
-  return `${decimal}:1`;
+  if (COMMON_RATIOS.has(key)) return key;
+  return `${(w / h).toFixed(2)}:1`;
 }
 
 export function centerCropRect(rect: CropRect, boundsW: number, boundsH: number): CropRect {
