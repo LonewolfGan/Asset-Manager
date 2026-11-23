@@ -9,7 +9,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
 } from '@/components/ui/dropdown-menu';
-import { ChecksumWorkflow } from '@/hooks/use-checksum-workflow';
+import { ChecksumWorkflow } from '@/hooks/use-checksum-state';
 import { trackToolUsed } from '@/lib/analytics';
 import { HashAlgorithmPills } from '@workspace/ui/controls';
 import { ChecksumIntegrityVerifier } from './ChecksumIntegrityVerifier';
@@ -68,6 +68,7 @@ export const ChecksumWorkbench: React.FC<ChecksumWorkbenchProps> = ({
           <button
             type="button"
             data-testid="checksum-copy-all-btn"
+            aria-label={isFr ? (copiedAll ? 'Copié !' : 'Copier tout') : (copiedAll ? 'Copied!' : 'Copy all')}
             onClick={handleCopyAll}
             disabled={!hashes || isProcessing}
             className="h-8 px-2.5 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 bg-zinc-100 dark:bg-zinc-850 hover:bg-zinc-200 dark:hover:bg-zinc-800 border border-zinc-200/80 dark:border-white/10 active:scale-[0.98] transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-40"

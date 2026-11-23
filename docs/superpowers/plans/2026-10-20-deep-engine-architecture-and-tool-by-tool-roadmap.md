@@ -2381,3 +2381,40 @@ Moteur AI Text Scrubber universel et haute fidélité (In-browser synchrone/WebW
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #65.**
+
+---
+
+## Phase 68: Tool #66 — `checksum` (Sprint 10)
+
+### Contexte & Problématique
+`checksum.tsx` (85 LOC) s'appuie sur un hook d'orchestration personnalisé `use-checksum-workflow.ts` (180 LOC) qui mélange la gestion du drag-and-drop, la lecture binaire du fichier entier en RAM via `file.arrayBuffer()`, le calcul direct des empreintes sans passer par le contrat universel `ToolEngineContract<File, ChecksumExecuteOptions, ChecksumResultData>`.
+Il n'existe pas de moteur client universel `checksumEngine` implémentant `ToolEngineContract` avec suivi de progression fine (`onProgress`), cycle d'annulation `AbortSignal`, exécution in-browser haute performance (SubtleCrypto matériel pour SHA-256, SHA-512, SHA-384, SHA-1 et MD5 pur sans débordement de mémoire), validation préalable des fichiers (`validateChecksumFile`, protection anti-freeze mémoire 500 Mo), et assainissement strict des erreurs bilingues (zéro fuite de détails d'infrastructure ni de chemins système `/tmp/`, `/home/`).
+Le hook obsolète `use-checksum-workflow.ts` doit être supprimé et remplacé par une séparation stricte entre le moteur client d'exécution `checksum-engine.ts` (< 300 LOC), un hook d'état léger `use-checksum-state.ts` (< 250 LOC) et la page `checksum.tsx` (< 100 LOC) avec préservation intégrale de la vitrine Awwwards (`ConversionDropzone` max-w-5xl, `ChecksumWorkbench`, `ChecksumCommandBar`, `ChecksumCardsGrid`, `ChecksumCompareSection`).
+
+**Objectif du Deep-Dive :**
+Moteur Checksum universel et haute fidélité (In-browser SubtleCrypto matériel + MD5 pure JS, 100% privé, zéro transmission réseau, suivi de progression, export direct UNIX/rapport et vitrine Awwwards sanctuarisée) :
+1. Recherche d'état de l'art sur le calcul d'empreintes cryptographiques en 2026 : performances SubtleCrypto, résistance aux collisions, gestion mémoire des fichiers volumineux (> 100 Mo), formats de rapport d'intégrité et protocole 100% in-browser (`docs/research/checksum-research.md`).
+2. Moteur client `checksum-engine.ts` (< 300 LOC) conforme à `ToolEngineContract<File, ChecksumExecuteOptions, ChecksumResultData>` avec support multithread/WebCrypto, calcul parallèle, suivi de progression et `AbortSignal`.
+3. Module logique `checksum-logic.ts` (< 300 LOC) avec constantes de taille (500 Mo), validation de fichiers (`validateChecksumFile`), fonctions de comparaison et assainissement d'erreurs bilingue (`cleanErrorMessage`).
+4. Hook d'interaction léger `use-checksum-state.ts` (< 250 LOC) et refonte de `apps/everydaytools/src/pages/checksum.tsx` (< 100 LOC), suppression de `use-checksum-workflow.ts`.
+5. Tests complets TDD RED-GREEN (engine, logic, export, state, UI page).
+
+### Task 68.1 : Recherche d'État de l'Art Checksum (2026)
+- [x] **Step 1: Rédiger le document de recherche d'architecture (`docs/research/checksum-research.md`).**
+- [x] **Step 2: Documenter les algorithmes (SHA-256, SHA-512, SHA-384, SHA-1, MD5), les seuils de mémoire vive (100 Mo / 500 Mo), et la politique 100% in-browser.**
+
+### Task 68.2 : Moteur Client & Logique Métier TDD
+- [x] **Step 1: Écrire les tests unitaires TDD RED pour la logique et le moteur client (`checksum-logic.test.ts`, `checksum-engine.test.ts`).**
+- [x] **Step 2: Mettre à jour `checksum-logic.ts` (< 300 LOC) avec validation et assainissement d'erreurs.**
+- [x] **Step 3: Implémenter `checksum-engine.ts` (< 300 LOC) conforme à `ToolEngineContract`.**
+- [x] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
+
+### Task 68.3 : Raccordement UI & Awwwards Scènes
+- [x] **Step 1: Créer le hook léger `use-checksum-state.ts` (< 250 LOC) et refondre `apps/everydaytools/src/pages/checksum.tsx` (< 100 LOC).**
+- [x] **Step 2: Supprimer le hook obsolète `use-checksum-workflow.ts` et son test obsolète `use-checksum-workflow.test.ts`.**
+- [x] **Step 3: Mettre à jour et valider les tests UI (`checksum-workbench.test.ts`, `use-checksum-state.test.ts`).**
+
+### Task 68.4 : Pipeline Mécanique, Audits & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #66.**

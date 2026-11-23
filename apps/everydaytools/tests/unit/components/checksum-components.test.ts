@@ -7,7 +7,7 @@ import { ChecksumRow } from '@/components/checksum/ChecksumRow';
 import { ChecksumWorkbench } from '@/components/checksum/ChecksumWorkbench';
 import { ChecksumIntegrityVerifier } from '@/components/checksum/ChecksumIntegrityVerifier';
 import { ALGO_METAS, getSourceDropzoneFormat } from '@/lib/checksum-logic';
-import type { ChecksumWorkflow } from '@/hooks/use-checksum-workflow';
+import type { ChecksumWorkflow } from '@/hooks/use-checksum-state';
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 

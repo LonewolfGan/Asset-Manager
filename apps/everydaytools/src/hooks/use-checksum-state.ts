@@ -1,17 +1,19 @@
-import { useState, useCallback, useEffect, useMemo } from 'react';
+import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { trackToolUsed, trackToolError } from '@/lib/analytics';
 import {
   ChecksumAlgo,
-  computeAllChecksums,
   findMatchingAlgo,
   buildSingleChecksumFile,
   buildChecksumReportText,
   downloadTextFile,
+  validateChecksumFile,
+  cleanErrorMessage,
 } from '@/lib/checksum-logic';
 import { consumeHandoffFile, consumeHandoffText } from '@/lib/file-handoff';
+import { checksumEngine } from '@/engine/engines/checksum-engine';
 
-export function useChecksumWorkflow(isFr: boolean) {
-  const [files, setFiles] = useState<File[]>([]);
+export function useChecksumState(isFr: boolean) {
+  const [file, setFile] = useState<File | null>(null);
   const [hashes, setHashes] = useState<Record<ChecksumAlgo, string> | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -21,31 +23,56 @@ export function useChecksumWorkflow(isFr: boolean) {
   const [expectedHash, setExpectedHash] = useState('');
   const [copiedAll, setCopiedAll] = useState(false);
 
-  const file = files[0] ?? null;
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Process file and compute all cryptographic checksums in parallel
+  useEffect(() => {
+    return () => {
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
+      }
+      if (copyTimeoutRef.current) {
+        clearTimeout(copyTimeoutRef.current);
+      }
+    };
+  }, []);
+
   const computeHashes = useCallback(
     async (f: File) => {
+      // Abort previous in-flight computation if any
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
+      }
+      const ac = new AbortController();
+      abortControllerRef.current = ac;
+
+      const validation = validateChecksumFile(f, isFr);
+      if (!validation.isValid) {
+        setError(validation.error ?? (isFr ? 'Fichier invalide.' : 'Invalid file.'));
+        setFile(null);
+        setHashes(null);
+        return;
+      }
+
+      setFile(f);
       setIsProcessing(true);
       setError(null);
       setHashes(null);
       trackToolUsed('checksum', 'privacy');
 
       try {
-        const buffer = await f.arrayBuffer();
-        const computed = await computeAllChecksums(buffer, isFr);
-        setHashes(computed);
+        const result = await checksumEngine.execute(f, { isFr, signal: ac.signal });
+        if (!ac.signal.aborted) {
+          setHashes(result.data.hashes);
+        }
       } catch (err) {
+        if (ac.signal.aborted) return;
         trackToolError('checksum', 'general-error');
-        setError(
-          err instanceof Error
-            ? err.message
-            : isFr
-            ? 'Erreur lors du calcul des hachages'
-            : 'Failed to compute checksums'
-        );
+        setError(cleanErrorMessage(err, isFr));
       } finally {
-        setIsProcessing(false);
+        if (!ac.signal.aborted) {
+          setIsProcessing(false);
+        }
       }
     },
     [isFr]
@@ -53,14 +80,17 @@ export function useChecksumWorkflow(isFr: boolean) {
 
   const handleFileSelected = useCallback(
     (f: File) => {
-      setFiles([f]);
-      void computeHashes(f);
+      return computeHashes(f);
     },
     [computeHashes]
   );
 
   const handleReset = useCallback(() => {
-    setFiles([]);
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+    }
+    setFile(null);
     setHashes(null);
     setExpectedHash('');
     setError(null);
@@ -72,7 +102,7 @@ export function useChecksumWorkflow(isFr: boolean) {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (
         e.key === 'Escape' &&
-        files.length > 0 &&
+        file &&
         !isProcessing &&
         !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)
       ) {
@@ -81,9 +111,14 @@ export function useChecksumWorkflow(isFr: boolean) {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [files.length, isProcessing, handleReset]);
+  }, [file, isProcessing, handleReset]);
 
+  // React 19 handoff consumption
+  const hasConsumedRef = useRef(false);
   useEffect(() => {
+    if (hasConsumedRef.current) return;
+    hasConsumedRef.current = true;
+
     const handoffText = consumeHandoffText();
     if (handoffText) {
       setExpectedHash(handoffText.trim());
@@ -141,7 +176,8 @@ export function useChecksumWorkflow(isFr: boolean) {
     const text = `SHA-256: ${hashes['SHA-256']}\nSHA-512: ${hashes['SHA-512']}\nMD5: ${hashes['MD5']}\nSHA-1: ${hashes['SHA-1']}\nSHA-384: ${hashes['SHA-384']}`;
     navigator.clipboard.writeText(text).catch(() => {});
     setCopiedAll(true);
-    setTimeout(() => setCopiedAll(false), 2000);
+    if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current);
+    copyTimeoutRef.current = setTimeout(() => setCopiedAll(false), 2000);
   };
 
   // Verification matching logic
@@ -177,4 +213,5 @@ export function useChecksumWorkflow(isFr: boolean) {
   };
 }
 
-export type ChecksumWorkflow = ReturnType<typeof useChecksumWorkflow>;
+export type ChecksumStateReturn = ReturnType<typeof useChecksumState>;
+export type ChecksumWorkflow = ChecksumStateReturn;

@@ -3,7 +3,7 @@ import React, { act } from 'react';
 import { createRoot, Root } from 'react-dom/client';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { ChecksumWorkbench } from '@/components/checksum/ChecksumWorkbench';
-import type { ChecksumWorkflow } from '@/hooks/use-checksum-workflow';
+import type { ChecksumWorkflow } from '@/hooks/use-checksum-state';
 
 import { LocaleProvider } from '@/contexts/locale-context';
 
@@ -35,7 +35,7 @@ describe('ChecksumWorkbench with HashAlgorithmPills (TDD RED Phase)', () => {
       'SHA-512': 'ee26b0dd4af7e749aa1a8ee3c10ae9923f618980772e473f8819a5d4940e0db27ac185f8a0e1d5f84f88bc887fd67b143732c304cc5fa9ad8e6f57f50028a8ff',
       'SHA-1': '2aae6c35c94fcfb415dbe95f408b9ce91ee846ed',
       'MD5': '5eb63bbbe01eeed093cb22bb8f5acdc3',
-      'CRC-32': 'd87f7e0c',
+      'SHA-384': '3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
     },
     isProcessing: false,
     error: null,
