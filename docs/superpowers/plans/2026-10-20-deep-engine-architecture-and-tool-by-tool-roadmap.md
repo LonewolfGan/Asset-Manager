@@ -2196,3 +2196,40 @@ Moteur Image Filters universel et haute fidélité (In-browser Canvas 2D avec 27
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #60.**
+
+---
+
+## Phase 63: Tool #61 — `image-upscale` (Sprint 9)
+
+### Contexte & Problématique
+`image-upscale.tsx` (176 LOC) utilise un hook monolithique personnalisé `use-image-upscale-workflow.ts` (263 LOC) qui gère de front les événements de drag-and-drop, le dimensionnement, les appels directs `fetch('/api/tools/image-upscale')`, le fallback client manuel et le cycle de vie sans se conformer au contrat universel `useToolWorkflow<File, Blob>`.
+Il n'existe pas de moteur client dédié `imageUpscaleEngine` implémentant `ToolEngineContract<File, ImageUpscaleExecuteOptions, Blob>` avec suivi de progression fine (`onProgress`), cycle d'annulation `AbortSignal`, exécution primaire serveur Express 5 `POST /api/tools/image-upscale` (Sharp libvips 0.34 avec rééchantillonnage Lanczos3, normalisation sRGB, masque de netteté unsharp mask sigma 0.8 / m1 0.8 / m2 0.3, plafonnement 8000px maxDimension) et couche de résilience in-browser Canvas 2D (`imageSmoothingQuality = 'high'`), et assainissement strict des erreurs (zéro fuite de détails d'infrastructure Sharp/libvips/C++ ni de chemins système).
+Le hook obsolète `use-image-upscale-workflow.ts` doit être supprimé et remplacé par une séparation stricte entre le moteur client d'exécution `image-upscale-engine.ts` (< 300 LOC), un hook léger de contrôles d'interaction `use-image-upscale-state.ts` (< 200 LOC) et la page `image-upscale.tsx` (< 200 LOC) refondue sur `useToolWorkflow` avec préservation intégrale des scènes Awwwards (`ConversionDropzone`, Atelier Studio pleine largeur avec `StudioCommandBar`, `ImageUpscaleStage` avec loupe optique de détail et toggle unsharp mask, `ImageUpscaleResultView` avec curseur split-screen `CompareReveal`, vue côte à côte ou image finale, et `ImageNextActionModal`).
+
+**Objectif du Deep-Dive :**
+Moteur Image Upscale universel et haute fidélité (Sharp Lanczos3 serveur, fallback Canvas 2D haute qualité, facteurs 2x et 4x avec plafonnement 8000px, masque de netteté, loupe interactive et vitrine Awwwards préservée) :
+1. Recherche d'état de l'art sur l'agrandissement d'image et le super-sampling en 2026 : rééchantillonnage Lanczos3 vs Bicubique multi-étapes, masque flou (unsharp mask), limitations de mémoire GPU/Canvas, gestion des formats (PNG, JPEG, WebP, AVIF, TIFF) et protocole hybride serveur/in-browser (`docs/research/image-upscale-research.md`).
+2. Moteur client `image-upscale-engine.ts` (< 300 LOC) conforme à `ToolEngineContract<File, ImageUpscaleExecuteOptions, Blob>` avec support serveur primaire `/api/tools/image-upscale`, fallback in-browser Canvas 2D, suivi de progression et `AbortSignal`.
+3. Module logique `image-upscale-logic.ts` (< 300 LOC) avec constantes de taille/mimes, validation, calculs de mégapixels et d'échelle, et assainissement d'erreurs bilingue (neutralisation des chemins système et leaks C++/Sharp/libvips).
+4. Hook d'interaction léger `use-image-upscale-state.ts` (< 200 LOC) et refonte de `apps/everydaytools/src/pages/image-upscale.tsx` (< 200 LOC) sur `useToolWorkflow`, suppression de `use-image-upscale-workflow.ts`.
+5. Tests complets TDD RED-GREEN (engine, logic, dimensioning, workbench, in-browser, UI page).
+
+### Task 63.1 : Recherche d'État de l'Art Image Upscale (2026)
+- [x] **Step 1: Rédiger le document de recherche d'architecture (`docs/research/image-upscale-research.md`).**
+- [x] **Step 2: Documenter les algorithmes Lanczos3, l'unsharp masking adaptatif, et le protocole hybride serveur/client.**
+
+### Task 63.2 : Moteur Client & Logique Métier TDD
+- [x] **Step 1: Écrire les tests unitaires TDD RED pour la logique et le moteur client (`image-upscale-logic.test.ts`, `image-upscale-engine.test.ts`).**
+- [x] **Step 2: Mettre à jour `image-upscale-logic.ts` (< 300 LOC) avec validation et assainissement d'erreurs.**
+- [x] **Step 3: Implémenter `image-upscale-engine.ts` (< 300 LOC) conforme à `ToolEngineContract`.**
+- [x] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
+
+### Task 63.3 : Raccordement UI & Awwwards Scènes
+- [x] **Step 1: Créer le hook léger `use-image-upscale-state.ts` (< 200 LOC) et refondre `apps/everydaytools/src/pages/image-upscale.tsx` (< 200 LOC) sur `useToolWorkflow`.**
+- [x] **Step 2: Supprimer le hook obsolète `use-image-upscale-workflow.ts` et son test obsolète `use-image-upscale-workflow.test.ts`.**
+- [x] **Step 3: Mettre à jour et valider les tests UI (`image-upscale.test.tsx` et suites existantes).**
+
+### Task 63.4 : Pipeline Mécanique, Audits & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #61.**
