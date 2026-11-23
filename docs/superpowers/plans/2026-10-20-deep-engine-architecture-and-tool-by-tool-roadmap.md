@@ -2270,3 +2270,40 @@ Moteur Favicon Generator universel et haute fidélité (Sharp + png2ico serveur,
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #62.**
+
+---
+
+## Phase 65: Tool #63 — `background-remover` (Sprint 10 Kickoff)
+
+### Contexte & Problématique
+`background-remover.tsx` (145 LOC) s'appuie sur un hook d'orchestration personnalisé `use-background-remover-workflow.ts` (154 LOC) et `use-background-remover-queue.ts` (188 LOC) qui effectuent des appels directs `fetch(apiUrl('/api/remove-background'))` sans se conformer au contrat universel `ToolEngineContract<File, BackgroundRemoverExecuteOptions, Blob>`.
+Il n'existe pas de moteur client dédié `backgroundRemoverEngine` implémentant `ToolEngineContract<File, BackgroundRemoverExecuteOptions, Blob>` avec suivi de progression (`onProgress`), cycle d'annulation `AbortSignal`, exécution primaire serveur Express 5 `POST /api/remove-background` (daemon rembg Python 3.12 / ONNX en mémoire persistante `isnet-general-use` ou `u2net`) et couche de résilience in-browser WASM via `@imgly/background-removal`, et assainissement strict des erreurs (zéro fuite de détails d'infrastructure Python, rembg, onnx, u2net ni de chemins système `/tmp/`, `/home/`).
+Le hook obsolète `use-background-remover-workflow.ts` doit être supprimé et remplacé par une séparation stricte entre le moteur client d'exécution `background-remover-engine.ts` (< 300 LOC), un hook d'interaction et de file d'attente `use-background-remover-state.ts` (< 300 LOC) et la page `background-remover.tsx` (< 200 LOC) avec préservation intégrale des scènes Awwwards (`ConversionDropzone`, Atelier Studio pleine largeur avec `RemoverStudioScene`, sélecteur de fond `RemoverBackdropSelector`, curseur split-screen `RemoverStudioViewport`, galerie par lot `RemoverBatchGallery`, et `ImageNextActionModal`).
+
+**Objectif du Deep-Dive :**
+Moteur Background Remover universel et haute fidélité (daemon rembg ONNX serveur, fallback client in-browser `@imgly/background-removal`, gestion single et batch, composition de fond et vitrine Awwwards préservée) :
+1. Recherche d'état de l'art sur la suppression d'arrière-plan par IA en 2026 : modèles d'estimation de masque (IS-Net, U2-Net, BiRefNet), performances onnxruntime, matting alpha, pipelines in-browser WASM et protocole hybride serveur/client (`docs/research/background-remover-research.md`).
+2. Moteur client `background-remover-engine.ts` (< 300 LOC) conforme à `ToolEngineContract<File, BackgroundRemoverExecuteOptions, Blob>` avec support serveur primaire `POST /api/remove-background`, fallback in-browser `@imgly/background-removal`, suivi de progression et `AbortSignal`.
+3. Module logique `background-remover-logic.ts` (< 300 LOC) avec constantes de taille/mimes, validation de fichiers, fonctions de composition (`compositeImage`), et assainissement d'erreurs bilingue (neutralisation des chemins système et leaks python/rembg/onnx).
+4. Hook d'interaction léger `use-background-remover-state.ts` (< 300 LOC) et refonte de `apps/everydaytools/src/pages/background-remover.tsx` (< 200 LOC), suppression de `use-background-remover-workflow.ts`.
+5. Tests complets TDD RED-GREEN (engine, logic, compositing, state, UI page).
+
+### Task 65.1 : Recherche d'État de l'Art Background Remover (2026)
+- [x] **Step 1: Rédiger le document de recherche d'architecture (`docs/research/background-remover-research.md`).**
+- [x] **Step 2: Documenter les architectures IS-Net/U2-Net, le matting alpha, et le protocole hybride serveur/client WASM.**
+
+### Task 65.2 : Moteur Client & Logique Métier TDD
+- [x] **Step 1: Écrire les tests unitaires TDD RED pour la logique et le moteur client (`background-remover-logic.test.ts`, `background-remover-engine.test.ts`).**
+- [x] **Step 2: Mettre à jour `background-remover-logic.ts` (< 300 LOC) avec validation et assainissement d'erreurs.**
+- [x] **Step 3: Implémenter `background-remover-engine.ts` (< 300 LOC) conforme à `ToolEngineContract`.**
+- [x] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
+
+### Task 65.3 : Raccordement UI & Awwwards Scènes
+- [x] **Step 1: Créer le hook léger `use-background-remover-state.ts` (< 300 LOC) et refondre `apps/everydaytools/src/pages/background-remover.tsx` (< 200 LOC).**
+- [x] **Step 2: Supprimer le hook obsolète `use-background-remover-workflow.ts`.**
+- [x] **Step 3: Mettre à jour et valider les tests UI (`background-remover.test.tsx` et suites existantes).**
+
+### Task 65.4 : Pipeline Mécanique, Audits & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #63.**

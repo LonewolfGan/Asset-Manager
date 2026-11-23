@@ -3,12 +3,16 @@ import { AnimatePresence, motion } from 'framer-motion';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
 import { useLocale } from '@/hooks/use-locale';
+import { useFileDrop } from '@/hooks/use-file-drop';
 import {
   ConversionDropzone,
   ImageNextActionModal,
 } from '@/components/conversion';
-import { IMAGE_FORMAT } from '@/lib/background-remover-logic';
-import { useBackgroundRemoverWorkflow } from '@/hooks/use-background-remover-workflow';
+import {
+  IMAGE_FORMAT,
+  ALLOWED_BACKGROUND_MIMES,
+} from '@/lib/background-remover-logic';
+import { useBackgroundRemoverState } from '@/hooks/use-background-remover-state';
 import { RemoverStudioScene } from '@/components/background-remover/RemoverStudioScene';
 import { RemoverBatchGallery } from '@/components/background-remover/RemoverBatchGallery';
 
@@ -21,7 +25,6 @@ export default function BackgroundRemoverPage() {
     backdrop,
     inspectedIndex,
     setInspectedIndex,
-    isDragging,
     isCompositing,
     downloadedResult,
     isNextActionOpen,
@@ -31,13 +34,16 @@ export default function BackgroundRemoverPage() {
     activeStudioItem,
     doneCountTotal,
     allBatchFinished,
-    handleDragOver,
-    handleDragLeave,
-    handleDrop,
     handleFullReset,
     handleDownloadItem,
     handleDownloadBatchZip,
-  } = useBackgroundRemoverWorkflow(isFr);
+  } = useBackgroundRemoverState(isFr);
+
+  const { isDragging, handleDragOver, handleDragLeave, handleDrop } = useFileDrop({
+    onFilesSelected: queueState.handleFiles,
+    onFileSelected: (file) => queueState.handleFiles([file]),
+    accept: ALLOWED_BACKGROUND_MIMES,
+  });
 
   return (
     <ToolPageLayout

@@ -10,12 +10,11 @@ import {
 import { useBackgroundRemoverQueue } from './use-background-remover-queue';
 import { useBackgroundRemoverBackdrop } from './use-background-remover-backdrop';
 
-export function useBackgroundRemoverWorkflow(isFr: boolean) {
+export function useBackgroundRemoverState(isFr: boolean = true) {
   const queueState = useBackgroundRemoverQueue(isFr);
   const backdrop = useBackgroundRemoverBackdrop();
 
   const [inspectedIndex, setInspectedIndex] = useState<number | null>(null);
-  const [isDragging, setIsDragging] = useState(false);
   const [isCompositing, setIsCompositing] = useState(false);
   const [downloadedResult, setDownloadedResult] = useState<{ blob: Blob; filename: string } | null>(null);
   const [isNextActionOpen, setIsNextActionOpen] = useState(false);
@@ -25,24 +24,7 @@ export function useBackgroundRemoverWorkflow(isFr: boolean) {
     if (staged) {
       queueState.handleFiles([staged]);
     }
-  }, [queueState]);
-
-  const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(true);
-  };
-
-  const handleDragLeave = () => {
-    setIsDragging(false);
-  };
-
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(false);
-    if (e.dataTransfer.files?.length) {
-      queueState.handleFiles(Array.from(e.dataTransfer.files));
-    }
-  };
+  }, [queueState.handleFiles]);
 
   const handleFullReset = useCallback(() => {
     queueState.clearQueue();
@@ -50,7 +32,7 @@ export function useBackgroundRemoverWorkflow(isFr: boolean) {
     setInspectedIndex(null);
     setIsNextActionOpen(false);
     setDownloadedResult(null);
-  }, [queueState, backdrop]);
+  }, [queueState.clearQueue, backdrop.resetBackdrop]);
 
   const handleDownloadItem = async (item: QueueItem) => {
     if (!item.resultBlob) return;
@@ -108,8 +90,21 @@ export function useBackgroundRemoverWorkflow(isFr: boolean) {
     }
 
     const zip = new JSZip();
+    const usedNames = new Set<string>();
+
     for (const item of doneItems) {
-      const filename = getOutputFilename(item.file.name, 'transparent');
+      let filename = getOutputFilename(item.file.name, 'transparent');
+      if (usedNames.has(filename)) {
+        const dotIdx = filename.lastIndexOf('.');
+        const base = dotIdx !== -1 ? filename.slice(0, dotIdx) : filename;
+        const ext = dotIdx !== -1 ? filename.slice(dotIdx) : '';
+        let counter = 1;
+        while (usedNames.has(`${base}_${counter}${ext}`)) {
+          counter++;
+        }
+        filename = `${base}_${counter}${ext}`;
+      }
+      usedNames.add(filename);
       zip.file(filename, item.resultBlob!);
     }
 
@@ -133,7 +128,6 @@ export function useBackgroundRemoverWorkflow(isFr: boolean) {
     backdrop,
     inspectedIndex,
     setInspectedIndex,
-    isDragging,
     isCompositing,
     downloadedResult,
     isNextActionOpen,
@@ -144,9 +138,6 @@ export function useBackgroundRemoverWorkflow(isFr: boolean) {
     activeStudioItem,
     doneCountTotal,
     allBatchFinished,
-    handleDragOver,
-    handleDragLeave,
-    handleDrop,
     handleFullReset,
     handleDownloadItem,
     handleDownloadBatchZip,

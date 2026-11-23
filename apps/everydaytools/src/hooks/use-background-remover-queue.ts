@@ -1,19 +1,24 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { trackToolUsed, trackToolError } from '@/lib/analytics';
-import { apiUrl } from '@/lib/apiBase';
 import type { QueueItem } from '@/lib/background-remover-logic';
+import { cleanErrorMessage } from '@/lib/background-remover-logic';
+import { backgroundRemoverEngine } from '@/engine/engines/background-remover-engine';
 
 export function useBackgroundRemoverQueue(isFr: boolean) {
   const [queue, setQueue] = useState<QueueItem[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
   const [doneCount, setDoneCount] = useState(0);
   const cancelledRef = useRef(false);
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const queueRef = useRef<QueueItem[]>(queue);
   queueRef.current = queue;
 
   useEffect(() => {
     return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+      abortControllerRef.current?.abort();
       queueRef.current.forEach((item) => {
         if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
         if (item.resultUrl) URL.revokeObjectURL(item.resultUrl);
@@ -33,12 +38,15 @@ export function useBackgroundRemoverQueue(isFr: boolean) {
 
   const processQueue = useCallback(async (itemsToProcess: QueueItem[]) => {
     cancelledRef.current = false;
+    abortControllerRef.current?.abort();
+    const abortController = new AbortController();
+    abortControllerRef.current = abortController;
     setIsProcessing(true);
 
     let completed = 0;
 
     for (let i = 0; i < itemsToProcess.length; i++) {
-      if (cancelledRef.current) break;
+      if (cancelledRef.current || abortController.signal.aborted) break;
       if (itemsToProcess[i].status === 'done') {
         completed++;
         continue;
@@ -47,43 +55,29 @@ export function useBackgroundRemoverQueue(isFr: boolean) {
       updateItem(i, { status: 'processing', error: undefined });
 
       try {
-        const formData = new FormData();
-        formData.append('file', itemsToProcess[i].file);
-
-        const response = await fetch(apiUrl('/api/remove-background'), {
-          method: 'POST',
-          body: formData,
+        const result = await backgroundRemoverEngine.execute(itemsToProcess[i].file, {
+          isFr,
+          signal: abortController.signal,
         });
 
-        if (cancelledRef.current) break;
+        if (cancelledRef.current || abortController.signal.aborted) break;
 
-        if (!response.ok) {
-          let msg = isFr ? 'Échec du détourage' : 'Background removal failed';
-          try {
-            const j = (await response.json()) as { error?: string };
-            if (j?.error) msg = j.error;
-          } catch {}
-          updateItem(i, { status: 'error', error: msg });
-          trackToolError('background-remover', 'general-error');
-          continue;
-        }
+        const resultUrl = URL.createObjectURL(result.data);
 
-        const blob = await response.blob();
-        const resultUrl = URL.createObjectURL(blob);
-
-        if (cancelledRef.current) {
+        if (cancelledRef.current || abortController.signal.aborted) {
           URL.revokeObjectURL(resultUrl);
           break;
         }
 
-        updateItem(i, { status: 'done', resultBlob: blob, resultUrl });
+        updateItem(i, { status: 'done', resultBlob: result.data, resultUrl });
         trackToolUsed('background-remover', 'images');
         completed++;
         setDoneCount(completed);
       } catch (e) {
-        if (cancelledRef.current) break;
-        const msg = e instanceof Error ? e.message : (isFr ? 'Erreur réseau' : 'Network error');
+        if (cancelledRef.current || abortController.signal.aborted) break;
+        const msg = cleanErrorMessage(e, isFr);
         updateItem(i, { status: 'error', error: msg });
+        trackToolError('background-remover', 'general-error');
       }
     }
 
@@ -91,8 +85,16 @@ export function useBackgroundRemoverQueue(isFr: boolean) {
   }, [isFr, updateItem]);
 
   const handleFiles = useCallback((files: File[]) => {
-    const valid = files.filter((f) => f.type.startsWith('image/'));
+    const valid = files.filter(
+      (f) => f.type.startsWith('image/') || /\.(jpe?g|png|webp)$/i.test(f.name)
+    );
     if (valid.length === 0) return;
+
+    // Clean up previous URLs before replacing the queue
+    queueRef.current.forEach((item) => {
+      if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+      if (item.resultUrl) URL.revokeObjectURL(item.resultUrl);
+    });
 
     const newItems: QueueItem[] = valid.map((file) => {
       const previewUrl = URL.createObjectURL(file);
@@ -116,25 +118,29 @@ export function useBackgroundRemoverQueue(isFr: boolean) {
     setQueue(newItems);
     setDoneCount(0);
 
-    setTimeout(() => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => {
       processQueue(newItems);
     }, 50);
   }, [processQueue]);
 
   const handleCancel = useCallback(() => {
     cancelledRef.current = true;
+    abortControllerRef.current?.abort();
     setIsProcessing(false);
   }, []);
 
   const clearQueue = useCallback(() => {
-    queue.forEach((item) => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    abortControllerRef.current?.abort();
+    queueRef.current.forEach((item) => {
       if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
       if (item.resultUrl) URL.revokeObjectURL(item.resultUrl);
     });
     setQueue([]);
     setDoneCount(0);
     setIsProcessing(false);
-  }, [queue]);
+  }, []);
 
   const retryItem = useCallback(async (index: number) => {
     if (index < 0 || index >= queue.length) return;
@@ -143,33 +149,17 @@ export function useBackgroundRemoverQueue(isFr: boolean) {
     updateItem(index, { status: 'processing', error: undefined });
 
     try {
-      const formData = new FormData();
-      formData.append('file', queue[index].file);
-
-      const response = await fetch(apiUrl('/api/remove-background'), {
-        method: 'POST',
-        body: formData,
-      });
-
-      if (!response.ok) {
-        let msg = isFr ? 'Échec du détourage' : 'Background removal failed';
-        try {
-          const j = (await response.json()) as { error?: string };
-          if (j?.error) msg = j.error;
-        } catch {}
-        updateItem(index, { status: 'error', error: msg });
-      } else {
-        const blob = await response.blob();
-        const resultUrl = URL.createObjectURL(blob);
-        updateItem(index, { status: 'done', resultBlob: blob, resultUrl });
-        trackToolUsed('background-remover', 'images');
-        setDoneCount((prev) => prev + 1);
-      }
+      const result = await backgroundRemoverEngine.execute(queue[index].file, { isFr });
+      const resultUrl = URL.createObjectURL(result.data);
+      updateItem(index, { status: 'done', resultBlob: result.data, resultUrl, error: undefined });
+      trackToolUsed('background-remover', 'images');
+      setDoneCount((prev) => prev + 1);
     } catch (e) {
       updateItem(index, {
         status: 'error',
-        error: e instanceof Error ? e.message : (isFr ? 'Erreur réseau' : 'Network error'),
+        error: cleanErrorMessage(e, isFr),
       });
+      trackToolError('background-remover', 'general-error');
     }
 
     setIsProcessing(false);
