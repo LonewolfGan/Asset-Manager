@@ -76,6 +76,56 @@ export function calculateVisualScaleFactor(targetW: number, origW: number): numb
   }
 }
 
+export const MAX_IMAGE_RESIZE_BYTES = 50 * 1024 * 1024; // 50 MB
+export const MAX_RESIZE_DIMENSION = 10000;
+export const MIN_RESIZE_DIMENSION = 1;
+
+export function validateResizeDimensions(
+  targetW: number,
+  targetH: number
+): { valid: boolean; error?: 'zero_or_negative' | 'dimension_too_large' } {
+  if (targetW > MAX_RESIZE_DIMENSION || targetH > MAX_RESIZE_DIMENSION) {
+    return { valid: false, error: 'dimension_too_large' };
+  }
+  if (
+    !Number.isFinite(targetW) ||
+    !Number.isFinite(targetH) ||
+    targetW < MIN_RESIZE_DIMENSION ||
+    targetH < MIN_RESIZE_DIMENSION
+  ) {
+    return { valid: false, error: 'zero_or_negative' };
+  }
+  return { valid: true };
+}
+
+export function generateResizedFilename(originalName: string, _w?: number, _h?: number): string {
+  if (!originalName) return 'resized_image';
+  if (originalName.startsWith('resized_')) return originalName;
+  return `resized_${originalName}`;
+}
+
+export function cleanErrorMessage(rawError: unknown, isFr: boolean): string {
+  if (!rawError) {
+    return isFr ? 'Échec du redimensionnement.' : 'Resize failed.';
+  }
+
+  let message = typeof rawError === 'string' ? rawError : (rawError as any).message || '';
+  if (!message.trim()) {
+    return isFr ? 'Échec du redimensionnement.' : 'Resize failed.';
+  }
+
+  message = message.replace(/^Error at\s+[^:]+:\s*/i, '');
+  message = message.replace(/([a-zA-Z]:)?[\\/]([a-zA-Z0-9_.-]+[\\/])+[a-zA-Z0-9_.-]*/g, '');
+  message = message.replace(/sharp|libvips|vips/gi, '').trim();
+  message = message.replace(/^:\s*/, '').trim();
+
+  if (!message) {
+    return isFr ? 'Échec du redimensionnement.' : 'Resize failed.';
+  }
+
+  return message;
+}
+
 export function validateImageFile(file: File, isFr: boolean): string | null {
   const isImage =
     file.type.startsWith('image/') ||
@@ -87,7 +137,7 @@ export function validateImageFile(file: File, isFr: boolean): string | null {
       : 'Please select a valid image file (JPEG, PNG, WebP, AVIF).';
   }
 
-  if (file.size > 50 * 1024 * 1024) {
+  if (file.size > MAX_IMAGE_RESIZE_BYTES) {
     return isFr
       ? 'Le fichier dépasse la taille maximale autorisée de 50 Mo.'
       : 'The file exceeds the maximum allowed size of 50 MB.';

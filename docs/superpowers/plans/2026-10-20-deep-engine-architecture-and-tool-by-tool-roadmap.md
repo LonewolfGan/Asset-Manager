@@ -2010,3 +2010,40 @@ Moteur Image Compress haute fidélité (Sharp libvips 0.34, compression intellig
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #55.**
+
+---
+
+## Phase 58: Tool #56 — `image-resize` (Sprint 9)
+
+### Contexte & Problématique
+`image-resize.tsx` (179 LOC) utilise actuellement un hook personnalisé `use-image-resize-workflow.ts` (251 LOC) gérant l'orchestration, les appels API et l'état de résultat au lieu du contrat universel `useToolWorkflow<File, Blob>`.
+Il n'existe pas de moteur client dédié `imageResizeEngine` implémentant `ToolEngineContract<File, ImageResizeExecuteOptions, Blob>` avec suivi de progression fine (`onProgress`), cycle d'annulation `AbortSignal`, exécution in-browser Canvas 2D haute fidélité (`imageSmoothingQuality = 'high'`) avec fallback serveur Express 5 `POST /api/tools/image-resize` (Sharp libvips 0.34 avec kernel Lanczos3), et validation stricte des dimensions (1 à 10 000 px, max 50 Mo).
+Le hook obsolète `use-image-resize-workflow.ts` doit être supprimé et `image-resize.tsx` doit être refondu sur `useToolWorkflow` avec préservation intégrale des scènes Awwwards (`ConversionDropzone`, `ImageResizeWorkbench` avec canvas réactif et panneau de contrôles, `ImageResizeResultScene` avec `StudioGeometryResult`, et `ImageNextActionModal`).
+
+**Objectif du Deep-Dive :**
+Moteur Image Resize haute fidélité (In-browser Canvas 2D bicubique/Lanczos, fallback Sharp libvips 0.34, validation stricte, préservation du ratio d'aspect, préréglages standard et formats sociaux, et préservation 100% de la vitrine Awwwards) :
+1. Recherche d'état de l'art sur le redimensionnement d'image en 2026 : algorithmes d'interpolation (Lanczos3, bicubique, Mitchell-Netravali), gestion de la mémoire, limitation stricte à 10 000 px et 50 Mo, fallback transparent in-browser -> serveur (`docs/research/image-resize-research.md`).
+2. Moteur client `image-resize-engine.ts` (< 300 LOC) conforme à `ToolEngineContract<File, ImageResizeExecuteOptions, Blob>` avec support in-browser Canvas et fallback serveur `/api/tools/image-resize`, suivi de progression et `AbortSignal`.
+3. Module logique `image-resize-logic.ts` (< 300 LOC) avec validation de dimensions, sanitization d'erreurs bilingue (zéro fuite Sharp/libvips).
+4. Refonte de `apps/everydaytools/src/pages/image-resize.tsx` (< 300 LOC) sur `useToolWorkflow`, suppression de `use-image-resize-workflow.ts`.
+5. Tests complets TDD RED-GREEN (engine, logic, workbench, result-scene, UI page).
+
+### Task 58.1 : Recherche d'État de l'Art Image Resize (2026)
+- [x] **Step 1: Rédiger le document de recherche d'architecture (`docs/research/image-resize-research.md`).**
+- [x] **Step 2: Documenter la matrice des interpolations et le protocole hybride in-browser/serveur.**
+
+### Task 58.2 : Moteur Client & Logique Métier TDD
+- [x] **Step 1: Écrire les tests unitaires TDD RED pour le moteur client (`image-resize-engine.test.ts`).**
+- [x] **Step 2: Mettre à jour `image-resize-logic.ts` (< 300 LOC) avec validation et assainissement des erreurs.**
+- [x] **Step 3: Implémenter `image-resize-engine.ts` (< 300 LOC) conforme à `ToolEngineContract`.**
+- [x] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
+
+### Task 58.3 : Raccordement UI & Awwwards Scènes
+- [x] **Step 1: Refondre `apps/everydaytools/src/pages/image-resize.tsx` (< 300 LOC) sur `useToolWorkflow`.**
+- [x] **Step 2: Supprimer le hook obsolète `use-image-resize-workflow.ts`.**
+- [x] **Step 3: Mettre à jour et valider les tests UI (`image-resize.test.tsx` et suites existantes).**
+
+### Task 58.4 : Pipeline Mécanique, Audits & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #56.**
