@@ -1,7 +1,4 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { trackToolUsed, trackToolError } from '@/lib/analytics';
-import { consumeHandoffFile } from '@/lib/file-handoff';
-import { downloadBlob } from '@/lib/download';
 import {
   type FilterSettings,
   DEFAULT_FILTER_SETTINGS,
@@ -9,8 +6,6 @@ import {
   type AestheticPreset,
   isDefaultFilterSettings,
   buildCssFilterString,
-  getFilteredFilename,
-  renderFilteredBlob,
 } from '@/lib/image-filters-logic';
 import {
   type OutputFormat,
@@ -20,13 +15,11 @@ import {
 import { useFilmstripScroll } from './use-filmstrip-scroll';
 import { useFiltersKeyboard } from './use-filters-keyboard';
 
-export function useImageFiltersWorkflow(isFr: boolean) {
+export function useImageFiltersState(inputFile: File | null, isFr: boolean = true) {
   const formatOptions = useMemo(() => getFilterFormatOptions(isFr), [isFr]);
 
-  const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [originalDims, setOriginalDims] = useState<{ w: number; h: number } | null>(null);
-  const [isDragging, setIsDragging] = useState<boolean>(false);
 
   // Réglages des filtres et presets
   const [settings, setSettings] = useState<FilterSettings>({ ...DEFAULT_FILTER_SETTINGS });
@@ -42,10 +35,7 @@ export function useImageFiltersWorkflow(isFr: boolean) {
 
   // États d'export
   const [isExportMenuOpen, setIsExportMenuOpen] = useState<boolean>(false);
-  const [isExporting, setIsExporting] = useState<boolean>(false);
-  const [error, setError] = useState<string | null>(null);
-  const [isNextActionOpen, setIsNextActionOpen] = useState<boolean>(false);
-  const [downloadedFile, setDownloadedFile] = useState<File | null>(null);
+  const [outputFormat, setOutputFormat] = useState<OutputFormat>('image/png');
 
   // Ruban de filmstrip via hook dédié
   const {
@@ -61,22 +51,25 @@ export function useImageFiltersWorkflow(isFr: boolean) {
   }, [settings]);
 
   useEffect(() => {
-    if (!file) {
+    if (!inputFile) {
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+      }
       setPreviewUrl(null);
       setOriginalDims(null);
       setSettings({ ...DEFAULT_FILTER_SETTINGS });
       setActivePresetId('original');
       setPresetIntensity(100);
-      setError(null);
+      setIsHoldingOriginal(false);
+      setIsExportMenuOpen(false);
       return;
     }
 
-    const url = URL.createObjectURL(file);
+    const url = URL.createObjectURL(inputFile);
     setPreviewUrl(url);
     setSettings({ ...DEFAULT_FILTER_SETTINGS });
     setActivePresetId('original');
     setPresetIntensity(100);
-    setError(null);
 
     const img = new Image();
     img.onload = () => {
@@ -87,29 +80,7 @@ export function useImageFiltersWorkflow(isFr: boolean) {
     return () => {
       URL.revokeObjectURL(url);
     };
-  }, [file]);
-
-  const handleFiles = useCallback(
-    (incomingFiles: File[]) => {
-      if (!incomingFiles || incomingFiles.length === 0) return;
-      const selected = incomingFiles[0];
-      if (!selected.type.startsWith('image/')) {
-        setError(isFr ? "Le fichier sélectionné n'est pas une image valide." : 'Selected file is not a valid image.');
-        return;
-      }
-      setError(null);
-      setFile(selected);
-      trackToolUsed('image-filters', 'image');
-    },
-    [isFr]
-  );
-
-  useEffect(() => {
-    const handoff = consumeHandoffFile();
-    if (handoff && handoff.type.startsWith('image/')) {
-      handleFiles([handoff]);
-    }
-  }, [handleFiles]);
+  }, [inputFile]);
 
   const handleSelectPreset = useCallback((preset: AestheticPreset) => {
     setActivePresetId(preset.id);
@@ -160,18 +131,18 @@ export function useImageFiltersWorkflow(isFr: boolean) {
     setPresetIntensity(100);
   }, []);
 
-  const handleFullReset = useCallback(() => {
-    setFile(null);
+  const handleResetState = useCallback(() => {
+    if (previewUrl) {
+      URL.revokeObjectURL(previewUrl);
+    }
     setPreviewUrl(null);
     setOriginalDims(null);
     setSettings({ ...DEFAULT_FILTER_SETTINGS });
     setActivePresetId('original');
     setPresetIntensity(100);
-    setError(null);
+    setIsHoldingOriginal(false);
     setIsExportMenuOpen(false);
-    setIsNextActionOpen(false);
-    setDownloadedFile(null);
-  }, []);
+  }, [previewUrl]);
 
   useFiltersKeyboard({
     viewMode,
@@ -179,53 +150,16 @@ export function useImageFiltersWorkflow(isFr: boolean) {
     setIsHoldingOriginal,
     setIsExportMenuOpen,
     onResetAll: handleResetAll,
-    onFullReset: handleFullReset,
+    onFullReset: handleResetState,
   });
 
-  const handleExportWithFormat = useCallback(
-    async (format: OutputFormat) => {
-      if (!file) return;
-
-      try {
-        setIsExporting(true);
-        setIsExportMenuOpen(false);
-        setError(null);
-
-        const targetExt = formatOptions.find((f) => f.value === format)?.ext || 'png';
-        const blob = await renderFilteredBlob(file, settings, format, 0.95);
-
-        const outName = getFilteredFilename(file.name, activePresetId, targetExt);
-        downloadBlob(blob, outName);
-        trackToolUsed('image-filters', 'image');
-
-        setDownloadedFile(new File([blob], outName, { type: format }));
-        setTimeout(() => {
-          setIsNextActionOpen(true);
-        }, 450);
-      } catch (err) {
-        const msg =
-          err instanceof Error
-            ? err.message
-            : isFr
-              ? "Erreur lors de l'export de l'image filtrée"
-              : 'Error exporting filtered image';
-        setError(msg);
-        trackToolError('image-filters', msg);
-      } finally {
-        setIsExporting(false);
-      }
-    },
-    [file, settings, activePresetId, formatOptions, isFr]
-  );
-
-  const hasModifications = !isDefaultFilterSettings(settings);
+  const hasModifications = useMemo(() => {
+    return !isDefaultFilterSettings(settings);
+  }, [settings]);
 
   return {
-    file,
     previewUrl,
     originalDims,
-    isDragging,
-    setIsDragging,
     settings,
     activePresetId,
     presetIntensity,
@@ -237,11 +171,8 @@ export function useImageFiltersWorkflow(isFr: boolean) {
     setIsHoldingOriginal,
     isExportMenuOpen,
     setIsExportMenuOpen,
-    isExporting,
-    error,
-    isNextActionOpen,
-    setIsNextActionOpen,
-    downloadedFile,
+    outputFormat,
+    setOutputFormat,
     filmstripRef,
     scrollState,
     setFilmstripRef,
@@ -250,13 +181,11 @@ export function useImageFiltersWorkflow(isFr: boolean) {
     cssFilterString,
     formatOptions,
     hasModifications,
-    handleFiles,
     handleSelectPreset,
     handleIntensityChange,
     handleAdjustChannel,
     handleResetChannel,
     handleResetAll,
-    handleFullReset,
-    handleExportWithFormat,
+    handleResetState,
   };
 }

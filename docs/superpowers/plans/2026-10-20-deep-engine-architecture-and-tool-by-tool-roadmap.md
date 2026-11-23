@@ -2159,3 +2159,40 @@ Moteur Image Watermark universel et haute fidélité (In-browser Canvas 2D avec 
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #59.**
+
+---
+
+## Phase 62: Tool #60 — `image-filters` (Sprint 9)
+
+### Contexte & Problématique
+`image-filters.tsx` (190 LOC) utilise un hook monolithique personnalisé `use-image-filters-workflow.ts` (262 LOC) qui orchestre directement les événements de fichiers, l'état de filmstrip, les raccourcis clavier, les appels de rendu in-browser et l'export manuel sans passer par le contrat universel `useToolWorkflow<File, Blob>`.
+Il n'existe pas de moteur client dédié `imageFiltersEngine` implémentant `ToolEngineContract<File, ImageFiltersExecuteOptions, Blob>` avec suivi de progression fine (`onProgress`), cycle d'annulation `AbortSignal`, exécution primaire in-browser Canvas 2D haute fidélité (`imageSmoothingQuality = 'high'`, support des 27 presets esthétiques et canaux individuels de color grading) avec fallback serveur Express 5 `POST /api/tools/image-filter` (Sharp libvips 0.34 avec modulate, recomb, grayscale, negate, blur, sharpen), et assainissement strict des erreurs (zéro fuite de détails d'infrastructure Sharp/libvips/C++ ni de chemins absolus).
+Le hook obsolète `use-image-filters-workflow.ts` doit être supprimé et remplacé par une séparation propre entre le moteur client d'exécution `image-filters-engine.ts` (< 300 LOC), un hook léger de contrôles d'interaction `use-image-filters-state.ts` (< 200 LOC) et la page `image-filters.tsx` (< 250 LOC) refondue sur `useToolWorkflow` avec préservation intégrale des scènes Awwwards (`ConversionDropzone`, Darkroom Studio pleine largeur avec `FiltersTopBar`, `FiltersViewport`, `FiltersConsoleSection` avec filmstrip interactif et console de color grading tactile, et `ImageNextActionModal`).
+
+**Objectif du Deep-Dive :**
+Moteur Image Filters universel et haute fidélité (In-browser Canvas 2D avec 27 presets argentiques et canaux RGB/HSL, fallback Sharp libvips 0.34, validation stricte, raccourcis clavier, et préservation 100% de la vitrine Awwwards) :
+1. Recherche d'état de l'art sur le color grading et filtres d'image en 2026 : matrices CSS filter, interpolation de presets, accélération matérielle Canvas 2D, compatibilité formats (PNG, JPEG, WebP, AVIF, TIFF) et protocole hybride in-browser/serveur (`docs/research/image-filters-research.md`).
+2. Moteur client `image-filters-engine.ts` (< 300 LOC) conforme à `ToolEngineContract<File, ImageFiltersExecuteOptions, Blob>` avec support in-browser Canvas et fallback serveur `/api/tools/image-filter`, suivi de progression et `AbortSignal`.
+3. Module logique `image-filters-logic.ts` (< 300 LOC) avec constantes de taille/mimes, validation et assainissement d'erreurs bilingue (neutralisation des chemins système et leaks C++/Sharp/libvips).
+4. Hook d'interaction léger `use-image-filters-state.ts` (< 200 LOC) et refonte de `apps/everydaytools/src/pages/image-filters.tsx` (< 250 LOC) sur `useToolWorkflow`, suppression de `use-image-filters-workflow.ts`.
+5. Tests complets TDD RED-GREEN (engine, logic, format, filmstrip, workbench, in-browser, UI page).
+
+### Task 62.1 : Recherche d'État de l'Art Image Filters (2026)
+- [x] **Step 1: Rédiger le document de recherche d'architecture (`docs/research/image-filters-research.md`).**
+- [x] **Step 2: Documenter la colorimétrie des 27 presets, l'interpolation d'intensité et le protocole hybride in-browser/serveur.**
+
+### Task 62.2 : Moteur Client & Logique Métier TDD
+- [x] **Step 1: Écrire les tests unitaires TDD RED pour la logique et le moteur client (`image-filters-logic.test.ts`, `image-filters-engine.test.ts`).**
+- [x] **Step 2: Mettre à jour `image-filters-logic.ts` (< 300 LOC) avec validation et assainissement d'erreurs.**
+- [x] **Step 3: Implémenter `image-filters-engine.ts` (< 300 LOC) conforme à `ToolEngineContract`.**
+- [x] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
+
+### Task 62.3 : Raccordement UI & Awwwards Scènes
+- [x] **Step 1: Créer le hook léger `use-image-filters-state.ts` (< 200 LOC) et refondre `apps/everydaytools/src/pages/image-filters.tsx` (< 250 LOC) sur `useToolWorkflow`.**
+- [x] **Step 2: Supprimer le hook obsolète `use-image-filters-workflow.ts` et son test obsolète `use-image-filters-workflow.test.ts`.**
+- [x] **Step 3: Mettre à jour et valider les tests UI (`image-filters.test.tsx` et suites existantes).**
+
+### Task 62.4 : Pipeline Mécanique, Audits & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #60.**
