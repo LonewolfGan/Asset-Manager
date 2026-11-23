@@ -1972,3 +1972,41 @@ Moteur Image to PDF haute fidélité (combinaison multi-images in-browser via pd
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #54.**
+
+---
+
+## Phase 57: Tool #55 — `image-compress` (Sprint 9)
+
+### Contexte & Problématique
+`image-compress.tsx` (222 LOC) utilise actuellement un hook personnalisé `use-image-compress-workflow.ts` (116 LOC) effectuant directement des appels réseau et gérant l'état local au lieu du contrat universel `useToolWorkflow<File, Blob>`.
+Il n'existe pas de moteur client dédié `imageCompressEngine` implémentant `ToolEngineContract<File, ImageCompressExecuteEngineOptions, Blob>` avec suivi de progression fine (`onProgress`), cycle d'annulation `AbortSignal` et typage strict des options (préréglages `light`, `balanced`, `strong`, ou qualité personnalisée).
+Le backend Express 5 dispose d'un endpoint optimisé `POST /api/tools/image-compress` avec Sharp libvips 0.34 (`compressImageBuffer`, MozJPEG progressif, PNG quantize/deflate, WebP, AVIF) et en-têtes télémétriques symétriques (`X-Original-Size`, `X-Compressed-Size`, `X-Compression-Gain`).
+Le hook obsolète `use-image-compress-workflow.ts` doit être supprimé et `image-compress.tsx` doit être refondu sur `useToolWorkflow` avec préservation intégrale des 4 scènes canoniques Awwwards (`ConversionDropzone`, `ImageCompressWorkbench`, `ProcessingAperture`, `ImageCompressResultView`, et `ImageNextActionModal`).
+
+**Objectif du Deep-Dive :**
+Moteur Image Compress haute fidélité (Sharp libvips 0.34, compression intelligente selon le format JPEG/PNG/WebP/AVIF, préréglages Pareto, télémétrie temps réel et préservation 100% de la vitrine Awwwards) :
+1. Recherche d'état de l'art sur la compression d'image en 2026 : MozJPEG avec trellis quantisation, PNG8 quantize avec dithering Floyd-Steinberg, WebP libwebp effort 6, AVIF rav1e/libaom, stripping de métadonnées EXIF/ICC et respect du plafond de 50 Mo (`docs/research/image-compress-research.md`).
+2. Moteur client `image-compress-engine.ts` (< 300 LOC) conforme à `ToolEngineContract<File, ImageCompressExecuteEngineOptions, Blob>` branché sur `/api/tools/image-compress` avec progression fine et support `AbortSignal`.
+3. Module logique `image-compress-logic.ts` (< 300 LOC) avec validation de fichiers (JPEG, PNG, WebP, AVIF), calculs de gain, et assainissement d'erreurs bilingue.
+4. Refonte de `apps/everydaytools/src/pages/image-compress.tsx` (< 300 LOC) sur `useToolWorkflow`, suppression de `use-image-compress-workflow.ts`.
+5. Tests complets TDD RED-GREEN (formatters, engine, workbench, result-view, UI page).
+
+### Task 57.1 : Recherche d'État de l'Art Image Compress (2026)
+- [x] **Step 1: Rédiger le benchmark empirique et la stratégie de compression Pareto (`docs/research/image-compress-research.md`).**
+- [x] **Step 2: Documenter la matrice des codecs (JPEG MozJPEG, PNG8/Deflate, WebP, AVIF) et la télémétrie.**
+
+### Task 57.2 : Moteur Client & Logique Métier TDD
+- [x] **Step 1: Écrire les tests unitaires TDD RED pour le moteur client (`image-compress-engine.test.ts`).**
+- [x] **Step 2: Mettre à jour `image-compress-logic.ts` (< 300 LOC) avec validation et désinfection des erreurs.**
+- [x] **Step 3: Implémenter `image-compress-engine.ts` (< 300 LOC) conforme à `ToolEngineContract`.**
+- [x] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
+
+### Task 57.3 : Raccordement UI & Awwwards 4 Scènes
+- [x] **Step 1: Refondre `apps/everydaytools/src/pages/image-compress.tsx` (< 300 LOC) sur `useToolWorkflow`.**
+- [x] **Step 2: Supprimer le hook obsolète `use-image-compress-workflow.ts`.**
+- [x] **Step 3: Mettre à jour et valider les tests UI (`image-compress.test.tsx` et suites existantes).**
+
+### Task 57.4 : Pipeline Mécanique, Audits & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #55.**

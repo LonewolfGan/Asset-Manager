@@ -4,9 +4,13 @@ import {
   calculateEstimatedSize,
   calculateCompressionGain,
   generateCompressedFilename,
+  validateImageCompressFile,
+  cleanErrorMessage,
+  MAX_IMAGE_COMPRESS_BYTES,
+  ALLOWED_IMAGE_COMPRESS_MIMES,
 } from '@/lib/image-compress-logic';
 
-describe('image-compress-logic (TDD Phase RED)', () => {
+describe('image-compress-logic (TDD)', () => {
   describe('getCompressionPresets', () => {
     it('returns 3 presets in french when isFr is true', () => {
       const presets = getCompressionPresets(true);
@@ -54,6 +58,48 @@ describe('image-compress-logic (TDD Phase RED)', () => {
 
     it('handles files with no extension', () => {
       expect(generateCompressedFilename('rawfile')).toBe('rawfile_compressed');
+    });
+  });
+
+  describe('validateImageCompressFile', () => {
+    it('validates standard JPEG/PNG within 50 MB limit', () => {
+      const validJpg = new File(['123'], 'banner.jpg', { type: 'image/jpeg' });
+      expect(validateImageCompressFile(validJpg)).toEqual({ valid: true });
+
+      const validWebp = new File(['123'], 'photo.webp', { type: 'image/webp' });
+      expect(validateImageCompressFile(validWebp)).toEqual({ valid: true });
+    });
+
+    it('rejects oversized file (> 50 MB)', () => {
+      const huge = new File([''], 'huge.jpg', { type: 'image/jpeg' });
+      Object.defineProperty(huge, 'size', { value: 55 * 1024 * 1024 });
+      expect(validateImageCompressFile(huge)).toEqual({
+        valid: false,
+        error: 'file_too_large',
+      });
+    });
+
+    it('rejects unsupported file type', () => {
+      const pdf = new File(['%PDF-1.4'], 'doc.pdf', { type: 'application/pdf' });
+      expect(validateImageCompressFile(pdf)).toEqual({
+        valid: false,
+        error: 'unsupported_type',
+      });
+    });
+  });
+
+  describe('cleanErrorMessage', () => {
+    it('sanitizes internal sharp and path references', () => {
+      const dirty = 'Error at /usr/local/lib/node_modules/sharp/libvips: Input buffer is corrupt';
+      const cleaned = cleanErrorMessage(dirty, false);
+      expect(cleaned).not.toContain('/usr/');
+      expect(cleaned).not.toContain('sharp');
+      expect(cleaned).toBe('Input buffer is corrupt');
+    });
+
+    it('provides bilingual fallbacks', () => {
+      expect(cleanErrorMessage('', true)).toBe('Échec de la compression.');
+      expect(cleanErrorMessage('', false)).toBe('Compression failed.');
     });
   });
 });

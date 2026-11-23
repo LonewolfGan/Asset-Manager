@@ -1,10 +1,9 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AlertCircle } from 'lucide-react';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
 import { useLocale } from '@/hooks/use-locale';
-import { consumeHandoffFile } from '@/lib/file-handoff';
 import { useFileDrop } from '@/hooks/use-file-drop';
 import {
   ConversionDropzone,
@@ -12,8 +11,19 @@ import {
   type ConversionFormat,
 } from '@/components/conversion';
 import { ProcessingAperture } from '@/components/conversion/ProcessingAperture';
-import { getCompressionPresets } from '@/lib/image-compress-logic';
-import { useImageCompressWorkflow } from '@/hooks/use-image-compress-workflow';
+import {
+  type Level,
+  type CompressResultData,
+  getCompressionPresets,
+  calculateCompressionGain,
+  MAX_IMAGE_COMPRESS_BYTES,
+  ALLOWED_IMAGE_COMPRESS_MIMES,
+} from '@/lib/image-compress-logic';
+import { useToolWorkflow } from '@/engine/use-tool-workflow';
+import {
+  createImageCompressEngine,
+  type ImageCompressMetadata,
+} from '@/engine/engines/image-compress-engine';
 import {
   ImageCompressWorkbench,
   ImageCompressResultView,
@@ -30,62 +40,66 @@ const IMAGE_FORMAT: ConversionFormat = {
 
 export default function ImageCompress() {
   const { t, isFr } = useLocale();
-  const presets = getCompressionPresets(isFr);
+  const presets = useMemo(() => getCompressionPresets(isFr), [isFr]);
 
-  const [files, setFiles] = useState<File[]>([]);
+  const [level, setLevel] = useState<Level>('balanced');
   const [isNextActionOpen, setIsNextActionOpen] = useState(false);
-  const file = files[0];
 
-  const workflow = useImageCompressWorkflow(file, presets, isFr);
-
-  const validateAndSetFile = useCallback(
-    (selectedFile: File) => {
-      const isImage =
-        selectedFile.type.startsWith('image/') ||
-        /\.(jpe?g|png|webp|avif)$/i.test(selectedFile.name);
-
-      if (!isImage) {
-        workflow.setError(
-          isFr
-            ? 'Veuillez sélectionner un fichier image valide (JPEG, PNG, WebP, AVIF).'
-            : 'Please select a valid image file (JPEG, PNG, WebP, AVIF).'
-        );
-        return;
-      }
-
-      if (selectedFile.size > 50 * 1024 * 1024) {
-        workflow.setError(
-          isFr
-            ? 'Le fichier dépasse la taille maximale autorisée de 50 Mo.'
-            : 'The file exceeds the maximum allowed size of 50 MB.'
-        );
-        return;
-      }
-
-      workflow.resetWorkflow();
-      setFiles([selectedFile]);
-    },
-    [isFr, workflow]
+  const engine = useMemo(
+    () => createImageCompressEngine({ level, isFr }),
+    [level, isFr]
   );
 
+  const {
+    inputFile,
+    result,
+    isProcessing,
+    error,
+    handleFileSelect,
+    handleExecute,
+    handleReset: resetWorkflow,
+    setError,
+  } = useToolWorkflow<File, Blob>({
+    engine,
+    acceptedMimeTypes: [
+      ...ALLOWED_IMAGE_COMPRESS_MIMES,
+      '.jpg',
+      '.jpeg',
+      '.png',
+      '.webp',
+      '.avif',
+    ],
+    maxFileSizeBytes: MAX_IMAGE_COMPRESS_BYTES,
+    toolSlug: 'image-compress',
+    category: 'images',
+    autoConsumeHandoff: true,
+  });
+
+  const compressResult: CompressResultData | null = useMemo(() => {
+    if (!result?.data || !inputFile) return null;
+    const meta = result.metadata as ImageCompressMetadata | undefined;
+    const sizeBefore = meta?.sizeBefore ?? result.originalSize ?? inputFile.size;
+    const sizeAfter = meta?.sizeAfter ?? result.resultSize ?? result.data.size;
+    const gain = meta?.gain ?? calculateCompressionGain(sizeBefore, sizeAfter);
+
+    return {
+      blob: result.data,
+      filename: result.filename,
+      sizeBefore,
+      sizeAfter,
+      gain,
+    };
+  }, [result, inputFile]);
+
   const { isDragging, handleDragOver, handleDragLeave, handleDrop } = useFileDrop({
-    onFileSelected: validateAndSetFile,
+    onFileSelected: handleFileSelect,
     accept: 'image/jpeg,image/png,image/webp,image/avif',
   });
 
-  // Check for pending handoff file from previous workflow step
-  useEffect(() => {
-    const staged = consumeHandoffFile();
-    if (staged) {
-      validateAndSetFile(staged);
-    }
-  }, [validateAndSetFile]);
-
   const handleReset = useCallback(() => {
-    setFiles([]);
-    workflow.resetWorkflow();
+    resetWorkflow();
     setIsNextActionOpen(false);
-  }, [workflow]);
+  }, [resetWorkflow]);
 
   return (
     <ToolPageLayout
@@ -107,7 +121,7 @@ export default function ImageCompress() {
         <div className="w-full max-w-5xl mx-auto">
           {/* Error Banner */}
           <AnimatePresence>
-            {workflow.error && (
+            {error && (
               <motion.div
                 initial={{ opacity: 0, y: -8 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -117,11 +131,11 @@ export default function ImageCompress() {
               >
                 <div className="flex items-center gap-3">
                   <AlertCircle size={18} className="shrink-0 text-red-500" />
-                  <span className="font-medium">{workflow.error}</span>
+                  <span className="font-medium">{error}</span>
                 </div>
                 <button
                   type="button"
-                  onClick={() => workflow.setError(null)}
+                  onClick={() => setError(null)}
                   className="text-xs font-semibold uppercase tracking-wider opacity-70 hover:opacity-100 transition-opacity px-2 py-1 cursor-pointer"
                 >
                   {isFr ? 'Fermer' : 'Close'}
@@ -132,7 +146,7 @@ export default function ImageCompress() {
 
           <AnimatePresence mode="wait">
             {/* Scène 1 : Dropzone Pleine Largeur */}
-            {!file && !workflow.result && !workflow.isProcessing && (
+            {!inputFile && !compressResult && !isProcessing && (
               <ConversionDropzone
                 sourceFormat={IMAGE_FORMAT}
                 title={t.tools['image-compress']?.title ?? (isFr ? 'Compresser une image' : 'Compress Image')}
@@ -144,7 +158,7 @@ export default function ImageCompress() {
                 buttonLabel={isFr ? 'Sélectionner une image' : 'Select an image'}
                 accept="image/jpeg,image/png,image/webp,image/avif"
                 isDragging={isDragging}
-                onFileSelected={validateAndSetFile}
+                onFileSelected={handleFileSelect}
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
                 onDrop={handleDrop}
@@ -152,22 +166,22 @@ export default function ImageCompress() {
             )}
 
             {/* Scène 2 : L'atelier de calibrage */}
-            {file && !workflow.result && !workflow.isProcessing && (
+            {inputFile && !compressResult && !isProcessing && (
               <ImageCompressWorkbench
                 key="staging-atelier"
-                file={file}
+                file={inputFile}
                 format={IMAGE_FORMAT}
                 presets={presets}
-                level={workflow.level}
+                level={level}
                 isFr={isFr}
-                onLevelChange={workflow.setLevel}
+                onLevelChange={setLevel}
                 onReset={handleReset}
-                onCompress={workflow.handleCompress}
+                onCompress={() => handleExecute()}
               />
             )}
 
             {/* Scène 3 : Aperture optique cinétique centralisée avec télémétrie fluide */}
-            {workflow.isProcessing && (
+            {isProcessing && (
               <div key="processing-aperture" className="w-full py-20 flex justify-center">
                 <ProcessingAperture
                   formatIcon={IMAGE_FORMAT.icon}
@@ -175,19 +189,19 @@ export default function ImageCompress() {
                   formatAlt="Image"
                   stageLabel={isFr ? 'Compression en cours' : 'Compressing'}
                   title={
-                    workflow.liveBytes > 0
+                    inputFile
                       ? isFr
-                        ? `Optimisation : ${formatBytes(workflow.liveBytes)}`
-                        : `Optimizing: ${formatBytes(workflow.liveBytes)}`
+                        ? `Optimisation : ${formatBytes(inputFile.size)}`
+                        : `Optimizing: ${formatBytes(inputFile.size)}`
                       : isFr
                       ? 'Réduction du poids en cours...'
                       : 'Reducing file size...'
                   }
                   detail={
-                    file
+                    inputFile
                       ? isFr
-                        ? `Poids source : ${formatBytes(file.size)}`
-                        : `Original size: ${formatBytes(file.size)}`
+                        ? `Poids source : ${formatBytes(inputFile.size)}`
+                        : `Original size: ${formatBytes(inputFile.size)}`
                       : undefined
                   }
                 />
@@ -195,10 +209,10 @@ export default function ImageCompress() {
             )}
 
             {/* Scène 4 : Résultat monumental */}
-            {workflow.result && !workflow.isProcessing && (
+            {compressResult && !isProcessing && (
               <ImageCompressResultView
                 key="result-showcase"
-                result={workflow.result}
+                result={compressResult}
                 formatIcon={IMAGE_FORMAT.icon}
                 isFr={isFr}
                 t={t}
@@ -214,8 +228,8 @@ export default function ImageCompress() {
         isOpen={isNextActionOpen}
         onClose={() => setIsNextActionOpen(false)}
         toolId="image-compress"
-        resultBlob={workflow.result?.blob}
-        resultFilename={workflow.result?.filename}
+        resultBlob={compressResult?.blob}
+        resultFilename={compressResult?.filename}
       />
     </ToolPageLayout>
   );

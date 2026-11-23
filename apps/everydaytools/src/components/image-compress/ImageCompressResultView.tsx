@@ -2,7 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { StudioResultCard } from '@workspace/ui';
 import { downloadBlob } from '@/lib/download';
-import type { CompressResultData } from '@/hooks/use-image-compress-workflow';
+import type { CompressResultData } from '@/lib/image-compress-logic';
 
 export interface ImageCompressResultViewProps {
   result: CompressResultData;
