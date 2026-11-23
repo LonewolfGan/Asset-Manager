@@ -2085,3 +2085,40 @@ Moteur Image Crop universel et haute fidélité (In-browser Canvas 2D avec blit 
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #57.**
+
+---
+
+## Phase 60: Tool #58 — `flip-rotate-image` (Sprint 9)
+
+### Contexte & Problématique
+`flip-rotate-image.tsx` (155 LOC) utilise actuellement un hook personnalisé `use-flip-rotate-workflow.ts` (272 LOC) qui gère directement les transformations, les raccourcis clavier, les appels API et l'état de résultat au lieu du contrat universel `useToolWorkflow<File, Blob>`.
+Il n'existe pas de moteur client dédié `flipRotateEngine` implémentant `ToolEngineContract<File, FlipRotateExecuteOptions, Blob>` avec suivi de progression fine (`onProgress`), cycle d'annulation `AbortSignal`, exécution in-browser Canvas 2D haute fidélité (`imageSmoothingQuality = 'high'`, bounding box recalculée trigonométriquement) avec fallback serveur Express 5 `POST /api/tools/flip-rotate` (Sharp libvips 0.34 avec auto-orientation EXIF, rotation arbitraire avec gestion d'arrière-plan blanc pour JPEG / transparent pour PNG/WebP, et miroirs horizontal/vertical), et assainissement strict des erreurs (zéro fuite de détails d'infrastructure Sharp/libvips/C++ ni de chemins absolus).
+Le hook obsolète `use-flip-rotate-workflow.ts` doit être supprimé et remplacé par une séparation propre entre le moteur client d'exécution `flip-rotate-engine.ts` (< 300 LOC), un hook léger de contrôles d'interaction `use-flip-rotate-state.ts` (< 150 LOC) et la page `flip-rotate-image.tsx` (< 300 LOC) refondue sur `useToolWorkflow` avec préservation intégrale des scènes Awwwards (`ConversionDropzone`, `FlipRotateWorkbench` avec manipulation tactile de l'angle, et `ImageNextActionModal`).
+
+**Objectif du Deep-Dive :**
+Moteur Image Flip & Rotate universel et haute fidélité (In-browser Canvas 2D avec recalcul trigonométrique, fallback Sharp libvips 0.34, validation stricte, raccourcis clavier, et préservation 100% de la vitrine Awwwards) :
+1. Recherche d'état de l'art sur la rotation et retournement d'image en 2026 : transformations matricielles Canvas 2D, calculs de bounding box pour angles arbitraires, gestion de la mémoire, compatibilité formats (PNG, JPEG, WebP, AVIF) et protocole hybride in-browser/serveur (`docs/research/flip-rotate-image-research.md`).
+2. Moteur client `flip-rotate-engine.ts` (< 300 LOC) conforme à `ToolEngineContract<File, FlipRotateExecuteOptions, Blob>` avec support in-browser Canvas et fallback serveur `/api/tools/flip-rotate`, suivi de progression et `AbortSignal`.
+3. Module logique `flip-rotate-logic.ts` (< 300 LOC) avec validation et assainissement d'erreurs bilingue (neutralisation des chemins système et leaks C++/Sharp/libvips).
+4. Hook d'interaction léger `use-flip-rotate-state.ts` (< 150 LOC) et refonte de `apps/everydaytools/src/pages/flip-rotate-image.tsx` (< 300 LOC) sur `useToolWorkflow`, suppression de `use-flip-rotate-workflow.ts`.
+5. Tests complets TDD RED-GREEN (engine, logic, format, workbench, in-browser, UI page).
+
+### Task 60.1 : Recherche d'État de l'Art Flip & Rotate Image (2026)
+- [x] **Step 1: Rédiger le document de recherche d'architecture (`docs/research/flip-rotate-image-research.md`).**
+- [x] **Step 2: Documenter la trigonométrie des bounding boxes et le protocole hybride in-browser/serveur.**
+
+### Task 60.2 : Moteur Client & Logique Métier TDD
+- [x] **Step 1: Écrire les tests unitaires TDD RED pour la logique et le moteur client (`flip-rotate-logic.test.ts`, `flip-rotate-engine.test.ts`).**
+- [x] **Step 2: Mettre à jour `flip-rotate-logic.ts` (< 300 LOC) avec validation et assainissement d'erreurs.**
+- [x] **Step 3: Implémenter `flip-rotate-engine.ts` (< 300 LOC) conforme à `ToolEngineContract`.**
+- [x] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
+
+### Task 60.3 : Raccordement UI & Awwwards Scènes
+- [x] **Step 1: Créer le hook léger `use-flip-rotate-state.ts` (< 150 LOC) et refondre `apps/everydaytools/src/pages/flip-rotate-image.tsx` (< 300 LOC) sur `useToolWorkflow`.**
+- [x] **Step 2: Supprimer le hook obsolète `use-flip-rotate-workflow.ts` et son test obsolète `use-flip-rotate-workflow.test.ts`.**
+- [x] **Step 3: Mettre à jour et valider les tests UI (`flip-rotate-image.test.tsx` et suites existantes).**
+
+### Task 60.4 : Pipeline Mécanique, Audits & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #58.**

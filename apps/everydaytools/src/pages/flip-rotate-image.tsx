@@ -1,51 +1,122 @@
-import React from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
 import { useLocale } from '@/hooks/use-locale';
+import { useFileDrop } from '@/hooks/use-file-drop';
+import { downloadBlob } from '@/lib/download';
 import {
   ConversionDropzone,
   ImageNextActionModal,
 } from '@/components/conversion';
-import { IMAGE_FORMAT } from '@/lib/flip-rotate-format-logic';
-import { useFlipRotateWorkflow } from '@/hooks/use-flip-rotate-workflow';
 import { FlipRotateWorkbench } from '@/components/flip-rotate';
+import {
+  IMAGE_FORMAT,
+  FORMAT_OPTIONS,
+} from '@/lib/flip-rotate-format-logic';
+import {
+  ACCEPTED_FLIP_ROTATE_MIMES,
+  MAX_FLIP_ROTATE_BYTES,
+  getOutputFilename,
+} from '@/lib/flip-rotate-logic';
+import { createFlipRotateEngine } from '@/engine/engines/flip-rotate-engine';
+import { useToolWorkflow } from '@/engine/use-tool-workflow';
+import { useFlipRotateState } from '@/hooks/use-flip-rotate-state';
 
 export default function FlipRotateImage() {
   const { t, isFr } = useLocale();
+  const [isNextActionOpen, setIsNextActionOpen] = useState(false);
+  const [exportedResult, setExportedResult] = useState<{ blob: Blob; filename: string } | null>(null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
   const {
-    file,
-    previewUrl,
-    isDragging,
     rotation,
     flipH,
     flipV,
     outputFormat,
+    previewUrl,
+    currentDims,
+    hasTransform,
     imgRef,
     isDraggingRotation,
-    isProcessing,
-    error,
-    exportedResult,
-    isNextActionOpen,
-    hasTransform,
-    currentDims,
-    setIsDragging,
     setOutputFormat,
-    setIsNextActionOpen,
-    handleFiles,
-    handleResetTransform,
-    handleFullReset,
     rotateLeft,
     rotateRight,
     rotate180,
     toggleFlipH,
     toggleFlipV,
+    handleResetTransform,
+    handleResetState,
     handleRotatePointerDown,
     handleRotatePointerMove,
     handleRotatePointerUp,
-    handleDownload,
-  } = useFlipRotateWorkflow(isFr);
+  } = useFlipRotateState(selectedFile);
+
+  const engine = useMemo(
+    () => createFlipRotateEngine({ rotation, flipH, flipV, outputFormat, isFr }),
+    [rotation, flipH, flipV, outputFormat, isFr]
+  );
+
+  const {
+    inputFile,
+    isProcessing,
+    error,
+    handleFileSelect: selectFileWorkflow,
+    handleExecute,
+    handleReset: resetWorkflow,
+  } = useToolWorkflow<File, Blob>({
+    engine,
+    acceptedMimeTypes: ACCEPTED_FLIP_ROTATE_MIMES,
+    maxFileSizeBytes: MAX_FLIP_ROTATE_BYTES,
+    toolSlug: 'flip-rotate-image',
+    category: 'image',
+    autoConsumeHandoff: true,
+  });
+
+  const handleFileSelect = useCallback(
+    (file: File) => {
+      setSelectedFile(file);
+      selectFileWorkflow(file);
+    },
+    [selectFileWorkflow]
+  );
+
+  const activeFile = inputFile || selectedFile;
+
+  // Sync handoff auto-consumed file
+  React.useEffect(() => {
+    if (inputFile && inputFile !== selectedFile) {
+      setSelectedFile(inputFile);
+    }
+  }, [inputFile, selectedFile]);
+
+  const { isDragging, handleDragOver, handleDragLeave, handleDrop } = useFileDrop({
+    onFileSelected: handleFileSelect,
+  });
+
+  const handleFullReset = useCallback(() => {
+    resetWorkflow();
+    setSelectedFile(null);
+    handleResetState();
+    setIsNextActionOpen(false);
+    setExportedResult(null);
+  }, [resetWorkflow, handleResetState]);
+
+  const handleDownload = useCallback(async () => {
+    if (!activeFile) return;
+
+    const res = await handleExecute();
+
+    if (res?.data) {
+      const ext = FORMAT_OPTIONS.find((o) => o.value === outputFormat)?.ext ?? 'png';
+      const filename = res.filename || getOutputFilename(activeFile.name, ext);
+      downloadBlob(res.data, filename);
+      setExportedResult({ blob: res.data, filename });
+      setTimeout(() => {
+        setIsNextActionOpen(true);
+      }, 450);
+    }
+  }, [activeFile, handleExecute, outputFormat]);
 
   const titleText =
     t.tools?.['flip-rotate-image']?.title ??
@@ -71,7 +142,7 @@ export default function FlipRotateImage() {
         <div className="w-full space-y-6">
           <AnimatePresence mode="wait">
             {/* Scène 1 : Dropzone canonique */}
-            {!file && (
+            {!activeFile && (
               <motion.div
                 key="dropzone-screen"
                 initial={{ opacity: 0, y: 12 }}
@@ -89,31 +160,22 @@ export default function FlipRotateImage() {
                       : 'Drop your file to adjust its orientation and mirror flip.'
                   }
                   buttonLabel={isFr ? 'Parcourir les fichiers' : 'Browse files'}
-                  accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/tiff"
+                  accept={ACCEPTED_FLIP_ROTATE_MIMES.join(',')}
                   multiple={false}
                   isDragging={isDragging}
-                  onFilesSelected={handleFiles}
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    setIsDragging(true);
-                  }}
-                  onDragLeave={() => setIsDragging(false)}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    setIsDragging(false);
-                    if (e.dataTransfer.files?.length) {
-                      handleFiles(Array.from(e.dataTransfer.files));
-                    }
-                  }}
+                  onFileSelected={handleFileSelect}
+                  onDragOver={handleDragOver}
+                  onDragLeave={handleDragLeave}
+                  onDrop={handleDrop}
                 />
               </motion.div>
             )}
 
             {/* Scène 2 : Atelier studio pleine largeur */}
-            {file && previewUrl && (
+            {activeFile && (
               <FlipRotateWorkbench
-                file={file}
-                previewUrl={previewUrl}
+                file={activeFile}
+                previewUrl={previewUrl || ''}
                 imgRef={imgRef}
                 currentDims={currentDims}
                 rotation={rotation}

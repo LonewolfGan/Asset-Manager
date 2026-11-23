@@ -26,6 +26,7 @@ describe('flipRotateImageInBrowser', () => {
       rotate: vi.fn(),
       scale: vi.fn(),
       drawImage: vi.fn(),
+      fillRect: vi.fn(),
     };
 
     mockCanvas = {

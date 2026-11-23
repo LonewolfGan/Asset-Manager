@@ -142,6 +142,8 @@ export const FlipRotateWorkbench: React.FC<FlipRotateWorkbenchProps> = ({
                 <button
                   type="button"
                   onClick={onToggleFlipH}
+                  aria-label={isFr ? 'Miroir Horizontal' : 'Flip Horizontal'}
+                  aria-pressed={flipH}
                   className={cn(
                     'flex items-center justify-center h-8 w-8 rounded-lg text-xs font-medium transition-[color,background-color,border-color,opacity,box-shadow,transform] cursor-pointer active:scale-[0.98]',
                     flipH
@@ -157,6 +159,8 @@ export const FlipRotateWorkbench: React.FC<FlipRotateWorkbenchProps> = ({
                 <button
                   type="button"
                   onClick={onToggleFlipV}
+                  aria-label={isFr ? 'Miroir Vertical' : 'Flip Vertical'}
+                  aria-pressed={flipV}
                   className={cn(
                     'flex items-center justify-center h-8 w-8 rounded-lg text-xs font-medium transition-[color,background-color,border-color,opacity,box-shadow,transform] cursor-pointer active:scale-[0.98]',
                     flipV

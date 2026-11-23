@@ -71,6 +71,10 @@ export const FlipRotateViewport: React.FC<FlipRotateViewportProps> = ({
             >
               <div
                 role="slider"
+                tabIndex={0}
+                aria-valuenow={rotation}
+                aria-valuemin={-360}
+                aria-valuemax={360}
                 aria-label={isFr ? 'Faire pivoter manuellement' : 'Rotate manually'}
                 onPointerDown={onRotatePointerDown}
                 onPointerMove={onRotatePointerMove}
