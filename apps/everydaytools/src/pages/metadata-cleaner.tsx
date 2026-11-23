@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useCallback } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
@@ -9,51 +9,97 @@ import {
   NextActionModal,
   ImageNextActionModal,
 } from '@/components/conversion';
-import { useMetadataCleanerWorkflow } from '@/hooks/use-metadata-cleaner-workflow';
+import { useToolWorkflow } from '@/engine/use-tool-workflow';
+import { useFileDrop } from '@/hooks/use-file-drop';
+import { metadataCleanerEngine } from '@/engine/engines/metadata-cleaner-engine';
 import { MetadataCleanerWorkbench } from '@/components/metadata-cleaner';
-import {
-  getSourceDropzoneFormat,
-  buildResultMetadataText,
-} from '@/lib/metadata-cleaner-logic';
+import { useMetadataCleanerState } from '@/hooks/use-metadata-cleaner-state';
+import { getSourceDropzoneFormat, buildResultMetadataText } from '@/lib/metadata-cleaner-logic';
 
 export default function MetadataCleaner() {
   const { t, locale } = useLocale();
   const isFr = locale === 'FR';
 
+  const workflow = useToolWorkflow<File, Blob>({
+    toolSlug: 'metadata-cleaner',
+    category: 'privacy',
+    engine: metadataCleanerEngine,
+    autoConsumeHandoff: true,
+  });
+
   const {
-    file,
-    isDragging,
+    inputFile: file,
+    result,
+    isProcessing,
+    error,
+    handleFileSelect,
+    handleExecute,
+    handleReset: resetWorkflow,
+  } = workflow;
+
+  const {
     isInspecting,
     inspection,
     activeFilter,
+    isNextActionOpen,
     previewUrl,
     isPreviewLoading,
-    isProcessing,
-    error,
-    result,
-    isNextActionOpen,
-    targetFormat,
     telemetryDetails,
     visibleTags,
-    setFiles,
+    targetFormat,
     setActiveFilter,
     setIsNextActionOpen,
-    handleReset,
-    handleClean,
-    handleDownload,
-    handleDragOver,
-    handleDragLeave,
-    handleDrop,
-  } = useMetadataCleanerWorkflow(isFr);
+    resetState,
+  } = useMetadataCleanerState({ file, isFr });
 
-  const title =
-    t.tools['metadata-cleaner']?.title ??
-    (isFr ? 'Nettoyeur de métadonnées' : 'Metadata Cleaner');
-  const desc =
-    t.tools['metadata-cleaner']?.description ??
-    (isFr
-      ? 'Supprimez les données cachées EXIF, GPS et métadonnées de vos documents et photos.'
-      : 'Purge hidden EXIF, GPS, and metadata from your documents and photos.');
+  const handleReset = useCallback(() => {
+    resetWorkflow();
+    resetState();
+  }, [resetWorkflow, resetState]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && file && !isProcessing) {
+        handleReset();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [file, isProcessing, handleReset]);
+
+  const { isDragging, handleDragOver, handleDragLeave, handleDrop } = useFileDrop({
+    onFileSelected: (f) => {
+      handleFileSelect(f);
+      resetState();
+    },
+  });
+
+  const handleClean = useCallback(async () => {
+    if (!file) return;
+    try {
+      await handleExecute();
+    } catch {
+      // Error is surfaced via workflow.error
+    }
+  }, [file, handleExecute]);
+
+  const handleDownload = useCallback(() => {
+    if (!result) return;
+    const url = URL.createObjectURL(result.data);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = result.filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setTimeout(() => setIsNextActionOpen(true), 450);
+  }, [result, setIsNextActionOpen]);
+
+  const title = t.tools['metadata-cleaner']?.title ?? (isFr ? 'Nettoyeur de métadonnées' : 'Metadata Cleaner');
+  const desc = t.tools['metadata-cleaner']?.description ?? (isFr
+    ? 'Supprimez les données cachées EXIF, GPS et métadonnées de vos documents et photos.'
+    : 'Purge hidden EXIF, GPS, and metadata from your documents and photos.');
 
   return (
     <ToolPageLayout
@@ -64,26 +110,20 @@ export default function MetadataCleaner() {
     >
       <ToolWorkspace noGrid={true}>
         <AnimatePresence mode="wait">
-          {/* SCÈNE 1 : DROPZONE CANONIQUE (max-w-5xl mx-auto) */}
           {!file && !result && (
             <div key="scene-dropzone" className="w-full max-w-5xl mx-auto">
               <ConversionDropzone
                 sourceFormat={getSourceDropzoneFormat(isFr)}
-                title={
-                  isFr
-                    ? 'Déposez une image ou un PDF à nettoyer'
-                    : 'Drop an image or PDF to clean'
-                }
-                description={
-                  isFr
-                    ? "Supprimez les coordonnées GPS, l'appareil photo, les dates et les identifiants d'auteur."
-                    : 'Purge GPS coordinates, camera model, timestamps, and author tags.'
-                }
+                title={isFr ? 'Déposez une image ou un PDF à nettoyer' : 'Drop an image or PDF to clean'}
+                description={isFr ? "Supprimez les coordonnées GPS, l'appareil photo, les dates et les identifiants d'auteur." : 'Purge GPS coordinates, camera model, timestamps, and author tags.'}
                 buttonLabel={isFr ? 'Sélectionner un fichier' : 'Select file'}
                 accept=".pdf,.jpg,.jpeg,.png,.webp,.tiff,.tif,application/pdf,image/*"
                 multiple={false}
                 isDragging={isDragging}
-                onFileSelected={(f) => setFiles([f])}
+                onFileSelected={(f) => {
+                  handleFileSelect(f);
+                  resetState();
+                }}
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
                 onDrop={handleDrop}
@@ -91,7 +131,6 @@ export default function MetadataCleaner() {
             </div>
           )}
 
-          {/* SCÈNE 2 : ATELIER SOBRE */}
           {file && !result && (
             <MetadataCleanerWorkbench
               file={file}
@@ -112,16 +151,15 @@ export default function MetadataCleaner() {
             />
           )}
 
-          {/* SCÈNE 3 : TÉLÉCHARGEMENT DIRECT ET SOBRE */}
           {result && (
             <div key="scene-result" className="w-full">
               <ConversionResult
                 targetFormat={targetFormat}
                 resultFileName={result.filename}
-                resultFileSize={result.sizeAfter}
+                resultFileSize={result.resultSize ?? result.data.size}
                 resultMetadataText={buildResultMetadataText(
-                  result.sizeBefore,
-                  result.sizeAfter,
+                  result.originalSize ?? file?.size ?? 0,
+                  result.resultSize ?? result.data.size,
                   isFr
                 )}
                 downloadBtnLabel={isFr ? 'Télécharger le fichier' : 'Download file'}
@@ -140,7 +178,7 @@ export default function MetadataCleaner() {
           toolId="metadata-cleaner"
           isOpen={isNextActionOpen}
           onClose={() => setIsNextActionOpen(false)}
-          resultBlob={result?.blob}
+          resultBlob={result?.data}
           resultFilename={result?.filename}
         />
       ) : (
@@ -148,7 +186,7 @@ export default function MetadataCleaner() {
           toolId="metadata-cleaner"
           isOpen={isNextActionOpen}
           onClose={() => setIsNextActionOpen(false)}
-          resultBlob={result?.blob}
+          resultBlob={result?.data}
           resultFilename={result?.filename}
         />
       )}

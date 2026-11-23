@@ -43,7 +43,7 @@ vi.mock('@/hooks/use-locale', () => ({
   }),
 }));
 
-describe('MetadataCleaner Page (Tool 56 TDD RED Phase)', () => {
+describe('MetadataCleaner Page', () => {
   let container: HTMLDivElement;
   let root: Root;
 
@@ -81,5 +81,32 @@ describe('MetadataCleaner Page (Tool 56 TDD RED Phase)', () => {
     });
 
     expect(container.innerHTML).not.toContain('transition-all');
+  });
+
+  it('transitions to Workbench Scene 2 when a file is selected', async () => {
+    await act(async () => {
+      root.render(React.createElement(MetadataCleaner));
+    });
+
+    const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
+    expect(fileInput).not.toBeNull();
+
+    const sampleFile = new File(['mock image data'], 'vacation.jpg', {
+      type: 'image/jpeg',
+    });
+
+    await act(async () => {
+      const event = new Event('change', { bubbles: true });
+      Object.defineProperty(fileInput, 'files', {
+        value: [sampleFile],
+        writable: false,
+      });
+      fileInput.dispatchEvent(event);
+      await new Promise((r) => setTimeout(r, 400));
+    });
+
+    // Scene 2 Workbench contains file name in command bar
+    expect(container.textContent).toContain('vacation.jpg');
+    expect(container.textContent).toContain('Clean & Download');
   });
 });

@@ -7,10 +7,92 @@ import {
   buildResultMetadataText,
   cleanImageMetadata,
   cleanPdfMetadata,
+  validateMetadataFile,
+  cleanErrorMessage,
+  MAX_METADATA_CLEANER_BYTES,
+  ALLOWED_METADATA_MIMES,
 } from '@/lib/metadata-cleaner-logic';
 import type { MetadataTag } from '@/lib/metadata-inspector';
 
 describe('metadata-cleaner-logic', () => {
+  describe('constants & validation', () => {
+    it('defines 50MB max file size limit', () => {
+      expect(MAX_METADATA_CLEANER_BYTES).toBe(50 * 1024 * 1024);
+    });
+
+    it('defines allowed metadata MIME types including pdf and images', () => {
+      expect(ALLOWED_METADATA_MIMES).toContain('application/pdf');
+      expect(ALLOWED_METADATA_MIMES).toContain('image/jpeg');
+      expect(ALLOWED_METADATA_MIMES).toContain('image/png');
+      expect(ALLOWED_METADATA_MIMES).toContain('image/webp');
+      expect(ALLOWED_METADATA_MIMES).toContain('image/tiff');
+    });
+
+    it('validates a correct PDF or image file', () => {
+      const pdf = new File(['%PDF-1.4'], 'doc.pdf', { type: 'application/pdf' });
+      expect(validateMetadataFile(pdf, true)).toEqual({ valid: true });
+
+      const img = new File(['data'], 'photo.jpg', { type: 'image/jpeg' });
+      expect(validateMetadataFile(img, false)).toEqual({ valid: true });
+    });
+
+    it('rejects files exceeding 50MB with localized message', () => {
+      const largeFile = new File([''], 'huge.jpg', { type: 'image/jpeg' });
+      Object.defineProperty(largeFile, 'size', { value: 55 * 1024 * 1024 });
+
+      const resFr = validateMetadataFile(largeFile, true);
+      expect(resFr.valid).toBe(false);
+      expect(resFr.error).toContain('50 Mo');
+
+      const resEn = validateMetadataFile(largeFile, false);
+      expect(resEn.valid).toBe(false);
+      expect(resEn.error).toContain('50 MB');
+    });
+
+    it('rejects empty files with localized message', () => {
+      const emptyFile = new File([], 'empty.png', { type: 'image/png' });
+      const resFr = validateMetadataFile(emptyFile, true);
+      expect(resFr.valid).toBe(false);
+      expect(resFr.error).toContain('vide');
+
+      const resEn = validateMetadataFile(emptyFile, false);
+      expect(resEn.valid).toBe(false);
+      expect(resEn.error).toContain('empty');
+    });
+
+    it('rejects unsupported file formats with localized message', () => {
+      const invalidFile = new File(['echo hello'], 'script.sh', { type: 'text/x-sh' });
+      const resFr = validateMetadataFile(invalidFile, true);
+      expect(resFr.valid).toBe(false);
+      expect(resFr.error).toContain('non supporté');
+
+      const resEn = validateMetadataFile(invalidFile, false);
+      expect(resEn.valid).toBe(false);
+      expect(resEn.error).toContain('Unsupported');
+    });
+  });
+
+  describe('cleanErrorMessage', () => {
+    it('sanitizes Sharp, C++, piexif, and system paths from error messages', () => {
+      const rawError = 'Error: Sharp C++ VipsJpeg: /tmp/everydaytools/uuid-123/input.jpg failed in piexif.remove()';
+      const cleaned = cleanErrorMessage(rawError, true);
+      expect(cleaned).not.toContain('/tmp/');
+      expect(cleaned).not.toContain('Sharp');
+      expect(cleaned).not.toContain('piexif');
+      expect(cleaned).not.toContain('Vips');
+    });
+
+    it('classifies password-protected PDF errors cleanly in French and English', () => {
+      const err = 'Input document to copyPages is encrypted or password required';
+      expect(cleanErrorMessage(err, true)).toBe('Le document PDF est protégé par mot de passe');
+      expect(cleanErrorMessage(err, false)).toBe('The PDF document is password-protected');
+    });
+
+    it('provides clear fallback message for empty or unknown errors', () => {
+      expect(cleanErrorMessage(null, true)).toBe('Une erreur est survenue lors du nettoyage');
+      expect(cleanErrorMessage(null, false)).toBe('An error occurred during cleaning');
+    });
+  });
   describe('getSourceDropzoneFormat', () => {
     it('returns French format definition when isFr is true', () => {
       const fmt = getSourceDropzoneFormat(true);

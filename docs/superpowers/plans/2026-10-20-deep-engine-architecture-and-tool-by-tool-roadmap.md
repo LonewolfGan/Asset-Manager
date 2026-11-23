@@ -2307,3 +2307,40 @@ Moteur Background Remover universel et haute fidélité (daemon rembg ONNX serve
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #63.**
+
+---
+
+## Phase 66: Tool #64 — `metadata-cleaner` (Sprint 10)
+
+### Contexte & Problématique
+`metadata-cleaner.tsx` (157 LOC) s'appuie sur un hook d'orchestration personnalisé `use-metadata-cleaner-workflow.ts` (225 LOC) qui mélange la gestion du drag-and-drop, l'inspection en direct via `inspectFileMetadata`, le nettoyage en local (Canvas 2D / in-browser `pdf-lib`) sans jamais faire appel à la route backend dédiée `POST /metadata/clean` (qui gère pourtant le stripping sans perte EXIF via `piexif.remove()`, le recalibrage sRGB sous Sharp, et le stripping de stream XMP + linéarisation QPDF pour les PDFs).
+Il n'existe pas de moteur client universel `metadataCleanerEngine` implémentant `ToolEngineContract<File, MetadataCleanerExecuteOptions, Blob>` avec suivi de progression (`onProgress`), cycle d'annulation `AbortSignal`, exécution primaire serveur Express 5 `POST /metadata/clean` et couche de résilience in-browser (Canvas 2D pour images, `pdf-lib` pour PDF), et assainissement strict des erreurs bilingues (zéro fuite de détails d'infrastructure Sharp, piexif, pdf-lib, C++ ni de chemins système `/tmp/`, `/home/`).
+Le hook obsolète `use-metadata-cleaner-workflow.ts` doit être supprimé et remplacé par une séparation stricte entre le moteur client d'exécution `metadata-cleaner-engine.ts` (< 300 LOC), un hook d'état léger `use-metadata-cleaner-state.ts` (< 250 LOC) et la page `metadata-cleaner.tsx` (< 200 LOC) câblée sur `useToolWorkflow` + `useFileDrop`, avec préservation intégrale des scènes Awwwards (`ConversionDropzone` max-w-5xl, `MetadataCleanerWorkbench` avec commande bar et tags all/sensitive, et `ConversionResult` avec `NextActionModal` ou `ImageNextActionModal`).
+
+**Objectif du Deep-Dive :**
+Moteur Metadata Cleaner universel et haute fidélité (serveur Express 5 `POST /metadata/clean` lossless/Sharp/QPDF, fallback client in-browser, inspection de tags réactive et vitrine Awwwards sanctuarisée) :
+1. Recherche d'état de l'art sur le nettoyage de métadonnées de fichiers (EXIF, IPTC, XMP, PDF catalogs, ICC color profiles, fuites de géolocalisation et vie privée) et protocole hybride serveur/client (`docs/research/metadata-cleaner-research.md`).
+2. Moteur client `metadata-cleaner-engine.ts` (< 300 LOC) conforme à `ToolEngineContract<File, MetadataCleanerExecuteOptions, Blob>` avec support serveur primaire `POST /metadata/clean`, fallback in-browser Canvas/pdf-lib, suivi de progression et `AbortSignal`.
+3. Module logique `metadata-cleaner-logic.ts` (< 300 LOC) avec constantes de taille (50MB)/mimes, validation de fichiers (`validateMetadataFile`), fonctions d'anonymisation et assainissement d'erreurs bilingue (`cleanErrorMessage`).
+4. Hook d'interaction léger `use-metadata-cleaner-state.ts` (< 250 LOC) et refonte de `apps/everydaytools/src/pages/metadata-cleaner.tsx` (< 200 LOC) sur `useToolWorkflow` + `useFileDrop`, suppression de `use-metadata-cleaner-workflow.ts`.
+5. Tests complets TDD RED-GREEN (engine, logic, state, UI page).
+
+### Task 66.1 : Recherche d'État de l'Art Metadata Cleaner (2026)
+- [x] **Step 1: Rédiger le document de recherche d'architecture (`docs/research/metadata-cleaner-research.md`).**
+- [x] **Step 2: Documenter les formats de métadonnées (EXIF, IPTC, XMP, PDF DocInfo/Catalog), les risques de fuite de données personnelles, et le protocole hybride serveur/client.**
+
+### Task 66.2 : Moteur Client & Logique Métier TDD
+- [x] **Step 1: Écrire les tests unitaires TDD RED pour la logique et le moteur client (`metadata-cleaner-logic.test.ts`, `metadata-cleaner-engine.test.ts`).**
+- [x] **Step 2: Mettre à jour `metadata-cleaner-logic.ts` (< 300 LOC) avec validation et assainissement d'erreurs.**
+- [x] **Step 3: Implémenter `metadata-cleaner-engine.ts` (< 300 LOC) conforme à `ToolEngineContract`.**
+- [x] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
+
+### Task 66.3 : Raccordement UI & Awwwards Scènes
+- [x] **Step 1: Créer le hook léger `use-metadata-cleaner-state.ts` (< 250 LOC) et refondre `apps/everydaytools/src/pages/metadata-cleaner.tsx` (< 200 LOC).**
+- [x] **Step 2: Supprimer le hook obsolète `use-metadata-cleaner-workflow.ts` et son test obsolète `use-metadata-cleaner-workflow.test.ts`.**
+- [x] **Step 3: Mettre à jour et valider les tests UI (`metadata-cleaner.test.ts`, `use-metadata-cleaner-state.test.ts`).**
+
+### Task 66.4 : Pipeline Mécanique, Audits & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #64.**
