@@ -2,7 +2,7 @@ import React from 'react';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
 import { useLocale } from '@/hooks/use-locale';
-import { useAiScrubberWorkflow } from '@/hooks/use-ai-scrubber-workflow';
+import { useAiScrubberState } from '@/hooks/use-ai-scrubber-state';
 import { AiScrubberWorkbench } from '@/components/ai-text-scrubber';
 
 export default function AiTextScrubber() {
@@ -10,7 +10,7 @@ export default function AiTextScrubber() {
   const tc = t.aiTextScrubber;
   const isFr = locale === 'FR';
 
-  const workflow = useAiScrubberWorkflow(isFr);
+  const workflow = useAiScrubberState(isFr);
 
   const title =
     t.tools['ai-text-scrubber']?.title ??

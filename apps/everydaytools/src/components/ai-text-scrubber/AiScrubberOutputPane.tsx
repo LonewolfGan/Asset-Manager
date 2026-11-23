@@ -2,7 +2,7 @@ import React from 'react';
 import { ActionTooltip } from '@/components/ui/tooltip';
 import { CopyButton } from '@/components/ui/copy-button';
 import { ShieldCheck, ArrowRightLeft, Download } from 'lucide-react';
-import type { AiScrubberWorkflow } from '@/hooks/use-ai-scrubber-workflow';
+import type { AiScrubberWorkflow } from '@/hooks/use-ai-scrubber-state';
 
 interface AiScrubberOutputPaneProps {
   workflow: AiScrubberWorkflow;

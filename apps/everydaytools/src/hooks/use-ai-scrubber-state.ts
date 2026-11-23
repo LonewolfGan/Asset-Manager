@@ -6,18 +6,19 @@ import {
   analyzeText,
   SAMPLE_AI_TEXT_FR,
   SAMPLE_AI_TEXT_EN,
+  cleanErrorMessage,
+  validateScrubberInput,
   type TextAnalysis,
 } from '@/lib/ai-scrubber-logic';
-import {
-  executeTextScrubbing,
-  downloadCleanedTextFile,
-  ScrubOptions,
-} from '@/lib/ai-scrubber-export-logic';
+import { downloadCleanedTextFile } from '@/lib/ai-scrubber-export-logic';
+import { aiTextScrubberEngine } from '@/engine/engines/ai-text-scrubber-engine';
 
-export function useAiScrubberWorkflow(isFr: boolean) {
+export function useAiScrubberState(isFr: boolean) {
   const [inputText, setInputText] = useState('');
   const [outputText, setOutputText] = useState('');
   const [undoStack, setUndoStack] = useState<Array<{ input: string; output: string }>>([]);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
 
   // Option toggles
   const [optInvisibles, setOptInvisibles] = useState(true);
@@ -26,8 +27,6 @@ export function useAiScrubberWorkflow(isFr: boolean) {
   const [optSymbols, setOptSymbols] = useState(true);
   const [optWhitespace, setOptWhitespace] = useState(true);
 
-  const [isDragging, setIsDragging] = useState(false);
-
   // Auto-consume handoff file or text from previous workflow step (React 19 StrictMode guarded)
   const hasConsumedHandoffRef = useRef(false);
   useEffect(() => {
@@ -35,10 +34,13 @@ export function useAiScrubberWorkflow(isFr: boolean) {
     hasConsumedHandoffRef.current = true;
     const stagedFile = consumeHandoffFile();
     if (stagedFile) {
-      stagedFile.text().then((content) => {
-        setInputText(content);
-        setOutputText('');
-      }).catch(() => {});
+      const validation = validateScrubberInput(stagedFile, isFr);
+      if (validation.isValid) {
+        stagedFile.text().then((content) => {
+          setInputText(content);
+          setOutputText('');
+        }).catch(() => {});
+      }
       return;
     }
     const stagedText = consumeHandoffText();
@@ -46,28 +48,11 @@ export function useAiScrubberWorkflow(isFr: boolean) {
       setInputText(stagedText);
       setOutputText('');
     }
-  }, []);
+  }, [isFr]);
 
-  // Real-time analysis of the input text
-  const analysis: TextAnalysis = useMemo(() => {
-    return analyzeText(inputText);
-  }, [inputText]);
+  const analysis: TextAnalysis = useMemo(() => analyzeText(inputText), [inputText]);
+  const hasActiveOptions = optInvisibles || optEmDashes || optStylistic || optSymbols || optWhitespace;
 
-  const scrubOptions: ScrubOptions = useMemo(
-    () => ({
-      invisibles: optInvisibles,
-      emDashes: optEmDashes,
-      stylistic: optStylistic,
-      symbols: optSymbols,
-      whitespace: optWhitespace,
-    }),
-    [optInvisibles, optEmDashes, optStylistic, optSymbols, optWhitespace]
-  );
-
-  const hasActiveOptions =
-    optInvisibles || optEmDashes || optStylistic || optSymbols || optWhitespace;
-
-  // Clear all text
   const handleClear = useCallback(() => {
     if (!inputText && !outputText) return;
     setUndoStack((prev) => [...prev, { input: inputText, output: outputText }].slice(-20));
@@ -76,7 +61,6 @@ export function useAiScrubberWorkflow(isFr: boolean) {
     toast.info(isFr ? 'Texte effacé.' : 'Text cleared.');
   }, [inputText, outputText, isFr]);
 
-  // Undo last modification
   const handleUndo = useCallback(() => {
     if (undoStack.length === 0) return;
     const last = undoStack[undoStack.length - 1];
@@ -86,45 +70,48 @@ export function useAiScrubberWorkflow(isFr: boolean) {
     toast.info(isFr ? 'Action annulée.' : 'Action undone.');
   }, [undoStack, isFr]);
 
-  // Main cleaning function
-  const handleScrub = useCallback(() => {
-    if (!inputText.trim()) {
-      toast.info(
-        isFr
-          ? 'Veuillez saisir ou coller un texte à nettoyer.'
-          : 'Please enter or paste text to clean.'
-      );
+  const handleScrub = useCallback(async () => {
+    const validation = validateScrubberInput(inputText, isFr);
+    if (!validation.isValid) {
+      toast.error(validation.error);
       return;
     }
-
     if (!hasActiveOptions) {
-      toast.info(
-        isFr
-          ? 'Veuillez activer au moins une option de nettoyage.'
-          : 'Please enable at least one cleaning option.'
-      );
+      toast.info(isFr ? 'Veuillez activer au moins une option de nettoyage.' : 'Please enable at least one cleaning option.');
       return;
     }
 
     setUndoStack((prev) => [...prev, { input: inputText, output: outputText }].slice(-20));
+    setIsProcessing(true);
 
-    const result = executeTextScrubbing(inputText, scrubOptions);
-    setOutputText(result.outputText);
-    trackToolUsed('ai-text-scrubber', 'utilities');
+    try {
+      const result = await aiTextScrubberEngine.execute(inputText, {
+        invisibles: optInvisibles,
+        emDashes: optEmDashes,
+        stylistic: optStylistic,
+        symbols: optSymbols,
+        whitespace: optWhitespace,
+      });
 
-    toast.success(
-      isFr
-        ? `Texte épuré avec succès (${result.totalModified} anomalie(s) IA traitée(s)).`
-        : `Text scrubbed successfully (${result.totalModified} AI pattern(s) sanitized).`
-    );
-  }, [inputText, outputText, hasActiveOptions, scrubOptions, isFr]);
+      setOutputText(result.data.cleanedText);
+      trackToolUsed('ai-text-scrubber', 'utilities');
+      toast.success(
+        isFr
+          ? `Texte épuré avec succès (${result.data.totalModified} anomalie(s) IA traitée(s)).`
+          : `Text scrubbed successfully (${result.data.totalModified} AI pattern(s) sanitized).`
+      );
+    } catch (err) {
+      toast.error(cleanErrorMessage(err, isFr));
+    } finally {
+      setIsProcessing(false);
+    }
+  }, [inputText, outputText, hasActiveOptions, optInvisibles, optEmDashes, optStylistic, optSymbols, optWhitespace, isFr]);
 
-  // Keyboard shortcut Ctrl/Cmd + Enter to scrub, Escape to clear
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
         e.preventDefault();
-        handleScrub();
+        void handleScrub();
       } else if (e.key === 'Escape' && (inputText || outputText)) {
         handleClear();
       }
@@ -133,84 +120,58 @@ export function useAiScrubberWorkflow(isFr: boolean) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleScrub, handleClear, inputText, outputText]);
 
-  // Load sample text
   const handleLoadSample = useCallback(() => {
     setUndoStack((prev) => [...prev, { input: inputText, output: outputText }].slice(-20));
-    const sample = isFr ? SAMPLE_AI_TEXT_FR : SAMPLE_AI_TEXT_EN;
-    setInputText(sample);
+    setInputText(isFr ? SAMPLE_AI_TEXT_FR : SAMPLE_AI_TEXT_EN);
     setOutputText('');
-    toast.info(
-      isFr
-        ? 'Exemple de texte avec filigranes, tirets et clichés IA chargé.'
-        : 'Sample AI text loaded.'
-    );
+    toast.info(isFr ? 'Exemple de texte avec filigranes, tirets et clichés IA chargé.' : 'Sample AI text loaded.');
   }, [inputText, outputText, isFr]);
 
-  // Download cleaned text
   const handleDownload = useCallback(() => {
     if (!outputText) return;
     downloadCleanedTextFile(outputText, 'scrubbed_text.txt');
-    toast.success(
-      isFr ? 'Fichier téléchargé : scrubbed_text.txt' : 'Downloaded scrubbed_text.txt'
-    );
+    toast.success(isFr ? 'Fichier téléchargé : scrubbed_text.txt' : 'Downloaded scrubbed_text.txt');
   }, [outputText, isFr]);
 
-  // Transfer output back to input
   const handleApplyToInput = useCallback(() => {
     if (!outputText) return;
     setUndoStack((prev) => [...prev, { input: inputText, output: outputText }].slice(-20));
     setInputText(outputText);
     setOutputText('');
-    toast.success(
-      isFr ? 'Texte épuré transféré dans la source.' : 'Cleaned text moved to source.'
-    );
+    toast.success(isFr ? 'Texte épuré transféré dans la source.' : 'Cleaned text moved to source.');
   }, [inputText, outputText, isFr]);
 
-
-  // Drag & drop file reader
-  const handleFileDrop = useCallback(
-    (e: React.DragEvent) => {
-      e.preventDefault();
-      setIsDragging(false);
-      if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-        const file = e.dataTransfer.files[0];
-        if (file.size > 5 * 1024 * 1024) {
-          toast.error(
-            isFr
-              ? 'Fichier trop volumineux (max 5 Mo).'
-              : 'File too large (max 5MB).'
-          );
-          return;
-        }
-
-        const reader = new FileReader();
-        reader.onload = (event) => {
-          const content = event.target?.result;
-          if (typeof content === 'string') {
-            setUndoStack((prev) => [...prev, { input: inputText, output: outputText }].slice(-20));
-            setInputText(content);
-            setOutputText('');
-            toast.success(
-              isFr
-                ? `Fichier « ${file.name} » chargé.`
-                : `Loaded file "${file.name}".`
-            );
-          }
-        };
-        reader.readAsText(file);
+  const handleFileDrop = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      const file = e.dataTransfer.files[0];
+      const validation = validateScrubberInput(file, isFr);
+      if (!validation.isValid) {
+        toast.error(validation.error);
+        return;
       }
-    },
-    [inputText, outputText, isFr]
-  );
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const content = event.target?.result;
+        if (typeof content === 'string') {
+          setUndoStack((prev) => [...prev, { input: inputText, output: outputText }].slice(-20));
+          setInputText(content);
+          setOutputText('');
+          toast.success(isFr ? `Fichier « ${file.name} » chargé.` : `Loaded file "${file.name}".`);
+        }
+      };
+      reader.onerror = () => {
+        toast.error(isFr ? 'Erreur de lecture du fichier.' : 'Error reading file.');
+      };
+      reader.readAsText(file);
+    }
+  }, [inputText, outputText, isFr]);
 
   const hasContent = Boolean(inputText.trim());
   const hasResult = Boolean(outputText.trim());
   const totalAnomalies =
-    analysis.invisiblesCount +
-    analysis.emDashesCount +
-    analysis.stylisticCount +
-    analysis.symbolsCount;
-  const hasAnomalies = totalAnomalies > 0;
+    analysis.invisiblesCount + analysis.emDashesCount + analysis.stylisticCount + analysis.symbolsCount;
 
   return {
     inputText,
@@ -218,6 +179,7 @@ export function useAiScrubberWorkflow(isFr: boolean) {
     outputText,
     setOutputText,
     undoStack,
+    isProcessing,
     optInvisibles,
     setOptInvisibles,
     optEmDashes,
@@ -233,7 +195,7 @@ export function useAiScrubberWorkflow(isFr: boolean) {
     analysis,
     hasContent,
     hasResult,
-    hasAnomalies,
+    hasAnomalies: totalAnomalies > 0,
     hasActiveOptions,
     totalAnomalies,
     handleScrub,
@@ -246,4 +208,5 @@ export function useAiScrubberWorkflow(isFr: boolean) {
   };
 }
 
-export type AiScrubberWorkflow = ReturnType<typeof useAiScrubberWorkflow>;
+export type AiScrubberStateReturn = ReturnType<typeof useAiScrubberState>;
+export type AiScrubberWorkflow = AiScrubberStateReturn;

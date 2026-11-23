@@ -1,5 +1,5 @@
 import React from 'react';
-import type { AiScrubberWorkflow } from '@/hooks/use-ai-scrubber-workflow';
+import type { AiScrubberWorkflow } from '@/hooks/use-ai-scrubber-state';
 import { AiScrubberCommandBar } from './AiScrubberCommandBar';
 import { AiScrubberInputPane } from './AiScrubberInputPane';
 import { AiScrubberOutputPane } from './AiScrubberOutputPane';

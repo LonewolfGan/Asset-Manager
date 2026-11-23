@@ -2344,3 +2344,40 @@ Moteur Metadata Cleaner universel et haute fidélité (serveur Express 5 `POST /
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #64.**
+
+---
+
+## Phase 67: Tool #65 — `ai-text-scrubber` (Sprint 10)
+
+### Contexte & Problématique
+`ai-text-scrubber.tsx` (44 LOC) s'appuie sur un hook d'orchestration personnalisé `use-ai-scrubber-workflow.ts` (249 LOC) qui mélange la gestion du drag-and-drop de fichiers texte (max 5 Mo), l'analyse syntaxique en direct (`analyzeText`), l'historique d'annulation (`undoStack`), les raccourcis clavier (Ctrl/Cmd+Enter, Escape) et le nettoyage local via `executeTextScrubbing` sans se conformer au contrat universel `ToolEngineContract<string | File, AiScrubberExecuteOptions, AiScrubberResultData>`.
+Il n'existe pas de moteur client universel `aiTextScrubberEngine` implémentant `ToolEngineContract` avec suivi de progression (`onProgress`), cycle d'annulation `AbortSignal`, exécution in-browser haute performance (< 5ms, 100% privé, détection fine des filigranes invisibles Unicode, tirets cadratins IA, clichés stylistiques FR/EN, symboles décoratifs et espaces superflus) avec intégration de la route backend Express 5 `POST /text/scrub` (`scrubText` avec dictionnaire étendu de clichés), et assainissement strict des erreurs bilingues (zéro fuite de détails d'infrastructure serveur ni de chemins système `/tmp/`, `/home/`).
+Le hook obsolète `use-ai-scrubber-workflow.ts` doit être supprimé et remplacé par une séparation stricte entre le moteur client d'exécution `ai-text-scrubber-engine.ts` (< 300 LOC), un hook d'état léger `use-ai-scrubber-state.ts` (< 250 LOC) et la page `ai-text-scrubber.tsx` (< 100 LOC) avec préservation intégrale de la vitrine Awwwards (`AiScrubberWorkbench`, `AiScrubberCommandBar`, `AiScrubberInputPane`, `AiScrubberOutputPane`).
+
+**Objectif du Deep-Dive :**
+Moteur AI Text Scrubber universel et haute fidélité (In-browser synchrone/WebWorker 100% privé, passerelle backend Express 5 `POST /text/scrub`, suppression des filigranes stéganographiques zero-width, normalisation typographique suisse et humanisation des clichés IA) :
+1. Recherche d'état de l'art sur la détection et neutralisation des filigranes IA stéganographiques (caractères invisibles zero-width U+200B..U+200F, U+FEFF, U+2060..U+2064, U+00AD), surcharge de tirets cadratins, clichés lexicaux et protocole hybride in-browser/serveur (`docs/research/ai-text-scrubber-research.md`).
+2. Moteur client `ai-text-scrubber-engine.ts` (< 300 LOC) conforme à `ToolEngineContract<string | File, AiScrubberExecuteOptions, AiScrubberResultData>` avec support in-browser ultra-rapide et fallback/complément serveur `POST /text/scrub`, suivi de progression et `AbortSignal`.
+3. Module logique `ai-text-scrubber-logic.ts` (< 300 LOC) avec constantes de taille (100k caractères / 5 Mo), validation de fichiers texte, assainissement d'erreurs bilingue (`cleanErrorMessage`).
+4. Hook d'interaction léger `use-ai-scrubber-state.ts` (< 250 LOC) et refonte de `apps/everydaytools/src/pages/ai-text-scrubber.tsx` (< 100 LOC), suppression de `use-ai-scrubber-workflow.ts`.
+5. Tests complets TDD RED-GREEN (engine, logic, export, state, UI page).
+
+### Task 67.1 : Recherche d'État de l'Art AI Text Scrubber (2026)
+- [x] **Step 1: Rédiger le document de recherche d'architecture (`docs/research/ai-text-scrubber-research.md`).**
+- [x] **Step 2: Documenter les formats de filigranes invisibles Unicode, la surreprésentation des tirets cadratins, les matrices de clichés FR/EN et le protocole hybride serveur/client.**
+
+### Task 67.2 : Moteur Client & Logique Métier TDD
+- [x] **Step 1: Écrire les tests unitaires TDD RED pour la logique et le moteur client (`ai-text-scrubber-logic.test.ts`, `ai-text-scrubber-engine.test.ts`).**
+- [x] **Step 2: Mettre à jour `ai-text-scrubber-logic.ts` (< 300 LOC) avec validation et assainissement d'erreurs.**
+- [x] **Step 3: Implémenter `ai-text-scrubber-engine.ts` (< 300 LOC) conforme à `ToolEngineContract`.**
+- [x] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
+
+### Task 67.3 : Raccordement UI & Awwwards Scènes
+- [x] **Step 1: Créer le hook léger `use-ai-scrubber-state.ts` (< 250 LOC) et refondre `apps/everydaytools/src/pages/ai-text-scrubber.tsx` (< 100 LOC).**
+- [x] **Step 2: Supprimer le hook obsolète `use-ai-scrubber-workflow.ts` et son test obsolète `use-ai-scrubber-workflow.test.ts`.**
+- [x] **Step 3: Mettre à jour et valider les tests UI (`ai-text-scrubber.test.ts`, `use-ai-scrubber-state.test.ts`).**
+
+### Task 67.4 : Pipeline Mécanique, Audits & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #65.**

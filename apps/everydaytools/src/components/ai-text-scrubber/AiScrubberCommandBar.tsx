@@ -12,7 +12,7 @@ import {
   Quote,
   Space,
 } from 'lucide-react';
-import type { AiScrubberWorkflow } from '@/hooks/use-ai-scrubber-workflow';
+import type { AiScrubberWorkflow } from '@/hooks/use-ai-scrubber-state';
 
 interface AiScrubberCommandBarProps {
   workflow: AiScrubberWorkflow;
