@@ -1,17 +1,21 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { UNIT_CATEGORIES } from '@/config/units.config';
 import { useLocale } from '@/hooks/use-locale';
 import { trackToolUsed } from '@/lib/analytics';
 import { getUnitSystem } from '@/lib/unit-systems';
 import {
-  convertUnits,
   getFormulaExplanation,
   getPopularPresetsForCategory,
+  convertUnits,
   type PopularUnitPreset,
 } from '@/lib/unit-converter-logic';
+import {
+  unitConverterEngine,
+  type UnitConverterResultData,
+} from '@/engine/engines/unit-converter-engine';
 import { consumeHandoffText } from '@/lib/file-handoff';
 
-export function useUnitConverterWorkflow() {
+export function useUnitConverterState() {
   const { t, locale, isFr } = useLocale();
 
   const [activeCategory, setActiveCategory] = useState(UNIT_CATEGORIES[0].id);
@@ -27,6 +31,7 @@ export function useUnitConverterWorkflow() {
   const [toValue, setToValue] = useState('');
 
   const [isSwapping, setIsSwapping] = useState(false);
+  const abortControllerRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     const text = consumeHandoffText();
@@ -54,14 +59,47 @@ export function useUnitConverterWorkflow() {
     trackToolUsed('unit-converter', 'calculators');
   }, [activeCategory, category]);
 
+  // Execute engine conversion
   useEffect(() => {
-    const converted = convertUnits(fromValue, fromUnit, toUnit, category.units, locale);
-    setToValue(converted);
-  }, [fromValue, fromUnit, toUnit, category, locale]);
+    abortControllerRef.current?.abort();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
+    unitConverterEngine
+      .execute(
+        {
+          value: fromValue,
+          sourceUnitId: fromUnit,
+          targetUnitId: toUnit,
+          categoryId: activeCategory,
+          locale,
+        },
+        {
+          signal: controller.signal,
+          isFr,
+        }
+      )
+      .then((res) => {
+        if (!controller.signal.aborted) {
+          setToValue(res.data.convertedValue);
+        }
+      })
+      .catch((err) => {
+        if (err.name !== 'AbortError') {
+          // Instant sync fallback
+          setToValue(convertUnits(fromValue, fromUnit, toUnit, category.units, locale));
+        }
+      });
+
+    return () => {
+      controller.abort();
+    };
+  }, [fromValue, fromUnit, toUnit, activeCategory, category.units, locale, isFr]);
 
   const handleFromChange = useCallback(
     (newVal: string) => {
       setFromValue(newVal);
+      // Synchronous immediate update for fluid UI typing
       setToValue(convertUnits(newVal, fromUnit, toUnit, category.units, locale));
     },
     [fromUnit, toUnit, category.units, locale]
@@ -70,6 +108,7 @@ export function useUnitConverterWorkflow() {
   const handleToChange = useCallback(
     (newVal: string) => {
       setToValue(newVal);
+      // Inverse synchronous immediate update
       setFromValue(convertUnits(newVal, toUnit, fromUnit, category.units, locale));
     },
     [fromUnit, toUnit, category.units, locale]

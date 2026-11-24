@@ -2622,21 +2622,58 @@ Moteur Unit Converter universel et haute fidélité (In-browser precision conver
 5. Tests complets TDD RED-GREEN (engine, logic, precision, affine conversions, state, UI workbench).
 
 ### Task 74.1 : Recherche d'État de l'Art Unit Converter (2026)
-- [ ] **Step 1: Rédiger le document de recherche d'architecture (`docs/research/unit-converter-research.md`).**
-- [ ] **Step 2: Documenter les spécifications métrologiques BIPM/SI, conversions affines, précision décimale et politique in-browser.**
+- [x] **Step 1: Rédiger le document de recherche d'architecture (`docs/research/unit-converter-research.md`).**
+- [x] **Step 2: Documenter les spécifications métrologiques BIPM/SI, conversions affines, précision décimale et politique in-browser.**
 
 ### Task 74.2 : Moteur Client & Logique Métier TDD
-- [ ] **Step 1: Écrire les tests unitaires TDD RED pour la logique et le moteur client (`unit-converter.test.ts`, `unit-converter-engine.test.ts`).**
-- [ ] **Step 2: Mettre à jour `unit-converter-logic.ts` (< 300 LOC) avec validation et assainissement d'erreurs.**
-- [ ] **Step 3: Implémenter `unit-converter-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
-- [ ] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
+- [x] **Step 1: Écrire les tests unitaires TDD RED pour la logique et le moteur client (`unit-converter.test.ts`, `unit-converter-engine.test.ts`).**
+- [x] **Step 2: Mettre à jour `unit-converter-logic.ts` (< 300 LOC) avec validation et assainissement d'erreurs.**
+- [x] **Step 3: Implémenter `unit-converter-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
+- [x] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
 
 ### Task 74.3 : Raccordement UI & Awwwards Scènes
-- [ ] **Step 1: Créer le hook léger `use-unit-converter-state.ts` (< 250 LOC) et refondre `apps/everydaytools/src/pages/unit-converter.tsx` (< 100 LOC).**
-- [ ] **Step 2: Supprimer le hook obsolète `use-unit-converter-workflow.ts` et son test obsolète `use-unit-converter-workflow.test.ts`.**
-- [ ] **Step 3: Mettre à jour et valider les tests UI (`unit-converter-page.test.ts`, `use-unit-converter-state.test.ts`).**
+- [x] **Step 1: Créer le hook léger `use-unit-converter-state.ts` (< 250 LOC) et refondre `apps/everydaytools/src/pages/unit-converter.tsx` (< 100 LOC).**
+- [x] **Step 2: Supprimer le hook obsolète `use-unit-converter-workflow.ts` et son test obsolète `use-unit-converter-workflow.test.ts`.**
+- [x] **Step 3: Mettre à jour et valider les tests UI (`unit-converter-page.test.ts`, `use-unit-converter-state.test.ts`).**
 
 ### Task 74.4 : Pipeline Mécanique, Audits & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #72.**
+
+---
+
+## Phase 75: Tool #73 — `currency-converter` (Sprint 12)
+
+### Contexte & Problématique
+`currency-converter.tsx` s'appuie sur le hook legacy `use-currency-converter-workflow.ts` et le fetcher direct de taux sans passer par le contrat universel `ToolEngineContract<CurrencyConverterEngineInput, CurrencyConverterExecuteOptions, CurrencyConverterResultData>`.
+Il n'existe pas de moteur client universel `currencyConverterEngine` implémentant `ToolEngineContract` avec cache résilient multi-niveaux (IndexedDB / localStorage / fallback offline statique 170+ devises), gestion des devises cryptos et fiat (ISO 4217), cycle d'annulation `AbortSignal`, rafraîchissement en arrière-plan, et assainissement strict des erreurs bilingues (`cleanErrorMessage`).
+Le hook obsolète `use-currency-converter-workflow.ts` doit être supprimé et remplacé par une séparation stricte entre le moteur d'exécution `currency-converter-engine.ts` (< 200 LOC), un hook d'état réactif `use-currency-converter-state.ts` (< 250 LOC) et la page `currency-converter.tsx` (< 100 LOC) avec préservation intégrale de la vitrine Awwwards (`CurrencyTelemetryBar`, `CurrencySourceInput`, `CurrencyTargetOutput`, `CurrencySwapDivider`).
+
+**Objectif du Deep-Dive :**
+Moteur Currency Converter universel et résilient (Live rates + Offline fallback, 170+ devises ISO 4217, cache multi-niveaux, cycle d'annulation, et vitrine Awwwards sanctuarisée) :
+1. Recherche d'état de l'art sur les API de taux de change et cache résilient hors-ligne en 2026 (`docs/research/currency-converter-research.md`).
+2. Moteur client `currency-converter-engine.ts` (< 200 LOC) conforme à `ToolEngineContract<CurrencyConverterEngineInput, CurrencyConverterExecuteOptions, CurrencyConverterResultData>` avec support de progression (10%, 50%, 100%) et `AbortSignal`.
+3. Module logique `currency-converter-logic.ts` (< 300 LOC) enrichi avec validation (`validateCurrencyConverterInput`), calculs croisés, et assainissement strict des erreurs bilingues (`cleanErrorMessage`).
+4. Hook d'interaction léger `use-currency-converter-state.ts` (< 250 LOC) et refonte de `apps/everydaytools/src/pages/currency-converter.tsx` (< 100 LOC), suppression de `use-currency-converter-workflow.ts`.
+5. Tests complets TDD RED-GREEN (engine, logic, cache fallback, state, UI).
+
+### Task 75.1 : Recherche d'État de l'Art Currency Converter (2026)
+- [ ] **Step 1: Rédiger le document de recherche d'architecture (`docs/research/currency-converter-research.md`).**
+- [ ] **Step 2: Documenter l'architecture de cache multi-niveaux, devises ISO 4217, fallback hors-ligne et résilience réseau.**
+
+### Task 75.2 : Moteur Client & Logique Métier TDD
+- [ ] **Step 1: Écrire les tests unitaires TDD RED pour la logique et le moteur client (`currency-converter-engine.test.ts`).**
+- [ ] **Step 2: Mettre à jour `currency-converter-logic.ts` (< 300 LOC) avec validation et assainissement d'erreurs.**
+- [ ] **Step 3: Implémenter `currency-converter-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
+- [ ] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
+
+### Task 75.3 : Raccordement UI & Awwwards Scènes
+- [ ] **Step 1: Créer le hook léger `use-currency-converter-state.ts` (< 250 LOC) et refondre `apps/everydaytools/src/pages/currency-converter.tsx` (< 100 LOC).**
+- [ ] **Step 2: Supprimer le hook obsolète `use-currency-converter-workflow.ts` et son test obsolète `use-currency-converter-workflow.test.ts`.**
+- [ ] **Step 3: Mettre à jour et valider les tests UI (`currency-converter-page.test.ts`, `use-currency-converter-state.test.ts`).**
+
+### Task 75.4 : Pipeline Mécanique, Audits & Certification
 - [ ] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [ ] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
-- [ ] **Step 3: Validation Awwwards et verrouillage de l'outil #72.**
+- [ ] **Step 3: Validation Awwwards et verrouillage de l'outil #73.**

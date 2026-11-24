@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import React, { act } from 'react';
 import { createRoot, Root } from 'react-dom/client';
-import { useUnitConverterWorkflow } from '@/hooks/use-unit-converter-workflow';
+import { useUnitConverterState } from '@/hooks/use-unit-converter-state';
 import { LocaleProvider } from '@/contexts/locale-context';
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
@@ -21,7 +21,7 @@ vi.mock('@/lib/file-handoff', () => ({
   consumeHandoffFile: () => null,
 }));
 
-describe('useUnitConverterWorkflow with Modern Awwwards Standards (TDD RED Phase)', () => {
+describe('useUnitConverterState', () => {
   let container: HTMLDivElement;
   let root: Root;
 
@@ -40,9 +40,9 @@ describe('useUnitConverterWorkflow with Modern Awwwards Standards (TDD RED Phase
   });
 
   it('initializes with default length category, fromValue=1 and accurate conversion', async () => {
-    let hook!: ReturnType<typeof useUnitConverterWorkflow>;
+    let hook!: ReturnType<typeof useUnitConverterState>;
     function Harness() {
-      hook = useUnitConverterWorkflow();
+      hook = useUnitConverterState();
       return null;
     }
 
@@ -59,9 +59,9 @@ describe('useUnitConverterWorkflow with Modern Awwwards Standards (TDD RED Phase
 
   it('consumes handoff text on mount when a numeric payload is provided', async () => {
     mockHandoffText = '42.5';
-    let hook!: ReturnType<typeof useUnitConverterWorkflow>;
+    let hook!: ReturnType<typeof useUnitConverterState>;
     function Harness() {
-      hook = useUnitConverterWorkflow();
+      hook = useUnitConverterState();
       return null;
     }
 
@@ -74,9 +74,9 @@ describe('useUnitConverterWorkflow with Modern Awwwards Standards (TDD RED Phase
   });
 
   it('swaps units bidirectionally and maintains value symmetry', async () => {
-    let hook!: ReturnType<typeof useUnitConverterWorkflow>;
+    let hook!: ReturnType<typeof useUnitConverterState>;
     function Harness() {
-      hook = useUnitConverterWorkflow();
+      hook = useUnitConverterState();
       return null;
     }
 
@@ -109,10 +109,28 @@ describe('useUnitConverterWorkflow with Modern Awwwards Standards (TDD RED Phase
     expect(hook.toValue).toBe('1');
   });
 
-  it('exposes quick popular conversion presets for current category', async () => {
-    let hook!: ReturnType<typeof useUnitConverterWorkflow>;
+  it('handles bidirectional input changes via handleToChange', async () => {
+    let hook!: ReturnType<typeof useUnitConverterState>;
     function Harness() {
-      hook = useUnitConverterWorkflow();
+      hook = useUnitConverterState();
+      return null;
+    }
+
+    await act(async () => {
+      root.render(React.createElement(LocaleProvider, null, React.createElement(Harness)));
+    });
+
+    await act(async () => {
+      hook.handleToChange('5'); // 5 km
+    });
+    expect(hook.toValue).toBe('5');
+    expect(hook.fromValue).toBe('5,000'); // 5,000 m
+  });
+
+  it('exposes quick popular conversion presets for current category', async () => {
+    let hook!: ReturnType<typeof useUnitConverterState>;
+    function Harness() {
+      hook = useUnitConverterState();
       return null;
     }
 
@@ -131,5 +149,37 @@ describe('useUnitConverterWorkflow with Modern Awwwards Standards (TDD RED Phase
 
     expect(hook.fromUnit).toBe(preset.fromUnit);
     expect(hook.toUnit).toBe(preset.toUnit);
+  });
+
+  it('manages picker modal open/close and unit selection', async () => {
+    let hook!: ReturnType<typeof useUnitConverterState>;
+    function Harness() {
+      hook = useUnitConverterState();
+      return null;
+    }
+
+    await act(async () => {
+      root.render(React.createElement(LocaleProvider, null, React.createElement(Harness)));
+    });
+
+    await act(async () => {
+      hook.openPickerModal('from');
+    });
+    expect(hook.pickerModal.isOpen).toBe(true);
+    expect(hook.pickerModal.target).toBe('from');
+
+    await act(async () => {
+      hook.handleSelectUnit('centimeter');
+    });
+    expect(hook.fromUnit).toBe('centimeter');
+    expect(hook.pickerModal.isOpen).toBe(false);
+
+    await act(async () => {
+      hook.openPickerModal('to');
+    });
+    await act(async () => {
+      hook.closePickerModal();
+    });
+    expect(hook.pickerModal.isOpen).toBe(false);
   });
 });
