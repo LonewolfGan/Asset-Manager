@@ -3079,6 +3079,33 @@ Il convient d'encapsuler la génération vectorielle SVG/Canvas, l'encodage mult
 - [x] **Step 1: Exécuter `clean:codebase`, `check:rules`, `typecheck` et 100% des tests unitaires.**
 - [x] **Step 2: Mettre à jour `AGENTS.md` et verrouiller `qr-code-generator`.**
 
+---
+
+## Phase 89 : Sprint 16 — Tool 2 : `color-converter`
+
+### Contexte & Problématique
+`color-converter.tsx` s'appuyait sur le hook legacy `use-color-converter-workflow.ts` sans découplage formel avec un moteur universel `ToolEngineContract<ColorConverterEngineInput, ColorConverterExecuteOptions, ColorConverterResultData>`.
+Il convient d'encapsuler la conversion bidirectionnelle de colorimétrie de précision (HEX, RGB, HSL, HSV, CMYK), l'analyse de luminance perçue, les ratios de contraste d'accessibilité WCAG avec le noir et le blanc, et la génération de spectres harmoniques (tints & shades) dans `color-converter-engine.ts` (< 200 LOC, 139 LOC réels), de moderniser le hook `use-color-converter-state.ts` (< 300 LOC, 183 LOC réels) avec exécution synchrone `executeSync`, tout en sanctuarisant la vitrine Awwwards (`ColorConverterHeader`, `ColorVisualMonolith`, `ColorPrecisionSliders`, `ColorFormatsList`).
+
+### Task 89.1 : Recherche d'Architecture Color Converter
+- [x] **Step 1: Rédiger le document de recherche (`docs/research/color-converter-research.md`).**
+- [x] **Step 2: Documenter les flux colorimétriques, la normalisation des entrées et les calculs de contraste.**
+
+### Task 89.2 : Moteur `color-converter-engine.ts` TDD
+- [x] **Step 1: Écrire les tests unitaires TDD RED (`color-converter-engine.test.ts`).**
+- [x] **Step 2: Implémenter `color-converter-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
+- [x] **Step 3: Valider que 100% des tests du moteur passent GREEN.**
+
+### Task 89.3 : Hook `use-color-converter-state.ts` & Raccordement Page
+- [x] **Step 1: Créer le hook unifié `use-color-converter-state.ts` (< 300 LOC) et adapter `apps/everydaytools/src/pages/color-converter.tsx`.**
+- [x] **Step 2: Conserver le ré-export transparent dans `use-color-converter-workflow.ts` pour rétro-compatibilité totale.**
+- [x] **Step 3: Valider les tests UI & hook d'état.**
+
+### Task 89.4 : Pipeline Mécanique & Verrouillage
+- [x] **Step 1: Exécuter `clean:codebase`, `check:rules`, `typecheck` et 100% des tests unitaires.**
+- [x] **Step 2: Mettre à jour `AGENTS.md` et verrouiller `color-converter`.**
+
+
 
 
 

@@ -1,7 +1,7 @@
 import React from 'react';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { useLocale } from '@/hooks/use-locale';
-import { useColorConverterWorkflow } from '@/hooks/use-color-converter-workflow';
+import { useColorConverterState } from '@/hooks/use-color-converter-state';
 import {
   ColorConverterHeader,
   ColorVisualMonolith,
@@ -11,7 +11,7 @@ import {
 
 export default function ColorConverter() {
   const { t, isFr } = useLocale();
-  const workflow = useColorConverterWorkflow(isFr);
+  const workflow = useColorConverterState({ isFr });
 
   const title =
     t.tools['color-converter']?.title ??
