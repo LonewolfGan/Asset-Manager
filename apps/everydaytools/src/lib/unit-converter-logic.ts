@@ -58,7 +58,7 @@ export function parseUnitInputValue(val: string): { clean: string; num: number |
   let clean = val.replace(/[\s\u00A0\u202F]/g, '').trim();
   if (!clean) return { clean: '', num: null };
 
-  if ((clean.match(/,/g) || []).length > 1 || /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(clean)) {
+  if ((clean.match(/,/g) || []).length > 1 || /^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(clean)) {
     clean = clean.replace(/,/g, '');
   } else {
     clean = clean.replace(',', '.');

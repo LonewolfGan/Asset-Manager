@@ -32,6 +32,7 @@ export function useUnitConverterState() {
 
   const [isSwapping, setIsSwapping] = useState(false);
   const abortControllerRef = useRef<AbortController | null>(null);
+  const isTypingToRef = useRef(false);
 
   useEffect(() => {
     const text = consumeHandoffText();
@@ -61,6 +62,10 @@ export function useUnitConverterState() {
 
   // Execute engine conversion
   useEffect(() => {
+    if (isTypingToRef.current) {
+      isTypingToRef.current = false;
+      return;
+    }
     abortControllerRef.current?.abort();
     const controller = new AbortController();
     abortControllerRef.current = controller;
@@ -98,6 +103,7 @@ export function useUnitConverterState() {
 
   const handleFromChange = useCallback(
     (newVal: string) => {
+      isTypingToRef.current = false;
       setFromValue(newVal);
       // Synchronous immediate update for fluid UI typing
       setToValue(convertUnits(newVal, fromUnit, toUnit, category.units, locale));
@@ -107,6 +113,7 @@ export function useUnitConverterState() {
 
   const handleToChange = useCallback(
     (newVal: string) => {
+      isTypingToRef.current = true;
       setToValue(newVal);
       // Inverse synchronous immediate update
       setFromValue(convertUnits(newVal, toUnit, fromUnit, category.units, locale));
@@ -115,6 +122,7 @@ export function useUnitConverterState() {
   );
 
   const handleSwap = useCallback(() => {
+    isTypingToRef.current = false;
     setIsSwapping(true);
     const prevFromUnit = fromUnit;
     const prevToUnit = toUnit;
