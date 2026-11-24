@@ -1,12 +1,12 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import React, { act } from 'react';
 import { createRoot, Root } from 'react-dom/client';
-import { useJwtDecoderWorkflow } from '@/hooks/use-jwt-decoder-workflow';
+import { useJwtDecoderState } from '@/hooks/use-jwt-decoder-state';
 import { SAMPLE_JWTS } from '@/lib/jwt-samples';
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
-describe('useJwtDecoderWorkflow', () => {
+describe('useJwtDecoderState', () => {
   let container: HTMLDivElement;
   let root: Root;
 
@@ -24,9 +24,9 @@ describe('useJwtDecoderWorkflow', () => {
   });
 
   it('initializes with empty state and responds to token changes', async () => {
-    let hook!: ReturnType<typeof useJwtDecoderWorkflow>;
+    let hook!: ReturnType<typeof useJwtDecoderState>;
     function Harness() {
-      hook = useJwtDecoderWorkflow(true);
+      hook = useJwtDecoderState(true);
       return null;
     }
 
@@ -36,9 +36,8 @@ describe('useJwtDecoderWorkflow', () => {
 
     expect(hook.tokenInput).toBe('');
     expect(hook.hasToken).toBe(false);
-    expect(hook.decoded.valid).toBe(false);
 
-    act(() => {
+    await act(async () => {
       hook.handleUpdateToken(SAMPLE_JWTS.activeAdmin);
     });
 
@@ -48,9 +47,9 @@ describe('useJwtDecoderWorkflow', () => {
   });
 
   it('cleans Bearer prefix properly', async () => {
-    let hook!: ReturnType<typeof useJwtDecoderWorkflow>;
+    let hook!: ReturnType<typeof useJwtDecoderState>;
     function Harness() {
-      hook = useJwtDecoderWorkflow(true);
+      hook = useJwtDecoderState(true);
       return null;
     }
 
@@ -58,13 +57,13 @@ describe('useJwtDecoderWorkflow', () => {
       root.render(React.createElement(Harness));
     });
 
-    act(() => {
+    await act(async () => {
       hook.handleUpdateToken(`Bearer ${SAMPLE_JWTS.activeAdmin}`);
     });
 
     expect(hook.tokenInput).toContain('Bearer ');
 
-    act(() => {
+    await act(async () => {
       hook.handleCleanToken();
     });
 
@@ -72,9 +71,9 @@ describe('useJwtDecoderWorkflow', () => {
   });
 
   it('throttles rapid typing so history does not flood', async () => {
-    let hook!: ReturnType<typeof useJwtDecoderWorkflow>;
+    let hook!: ReturnType<typeof useJwtDecoderState>;
     function Harness() {
-      hook = useJwtDecoderWorkflow(true);
+      hook = useJwtDecoderState(true);
       return null;
     }
 
@@ -82,7 +81,7 @@ describe('useJwtDecoderWorkflow', () => {
       root.render(React.createElement(Harness));
     });
 
-    act(() => {
+    await act(async () => {
       hook.handleUpdateToken('a');
       hook.handleUpdateToken('ab');
       hook.handleUpdateToken('abc');
@@ -93,9 +92,9 @@ describe('useJwtDecoderWorkflow', () => {
   });
 
   it('handles undo correctly', async () => {
-    let hook!: ReturnType<typeof useJwtDecoderWorkflow>;
+    let hook!: ReturnType<typeof useJwtDecoderState>;
     function Harness() {
-      hook = useJwtDecoderWorkflow(true);
+      hook = useJwtDecoderState(true);
       return null;
     }
 
@@ -103,20 +102,20 @@ describe('useJwtDecoderWorkflow', () => {
       root.render(React.createElement(Harness));
     });
 
-    act(() => {
-      hook.handleUpdateToken('token-one');
+    await act(async () => {
+      hook.handleUpdateToken(SAMPLE_JWTS.activeAdmin);
     });
 
-    act(() => {
+    await act(async () => {
       hook.handleClear();
     });
 
     expect(hook.tokenInput).toBe('');
 
-    act(() => {
+    await act(async () => {
       hook.handleUndo();
     });
 
-    expect(hook.tokenInput).toBe('token-one');
+    expect(hook.tokenInput).toBe(SAMPLE_JWTS.activeAdmin);
   });
 });

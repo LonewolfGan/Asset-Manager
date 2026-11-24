@@ -3,8 +3,6 @@ import { toast } from 'sonner';
 import { trackToolUsed } from '@/lib/analytics';
 import { consumeHandoffFile, consumeHandoffText } from '@/lib/file-handoff';
 import {
-  decodeJwt,
-  verifyJwtHmac,
   cleanJwtToken,
   DecodedJwt,
 } from '@/lib/jwt-logic';
@@ -14,13 +12,14 @@ import {
   triggerJwtDownload,
   JwtExportMode,
 } from '@/lib/jwt-export-logic';
+import {
+  jwtDecoderEngine,
+  type VerificationState,
+} from '@/engine/engines/jwt-decoder-engine';
 
-export interface VerificationState {
-  status: 'idle' | 'valid' | 'invalid' | 'unsupported';
-  message?: string;
-}
+export type { VerificationState };
 
-export function useJwtDecoderWorkflow(isFr: boolean) {
+export function useJwtDecoderState(isFr: boolean) {
   const [tokenInput, setTokenInput] = useState<string>('');
   const [secretKey, setSecretKey] = useState<string>('');
   const [isBase64Secret, setIsBase64Secret] = useState<boolean>(false);
@@ -31,15 +30,53 @@ export function useJwtDecoderWorkflow(isFr: boolean) {
   const [history, setHistory] = useState<string[]>([]);
   const lastHistoryPushRef = useRef<number>(0);
 
-  // Verification state
+  // Verification state & Decoded state
   const [verificationResult, setVerificationResult] = useState<VerificationState>({
     status: 'idle',
   });
+  const [decodedState, setDecodedState] = useState<DecodedJwt>(() => ({
+    valid: false,
+    error: isFr
+      ? 'Veuillez saisir ou coller un jeton JWT'
+      : 'Please enter or paste a JWT token',
+  }));
 
-  // Reactive JWT decoding
-  const decoded: DecodedJwt = useMemo(() => {
-    return decodeJwt(tokenInput, isFr);
-  }, [tokenInput, isFr]);
+  // Synchronous or asynchronous engine calculation
+  useEffect(() => {
+    let isCancelled = false;
+    const controller = new AbortController();
+
+    jwtDecoderEngine
+      .execute(
+        {
+          token: tokenInput,
+          secret: secretKey,
+          isBase64Secret,
+        },
+        {
+          isFr,
+          signal: controller.signal,
+        }
+      )
+      .then((res) => {
+        if (isCancelled) return;
+        setDecodedState(res.data.decoded);
+        setVerificationResult(res.data.verification);
+      })
+      .catch((err) => {
+        if (isCancelled) return;
+        if (err instanceof DOMException && err.name === 'AbortError') return;
+        setVerificationResult({
+          status: 'invalid',
+          message: err instanceof Error ? err.message : String(err),
+        });
+      });
+
+    return () => {
+      isCancelled = true;
+      controller.abort();
+    };
+  }, [tokenInput, secretKey, isBase64Secret, isFr]);
 
   // Update token with history tracking and throttling
   const handleUpdateToken = useCallback((newVal: string) => {
@@ -127,57 +164,6 @@ export function useJwtDecoderWorkflow(isFr: boolean) {
     }
   }, [handleFileUpload]);
 
-  // Native HMAC verification with Web Crypto API
-  useEffect(() => {
-    let isCancelled = false;
-
-    if (!decoded.valid || !tokenInput.trim()) {
-      setVerificationResult({ status: 'idle' });
-      return;
-    }
-
-    const alg = decoded.algorithm;
-    if (!alg) {
-      setVerificationResult({ status: 'idle' });
-      return;
-    }
-
-    if (!['HS256', 'HS384', 'HS512'].includes(alg)) {
-      setVerificationResult({
-        status: 'unsupported',
-        message: `${alg} (${isFr ? 'Clé publique asymétrique requise' : 'Asymmetric public key required'})`,
-      });
-      return;
-    }
-
-    if (!secretKey.trim()) {
-      setVerificationResult({
-        status: 'idle',
-        message: isFr ? 'Entrez une clé secrète' : 'Enter a secret key',
-      });
-      return;
-    }
-
-    verifyJwtHmac(tokenInput, secretKey, isBase64Secret, isFr).then((res) => {
-      if (isCancelled) return;
-      if (res.verified) {
-        setVerificationResult({
-          status: 'valid',
-          message: isFr ? 'Signature authentique' : 'Valid signature',
-        });
-      } else {
-        setVerificationResult({
-          status: 'invalid',
-          message: res.error || (isFr ? 'Signature non concordante' : 'Invalid signature'),
-        });
-      }
-    });
-
-    return () => {
-      isCancelled = true;
-    };
-  }, [tokenInput, secretKey, isBase64Secret, decoded.valid, decoded.algorithm, isFr]);
-
   // File downloads
   const handleDownload = useCallback((mode: JwtExportMode | 'token') => {
     if (mode === 'token') {
@@ -185,13 +171,13 @@ export function useJwtDecoderWorkflow(isFr: boolean) {
       triggerJwtDownload(cleaned, 'token.jwt', 'text/plain');
       toast.success(isFr ? 'token.jwt téléchargé' : 'token.jwt downloaded');
     } else {
-      const content = buildJwtExportPayload(decoded, mode);
+      const content = buildJwtExportPayload(decodedState, mode);
       const filename = mode === 'full' ? 'jwt-decoded.json' : `jwt-${mode}.json`;
       triggerJwtDownload(content, filename, 'application/json');
       toast.success(isFr ? `${filename} téléchargé` : `${filename} downloaded`);
     }
     trackToolUsed('jwt-decoder', 'download');
-  }, [tokenInput, decoded, isFr]);
+  }, [tokenInput, decodedState, isFr]);
 
   const stats = useMemo(() => getJwtByteSize(tokenInput), [tokenInput]);
   const hasToken = tokenInput.trim().length > 0;
@@ -208,7 +194,7 @@ export function useJwtDecoderWorkflow(isFr: boolean) {
     setIsDragging,
     history,
     verificationResult,
-    decoded,
+    decoded: decodedState,
     hasToken,
     stats,
     handleUpdateToken,

@@ -1,7 +1,7 @@
 import React from 'react';
 import { DecodedJwt } from '@/lib/jwt-logic';
 import { JwtTokenStats } from '@/lib/jwt-export-logic';
-import { VerificationState } from '@/hooks/use-jwt-decoder-workflow';
+import { VerificationState } from '@/hooks/use-jwt-decoder-state';
 import { JwtInputPane } from './JwtInputPane';
 import { JwtHeaderPane } from './JwtHeaderPane';
 import { JwtPayloadPane } from './JwtPayloadPane';

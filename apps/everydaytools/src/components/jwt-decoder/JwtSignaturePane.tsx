@@ -1,7 +1,7 @@
 import React from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { ActionTooltip } from '@/components/ui/tooltip';
-import { VerificationState } from '@/hooks/use-jwt-decoder-workflow';
+import { VerificationState } from '@/hooks/use-jwt-decoder-state';
 
 interface JwtSignaturePaneProps {
   isFr: boolean;

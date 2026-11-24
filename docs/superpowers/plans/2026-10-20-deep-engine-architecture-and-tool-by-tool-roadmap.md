@@ -2770,24 +2770,62 @@ Moteur JWT Decoder universel, sécurisé et conforme RFC 7519 (Base64URL decodin
 5. Tests complets TDD RED-GREEN (engine, logic, signature verification, expiration checks, state, UI).
 
 ### Task 78.1 : Recherche d'État de l'Art JWT Decoder (2026)
-- [ ] **Step 1: Rédiger le document de recherche d'architecture (`docs/research/jwt-decoder-research.md`).**
-- [ ] **Step 2: Documenter les spécifications RFC 7519, Base64URL, vérification de signature et claims standards.**
+- [x] **Step 1: Rédiger le document de recherche d'architecture (`docs/research/jwt-decoder-research.md`).**
+- [x] **Step 2: Documenter les spécifications RFC 7519, Base64URL, vérification de signature et claims standards.**
 
 ### Task 78.2 : Moteur Client & Logique Métier TDD
-- [ ] **Step 1: Écrire les tests unitaires TDD RED pour la logique et le moteur client (`jwt-decoder-engine.test.ts`).**
-- [ ] **Step 2: Mettre à jour ou créer `jwt-decoder-logic.ts` (< 300 LOC) avec validation et assainissement d'erreurs.**
-- [ ] **Step 3: Implémenter `jwt-decoder-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
-- [ ] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
+- [x] **Step 1: Écrire les tests unitaires TDD RED pour la logique et le moteur client (`jwt-decoder-engine.test.ts`).**
+- [x] **Step 2: Mettre à jour ou créer `jwt-decoder-logic.ts` (< 300 LOC) avec validation et assainissement d'erreurs.**
+- [x] **Step 3: Implémenter `jwt-decoder-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
+- [x] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
 
 ### Task 78.3 : Raccordement UI & Awwwards Scènes
-- [ ] **Step 1: Créer le hook léger `use-jwt-decoder-state.ts` (< 250 LOC) et adapter `apps/everydaytools/src/pages/jwt-decoder.tsx` (< 150 LOC).**
-- [ ] **Step 2: Supprimer le hook obsolète `use-jwt-decoder-workflow.ts` et ses tests obsolètes.**
-- [ ] **Step 3: Mettre à jour et valider les tests UI (`use-jwt-decoder-state.test.ts`).**
+- [x] **Step 1: Créer le hook léger `use-jwt-decoder-state.ts` (< 250 LOC) et adapter `apps/everydaytools/src/pages/jwt-decoder.tsx` (< 150 LOC).**
+- [x] **Step 2: Supprimer le hook obsolète `use-jwt-decoder-workflow.ts` et ses tests obsolètes.**
+- [x] **Step 3: Mettre à jour et valider les tests UI (`use-jwt-decoder-state.test.ts`).**
 
 ### Task 78.4 : Pipeline Mécanique, Audits & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Validation et certification de conformité du moteur et de la vitrine Awwwards.**
+- [x] **Step 3: Verrouillage de l'outil #76.**
+
+---
+
+## Phase 79: Tool #77 — `barcode-generator` (Sprint 13)
+
+### Contexte & Problématique
+`barcode-generator.tsx` s'appuie sur le hook legacy ou une logique locale sans passer par le contrat universel `ToolEngineContract<BarcodeGeneratorEngineInput, BarcodeGeneratorExecuteOptions, BarcodeGeneratorResultData>`.
+Il n'existe pas de moteur client universel `barcodeGeneratorEngine` implémentant `ToolEngineContract` avec génération vectorielle SVG et matricielle Canvas/PNG pour les symbologies standardisées (CODE128, EAN-13, EAN-8, UPC-A, UPC-E, CODE39, ITF-14, MSI, Pharmacode, Codabar), calcul de clé de contrôle (checksum modulo 10/11/103), gestion fine des marges (quiet zones) et dimensions (bar width, height, text positioning), cycle d'annulation `AbortSignal`, et assainissement strict des erreurs bilingues (`cleanErrorMessage`).
+La page doit être branchée sur un moteur d'exécution `barcode-generator-engine.ts` (< 200 LOC), un hook d'état réactif `use-barcode-generator-state.ts` (< 250 LOC) et la page `barcode-generator.tsx` (< 150 LOC) avec préservation intégrale de la vitrine Awwwards.
+
+**Objectif du Deep-Dive :**
+Moteur Barcode Generator universel et vectoriel (symbologies CODE128/EAN/UPC/CODE39, validation de payload et checksums, export SVG/PNG haute résolution, cycle d'annulation, et vitrine Awwwards sanctuarisée) :
+1. Recherche d'état de l'art sur la génération et validation de codes-barres 1D (2026) : normes GS1, checksums EAN/UPC, formats vectoriels SVG vs raster PNG (`docs/research/barcode-generator-research.md`).
+2. Moteur client `barcode-generator-engine.ts` (< 200 LOC) conforme à `ToolEngineContract<BarcodeGeneratorEngineInput, BarcodeGeneratorExecuteOptions, BarcodeGeneratorResultData>` avec support de progression et `AbortSignal`.
+3. Module logique `barcode-logic.ts` (< 300 LOC) enrichi avec validation de payload par symbologie et calcul de checksum.
+4. Hook d'interaction léger `use-barcode-generator-state.ts` (< 250 LOC) et refonte de `apps/everydaytools/src/pages/barcode-generator.tsx` (< 150 LOC).
+5. Tests complets TDD RED-GREEN (engine, symbologies, checksum validation, state, UI).
+
+### Task 79.1 : Recherche d'État de l'Art Barcode Generator (2026)
+- [ ] **Step 1: Rédiger le document de recherche d'architecture (`docs/research/barcode-generator-research.md`).**
+- [ ] **Step 2: Documenter les symbologies, algorithmes de checksum et contraintes GS1.**
+
+### Task 79.2 : Moteur Client & Logique Métier TDD
+- [ ] **Step 1: Écrire les tests unitaires TDD RED pour la logique et le moteur client (`barcode-generator-engine.test.ts`).**
+- [ ] **Step 2: Mettre à jour ou créer `barcode-logic.ts` (< 300 LOC) avec validation et assainissement d'erreurs.**
+- [ ] **Step 3: Implémenter `barcode-generator-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
+- [ ] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
+
+### Task 79.3 : Raccordement UI & Awwwards Scènes
+- [ ] **Step 1: Créer le hook léger `use-barcode-generator-state.ts` (< 250 LOC) et adapter `apps/everydaytools/src/pages/barcode-generator.tsx` (< 150 LOC).**
+- [ ] **Step 2: Supprimer le hook obsolète le cas échéant et ses tests obsolètes.**
+- [ ] **Step 3: Mettre à jour et valider les tests UI (`use-barcode-generator-state.test.ts`).**
+
+### Task 79.4 : Pipeline Mécanique, Audits & Certification
 - [ ] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [ ] **Step 2: Validation et certification de conformité du moteur et de la vitrine Awwwards.**
-- [ ] **Step 3: Verrouillage de l'outil #76.**
+- [ ] **Step 3: Verrouillage de l'outil #77.**
+
 
 
 
