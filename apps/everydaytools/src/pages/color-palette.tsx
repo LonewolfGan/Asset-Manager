@@ -1,7 +1,7 @@
 import React from 'react';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { useLocale } from '@/hooks/use-locale';
-import { useColorPaletteWorkflow } from '@/hooks/use-color-palette-workflow';
+import { useColorPaletteState } from '@/hooks/use-color-palette-state';
 import { ColorPaletteToolbar } from '@/components/color-palette/ColorPaletteToolbar';
 import { ColorPaletteSwatchesGrid } from '@/components/color-palette/ColorPaletteSwatchesGrid';
 import { ColorPaletteFooter } from '@/components/color-palette/ColorPaletteFooter';
@@ -46,7 +46,7 @@ export default function ColorPalette() {
     handleDownload,
     handleAdjustLightness,
     handleCustomHexChange,
-  } = useColorPaletteWorkflow(isFr);
+  } = useColorPaletteState({ isFr });
 
   return (
     <ToolPageLayout

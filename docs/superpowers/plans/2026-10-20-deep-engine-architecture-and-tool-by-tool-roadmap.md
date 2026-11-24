@@ -3105,6 +3105,33 @@ Il convient d'encapsuler la conversion bidirectionnelle de colorimétrie de pré
 - [x] **Step 1: Exécuter `clean:codebase`, `check:rules`, `typecheck` et 100% des tests unitaires.**
 - [x] **Step 2: Mettre à jour `AGENTS.md` et verrouiller `color-converter`.**
 
+---
+
+## Phase 90 : Sprint 16 — Tool 3 : `color-palette`
+
+### Contexte & Problématique
+`color-palette.tsx` s'appuyait sur le hook legacy `use-color-palette-workflow.ts` sans découplage formel avec un moteur universel `ToolEngineContract<ColorPaletteEngineInput, ColorPaletteExecuteOptions, ColorPaletteResultData>`.
+Il convient d'encapsuler la génération d'harmonies chromatiques (trending, monochromatic, analogous, complementary, triadic, pastel, dark-ui), la préservation des swatches verrouillés et l'exportation de design tokens dans `color-palette-engine.ts` (< 200 LOC, 75 LOC réels), de moderniser le hook `use-color-palette-state.ts` (< 300 LOC, 278 LOC réels) avec exécution synchrone `executeSync`, tout en sanctuarisant la vitrine Awwwards (`ColorPaletteToolbar`, `ColorPaletteSwatchesGrid`, `ColorPaletteFooter`, `ColorPaletteMockupModal`).
+
+### Task 90.1 : Recherche d'Architecture Color Palette
+- [x] **Step 1: Rédiger le document de recherche (`docs/research/color-palette-research.md`).**
+- [x] **Step 2: Documenter les flux harmoniques, la gestion du verrouillage de swatches et les exports de tokens.**
+
+### Task 90.2 : Moteur `color-palette-engine.ts` TDD
+- [x] **Step 1: Écrire les tests unitaires TDD RED (`color-palette-engine.test.ts`).**
+- [x] **Step 2: Implémenter `color-palette-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
+- [x] **Step 3: Valider que 100% des tests du moteur passent GREEN.**
+
+### Task 90.3 : Hook `use-color-palette-state.ts` & Raccordement Page
+- [x] **Step 1: Créer le hook unifié `use-color-palette-state.ts` (< 300 LOC) et adapter `apps/everydaytools/src/pages/color-palette.tsx`.**
+- [x] **Step 2: Conserver le ré-export transparent dans `use-color-palette-workflow.ts` pour rétro-compatibilité totale.**
+- [x] **Step 3: Valider les tests UI & hook d'état.**
+
+### Task 90.4 : Pipeline Mécanique & Verrouillage
+- [x] **Step 1: Exécuter `clean:codebase`, `check:rules`, `typecheck` et 100% des tests unitaires.**
+- [x] **Step 2: Mettre à jour `AGENTS.md` et verrouiller `color-palette`.**
+
+
 
 
 
