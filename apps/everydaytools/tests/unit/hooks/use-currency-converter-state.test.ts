@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import React, { act } from 'react';
 import { createRoot, Root } from 'react-dom/client';
-import { useCurrencyConverterWorkflow } from '@/hooks/use-currency-converter-workflow';
+import { useCurrencyConverterState } from '@/hooks/use-currency-converter-state';
 import { LocaleProvider } from '@/contexts/locale-context';
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
@@ -21,7 +21,7 @@ vi.mock('@/lib/file-handoff', () => ({
   consumeHandoffFile: () => null,
 }));
 
-describe('useCurrencyConverterWorkflow (TDD RED-GREEN Phase)', () => {
+describe('useCurrencyConverterState (TDD RED-GREEN Phase)', () => {
   let container: HTMLDivElement;
   let root: Root;
 
@@ -41,9 +41,9 @@ describe('useCurrencyConverterWorkflow (TDD RED-GREEN Phase)', () => {
   });
 
   it('initializes with default USD to EUR and amount 100', async () => {
-    let hook!: ReturnType<typeof useCurrencyConverterWorkflow>;
+    let hook!: ReturnType<typeof useCurrencyConverterState>;
     function Harness() {
-      hook = useCurrencyConverterWorkflow();
+      hook = useCurrencyConverterState();
       return null;
     }
 
@@ -60,9 +60,9 @@ describe('useCurrencyConverterWorkflow (TDD RED-GREEN Phase)', () => {
 
   it('consumes handoff text on mount when numeric payload arrives', async () => {
     mockHandoffText = '250.75';
-    let hook!: ReturnType<typeof useCurrencyConverterWorkflow>;
+    let hook!: ReturnType<typeof useCurrencyConverterState>;
     function Harness() {
-      hook = useCurrencyConverterWorkflow();
+      hook = useCurrencyConverterState();
       return null;
     }
 
@@ -75,9 +75,9 @@ describe('useCurrencyConverterWorkflow (TDD RED-GREEN Phase)', () => {
 
   it('cleans comma and spaces when consuming handoff text', async () => {
     mockHandoffText = '1 250,50';
-    let hook!: ReturnType<typeof useCurrencyConverterWorkflow>;
+    let hook!: ReturnType<typeof useCurrencyConverterState>;
     function Harness() {
-      hook = useCurrencyConverterWorkflow();
+      hook = useCurrencyConverterState();
       return null;
     }
 
@@ -89,9 +89,9 @@ describe('useCurrencyConverterWorkflow (TDD RED-GREEN Phase)', () => {
   });
 
   it('swaps currencies symmetrically using handleSwap', async () => {
-    let hook!: ReturnType<typeof useCurrencyConverterWorkflow>;
+    let hook!: ReturnType<typeof useCurrencyConverterState>;
     function Harness() {
-      hook = useCurrencyConverterWorkflow();
+      hook = useCurrencyConverterState();
       return null;
     }
 
@@ -111,9 +111,9 @@ describe('useCurrencyConverterWorkflow (TDD RED-GREEN Phase)', () => {
   });
 
   it('handles selecting pair cleanly via handleSelectPair', async () => {
-    let hook!: ReturnType<typeof useCurrencyConverterWorkflow>;
+    let hook!: ReturnType<typeof useCurrencyConverterState>;
     function Harness() {
-      hook = useCurrencyConverterWorkflow();
+      hook = useCurrencyConverterState();
       return null;
     }
 
@@ -130,9 +130,9 @@ describe('useCurrencyConverterWorkflow (TDD RED-GREEN Phase)', () => {
   });
 
   it('avoids duplicate currencies when selecting target equal to source', async () => {
-    let hook!: ReturnType<typeof useCurrencyConverterWorkflow>;
+    let hook!: ReturnType<typeof useCurrencyConverterState>;
     function Harness() {
-      hook = useCurrencyConverterWorkflow();
+      hook = useCurrencyConverterState();
       return null;
     }
 
@@ -140,7 +140,6 @@ describe('useCurrencyConverterWorkflow (TDD RED-GREEN Phase)', () => {
       root.render(React.createElement(LocaleProvider, null, React.createElement(Harness)));
     });
 
-    // Currently from=USD, to=EUR. If user selects USD for target, from should flip to EUR
     await act(async () => {
       hook.setPickerModal({ isOpen: true, target: 'to' });
     });

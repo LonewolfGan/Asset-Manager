@@ -18,7 +18,7 @@ export type CurrencySourceInfo =
 const CACHE_KEY = 'et_currency_rates_v4';
 const TTL_MS = 1_800_000; // 30 minutes cache
 
-export function useCurrencyConverterWorkflow() {
+export function useCurrencyConverterState() {
   const { t, locale, isFr } = useLocale();
 
   const [rates, setRates] = useState<Record<string, number>>({});

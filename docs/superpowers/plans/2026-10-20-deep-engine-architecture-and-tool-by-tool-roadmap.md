@@ -2659,21 +2659,59 @@ Moteur Currency Converter universel et résilient (Live rates + Offline fallback
 5. Tests complets TDD RED-GREEN (engine, logic, cache fallback, state, UI).
 
 ### Task 75.1 : Recherche d'État de l'Art Currency Converter (2026)
-- [ ] **Step 1: Rédiger le document de recherche d'architecture (`docs/research/currency-converter-research.md`).**
-- [ ] **Step 2: Documenter l'architecture de cache multi-niveaux, devises ISO 4217, fallback hors-ligne et résilience réseau.**
+- [x] **Step 1: Rédiger le document de recherche d'architecture (`docs/research/currency-converter-research.md`).**
+- [x] **Step 2: Documenter l'architecture de cache multi-niveaux, devises ISO 4217, fallback hors-ligne et résilience réseau.**
 
 ### Task 75.2 : Moteur Client & Logique Métier TDD
-- [ ] **Step 1: Écrire les tests unitaires TDD RED pour la logique et le moteur client (`currency-converter-engine.test.ts`).**
-- [ ] **Step 2: Mettre à jour `currency-converter-logic.ts` (< 300 LOC) avec validation et assainissement d'erreurs.**
-- [ ] **Step 3: Implémenter `currency-converter-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
-- [ ] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
+- [x] **Step 1: Écrire les tests unitaires TDD RED pour la logique et le moteur client (`currency-converter-engine.test.ts`).**
+- [x] **Step 2: Mettre à jour `currency-converter-logic.ts` (< 300 LOC) avec validation et assainissement d'erreurs.**
+- [x] **Step 3: Implémenter `currency-converter-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
+- [x] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
 
 ### Task 75.3 : Raccordement UI & Awwwards Scènes
-- [ ] **Step 1: Créer le hook léger `use-currency-converter-state.ts` (< 250 LOC) et refondre `apps/everydaytools/src/pages/currency-converter.tsx` (< 100 LOC).**
-- [ ] **Step 2: Supprimer le hook obsolète `use-currency-converter-workflow.ts` et son test obsolète `use-currency-converter-workflow.test.ts`.**
-- [ ] **Step 3: Mettre à jour et valider les tests UI (`currency-converter-page.test.ts`, `use-currency-converter-state.test.ts`).**
+- [x] **Step 1: Créer le hook léger `use-currency-converter-state.ts` (< 250 LOC) et refondre `apps/everydaytools/src/pages/currency-converter.tsx` (< 100 LOC).**
+- [x] **Step 2: Supprimer le hook obsolète `use-currency-converter-workflow.ts` et son test obsolète `use-currency-converter-workflow.test.ts`.**
+- [x] **Step 3: Mettre à jour et valider les tests UI (`currency-converter-page.test.ts`, `use-currency-converter-state.test.ts`).**
 
 ### Task 75.4 : Pipeline Mécanique, Audits & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Validation et certification de conformité du moteur et de la vitrine Awwwards.**
+- [x] **Step 3: Verrouillage de l'outil #73.**
+
+---
+
+## Phase 76: Tool #74 — `uuid-generator` (Sprint 12)
+
+### Contexte & Problématique
+`uuid-generator.tsx` s'appuie sur le hook legacy `use-uuid-generator-workflow.ts` et n'implémente pas le contrat universel `ToolEngineContract<UuidGeneratorEngineInput, UuidGeneratorExecuteOptions, UuidGeneratorResultData>`.
+Il n'existe pas de moteur client universel `uuidGeneratorEngine` implémentant `ToolEngineContract` avec support complet des standards modernes RFC 9562 (UUID v4 CSPRNG `crypto.getRandomValues`, UUID v7 ordonné par timestamp Unix milliseconde, UUID v1 basé sur timestamp horloge), génération par lots (1 à 10 000 identifiants sans gel du thread principal), options de mise en forme (casse majuscule/minuscule, suppression des tirets, accolades `{...}`, préfixe URN `urn:uuid:`), cycle d'annulation `AbortSignal`, et assainissement strict des erreurs bilingues (`cleanErrorMessage`).
+Le hook obsolète `use-uuid-generator-workflow.ts` doit être supprimé et remplacé par une séparation stricte entre le moteur d'exécution `uuid-generator-engine.ts` (< 200 LOC), un hook d'état réactif `use-uuid-generator-state.ts` (< 250 LOC) et la page `uuid-generator.tsx` (< 150 LOC) avec préservation intégrale de la vitrine Awwwards.
+
+**Objectif du Deep-Dive :**
+Moteur UUID Generator universel et conforme RFC 9562 (UUID v4, v7, v1, CSPRNG in-browser, génération par lot haute performance, cycle d'annulation, et vitrine Awwwards sanctuarisée) :
+1. Recherche d'état de l'art sur la spécification RFC 9562, UUID v7 timestamp-ordered, entropie cryptographique et génération par lot non bloquante (`docs/research/uuid-generator-research.md`).
+2. Moteur client `uuid-generator-engine.ts` (< 200 LOC) conforme à `ToolEngineContract<UuidGeneratorEngineInput, UuidGeneratorExecuteOptions, UuidGeneratorResultData>` avec support de progression et `AbortSignal`.
+3. Module logique `uuid-generator-logic.ts` (< 300 LOC) enrichi avec validation, parsing, formatage et assainissement strict des erreurs (`cleanErrorMessage`).
+4. Hook d'interaction léger `use-uuid-generator-state.ts` (< 250 LOC) et refonte de `apps/everydaytools/src/pages/uuid-generator.tsx` (< 150 LOC), suppression de `use-uuid-generator-workflow.ts`.
+5. Tests complets TDD RED-GREEN (engine, logic, formatting, state, UI).
+
+### Task 76.1 : Recherche d'État de l'Art UUID Generator (2026)
+- [ ] **Step 1: Rédiger le document de recherche d'architecture (`docs/research/uuid-generator-research.md`).**
+- [ ] **Step 2: Documenter les spécifications RFC 9562 (v4, v7, v1), CSPRNG in-browser et benchmarking par lot.**
+
+### Task 76.2 : Moteur Client & Logique Métier TDD
+- [ ] **Step 1: Écrire les tests unitaires TDD RED pour la logique et le moteur client (`uuid-generator-engine.test.ts`).**
+- [ ] **Step 2: Mettre à jour ou créer `uuid-generator-logic.ts` (< 300 LOC) avec validation et assainissement d'erreurs.**
+- [ ] **Step 3: Implémenter `uuid-generator-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
+- [ ] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
+
+### Task 76.3 : Raccordement UI & Awwwards Scènes
+- [ ] **Step 1: Créer le hook léger `use-uuid-generator-state.ts` (< 250 LOC) et adapter `apps/everydaytools/src/pages/uuid-generator.tsx` (< 150 LOC).**
+- [ ] **Step 2: Supprimer le hook obsolète `use-uuid-generator-workflow.ts` et ses tests obsolètes.**
+- [ ] **Step 3: Mettre à jour et valider les tests UI (`use-uuid-generator-state.test.ts`).**
+
+### Task 76.4 : Pipeline Mécanique, Audits & Certification
 - [ ] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
-- [ ] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
-- [ ] **Step 3: Validation Awwwards et verrouillage de l'outil #73.**
+- [ ] **Step 2: Validation et certification de conformité du moteur et de la vitrine Awwwards.**
+- [ ] **Step 3: Verrouillage de l'outil #74.**
+

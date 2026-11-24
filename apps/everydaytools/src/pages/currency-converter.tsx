@@ -1,6 +1,7 @@
 import ToolPageLayout from '@/components/ToolPageLayout';
 import CurrencyPickerModal from '@/components/CurrencyPickerModal';
-import { useCurrencyConverterWorkflow } from '@/hooks/use-currency-converter-workflow';
+import { useCurrencyConverterState } from '@/hooks/use-currency-converter-state';
+import { useLocale } from '@/hooks/use-locale';
 import {
   CurrencyTelemetryBar,
   CurrencySourceInput,
@@ -9,10 +10,8 @@ import {
 } from '@/components/currency-converter';
 
 export default function CurrencyConverter() {
+  const { t, locale, isFr } = useLocale();
   const {
-    t,
-    locale,
-    isFr,
     sourceInfo,
     isRefreshing,
     fetchRates,
@@ -33,7 +32,7 @@ export default function CurrencyConverter() {
     handleSwap,
     handleSelectCurrency,
     handleSelectPair,
-  } = useCurrencyConverterWorkflow();
+  } = useCurrencyConverterState();
 
   const pageTitle =
     t.tools['currency-converter']?.title ??
