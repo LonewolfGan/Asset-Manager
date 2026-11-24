@@ -2863,6 +2863,41 @@ Moteur Regex Tester universel, sécurisé et performant (moteur RegExp in-browse
 - [x] **Step 2: Validation et certification de conformité du moteur et de la vitrine Awwwards.**
 - [x] **Step 3: Verrouillage de l'outil #78.**
 
+---
+
+## Phase 81 : Sprint 14 — Moteur Matriciel Image Universel (28 Routes Matricielles)
+
+### Contexte & Problématique
+Les 28 routes matricielles d'images (telles que `jpg-to-png`, `png-to-jpg`, `webp-to-jpg`, `heic-to-pdf`, `avif-to-png`, etc.) appellent toutes le composant générique partagé `ImageConvertPage.tsx` et le hook `use-image-batch-convert.ts`.
+Actuellement, `use-image-batch-convert.ts` effectue des conversions directes sans passer par le contrat universel `ToolEngineContract<ImageConvertEngineInput, ImageConvertExecuteOptions, ImageConvertResultData>`.
+Il convient d'encapsuler la logique de conversion (arbitrage client Canvas/jSquash/PDF-lib et fallback serveur Sharp/LibreOffice/Python) dans un moteur standardisé `image-convert-engine.ts` (< 200 LOC) et de moderniser `use-image-batch-convert.ts` (< 250 LOC) afin que les 28 routes bénéficient de l'architecture universelle en une seule fois.
+
+**Objectif :**
+1. Recherche d'état de l'art sur la matrice de conversion multi-formats (Canvas, Sharp, jSquash, PDF-lib) (`docs/research/image-matrix-engine-research.md`).
+2. Moteur client `image-convert-engine.ts` (< 200 LOC) implémentant `ToolEngineContract`.
+3. Tests TDD unitaires RED-GREEN (`image-convert-engine.test.ts`).
+4. Modernisation de `use-image-batch-convert.ts` (< 250 LOC) avec conservation à 100% du design Awwwards 4-scènes et des modales de continuum.
+5. Vérification mécanique complète (`clean:codebase`, `check:rules`, `typecheck`, `test`).
+
+### Task 81.1 : Recherche d'Architecture Image Matrix
+- [x] **Step 1: Rédiger le document de recherche (`docs/research/image-matrix-engine-research.md`).**
+- [x] **Step 2: Documenter les arbitrages client-side vs backend pour les 28 formats d'images.**
+
+### Task 81.2 : Moteur Universel `image-convert-engine.ts` TDD
+- [x] **Step 1: Écrire les tests unitaires TDD RED (`image-convert-engine.test.ts`).**
+- [x] **Step 2: Implémenter `image-convert-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
+- [x] **Step 3: Valider que 100% des tests du moteur passent GREEN.**
+
+### Task 81.3 : Câblage du Hook `use-image-batch-convert.ts` & Validation des 28 Routes
+- [x] **Step 1: Câbler `imageConvertEngine` dans `use-image-batch-convert.ts` (< 250 LOC).**
+- [x] **Step 2: Vérifier la compatibilité avec `ImageConvertPage.tsx` et les 28 routes matricielles.**
+- [x] **Step 3: Valider les tests d'intégration des conversions d'images.**
+
+### Task 81.4 : Pipeline Mécanique & Verrouillage du Sprint 14
+- [x] **Step 1: Exécuter `clean:codebase`, `check:rules`, `typecheck` et `pnpm test image`.**
+- [x] **Step 2: Mettre à jour `AGENTS.md` et verrouiller le Sprint 14.**
+
+
 
 
 
