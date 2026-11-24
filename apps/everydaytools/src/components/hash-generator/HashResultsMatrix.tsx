@@ -9,7 +9,7 @@ import {
 import { useLocale } from '@/hooks/use-locale';
 import { ALGORITHMS } from '@/lib/hash-generator-export';
 import type { SupportedHashAlgo } from '@/lib/hash-logic';
-import type { InputMode } from '@/hooks/use-hash-generator-workflow';
+import type { InputMode } from '@/hooks/use-hash-generator-state';
 import { HashAlgorithmPills } from '@workspace/ui/controls';
 
 interface HashResultsMatrixProps {

@@ -24,7 +24,7 @@ export interface FileData {
   buffer: ArrayBuffer;
 }
 
-export function useHashGeneratorWorkflow() {
+export function useHashGeneratorState() {
   const { isFr } = useLocale();
 
   const [inputMode, setInputMode] = useState<InputMode>('text');

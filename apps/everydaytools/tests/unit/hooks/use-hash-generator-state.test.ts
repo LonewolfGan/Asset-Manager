@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import React, { act } from 'react';
 import { createRoot, Root } from 'react-dom/client';
 import * as downloadModule from '@/lib/download';
-import { useHashGeneratorWorkflow } from '@/hooks/use-hash-generator-workflow';
+import { useHashGeneratorState } from '@/hooks/use-hash-generator-state';
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -33,7 +33,7 @@ vi.mock('sonner', () => ({
   },
 }));
 
-describe('useHashGeneratorWorkflow', () => {
+describe('useHashGeneratorState (TDD RED-GREEN Phase)', () => {
   let container: HTMLDivElement;
   let root: Root;
 
@@ -51,9 +51,9 @@ describe('useHashGeneratorWorkflow', () => {
   });
 
   it('initializes with default state in text mode', async () => {
-    let hook!: ReturnType<typeof useHashGeneratorWorkflow>;
+    let hook!: ReturnType<typeof useHashGeneratorState>;
     function Harness() {
-      hook = useHashGeneratorWorkflow();
+      hook = useHashGeneratorState();
       return null;
     }
 
@@ -69,9 +69,9 @@ describe('useHashGeneratorWorkflow', () => {
   });
 
   it('updates text and throttles rapid typing history updates', async () => {
-    let hook!: ReturnType<typeof useHashGeneratorWorkflow>;
+    let hook!: ReturnType<typeof useHashGeneratorState>;
     function Harness() {
-      hook = useHashGeneratorWorkflow();
+      hook = useHashGeneratorState();
       return null;
     }
 
@@ -92,9 +92,9 @@ describe('useHashGeneratorWorkflow', () => {
   });
 
   it('supports sample loading and undo restoration', async () => {
-    let hook!: ReturnType<typeof useHashGeneratorWorkflow>;
+    let hook!: ReturnType<typeof useHashGeneratorState>;
     function Harness() {
-      hook = useHashGeneratorWorkflow();
+      hook = useHashGeneratorState();
       return null;
     }
 
@@ -120,9 +120,9 @@ describe('useHashGeneratorWorkflow', () => {
   });
 
   it('clears state on handleClear', async () => {
-    let hook!: ReturnType<typeof useHashGeneratorWorkflow>;
+    let hook!: ReturnType<typeof useHashGeneratorState>;
     function Harness() {
-      hook = useHashGeneratorWorkflow();
+      hook = useHashGeneratorState();
       return null;
     }
 
@@ -135,7 +135,7 @@ describe('useHashGeneratorWorkflow', () => {
     });
     expect(hook.hasData).toBe(true);
 
-    act(() => {
+    await act(async () => {
       hook.handleClear();
     });
 
@@ -144,9 +144,9 @@ describe('useHashGeneratorWorkflow', () => {
   });
 
   it('toggles uppercase mode correctly', async () => {
-    let hook!: ReturnType<typeof useHashGeneratorWorkflow>;
+    let hook!: ReturnType<typeof useHashGeneratorState>;
     function Harness() {
-      hook = useHashGeneratorWorkflow();
+      hook = useHashGeneratorState();
       return null;
     }
 
@@ -163,9 +163,9 @@ describe('useHashGeneratorWorkflow', () => {
 
   it('triggers download via downloadText on handleDownloadManifest', async () => {
     const downloadTextSpy = vi.spyOn(downloadModule, 'downloadText');
-    let hook!: ReturnType<typeof useHashGeneratorWorkflow>;
+    let hook!: ReturnType<typeof useHashGeneratorState>;
     function Harness() {
-      hook = useHashGeneratorWorkflow();
+      hook = useHashGeneratorState();
       return null;
     }
 

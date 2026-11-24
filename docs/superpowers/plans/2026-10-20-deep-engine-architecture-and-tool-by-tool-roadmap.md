@@ -2733,23 +2733,61 @@ Moteur Hash Generator universel et haute performance (Web Crypto API SHA-256/384
 5. Tests complets TDD RED-GREEN (engine, logic, MD5/SHA algorithms, HMAC, state, UI).
 
 ### Task 77.1 : Recherche d'État de l'Art Hash Generator (2026)
-- [ ] **Step 1: Rédiger le document de recherche d'architecture (`docs/research/hash-generator-research.md`).**
-- [ ] **Step 2: Documenter les spécifications Web Crypto API, chunks streaming, HMAC et matrice d'intégrité.**
+- [x] **Step 1: Rédiger le document de recherche d'architecture (`docs/research/hash-generator-research.md`).**
+- [x] **Step 2: Documenter les spécifications Web Crypto API, chunks streaming, HMAC et matrice d'intégrité.**
 
 ### Task 77.2 : Moteur Client & Logique Métier TDD
-- [ ] **Step 1: Écrire les tests unitaires TDD RED pour la logique et le moteur client (`hash-generator-engine.test.ts`).**
-- [ ] **Step 2: Mettre à jour ou créer `hash-generator-logic.ts` (< 300 LOC) avec validation et assainissement d'erreurs.**
-- [ ] **Step 3: Implémenter `hash-generator-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
-- [ ] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
+- [x] **Step 1: Écrire les tests unitaires TDD RED pour la logique et le moteur client (`hash-generator-engine.test.ts`).**
+- [x] **Step 2: Mettre à jour ou créer `hash-generator-logic.ts` (< 300 LOC) avec validation et assainissement d'erreurs.**
+- [x] **Step 3: Implémenter `hash-generator-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
+- [x] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
 
 ### Task 77.3 : Raccordement UI & Awwwards Scènes
-- [ ] **Step 1: Créer le hook léger `use-hash-generator-state.ts` (< 250 LOC) et adapter `apps/everydaytools/src/pages/hash-generator.tsx` (< 150 LOC).**
-- [ ] **Step 2: Supprimer le hook obsolète `use-hash-generator-workflow.ts` et ses tests obsolètes.**
-- [ ] **Step 3: Mettre à jour et valider les tests UI (`use-hash-generator-state.test.ts`).**
+- [x] **Step 1: Créer le hook léger `use-hash-generator-state.ts` (< 250 LOC) et adapter `apps/everydaytools/src/pages/hash-generator.tsx` (< 150 LOC).**
+- [x] **Step 2: Supprimer le hook obsolète `use-hash-generator-workflow.ts` et ses tests obsolètes.**
+- [x] **Step 3: Mettre à jour et valider les tests UI (`use-hash-generator-state.test.ts`).**
 
 ### Task 77.4 : Pipeline Mécanique, Audits & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Validation et certification de conformité du moteur et de la vitrine Awwwards.**
+- [x] **Step 3: Verrouillage de l'outil #75.**
+
+---
+
+## Phase 78: Tool #76 — `jwt-decoder` (Sprint 13)
+
+### Contexte & Problématique
+`jwt-decoder.tsx` s'appuie sur le hook legacy `use-jwt-decoder-workflow.ts` sans passer par le contrat universel `ToolEngineContract<JwtDecoderEngineInput, JwtDecoderExecuteOptions, JwtDecoderResultData>`.
+Il n'existe pas de moteur client universel `jwtDecoderEngine` implémentant `ToolEngineContract` avec décodage RFC 7519 Base64URL in-browser (gestion propre des caractères UTF-8 multilignes et emojis), validation de structure (en-tête JOSE, corps des revendications claims, signature), vérification cryptographique de signatures HMAC (HS256, HS384, HS512 via SubtleCrypto avec support clé texte et Base64), audit de sécurité temporel (revendications `exp`, `nbf`, `iat` avec statut d'expiration en temps réel), cycle d'annulation `AbortSignal`, et assainissement strict des erreurs bilingues (`cleanErrorMessage`).
+Le hook obsolète `use-jwt-decoder-workflow.ts` doit être supprimé et remplacé par une séparation stricte entre le moteur d'exécution `jwt-decoder-engine.ts` (< 200 LOC), un hook d'état réactif `use-jwt-decoder-state.ts` (< 250 LOC) et la page `jwt-decoder.tsx` (< 150 LOC) avec préservation intégrale de la vitrine Awwwards (`JwtCommandBar`, `JwtWorkbench`).
+
+**Objectif du Deep-Dive :**
+Moteur JWT Decoder universel, sécurisé et conforme RFC 7519 (Base64URL decoding UTF-8, vérification de signature SubtleCrypto HS256/384/512, validation d'expiration exp/nbf, cycle d'annulation, et vitrine Awwwards sanctuarisée) :
+1. Recherche d'état de l'art sur le décodage et la validation locale de JWT : spécification RFC 7519, parsing Base64URL sans padding, vérification de signature HMAC in-browser (`docs/research/jwt-decoder-research.md`).
+2. Moteur client `jwt-decoder-engine.ts` (< 200 LOC) conforme à `ToolEngineContract<JwtDecoderEngineInput, JwtDecoderExecuteOptions, JwtDecoderResultData>` avec support de progression et `AbortSignal`.
+3. Module logique `jwt-decoder-logic.ts` (< 300 LOC) enrichi avec parsing, validation de structure, vérification cryptographique et assainissement strict des erreurs (`cleanErrorMessage`).
+4. Hook d'interaction léger `use-jwt-decoder-state.ts` (< 250 LOC) et refonte de `apps/everydaytools/src/pages/jwt-decoder.tsx` (< 150 LOC), suppression de `use-jwt-decoder-workflow.ts`.
+5. Tests complets TDD RED-GREEN (engine, logic, signature verification, expiration checks, state, UI).
+
+### Task 78.1 : Recherche d'État de l'Art JWT Decoder (2026)
+- [ ] **Step 1: Rédiger le document de recherche d'architecture (`docs/research/jwt-decoder-research.md`).**
+- [ ] **Step 2: Documenter les spécifications RFC 7519, Base64URL, vérification de signature et claims standards.**
+
+### Task 78.2 : Moteur Client & Logique Métier TDD
+- [ ] **Step 1: Écrire les tests unitaires TDD RED pour la logique et le moteur client (`jwt-decoder-engine.test.ts`).**
+- [ ] **Step 2: Mettre à jour ou créer `jwt-decoder-logic.ts` (< 300 LOC) avec validation et assainissement d'erreurs.**
+- [ ] **Step 3: Implémenter `jwt-decoder-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
+- [ ] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
+
+### Task 78.3 : Raccordement UI & Awwwards Scènes
+- [ ] **Step 1: Créer le hook léger `use-jwt-decoder-state.ts` (< 250 LOC) et adapter `apps/everydaytools/src/pages/jwt-decoder.tsx` (< 150 LOC).**
+- [ ] **Step 2: Supprimer le hook obsolète `use-jwt-decoder-workflow.ts` et ses tests obsolètes.**
+- [ ] **Step 3: Mettre à jour et valider les tests UI (`use-jwt-decoder-state.test.ts`).**
+
+### Task 78.4 : Pipeline Mécanique, Audits & Certification
 - [ ] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [ ] **Step 2: Validation et certification de conformité du moteur et de la vitrine Awwwards.**
-- [ ] **Step 3: Verrouillage de l'outil #75.**
+- [ ] **Step 3: Verrouillage de l'outil #76.**
+
 
 

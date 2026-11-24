@@ -21,7 +21,7 @@ import {
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { useLocale } from '@/hooks/use-locale';
-import type { InputMode } from '@/hooks/use-hash-generator-workflow';
+import type { InputMode } from '@/hooks/use-hash-generator-state';
 
 interface HashIntegrityCommandBarProps {
   compareHash: string;

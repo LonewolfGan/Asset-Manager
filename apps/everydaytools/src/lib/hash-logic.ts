@@ -126,3 +126,46 @@ export function verifyHashMatch(
 
   return { matched: false };
 }
+
+export interface HashValidationInput {
+  inputMode?: 'text' | 'file';
+  text?: string;
+  fileBuffer?: ArrayBuffer | null;
+  enableHmac?: boolean;
+  hmacSecret?: string;
+}
+
+export function validateHashGeneratorInput(
+  input: HashValidationInput,
+  isFr = false
+): { isValid: boolean; error?: string } {
+  if (input.inputMode === 'file' && !input.fileBuffer) {
+    return {
+      isValid: false,
+      error: isFr
+        ? 'Aucun tampon de fichier fourni pour le calcul de hash.'
+        : 'No file buffer provided for hash calculation.',
+    };
+  }
+
+  if (input.enableHmac && (!input.hmacSecret || !input.hmacSecret.trim())) {
+    return {
+      isValid: false,
+      error: isFr
+        ? 'Une clé secrète HMAC est requise lorsque le mode HMAC est activé.'
+        : 'A secret key is required when HMAC mode is enabled.',
+    };
+  }
+
+  return { isValid: true };
+}
+
+export function cleanErrorMessage(err: unknown, isFr = false): string {
+  if (err instanceof Error && err.message) {
+    return err.message;
+  }
+  return isFr
+    ? 'Une erreur est survenue lors du calcul des empreintes cryptographiques.'
+    : 'An error occurred while calculating cryptographic hashes.';
+}
+
