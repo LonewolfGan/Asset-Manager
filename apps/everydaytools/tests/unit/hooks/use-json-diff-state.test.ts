@@ -1,12 +1,12 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import React, { act } from 'react';
 import { createRoot, Root } from 'react-dom/client';
-import { useJsonDiffWorkflow } from '@/hooks/use-json-diff-workflow';
+import { useJsonDiffState } from '@/hooks/use-json-diff-state';
 import { DEFAULT_LEFT, DEFAULT_RIGHT } from '@/lib/json-diff-aligned-logic';
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
-describe('useJsonDiffWorkflow Hook (TDD)', () => {
+describe('useJsonDiffState Hook (TDD)', () => {
   let container: HTMLDivElement;
   let root: Root;
 
@@ -24,10 +24,10 @@ describe('useJsonDiffWorkflow Hook (TDD)', () => {
   });
 
   it('initializes with default payloads and computes deltas', async () => {
-    let hook!: ReturnType<typeof useJsonDiffWorkflow>;
+    let hook!: ReturnType<typeof useJsonDiffState>;
 
     function Harness() {
-      hook = useJsonDiffWorkflow(true);
+      hook = useJsonDiffState(true);
       return null;
     }
 
@@ -72,10 +72,10 @@ describe('useJsonDiffWorkflow Hook (TDD)', () => {
   });
 
   it('handles auto-repair on malformed left and right inputs', async () => {
-    let hook!: ReturnType<typeof useJsonDiffWorkflow>;
+    let hook!: ReturnType<typeof useJsonDiffState>;
 
     function Harness() {
-      hook = useJsonDiffWorkflow(true);
+      hook = useJsonDiffState(true);
       return null;
     }
 

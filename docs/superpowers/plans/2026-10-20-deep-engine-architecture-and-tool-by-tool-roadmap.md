@@ -2906,22 +2906,48 @@ Il convient d'encapsuler la logique de conversion (arbitrage client Canvas/jSqua
 Il convient d'extraire la logique de formatage, minification, tri récursif des clés, réparation syntaxique et export YAML dans `json-formatter-engine.ts` (< 200 LOC), de remplacer le hook par `use-json-formatter-state.ts` (< 250 LOC), tout en sanctuarisant la vitrine Awwwards (`JsonFormatterToolbar`, `JsonErrorBanner`, `JsonFormatterWorkbench`).
 
 ### Task 82.1 : Recherche d'Architecture JSON Formatter
-- [ ] **Step 1: Rédiger le document de recherche (`docs/research/json-formatter-research.md`).**
-- [ ] **Step 2: Documenter les algorithmes d'auto-réparation et de parsing d'erreur.**
+- [x] **Step 1: Rédiger le document de recherche (`docs/research/json-formatter-research.md`).**
+- [x] **Step 2: Documenter les algorithmes d'auto-réparation et de parsing d'erreur.**
 
 ### Task 82.2 : Moteur `json-formatter-engine.ts` TDD
-- [ ] **Step 1: Écrire les tests unitaires TDD RED (`json-formatter-engine.test.ts`).**
-- [ ] **Step 2: Implémenter `json-formatter-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
-- [ ] **Step 3: Valider que 100% des tests du moteur passent GREEN.**
+- [x] **Step 1: Écrire les tests unitaires TDD RED (`json-formatter-engine.test.ts`).**
+- [x] **Step 2: Implémenter `json-formatter-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
+- [x] **Step 3: Valider que 100% des tests du moteur passent GREEN.**
 
 ### Task 82.3 : Hook `use-json-formatter-state.ts` & Raccordement Page
-- [ ] **Step 1: Créer le hook léger `use-json-formatter-state.ts` (< 250 LOC) et adapter `apps/everydaytools/src/pages/json-formatter.tsx`.**
-- [ ] **Step 2: Supprimer le hook obsolète `use-json-formatter-workflow.ts` et adapter les tests.**
-- [ ] **Step 3: Valider les tests UI & workflow.**
+- [x] **Step 1: Créer le hook léger `use-json-formatter-state.ts` (< 250 LOC) et adapter `apps/everydaytools/src/pages/json-formatter.tsx`.**
+- [x] **Step 2: Supprimer le hook obsolète `use-json-formatter-workflow.ts` et adapter les tests.**
+- [x] **Step 3: Valider les tests UI & workflow.**
 
 ### Task 82.4 : Pipeline Mécanique & Verrouillage
-- [ ] **Step 1: Exécuter `clean:codebase`, `check:rules`, `typecheck` et `pnpm test json`.**
-- [ ] **Step 2: Mettre à jour `AGENTS.md` et verrouiller `json-formatter`.**
+- [x] **Step 1: Exécuter `clean:codebase`, `check:rules`, `typecheck` et `pnpm test json`.**
+- [x] **Step 2: Mettre à jour `AGENTS.md` et verrouiller `json-formatter`.**
+
+---
+
+## Phase 83 : Sprint 15 — Tool 2 : `json-diff`
+
+### Contexte & Problématique
+`json-diff.tsx` utilisait actuellement le hook legacy `use-json-diff-workflow.ts` sans passer par un moteur universel conforme à `ToolEngineContract<JsonDiffInput, JsonDiffExecuteOptions, JsonDiffResult>`.
+Il convient d'encapsuler la logique de comparaison sémantique AST, diff de lignes alignées (split view) et patch unifié dans `json-diff-engine.ts` (< 200 LOC), de remplacer le hook par `use-json-diff-state.ts` (< 250 LOC), tout en sanctuarisant la vitrine Awwwards (`JsonDiffToolbar`, `JsonDiffErrorBanners`, `JsonDiffInputWorkbench`, `JsonDiffResultsWorkbench`).
+
+### Task 83.1 : Recherche d'Architecture JSON Diff
+- [x] **Step 1: Rédiger le document de recherche (`docs/research/json-diff-research.md`).**
+- [x] **Step 2: Documenter les algorithmes de diff sémantique, split aligné et patch unifié.**
+
+### Task 83.2 : Moteur `json-diff-engine.ts` TDD
+- [x] **Step 1: Écrire les tests unitaires TDD RED (`json-diff-engine.test.ts`).**
+- [x] **Step 2: Implémenter `json-diff-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
+- [x] **Step 3: Valider que 100% des tests du moteur passent GREEN.**
+
+### Task 83.3 : Hook `use-json-diff-state.ts` & Raccordement Page
+- [x] **Step 1: Créer le hook léger `use-json-diff-state.ts` (< 250 LOC) et adapter `apps/everydaytools/src/pages/json-diff.tsx`.**
+- [x] **Step 2: Supprimer le hook obsolète `use-json-diff-workflow.ts` et adapter les tests.**
+- [x] **Step 3: Valider les tests UI & workflow.**
+
+### Task 83.4 : Pipeline Mécanique & Verrouillage
+- [x] **Step 1: Exécuter `clean:codebase`, `check:rules`, `typecheck` et `pnpm test json-diff`.**
+- [x] **Step 2: Mettre à jour `AGENTS.md` et verrouiller `json-diff`.**
 
 
 

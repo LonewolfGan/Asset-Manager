@@ -1,7 +1,7 @@
 import React from 'react';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { useLocale } from '@/hooks/use-locale';
-import { useJsonDiffWorkflow } from '@/hooks/use-json-diff-workflow';
+import { useJsonDiffState } from '@/hooks/use-json-diff-state';
 import {
   JsonDiffToolbar,
   JsonDiffErrorBanners,
@@ -49,7 +49,7 @@ export default function JsonDiff() {
     handleFileUploadA,
     handleFileUploadB,
     handleMouseDownResize,
-  } = useJsonDiffWorkflow(isFr);
+  } = useJsonDiffState(isFr);
 
   return (
     <ToolPageLayout
