@@ -1,7 +1,7 @@
 import React from 'react';
 import { CopyButton } from '@/components/ui/copy-button';
 import type { LoremUnit } from '@/lib/lorem-ipsum-logic';
-import type { LoremFormat } from '@/hooks/use-lorem-ipsum-workflow';
+import type { LoremFormat } from '@/hooks/use-lorem-ipsum-state';
 
 interface LoremReadingCanvasProps {
   unit: LoremUnit;
@@ -63,7 +63,7 @@ export function LoremReadingCanvas({
                 {sentence}
               </p>
 
-              <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-150 shrink-0">
+              <div className="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150 shrink-0">
                 <CopyButton
                   text={sentence}
                   label={isFr ? 'Copier' : 'Copy'}
@@ -90,7 +90,7 @@ export function LoremReadingCanvas({
                 </span>
               </div>
 
-              <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-150 shrink-0">
+              <div className="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150 shrink-0">
                 <CopyButton
                   text={item}
                   label={isFr ? 'Copier' : 'Copy'}
@@ -108,7 +108,7 @@ export function LoremReadingCanvas({
           <p className="select-all text-zinc-900 dark:text-zinc-100 text-base sm:text-lg leading-[1.8]">
             {blocks[0] ?? ''}
           </p>
-          <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-150">
+          <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150">
             <CopyButton
               text={blocks[0] ?? ''}
               label={isFr ? 'Copier' : 'Copy'}
@@ -130,7 +130,7 @@ export function LoremReadingCanvas({
                 {paragraph}
               </p>
 
-              <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity duration-150">
+              <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150">
                 <CopyButton
                   text={paragraph}
                   label={isFr ? 'Copier' : 'Copy'}

@@ -1,28 +1,37 @@
-import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { trackToolUsed } from '@/lib/analytics';
 import { downloadText } from '@/lib/download';
 import { consumeHandoffText } from '@/lib/file-handoff';
 import {
-  generateLoremText,
   generateLoremBlocks,
+  generateLoremText,
   calculateLoremStats,
   clampLoremCount,
   type LoremFlavor,
   type LoremUnit,
 } from '@/lib/lorem-ipsum-logic';
 import type { LoremPreset } from '@/lib/lorem-samples';
+import {
+  loremIpsumEngine,
+  type LoremFormat,
+} from '@/engine/engines/lorem-ipsum-engine';
 
-export type LoremFormat = 'plain' | 'html' | 'markdown' | 'json';
+export type { LoremFormat };
 
-export function useLoremIpsumWorkflow() {
+export function useLoremIpsumState() {
   const [unit, setUnit] = useState<LoremUnit>('paragraphs');
   const [count, setCount] = useState<number>(3);
   const [flavor, setFlavor] = useState<LoremFlavor>('classic');
   const [format, setFormat] = useState<LoremFormat>('plain');
   const [startWithClassic, setStartWithClassic] = useState<boolean>(true);
-
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [seed, setSeed] = useState<number>(0);
+
+  const initialOptions = { flavor: 'classic' as LoremFlavor, unit: 'paragraphs' as LoremUnit, count: 3, startWithClassic: true, format: 'plain' as LoremFormat };
+  const [blocks, setBlocks] = useState<string[]>(() => generateLoremBlocks(initialOptions));
+  const [fullText, setFullText] = useState<string>(() => generateLoremText(initialOptions));
+  const [stats, setStats] = useState(() => calculateLoremStats(fullText));
+
   const refreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -33,7 +42,7 @@ export function useLoremIpsumWorkflow() {
     };
   }, []);
 
-  // Consume text handoff if directed from another tool
+  // Consume text handoff if redirected from another tool
   useEffect(() => {
     const text = consumeHandoffText();
     if (text && text.trim()) {
@@ -45,30 +54,33 @@ export function useLoremIpsumWorkflow() {
     }
   }, []);
 
-  const blocks = useMemo(() => {
-    void seed;
-    return generateLoremBlocks({
-      flavor,
-      unit,
-      count,
-      startWithClassic,
-    });
-  }, [flavor, unit, count, startWithClassic, seed]);
+  // Asynchronous execution via universal loremIpsumEngine
+  useEffect(() => {
+    const controller = new AbortController();
+    loremIpsumEngine
+      .execute(
+        { flavor, unit, count, startWithClassic, format },
+        { signal: controller.signal }
+      )
+      .then((res) => {
+        setBlocks(res.data.blocks);
+        setFullText(res.data.fullText);
+        setStats(res.data.stats);
+      })
+      .catch((err) => {
+        if (err.name !== 'AbortError') {
+          // Fallback synchronous generation
+          const payload = { flavor, unit, count, startWithClassic, format };
+          const b = generateLoremBlocks(payload);
+          const t = generateLoremText(payload);
+          setBlocks(b);
+          setFullText(t);
+          setStats(calculateLoremStats(t));
+        }
+      });
 
-  const fullText = useMemo(() => {
-    void seed;
-    return generateLoremText({
-      flavor,
-      unit,
-      count,
-      startWithClassic,
-      format,
-    });
+    return () => controller.abort();
   }, [flavor, unit, count, startWithClassic, format, seed]);
-
-  const stats = useMemo(() => {
-    return calculateLoremStats(fullText);
-  }, [fullText]);
 
   const handleRegenerate = useCallback(() => {
     setIsRefreshing(true);
@@ -89,14 +101,13 @@ export function useLoremIpsumWorkflow() {
           (target.tagName === 'INPUT' ||
             target.tagName === 'TEXTAREA' ||
             target.tagName === 'SELECT' ||
+            target.tagName === 'BUTTON' ||
+            target.closest('button') ||
             target.isContentEditable)
         ) {
           return;
         }
         e.preventDefault();
-        if (target && target.tagName === 'BUTTON') {
-          target.blur();
-        }
         handleRegenerate();
       }
     };
@@ -141,6 +152,8 @@ export function useLoremIpsumWorkflow() {
         ? 'text/html;charset=utf-8'
         : format === 'json'
         ? 'application/json;charset=utf-8'
+        : format === 'markdown'
+        ? 'text/markdown;charset=utf-8'
         : 'text/plain;charset=utf-8';
     downloadText(fullText, `lorem-ipsum-${flavor}-${unit}.${ext}`, mime);
     trackToolUsed('lorem-ipsum', `download-${format}`);

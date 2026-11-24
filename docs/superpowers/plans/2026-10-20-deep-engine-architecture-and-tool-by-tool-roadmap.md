@@ -2548,21 +2548,58 @@ Moteur Lorem Ipsum universel et haute fidélité (In-browser dictionary generato
 5. Tests complets TDD RED-GREEN (engine, logic, generator, state, UI workbench).
 
 ### Task 72.1 : Recherche d'État de l'Art Lorem Ipsum (2026)
-- [ ] **Step 1: Rédiger le document de recherche d'architecture (`docs/research/lorem-ipsum-research.md`).**
-- [ ] **Step 2: Documenter les spécifications des corpus, distributions markoviennes, plafonds et politique in-browser.**
+- [x] **Step 1: Rédiger le document de recherche d'architecture (`docs/research/lorem-ipsum-research.md`).**
+- [x] **Step 2: Documenter les spécifications des corpus, distributions markoviennes, plafonds et politique in-browser.**
 
 ### Task 72.2 : Moteur Client & Logique Métier TDD
-- [ ] **Step 1: Écrire les tests unitaires TDD RED pour la logique et le moteur client (`lorem-ipsum.test.ts`, `lorem-ipsum-engine.test.ts`).**
-- [ ] **Step 2: Mettre à jour `lorem-ipsum-logic.ts` (< 300 LOC) avec validation et assainissement d'erreurs.**
-- [ ] **Step 3: Implémenter `lorem-ipsum-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
-- [ ] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
+- [x] **Step 1: Écrire les tests unitaires TDD RED pour la logique et le moteur client (`lorem-ipsum.test.ts`, `lorem-ipsum-engine.test.ts`).**
+- [x] **Step 2: Mettre à jour `lorem-ipsum-logic.ts` (< 300 LOC) avec validation et assainissement d'erreurs.**
+- [x] **Step 3: Implémenter `lorem-ipsum-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
+- [x] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
 
 ### Task 72.3 : Raccordement UI & Awwwards Scènes
-- [ ] **Step 1: Créer le hook léger `use-lorem-ipsum-state.ts` (< 250 LOC) et refondre `apps/everydaytools/src/pages/lorem-ipsum.tsx` (< 100 LOC).**
-- [ ] **Step 2: Supprimer le hook obsolète `use-lorem-ipsum-workflow.ts` et son test obsolète `use-lorem-ipsum-workflow.test.ts`.**
-- [ ] **Step 3: Mettre à jour et valider les tests UI (`lorem-ipsum.test.ts`, `use-lorem-ipsum-state.test.ts`).**
+- [x] **Step 1: Créer le hook léger `use-lorem-ipsum-state.ts` (< 250 LOC) et refondre `apps/everydaytools/src/pages/lorem-ipsum.tsx` (< 100 LOC).**
+- [x] **Step 2: Supprimer le hook obsolète `use-lorem-ipsum-workflow.ts` et son test obsolète `use-lorem-ipsum-workflow.test.ts`.**
+- [x] **Step 3: Mettre à jour et valider les tests UI (`lorem-ipsum.test.ts`, `use-lorem-ipsum-state.test.ts`).**
 
 ### Task 72.4 : Pipeline Mécanique, Audits & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #70.**
+
+---
+
+## Phase 73: Tool #71 — `password-generator` (Sprint 12)
+
+### Contexte & Problématique
+`password-generator.tsx` s'appuie sur le hook legacy `use-password-generator-workflow.ts` et `passwordService.ts` sans passer par le contrat universel `ToolEngineContract<PasswordGeneratorEngineInput, PasswordGeneratorExecuteOptions, PasswordGeneratorResultData>`.
+Il n'existe pas de moteur client universel `passwordGeneratorEngine` implémentant `ToolEngineContract` avec sécurité cryptographique in-browser (`crypto.getRandomValues`), calcul d'entropie Shannon standardisée (NIST SP 800-63B), presets avancés (Passphrase Diceware EFF, PIN, Alphanumérique, Clé API hexadécimale/base64), audit de force (estimation de temps de craquage par force brute), cycle d'annulation `AbortSignal`, et assainissement strict des erreurs bilingues (`cleanErrorMessage`).
+Le hook obsolète `use-password-generator-workflow.ts` doit être supprimé et remplacé par une séparation stricte entre le moteur client d'exécution `password-generator-engine.ts` (< 200 LOC), un hook d'état léger `use-password-generator-state.ts` (< 250 LOC) et la page `password-generator.tsx` (< 100 LOC) avec préservation intégrale de la vitrine Awwwards (`PasswordControlsBar`, `PasswordSecurityEntropyMeter`, `PasswordHistoryDrawer`).
+
+**Objectif du Deep-Dive :**
+Moteur Password Generator universel et cryptographiquement sûr (CSPRNG `crypto.getRandomValues`, entropy calculator NIST SP 800-63B, presets Diceware / Alphanumeric / PIN / API Key, cycle d'annulation, et vitrine Awwwards sanctuarisée) :
+1. Recherche d'état de l'art sur la génération cryptographique de mots de passe en 2026 : CSPRNG moderne (`crypto.getRandomValues`), élimination de modulo bias (rejection sampling), liste EFF Large Wordlist pour passphrases, calcul d'entropie en bits, et politique 100% in-browser (`docs/research/password-generator-research.md`).
+2. Moteur client `password-generator-engine.ts` (< 200 LOC) conforme à `ToolEngineContract<PasswordGeneratorEngineInput, PasswordGeneratorExecuteOptions, PasswordGeneratorResultData>` avec support de progression (10%, 50%, 100%) et `AbortSignal`.
+3. Module logique `password-generator-logic.ts` (< 300 LOC) enrichi avec validation (`validatePasswordGeneratorInput`), constantes de plafonds (longueur 128 max, 100 mots max pour passphrases), et assainissement strict des erreurs bilingues (`cleanErrorMessage`).
+4. Hook d'interaction léger `use-password-generator-state.ts` (< 250 LOC) et refonte de `apps/everydaytools/src/pages/password-generator.tsx` (< 100 LOC), suppression de `use-password-generator-workflow.ts`.
+5. Tests complets TDD RED-GREEN (engine, logic, entropy, presets, state, UI workbench).
+
+### Task 73.1 : Recherche d'État de l'Art Password Generator (2026)
+- [ ] **Step 1: Rédiger le document de recherche d'architecture (`docs/research/password-generator-research.md`).**
+- [ ] **Step 2: Documenter les spécifications CSPRNG, rejection sampling, entropie NIST SP 800-63B et politique in-browser.**
+
+### Task 73.2 : Moteur Client & Logique Métier TDD
+- [ ] **Step 1: Écrire les tests unitaires TDD RED pour la logique et le moteur client (`password.test.ts`, `password-generator-engine.test.ts`).**
+- [ ] **Step 2: Mettre à jour `password-generator-logic.ts` (< 300 LOC) avec validation et assainissement d'erreurs.**
+- [ ] **Step 3: Implémenter `password-generator-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
+- [ ] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
+
+### Task 73.3 : Raccordement UI & Awwwards Scènes
+- [ ] **Step 1: Créer le hook léger `use-password-generator-state.ts` (< 250 LOC) et refondre `apps/everydaytools/src/pages/password-generator.tsx` (< 100 LOC).**
+- [ ] **Step 2: Supprimer le hook obsolète `use-password-generator-workflow.ts` et son test obsolète `use-password-generator-workflow.test.ts`.**
+- [ ] **Step 3: Mettre à jour et valider les tests UI (`password-generator-page.test.ts`, `use-password-generator-state.test.ts`).**
+
+### Task 73.4 : Pipeline Mécanique, Audits & Certification
 - [ ] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [ ] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
-- [ ] **Step 3: Validation Awwwards et verrouillage de l'outil #70.**
+- [ ] **Step 3: Validation Awwwards et verrouillage de l'outil #71.**

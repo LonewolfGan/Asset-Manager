@@ -18,7 +18,7 @@ import {
   type LoremUnit,
 } from '@/lib/lorem-ipsum-logic';
 import { LOREM_PRESETS, type LoremPreset } from '@/lib/lorem-samples';
-import type { LoremFormat } from '@/hooks/use-lorem-ipsum-workflow';
+import type { LoremFormat } from '@/hooks/use-lorem-ipsum-state';
 
 const FORMATS: { id: LoremFormat; labelFr: string; labelEn: string }[] = [
   { id: 'plain', labelFr: 'Texte', labelEn: 'Plain' },
@@ -66,6 +66,7 @@ export function LoremCommandBar({
   onDownload,
   isFr,
 }: LoremCommandBarProps) {
+  const maxCount = UNITS.find((u) => u.id === unit)?.max ?? 20;
   return (
     <div className="p-3.5 sm:px-5 sm:py-3 border-b border-zinc-200/80 dark:border-white/10 bg-zinc-50/70 dark:bg-zinc-900/40 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
       {/* Gauche : Unités, Stepper, Paliers, Lexique, Format */}
@@ -95,6 +96,7 @@ export function LoremCommandBar({
               type="button"
               onClick={() => onCountChange(-1)}
               disabled={count <= 1}
+              aria-label={isFr ? 'Diminuer la quantité' : 'Decrease count'}
               className="w-5 h-5 flex items-center justify-center text-zinc-500 hover:text-zinc-950 dark:hover:text-zinc-100 disabled:opacity-30 disabled:pointer-events-none cursor-pointer active:scale-[0.95] transition-colors duration-150"
             >
               <Minus className="w-3 h-3" />
@@ -107,7 +109,9 @@ export function LoremCommandBar({
             <button
               type="button"
               onClick={() => onCountChange(1)}
-              className="w-5 h-5 flex items-center justify-center text-zinc-500 hover:text-zinc-950 dark:hover:text-zinc-100 cursor-pointer active:scale-[0.95] transition-colors duration-150"
+              disabled={count >= maxCount}
+              aria-label={isFr ? 'Augmenter la quantité' : 'Increase count'}
+              className="w-5 h-5 flex items-center justify-center text-zinc-500 hover:text-zinc-950 dark:hover:text-zinc-100 disabled:opacity-30 disabled:pointer-events-none cursor-pointer active:scale-[0.95] transition-colors duration-150"
             >
               <Plus className="w-3 h-3" />
             </button>

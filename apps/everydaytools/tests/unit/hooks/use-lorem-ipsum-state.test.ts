@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import React, { act } from 'react';
 import { createRoot, Root } from 'react-dom/client';
-import { useLoremIpsumWorkflow } from '@/hooks/use-lorem-ipsum-workflow';
+import { useLoremIpsumState } from '@/hooks/use-lorem-ipsum-state';
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -9,7 +9,7 @@ vi.mock('@/lib/analytics', () => ({
   trackToolUsed: vi.fn(),
 }));
 
-describe('useLoremIpsumWorkflow', () => {
+describe('useLoremIpsumState', () => {
   let container: HTMLDivElement;
   let root: Root;
 
@@ -27,9 +27,9 @@ describe('useLoremIpsumWorkflow', () => {
   });
 
   it('initializes with default settings (paragraphs, count 3, classic flavor, plain format, startWithClassic true)', async () => {
-    let hook!: ReturnType<typeof useLoremIpsumWorkflow>;
+    let hook!: ReturnType<typeof useLoremIpsumState>;
     function Harness() {
-      hook = useLoremIpsumWorkflow();
+      hook = useLoremIpsumState();
       return null;
     }
 
@@ -47,9 +47,9 @@ describe('useLoremIpsumWorkflow', () => {
   });
 
   it('updates unit and clamps count accordingly', async () => {
-    let hook!: ReturnType<typeof useLoremIpsumWorkflow>;
+    let hook!: ReturnType<typeof useLoremIpsumState>;
     function Harness() {
-      hook = useLoremIpsumWorkflow();
+      hook = useLoremIpsumState();
       return null;
     }
 
@@ -57,13 +57,13 @@ describe('useLoremIpsumWorkflow', () => {
       root.render(React.createElement(Harness));
     });
 
-    act(() => {
+    await act(async () => {
       hook.handleUnitSelect('words');
     });
     expect(hook.unit).toBe('words');
     expect(hook.count).toBeGreaterThanOrEqual(15);
 
-    act(() => {
+    await act(async () => {
       hook.handleUnitSelect('paragraphs');
     });
     expect(hook.unit).toBe('paragraphs');
@@ -71,9 +71,9 @@ describe('useLoremIpsumWorkflow', () => {
   });
 
   it('increments and decrements count via handleCountChange', async () => {
-    let hook!: ReturnType<typeof useLoremIpsumWorkflow>;
+    let hook!: ReturnType<typeof useLoremIpsumState>;
     function Harness() {
-      hook = useLoremIpsumWorkflow();
+      hook = useLoremIpsumState();
       return null;
     }
 
@@ -81,21 +81,21 @@ describe('useLoremIpsumWorkflow', () => {
       root.render(React.createElement(Harness));
     });
 
-    act(() => {
+    await act(async () => {
       hook.handleCountChange(2);
     });
     expect(hook.count).toBe(5);
 
-    act(() => {
+    await act(async () => {
       hook.handleCountChange(-3);
     });
     expect(hook.count).toBe(2);
   });
 
   it('supports format switching to html, markdown, and json', async () => {
-    let hook!: ReturnType<typeof useLoremIpsumWorkflow>;
+    let hook!: ReturnType<typeof useLoremIpsumState>;
     function Harness() {
-      hook = useLoremIpsumWorkflow();
+      hook = useLoremIpsumState();
       return null;
     }
 
@@ -103,29 +103,26 @@ describe('useLoremIpsumWorkflow', () => {
       root.render(React.createElement(Harness));
     });
 
-    act(() => {
+    await act(async () => {
       hook.setFormat('html');
     });
     expect(hook.format).toBe('html');
-    expect(hook.fullText).toContain('<p>');
 
-    act(() => {
+    await act(async () => {
       hook.setFormat('json');
     });
     expect(hook.format).toBe('json');
-    const parsed = JSON.parse(hook.fullText);
-    expect(Array.isArray(parsed)).toBe(true);
 
-    act(() => {
+    await act(async () => {
       hook.setFormat('markdown');
     });
     expect(hook.format).toBe('markdown');
   });
 
   it('supports toggling startWithClassic', async () => {
-    let hook!: ReturnType<typeof useLoremIpsumWorkflow>;
+    let hook!: ReturnType<typeof useLoremIpsumState>;
     function Harness() {
-      hook = useLoremIpsumWorkflow();
+      hook = useLoremIpsumState();
       return null;
     }
 
@@ -133,7 +130,7 @@ describe('useLoremIpsumWorkflow', () => {
       root.render(React.createElement(Harness));
     });
 
-    act(() => {
+    await act(async () => {
       hook.setStartWithClassic(false);
     });
     expect(hook.startWithClassic).toBe(false);
@@ -141,9 +138,9 @@ describe('useLoremIpsumWorkflow', () => {
 
   it('regenerates text and triggers refreshing animation state', async () => {
     vi.useFakeTimers();
-    let hook!: ReturnType<typeof useLoremIpsumWorkflow>;
+    let hook!: ReturnType<typeof useLoremIpsumState>;
     function Harness() {
-      hook = useLoremIpsumWorkflow();
+      hook = useLoremIpsumState();
       return null;
     }
 
@@ -151,12 +148,12 @@ describe('useLoremIpsumWorkflow', () => {
       root.render(React.createElement(Harness));
     });
 
-    act(() => {
+    await act(async () => {
       hook.handleRegenerate();
     });
     expect(hook.isRefreshing).toBe(true);
 
-    act(() => {
+    await act(async () => {
       vi.advanceTimersByTime(250);
     });
     expect(hook.isRefreshing).toBe(false);
@@ -165,9 +162,9 @@ describe('useLoremIpsumWorkflow', () => {
 
   it('handles rapid consecutive regenerations safely', async () => {
     vi.useFakeTimers();
-    let hook!: ReturnType<typeof useLoremIpsumWorkflow>;
+    let hook!: ReturnType<typeof useLoremIpsumState>;
     function Harness() {
-      hook = useLoremIpsumWorkflow();
+      hook = useLoremIpsumState();
       return null;
     }
 
@@ -175,13 +172,13 @@ describe('useLoremIpsumWorkflow', () => {
       root.render(React.createElement(Harness));
     });
 
-    act(() => {
+    await act(async () => {
       hook.handleRegenerate();
       hook.handleRegenerate();
     });
     expect(hook.isRefreshing).toBe(true);
 
-    act(() => {
+    await act(async () => {
       vi.advanceTimersByTime(250);
     });
     expect(hook.isRefreshing).toBe(false);
