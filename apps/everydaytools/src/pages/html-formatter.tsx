@@ -1,7 +1,7 @@
 import React from 'react';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { useLocale } from '@/hooks/use-locale';
-import { useHtmlFormatterWorkflow } from '@/hooks/use-html-formatter-workflow';
+import { useHtmlFormatterState } from '@/hooks/use-html-formatter-state';
 import {
   HtmlFormatterTopBar,
   HtmlFormatterWorkbench,
@@ -48,7 +48,7 @@ export default function HtmlFormatter() {
     handleClear,
     handleLoadSample,
     handleFileUpload,
-  } = useHtmlFormatterWorkflow();
+  } = useHtmlFormatterState();
 
   return (
     <ToolPageLayout

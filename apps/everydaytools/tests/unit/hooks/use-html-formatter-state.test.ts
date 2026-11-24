@@ -1,14 +1,14 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import React, { act } from 'react';
 import { createRoot, Root } from 'react-dom/client';
-import { useHtmlFormatterWorkflow, escapeHtml } from '@/hooks/use-html-formatter-workflow';
+import { useHtmlFormatterState, escapeHtml } from '@/hooks/use-html-formatter-state';
 import { HTML_SAMPLES } from '@/lib/html-formatter-logic';
 import { LocaleContext } from '@/contexts/locale-context';
 import { TRANSLATIONS } from '@/i18n/translations';
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
-describe('useHtmlFormatterWorkflow Hook & Security (TDD)', () => {
+describe('useHtmlFormatterState Hook & Security (TDD)', () => {
   let container: HTMLDivElement;
   let root: Root;
 
@@ -42,10 +42,10 @@ describe('useHtmlFormatterWorkflow Hook & Security (TDD)', () => {
   });
 
   it('provides workflow actions to load samples, format, minify and undo', async () => {
-    let hook!: ReturnType<typeof useHtmlFormatterWorkflow>;
+    let hook!: ReturnType<typeof useHtmlFormatterState>;
 
     function Harness() {
-      hook = useHtmlFormatterWorkflow(true);
+      hook = useHtmlFormatterState(true);
       return null;
     }
 

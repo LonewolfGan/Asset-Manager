@@ -6,16 +6,14 @@ import { downloadText } from '@/lib/download';
 import { useLocale } from '@/hooks/use-locale';
 import { toast } from 'sonner';
 import {
-  formatHtml,
-  minifyHtml,
-  calculateHtmlMetrics,
-  detectHtmlIssues,
+  htmlFormatterEngine,
+} from '@/engine/engines/html-formatter-engine';
+import {
   HTML_SAMPLES,
   type Mode,
   type IndentSize,
   type ViewOutput,
   type DeviceWidth,
-  type HtmlIssue,
 } from '@/lib/html-formatter-logic';
 
 hljs.registerLanguage('xml', xmlLang);
@@ -29,7 +27,7 @@ export function escapeHtml(str: string): string {
     .replace(/'/g, '&#039;');
 }
 
-export function useHtmlFormatterWorkflow(isFrProp?: boolean) {
+export function useHtmlFormatterState(isFrProp?: boolean) {
   let isFrFromCtx = true;
   try {
     const ctx = useLocale();
@@ -129,14 +127,15 @@ export function useHtmlFormatterWorkflow(isFrProp?: boolean) {
     [editorHeight]
   );
 
-  // Calcul réactif du résultat formaté ou minifié
-  const output = useMemo(() => {
-    if (!input.trim()) return '';
-    if (mode === 'format') {
-      return formatHtml(input, indent, stripComments);
-    }
-    return minifyHtml(input, stripComments);
-  }, [input, mode, indent, stripComments]);
+  // Calcul réactif via HtmlFormatterEngine
+  const engineResult = useMemo(() => {
+    return htmlFormatterEngine.executeSync(
+      { html: input, mode, indent, stripComments },
+      { isFr }
+    );
+  }, [input, mode, indent, stripComments, isFr]);
+
+  const { output, metrics, issues } = engineResult;
 
   // Coloration syntaxique HTML
   const highlightedOutput = useMemo(() => {
@@ -148,16 +147,6 @@ export function useHtmlFormatterWorkflow(isFrProp?: boolean) {
       return escapeHtml(output);
     }
   }, [output]);
-
-  // Télémétrie et métriques du balisage
-  const metrics = useMemo(() => {
-    return calculateHtmlMetrics(input, output);
-  }, [input, output]);
-
-  // Détection d'erreurs syntaxiques de balises
-  const issues = useMemo(() => {
-    return detectHtmlIssues(input);
-  }, [input]);
 
   // Téléchargement
   const handleDownload = useCallback(() => {

@@ -2949,6 +2949,32 @@ Il convient d'encapsuler la logique de comparaison sémantique AST, diff de lign
 - [x] **Step 1: Exécuter `clean:codebase`, `check:rules`, `typecheck` et `pnpm test json-diff`.**
 - [x] **Step 2: Mettre à jour `AGENTS.md` et verrouiller `json-diff`.**
 
+---
+
+## Phase 84 : Sprint 15 — Tool 3 : `html-formatter`
+
+### Contexte & Problématique
+`html-formatter.tsx` utilisait actuellement le hook legacy `use-html-formatter-workflow.ts` sans passer par un moteur universel conforme à `ToolEngineContract<HtmlFormatterEngineInput, HtmlFormatterExecuteOptions, HtmlFormatterResultData>`.
+Il convient d'encapsuler la logique de tokenization HTML, formatage avec indentation contrôlée, minification avec préservation verbatim des blocs spéciaux (`<pre>`, `<script>`, `<style>`) et détection des erreurs de balisage dans `html-formatter-engine.ts` (< 200 LOC), de remplacer le hook par `use-html-formatter-state.ts` (< 250 LOC), tout en sanctuarisant la vitrine Awwwards (`HtmlFormatterTopBar`, `HtmlFormatterWorkbench`).
+
+### Task 84.1 : Recherche d'Architecture HTML Formatter
+- [x] **Step 1: Rédiger le document de recherche (`docs/research/html-formatter-research.md`).**
+- [x] **Step 2: Documenter les algorithmes de formatage, minification et détection d'erreurs.**
+
+### Task 84.2 : Moteur `html-formatter-engine.ts` TDD
+- [x] **Step 1: Écrire les tests unitaires TDD RED (`html-formatter-engine.test.ts`).**
+- [x] **Step 2: Implémenter `html-formatter-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
+- [x] **Step 3: Valider que 100% des tests du moteur passent GREEN.**
+
+### Task 84.3 : Hook `use-html-formatter-state.ts` & Raccordement Page
+- [x] **Step 1: Créer le hook léger `use-html-formatter-state.ts` (< 250 LOC) et adapter `apps/everydaytools/src/pages/html-formatter.tsx`.**
+- [x] **Step 2: Supprimer le hook obsolète `use-html-formatter-workflow.ts` et adapter les tests.**
+- [x] **Step 3: Valider les tests UI & workflow.**
+
+### Task 84.4 : Pipeline Mécanique & Verrouillage
+- [x] **Step 1: Exécuter `clean:codebase`, `check:rules`, `typecheck` et `pnpm test html-formatter`.**
+- [x] **Step 2: Mettre à jour `AGENTS.md` et verrouiller `html-formatter`.**
+
 
 
 
