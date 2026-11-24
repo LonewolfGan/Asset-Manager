@@ -2455,3 +2455,77 @@ Moteur Base64 universel et haute fidélité (In-browser TextEncoder/TextDecoder 
 - [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
 - [x] **Step 3: Validation Awwwards et verrouillage de l'outil #67.**
+
+---
+
+## Phase 70: Tool #68 — `url-encoder` (Sprint 11)
+
+### Contexte & Problématique
+`url-encoder.tsx` (34 LOC) s'appuie sur le hook custom `use-url-encoder-workflow.ts` (224 LOC) qui effectue les conversions de manière synchrone dans un `useMemo` inline sans passer par le contrat universel `ToolEngineContract<UrlEngineInput, UrlExecuteOptions, UrlResultData>`.
+Il n'existe pas de moteur client universel `urlEncoderEngine` implémentant `ToolEngineContract` avec suivi de progression fine (`onProgress`), cycle d'annulation `AbortSignal`, validation préalable des données (plafonds stricts de 50 Mo pour les fichiers texte/url et 50M caractères pour les entrées batch), et assainissement strict des erreurs d'encodage bilingues (`cleanErrorMessage` gérant `URIError: URI malformed`, `DOMException: AbortError`, et masquant les chemins système).
+Le hook obsolète `use-url-encoder-workflow.ts` doit être remplacé par un hook d'état léger `use-url-encoder-state.ts` (< 250 LOC) pilotant le moteur client `url-encoder-engine.ts` (< 200 LOC), avec préservation intégrale de la vitrine Awwwards (`UrlWorkbench`, `UrlCommandBar`, `UrlInputPane`, `UrlOutputPane`, `UrlQueryInspector`).
+
+**Objectif du Deep-Dive :**
+Moteur URL Encoder/Decoder universel et haute fidélité (In-browser `encodeURIComponent`, `encodeURI`, `application/x-www-form-urlencoded`, parsing AST des paramètres de requête `URLSearchParams`, suppression chirurgicale de paramètres, conversion batch multilignes, suivi de progression, cycle d'annulation, et vitrine Awwwards sanctuarisée) :
+1. Recherche d'état de l'art sur l'encodage/décodage d'URL en 2026 : spécifications RFC 3986 vs RFC 1738 / WHATWG URL Standard, gestion des paires de substitution isolées (Lone Surrogates) et `URIError`, plafonds de mémoire vive (50 Mo / 50M caractères), et politique 100% in-browser (`docs/research/url-encoder-research.md`).
+2. Moteur client `url-encoder-engine.ts` (< 200 LOC) conforme à `ToolEngineContract<UrlEngineInput, UrlExecuteOptions, UrlResultData>` avec support de progression (10%, 40%, 80%, 100%) et `AbortSignal`.
+3. Module logique `url-logic.ts` (< 300 LOC) enrichi avec validation (`validateUrlInput`), constantes de plafonds (50 Mo, 50M chars), et assainissement strict des erreurs bilingues (`cleanErrorMessage`).
+4. Hook d'interaction léger `use-url-encoder-state.ts` (< 250 LOC) et refonte de `apps/everydaytools/src/pages/url-encoder.tsx` (< 100 LOC), suppression de `use-url-encoder-workflow.ts`.
+5. Tests complets TDD RED-GREEN (engine, logic, export, query inspector, state, UI workbench).
+
+### Task 70.1 : Recherche d'État de l'Art URL Encoder (2026)
+- [x] **Step 1: Rédiger le document de recherche d'architecture (`docs/research/url-encoder-research.md`).**
+- [x] **Step 2: Documenter les spécifications RFC 3986 / WHATWG, les modes (component, full, form), les limites mémoires (50 Mo) et la politique 100% in-browser.**
+
+### Task 70.2 : Moteur Client & Logique Métier TDD
+- [x] **Step 1: Écrire les tests unitaires TDD RED pour la logique et le moteur client (`url.test.ts`, `url-encoder-engine.test.ts`).**
+- [x] **Step 2: Mettre à jour `url-logic.ts` (< 300 LOC) avec validation et assainissement d'erreurs.**
+- [x] **Step 3: Implémenter `url-encoder-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
+- [x] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
+
+### Task 70.3 : Raccordement UI & Awwwards Scènes
+- [x] **Step 1: Créer le hook léger `use-url-encoder-state.ts` (< 250 LOC) et refondre `apps/everydaytools/src/pages/url-encoder.tsx` (< 100 LOC).**
+- [x] **Step 2: Supprimer le hook obsolète `use-url-encoder-workflow.ts` et son test obsolète `use-url-encoder-workflow.test.ts`.**
+- [x] **Step 3: Mettre à jour et valider les tests UI (`url-workbench.test.ts`, `use-url-encoder-state.test.ts`).**
+
+### Task 70.4 : Pipeline Mécanique, Audits & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #68.**
+
+---
+
+## Phase 71: Tool #69 — `word-counter` (Sprint 11)
+
+### Contexte & Problématique
+`word-counter.tsx` (120 LOC) s'appuie sur le hook custom `use-word-counter-workflow.ts` (190 LOC) effectuant les calculs textuels (mots, caractères, phrases, paragraphes, temps de lecture/parole, densité de mots-clés) de manière synchrone sans passer par le contrat universel `ToolEngineContract<WordCounterEngineInput, WordCounterExecuteOptions, WordCounterResultData>`.
+Il n'existe pas de moteur client universel `wordCounterEngine` implémentant `ToolEngineContract` avec cycle d'annulation `AbortSignal`, suivi de progression fine (`onProgress`), segmentation multilingue avancée (Intl.Segmenter pour les langues CJK et graphèmes complexes), plafonds stricts de mémoire (50 Mo fichier texte, 50M caractères), et assainissement strict des erreurs bilingues (`cleanErrorMessage`).
+Le hook obsolète `use-word-counter-workflow.ts` doit être supprimé et remplacé par une séparation stricte entre le moteur client d'exécution `word-counter-engine.ts` (< 200 LOC), un hook d'état léger `use-word-counter-state.ts` (< 250 LOC) et la page `word-counter.tsx` (< 100 LOC) avec préservation intégrale de la vitrine Awwwards (`WordCounterWorkbench`, `WordCounterCommandBar`, `WordCounterStatsGrid`, `WordCounterKeywordDensitySection`).
+
+**Objectif du Deep-Dive :**
+Moteur Word Counter universel et haute fidélité (In-browser `Intl.Segmenter` granulaire pour mots/phrases/graphèmes, détection de langue, densité n-grammes, temps de parole et de lecture configurables, suivi de progression, cycle d'annulation, et vitrine Awwwards sanctuarisée) :
+1. Recherche d'état de l'art sur l'analyse de texte et comptage de mots en 2026 : support `Intl.Segmenter` standard WHATWG/ECMA-402, traitement des langues sans espaces (chinois, japonais, thaï), calculs des scores de lisibilité (Flesch-Kincaid, Gunning fog), plafonds de mémoire vive (50 Mo / 50M caractères), et politique 100% in-browser (`docs/research/word-counter-research.md`).
+2. Moteur client `word-counter-engine.ts` (< 200 LOC) conforme à `ToolEngineContract<WordCounterEngineInput, WordCounterExecuteOptions, WordCounterResultData>` avec support de progression (10%, 40%, 80%, 100%) et `AbortSignal`.
+3. Module logique `word-counter-logic.ts` (< 300 LOC) enrichi avec validation (`validateWordCounterInput`), constantes de plafonds (50 Mo, 50M chars), et assainissement strict des erreurs bilingues (`cleanErrorMessage`).
+4. Hook d'interaction léger `use-word-counter-state.ts` (< 250 LOC) et refonte de `apps/everydaytools/src/pages/word-counter.tsx` (< 100 LOC), suppression de `use-word-counter-workflow.ts`.
+5. Tests complets TDD RED-GREEN (engine, logic, stats, density, state, UI workbench).
+
+### Task 71.1 : Recherche d'État de l'Art Word Counter (2026)
+- [ ] **Step 1: Rédiger le document de recherche d'architecture (`docs/research/word-counter-research.md`).**
+- [ ] **Step 2: Documenter les spécifications `Intl.Segmenter`, métriques de lisibilité, limites mémoires (50 Mo) et la politique 100% in-browser.**
+
+### Task 71.2 : Moteur Client & Logique Métier TDD
+- [ ] **Step 1: Écrire les tests unitaires TDD RED pour la logique et le moteur client (`word-counter-logic.test.ts`, `word-counter-engine.test.ts`).**
+- [ ] **Step 2: Mettre à jour `word-counter-logic.ts` (< 300 LOC) avec validation et assainissement d'erreurs.**
+- [ ] **Step 3: Implémenter `word-counter-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
+- [ ] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
+
+### Task 71.3 : Raccordement UI & Awwwards Scènes
+- [ ] **Step 1: Créer le hook léger `use-word-counter-state.ts` (< 250 LOC) et refondre `apps/everydaytools/src/pages/word-counter.tsx` (< 100 LOC).**
+- [ ] **Step 2: Supprimer le hook obsolète `use-word-counter-workflow.ts` et son test obsolète `use-word-counter-workflow.test.ts`.**
+- [ ] **Step 3: Mettre à jour et valider les tests UI (`word-counter.test.ts`, `use-word-counter-state.test.ts`).**
+
+### Task 71.4 : Pipeline Mécanique, Audits & Certification
+- [ ] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [ ] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [ ] **Step 3: Validation Awwwards et verrouillage de l'outil #69.**

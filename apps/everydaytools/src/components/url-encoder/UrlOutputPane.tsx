@@ -1,6 +1,6 @@
 import React from 'react';
 import { CopyButton } from '@/components/ui/copy-button';
-import { UrlMode } from '@/hooks/use-url-encoder-workflow';
+import { UrlMode } from '@/hooks/use-url-encoder-state';
 import { UrlEncodeMode } from '@/lib/url-logic';
 import { UrlByteStats } from '@/lib/url-export-logic';
 

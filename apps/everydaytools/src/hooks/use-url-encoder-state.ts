@@ -1,71 +1,76 @@
 import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { toast } from 'sonner';
-import { trackToolUsed } from '@/lib/analytics';
+import { trackToolUsed, trackToolError } from '@/lib/analytics';
 import {
-  encodeUrlLines,
-  decodeUrlLines,
-  parseUrlDetails,
   removeQueryParam,
-  UrlEncodeMode,
-  UrlDetails,
+  validateUrlInput,
+  cleanErrorMessage,
+  type UrlEncodeMode,
+  type UrlDetails,
 } from '@/lib/url-logic';
 import {
   getUrlByteStats,
   triggerUrlFileDownload,
-  UrlByteStats,
+  type UrlByteStats,
 } from '@/lib/url-export-logic';
 import { consumeHandoffFile, consumeHandoffText } from '@/lib/file-handoff';
 import { URL_SAMPLES, type UrlSample } from '@/lib/url-samples';
+import { urlEncoderEngine } from '@/engine/engines/url-encoder-engine';
 
 export type UrlMode = 'encode' | 'decode';
 
-export function useUrlEncoderWorkflow(isFr: boolean) {
-  const [input, setInput] = useState<string>('');
+export function useUrlEncoderState(isFr: boolean) {
+  const [input, setInput] = useState('');
+  const [output, setOutput] = useState('');
+  const [error, setError] = useState<string | null>(null);
   const [mode, setMode] = useState<UrlMode>('encode');
   const [encodeMode, setEncodeMode] = useState<UrlEncodeMode>('component');
-  const [wordWrap, setWordWrap] = useState<boolean>(true);
+  const [wordWrap, setWordWrap] = useState(true);
   const [history, setHistory] = useState<string[]>([]);
-  const [isDragging, setIsDragging] = useState<boolean>(false);
-  const lastHistoryPushRef = useRef<number>(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const [urlInspection, setUrlInspection] = useState<UrlDetails>({ isValid: false, params: [] });
 
-  // Analytics tracking on change
-  useEffect(() => {
-    if (input.trim()) {
-      trackToolUsed('url-encoder', 'utilities');
+  const lastHistoryPushRef = useRef(0);
+  const abortControllerRef = useRef<AbortController | null>(null);
+
+  useEffect(() => () => abortControllerRef.current?.abort(), []);
+
+  // Async engine execution with AbortController
+  const processConversion = useCallback(async () => {
+    abortControllerRef.current?.abort();
+    const ac = new AbortController();
+    abortControllerRef.current = ac;
+    setError(null);
+
+    if (!input.trim()) {
+      setOutput('');
+      setUrlInspection({ isValid: false, params: [] });
+      return;
     }
-  }, [input, mode]);
 
-  // Reactive line-by-line conversion
-  const { output, error } = useMemo(() => {
-    if (!input) return { output: '', error: null };
     try {
-      if (mode === 'encode') {
-        return {
-          output: encodeUrlLines(input, encodeMode, true),
-          error: null,
-        };
+      const result = await urlEncoderEngine.execute(
+        { type: 'text', text: input },
+        { mode, encodeMode, isFr, signal: ac.signal }
+      );
+      if (!ac.signal.aborted) {
+        setOutput(result.data.output);
+        setUrlInspection(result.data.urlInspection);
+        trackToolUsed('url-encoder', 'utilities');
       }
-      return {
-        output: decodeUrlLines(input, true),
-        error: null,
-      };
-    } catch {
-      return {
-        output: '',
-        error: isFr
-          ? 'Séquence d’échappement URI non valide ou malformée.'
-          : 'Invalid or malformed URI escape sequence.',
-      };
+    } catch (err) {
+      if (ac.signal.aborted) return;
+      setError(cleanErrorMessage(err, isFr));
+      setOutput('');
+      setUrlInspection({ isValid: false, params: [] });
+      trackToolError('url-encoder', 'conversion-error');
     }
   }, [input, mode, encodeMode, isFr]);
 
-  // Structural URL and query parameter inspection
-  const urlInspection: UrlDetails = useMemo(() => {
-    const candidate = mode === 'decode' ? output : input;
-    return parseUrlDetails(candidate);
-  }, [input, output, mode]);
+  useEffect(() => {
+    processConversion();
+  }, [processConversion]);
 
-  // Update input with history stack and 1000ms throttling
   const handleUpdateInput = useCallback((newVal: string) => {
     const now = Date.now();
     if (now - lastHistoryPushRef.current > 1000) {
@@ -75,7 +80,6 @@ export function useUrlEncoderWorkflow(isFr: boolean) {
     setInput(newVal);
   }, [input]);
 
-  // Undo action
   const handleUndo = useCallback(() => {
     if (history.length === 0) return;
     const last = history[history.length - 1];
@@ -84,21 +88,17 @@ export function useUrlEncoderWorkflow(isFr: boolean) {
     toast.info(isFr ? 'Action annulée' : 'Action undone');
   }, [history, isFr]);
 
-  // Global Ctrl+Z keyboard shortcut
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) {
-        if (history.length > 0) {
-          e.preventDefault();
-          handleUndo();
-        }
+      if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey && history.length > 0) {
+        e.preventDefault();
+        handleUndo();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleUndo, history.length]);
 
-  // Swap input and output symmetrically
   const handleSwap = useCallback(() => {
     if (!output && !input) {
       setMode((prev) => (prev === 'encode' ? 'decode' : 'encode'));
@@ -110,75 +110,77 @@ export function useUrlEncoderWorkflow(isFr: boolean) {
     const nextMode: UrlMode = mode === 'encode' ? 'decode' : 'encode';
     setMode(nextMode);
     setInput(nextInput);
-    toast.info(
-      isFr
-        ? `Basculé en mode ${nextMode === 'encode' ? 'Encodage' : 'Décodage'}`
-        : `Switched to ${nextMode === 'encode' ? 'Encoding' : 'Decoding'} mode`
-    );
+    toast.info(isFr ? `Mode ${nextMode === 'encode' ? 'Encodage' : 'Décodage'}` : `Switched to ${nextMode}`);
   }, [input, output, mode, isFr]);
 
-  // Reset workspace
   const handleClear = useCallback(() => {
+    abortControllerRef.current?.abort();
     lastHistoryPushRef.current = 0;
     setHistory((prev) => [...prev.slice(-25), input]);
     setInput('');
+    setOutput('');
+    setError(null);
+    setUrlInspection({ isValid: false, params: [] });
     toast.info(isFr ? 'Atelier réinitialisé' : 'Workspace reset');
   }, [input, isFr]);
 
-  // Load sample preset
   const handleLoadSample = useCallback((sample: UrlSample) => {
     lastHistoryPushRef.current = 0;
     setHistory((prev) => [...prev.slice(-25), input]);
     setMode('encode');
     setInput(sample.url);
-    toast.success(
-      isFr
-        ? `Échantillon "${sample.titleFr}" chargé`
-        : `Sample "${sample.titleEn}" loaded`
-    );
+    toast.success(isFr ? `Échantillon "${sample.titleFr}" chargé` : `Sample "${sample.titleEn}" loaded`);
   }, [input, isFr]);
 
-  // Remove individual query parameter
   const handleRemoveParam = useCallback((paramKey: string) => {
-    const target = mode === 'decode' ? output : input;
-    const cleaned = removeQueryParam(target, paramKey);
-    if (cleaned !== target) {
+    const cleaned = removeQueryParam(input, paramKey);
+    if (cleaned !== input) {
       handleUpdateInput(cleaned);
-      toast.success(
-        isFr ? `Paramètre "${paramKey}" supprimé` : `Parameter "${paramKey}" removed`
-      );
+      toast.success(isFr ? `Paramètre "${paramKey}" supprimé` : `Parameter "${paramKey}" removed`);
     }
-  }, [mode, output, input, handleUpdateInput, isFr]);
+  }, [input, handleUpdateInput, isFr]);
 
-  // File upload reader (.txt or .url)
-  const handleFileUpload = useCallback((file: File) => {
-    lastHistoryPushRef.current = 0;
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const content = e.target?.result;
-      if (typeof content === 'string') {
-        setHistory((prev) => [...prev.slice(-25), input]);
-        setInput(content);
+  const handleFileUpload = useCallback(async (file: File) => {
+    abortControllerRef.current?.abort();
+    const ac = new AbortController();
+    abortControllerRef.current = ac;
+
+    try {
+      const validation = validateUrlInput(file, isFr);
+      if (!validation.isValid) throw new Error(validation.error);
+
+      lastHistoryPushRef.current = 0;
+      setHistory((prev) => [...prev.slice(-25), input]);
+      const rawText = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+        reader.onerror = () => reject(new Error(isFr ? 'Échec de lecture du fichier' : 'Failed to read file'));
+        reader.readAsText(file);
+      });
+      if (!ac.signal.aborted) {
+        setInput(rawText);
         toast.success(isFr ? `Fichier ${file.name} chargé` : `File ${file.name} loaded`);
       }
-    };
-    reader.readAsText(file);
+    } catch (err) {
+      if (ac.signal.aborted) return;
+      setError(cleanErrorMessage(err, isFr));
+      toast.error(isFr ? 'Échec de lecture du fichier' : 'Failed to read file');
+    }
   }, [input, isFr]);
 
-  // Consume handoff on mount
+  const hasConsumedRef = useRef(false);
   useEffect(() => {
+    if (hasConsumedRef.current) return;
+    hasConsumedRef.current = true;
     const handoffFile = consumeHandoffFile();
     if (handoffFile) {
       handleFileUpload(handoffFile);
       return;
     }
     const handoffText = consumeHandoffText();
-    if (handoffText) {
-      setInput(handoffText);
-    }
+    if (handoffText) setInput(handoffText);
   }, [handleFileUpload]);
 
-  // Download helper
   const handleDownload = useCallback((content: string, filename: string, mimeType: string) => {
     triggerUrlFileDownload(content, filename, mimeType);
     toast.success(isFr ? `${filename} téléchargé` : `${filename} downloaded`);
@@ -221,4 +223,6 @@ export function useUrlEncoderWorkflow(isFr: boolean) {
   };
 }
 
-export type UrlEncoderWorkflow = ReturnType<typeof useUrlEncoderWorkflow>;
+export type UrlEncoderState = ReturnType<typeof useUrlEncoderState>;
+export type UrlEncoderWorkflow = UrlEncoderState;
+export const useUrlEncoderWorkflow = useUrlEncoderState;

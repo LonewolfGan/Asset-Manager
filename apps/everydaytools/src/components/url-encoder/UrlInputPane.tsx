@@ -1,6 +1,6 @@
 import React from 'react';
 import { Upload, AlertCircle, Sparkles } from 'lucide-react';
-import { UrlMode } from '@/hooks/use-url-encoder-workflow';
+import { UrlMode } from '@/hooks/use-url-encoder-state';
 import { UrlByteStats, getConversionPlaceholder } from '@/lib/url-export-logic';
 import type { UrlSample } from '@/lib/url-samples';
 
