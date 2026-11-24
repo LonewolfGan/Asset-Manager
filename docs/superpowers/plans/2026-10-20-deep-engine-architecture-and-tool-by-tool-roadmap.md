@@ -2807,24 +2807,62 @@ Moteur Barcode Generator universel et vectoriel (symbologies CODE128/EAN/UPC/COD
 5. Tests complets TDD RED-GREEN (engine, symbologies, checksum validation, state, UI).
 
 ### Task 79.1 : Recherche d'État de l'Art Barcode Generator (2026)
-- [ ] **Step 1: Rédiger le document de recherche d'architecture (`docs/research/barcode-generator-research.md`).**
-- [ ] **Step 2: Documenter les symbologies, algorithmes de checksum et contraintes GS1.**
+- [x] **Step 1: Rédiger le document de recherche d'architecture (`docs/research/barcode-generator-research.md`).**
+- [x] **Step 2: Documenter les symbologies, algorithmes de checksum et contraintes GS1.**
 
 ### Task 79.2 : Moteur Client & Logique Métier TDD
-- [ ] **Step 1: Écrire les tests unitaires TDD RED pour la logique et le moteur client (`barcode-generator-engine.test.ts`).**
-- [ ] **Step 2: Mettre à jour ou créer `barcode-logic.ts` (< 300 LOC) avec validation et assainissement d'erreurs.**
-- [ ] **Step 3: Implémenter `barcode-generator-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
-- [ ] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
+- [x] **Step 1: Écrire les tests unitaires TDD RED pour la logique et le moteur client (`barcode-generator-engine.test.ts`).**
+- [x] **Step 2: Mettre à jour ou créer `barcode-logic.ts` (< 300 LOC) avec validation et assainissement d'erreurs.**
+- [x] **Step 3: Implémenter `barcode-generator-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
+- [x] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
 
 ### Task 79.3 : Raccordement UI & Awwwards Scènes
-- [ ] **Step 1: Créer le hook léger `use-barcode-generator-state.ts` (< 250 LOC) et adapter `apps/everydaytools/src/pages/barcode-generator.tsx` (< 150 LOC).**
-- [ ] **Step 2: Supprimer le hook obsolète le cas échéant et ses tests obsolètes.**
-- [ ] **Step 3: Mettre à jour et valider les tests UI (`use-barcode-generator-state.test.ts`).**
+- [x] **Step 1: Créer le hook léger `use-barcode-generator-state.ts` (< 250 LOC) et adapter `apps/everydaytools/src/pages/barcode-generator.tsx` (< 150 LOC).**
+- [x] **Step 2: Supprimer le hook obsolète le cas échéant et ses tests obsolètes.**
+- [x] **Step 3: Mettre à jour et valider les tests UI (`use-barcode-generator-state.test.ts`).**
 
 ### Task 79.4 : Pipeline Mécanique, Audits & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Validation et certification de conformité du moteur et de la vitrine Awwwards.**
+- [x] **Step 3: Verrouillage de l'outil #77.**
+
+---
+
+## Phase 80: Tool #78 — `regex-tester` (Sprint 13)
+
+### Contexte & Problématique
+`regex-tester.tsx` s'appuie sur le hook legacy `use-regex-tester-workflow.ts` sans passer par le contrat universel `ToolEngineContract<RegexTesterEngineInput, RegexTesterExecuteOptions, RegexTesterResultData>`.
+Il n'existe pas de moteur client universel `regexTesterEngine` implémentant `ToolEngineContract` avec analyse de motifs RegExp conforme ECMAScript 2026, extraction de correspondances (match, group capture avec nom de groupe, index de début/fin), protection anti-ReDoS (timeout de sécurité ou validation de complexité de backtracking), remplacement avec tokens (`$1`, `$&`), génération de snippets de code (JavaScript, Python, Go, Rust), cycle d'annulation `AbortSignal`, et assainissement strict des erreurs bilingues (`cleanErrorMessage`).
+Le hook obsolète `use-regex-tester-workflow.ts` doit être supprimé et remplacé par une séparation stricte entre le moteur d'exécution `regex-tester-engine.ts` (< 200 LOC), un hook d'état réactif `use-regex-tester-state.ts` (< 250 LOC) et la page `regex-tester.tsx` (< 150 LOC) avec préservation intégrale de la vitrine Awwwards (`RegexTopBar`, `RegexMatchesTab`, `RegexReplaceTab`, `RegexCheatsheetTab`).
+
+**Objectif du Deep-Dive :**
+Moteur Regex Tester universel, sécurisé et performant (moteur RegExp in-browser, extraction de groupes, protection anti-ReDoS, export snippets, et vitrine Awwwards sanctuarisée) :
+1. Recherche d'état de l'art sur l'évaluation sécurisée d'expressions régulières in-browser (2026) : drapeaux standards (`g`, `i`, `m`, `s`, `u`, `v`, `y`), protection contre le backtracking catastrophique (ReDoS), tokens de substitution (`docs/research/regex-tester-research.md`).
+2. Moteur client `regex-tester-engine.ts` (< 200 LOC) conforme à `ToolEngineContract<RegexTesterEngineInput, RegexTesterExecuteOptions, RegexTesterResultData>` avec support de progression et `AbortSignal`.
+3. Module logique `regex-tester-logic.ts` (< 300 LOC) enrichi avec validation et assainissement d'erreurs (`cleanErrorMessage`).
+4. Hook d'interaction léger `use-regex-tester-state.ts` (< 250 LOC) et refonte de `apps/everydaytools/src/pages/regex-tester.tsx` (< 150 LOC), suppression de `use-regex-tester-workflow.ts`.
+5. Tests complets TDD RED-GREEN (engine, flags, match groups, substitution, state, UI).
+
+### Task 80.1 : Recherche d'État de l'Art Regex Tester (2026)
+- [ ] **Step 1: Rédiger le document de recherche d'architecture (`docs/research/regex-tester-research.md`).**
+- [ ] **Step 2: Documenter les spécifications ECMAScript RegExp, drapeaux, groupes et protection ReDoS.**
+
+### Task 80.2 : Moteur Client & Logique Métier TDD
+- [ ] **Step 1: Écrire les tests unitaires TDD RED pour la logique et le moteur client (`regex-tester-engine.test.ts`).**
+- [ ] **Step 2: Mettre à jour ou créer `regex-tester-logic.ts` (< 300 LOC) avec validation et assainissement d'erreurs.**
+- [ ] **Step 3: Implémenter `regex-tester-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
+- [ ] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
+
+### Task 80.3 : Raccordement UI & Awwwards Scènes
+- [ ] **Step 1: Créer le hook léger `use-regex-tester-state.ts` (< 250 LOC) et adapter `apps/everydaytools/src/pages/regex-tester.tsx` (< 150 LOC).**
+- [ ] **Step 2: Supprimer le hook obsolète `use-regex-tester-workflow.ts` et ses tests obsolètes.**
+- [ ] **Step 3: Mettre à jour et valider les tests UI (`use-regex-tester-state.test.ts`).**
+
+### Task 80.4 : Pipeline Mécanique, Audits & Certification
 - [ ] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [ ] **Step 2: Validation et certification de conformité du moteur et de la vitrine Awwwards.**
-- [ ] **Step 3: Verrouillage de l'outil #77.**
+- [ ] **Step 3: Verrouillage de l'outil #78.**
+
 
 
 

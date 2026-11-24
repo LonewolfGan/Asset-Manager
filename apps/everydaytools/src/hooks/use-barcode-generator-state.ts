@@ -24,7 +24,7 @@ export interface BarcodeHistorySnapshot {
   symbologyId: string;
 }
 
-export function useBarcodeWorkflow(isFr: boolean) {
+export function useBarcodeGeneratorState(isFr: boolean) {
   // Format et données
   const [symbologyId, setSymbologyId] = useState<string>('EAN13');
   const [value, setValue] = useState<string>('4006381333931');

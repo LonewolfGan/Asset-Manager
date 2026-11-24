@@ -1,7 +1,7 @@
 import React from 'react';
 import { Barcode } from 'lucide-react';
 import type { BarcodeValidationResult } from '@/lib/barcode-logic';
-import type { BarcodeBackgroundMode } from '@/hooks/use-barcode-workflow';
+import type { BarcodeBackgroundMode } from '@/hooks/use-barcode-generator-state';
 
 interface BarcodeCanvasViewportProps {
   zoomLevel: number;
