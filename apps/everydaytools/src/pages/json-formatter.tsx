@@ -2,7 +2,7 @@ import React from 'react';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { useLocale } from '@/hooks/use-locale';
 import { DocumentNextActionModal } from '@/components/conversion';
-import { useJsonFormatterWorkflow } from '@/hooks/use-json-formatter-workflow';
+import { useJsonFormatterState } from '@/hooks/use-json-formatter-state';
 import {
   JsonFormatterToolbar,
   JsonErrorBanner,
@@ -52,7 +52,7 @@ export default function JsonFormatter() {
     handleClear,
     handleDownload,
     handleFileUpload,
-  } = useJsonFormatterWorkflow(isFr);
+  } = useJsonFormatterState(isFr);
 
   return (
     <ToolPageLayout

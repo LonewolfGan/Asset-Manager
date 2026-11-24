@@ -2897,6 +2897,33 @@ Il convient d'encapsuler la logique de conversion (arbitrage client Canvas/jSqua
 - [x] **Step 1: Exécuter `clean:codebase`, `check:rules`, `typecheck` et `pnpm test image`.**
 - [x] **Step 2: Mettre à jour `AGENTS.md` et verrouiller le Sprint 14.**
 
+---
+
+## Phase 82 : Sprint 15 — Tool 1 : `json-formatter`
+
+### Contexte & Problématique
+`json-formatter.tsx` utilise actuellement le hook legacy `use-json-formatter-workflow.ts` sans passer par un moteur universel conforme à `ToolEngineContract<JsonFormatterEngineInput, JsonFormatterExecuteOptions, JsonFormatterResultData>`.
+Il convient d'extraire la logique de formatage, minification, tri récursif des clés, réparation syntaxique et export YAML dans `json-formatter-engine.ts` (< 200 LOC), de remplacer le hook par `use-json-formatter-state.ts` (< 250 LOC), tout en sanctuarisant la vitrine Awwwards (`JsonFormatterToolbar`, `JsonErrorBanner`, `JsonFormatterWorkbench`).
+
+### Task 82.1 : Recherche d'Architecture JSON Formatter
+- [ ] **Step 1: Rédiger le document de recherche (`docs/research/json-formatter-research.md`).**
+- [ ] **Step 2: Documenter les algorithmes d'auto-réparation et de parsing d'erreur.**
+
+### Task 82.2 : Moteur `json-formatter-engine.ts` TDD
+- [ ] **Step 1: Écrire les tests unitaires TDD RED (`json-formatter-engine.test.ts`).**
+- [ ] **Step 2: Implémenter `json-formatter-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
+- [ ] **Step 3: Valider que 100% des tests du moteur passent GREEN.**
+
+### Task 82.3 : Hook `use-json-formatter-state.ts` & Raccordement Page
+- [ ] **Step 1: Créer le hook léger `use-json-formatter-state.ts` (< 250 LOC) et adapter `apps/everydaytools/src/pages/json-formatter.tsx`.**
+- [ ] **Step 2: Supprimer le hook obsolète `use-json-formatter-workflow.ts` et adapter les tests.**
+- [ ] **Step 3: Valider les tests UI & workflow.**
+
+### Task 82.4 : Pipeline Mécanique & Verrouillage
+- [ ] **Step 1: Exécuter `clean:codebase`, `check:rules`, `typecheck` et `pnpm test json`.**
+- [ ] **Step 2: Mettre à jour `AGENTS.md` et verrouiller `json-formatter`.**
+
+
 
 
 

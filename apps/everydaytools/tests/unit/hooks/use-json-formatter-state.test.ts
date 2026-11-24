@@ -1,12 +1,12 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import React, { act } from 'react';
 import { createRoot, Root } from 'react-dom/client';
-import { useJsonFormatterWorkflow, escapeHtml } from '@/hooks/use-json-formatter-workflow';
+import { useJsonFormatterState, escapeHtml } from '@/hooks/use-json-formatter-state';
 import { JSON_SAMPLES } from '@/lib/json-formatter-logic';
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
-describe('useJsonFormatterWorkflow Hook & Security (TDD)', () => {
+describe('useJsonFormatterState Hook & Security (TDD)', () => {
   let container: HTMLDivElement;
   let root: Root;
 
@@ -33,10 +33,10 @@ describe('useJsonFormatterWorkflow Hook & Security (TDD)', () => {
   });
 
   it('provides state and actions to load samples and format valid JSON', async () => {
-    let hookResult!: ReturnType<typeof useJsonFormatterWorkflow>;
+    let hookResult!: ReturnType<typeof useJsonFormatterState>;
 
     function TestHarness() {
-      hookResult = useJsonFormatterWorkflow(true);
+      hookResult = useJsonFormatterState(true);
       return null;
     }
 
@@ -59,14 +59,14 @@ describe('useJsonFormatterWorkflow Hook & Security (TDD)', () => {
 
     // Minify
     await act(async () => {
-      hookResult.handleMinify();
+      await hookResult.handleMinify();
     });
     expect(hookResult.isMinified).toBe(true);
     expect(hookResult.outputCode).not.toContain('\n');
 
     // Format with 4 spaces
     await act(async () => {
-      hookResult.handleFormat(4);
+      await hookResult.handleFormat(4);
     });
     expect(hookResult.isMinified).toBe(false);
     expect(hookResult.indentSize).toBe(4);
@@ -74,7 +74,7 @@ describe('useJsonFormatterWorkflow Hook & Security (TDD)', () => {
 
     // Sort keys
     await act(async () => {
-      hookResult.handleSortKeys();
+      await hookResult.handleSortKeys();
     });
     expect(hookResult.parseResult.ok).toBe(true);
 
