@@ -3027,6 +3027,33 @@ Il convient d'encapsuler la logique de tokenization lexicale JavaScript & TypeSc
 - [x] **Step 1: Exécuter `clean:codebase`, `check:rules`, `typecheck` et tests unitaires.**
 - [x] **Step 2: Mettre à jour `AGENTS.md` et verrouiller `js-formatter`.**
 
+---
+
+## Phase 87 : Sprint 15 — Tool 6 : `diff-checker`
+
+### Contexte & Problématique
+`diff-checker.tsx` s'appuyait sur le hook legacy `use-diff-checker-workflow.ts` sans passer par un moteur universel standardisé conforme à `ToolEngineContract<DiffCheckerEngineInput, DiffCheckerExecuteOptions, DiffCheckerResultData>`.
+Il convient d'encapsuler le calcul de diff LCS bi-flux, les options d'espacement/casse, la détection des modifications intra-lignes avec surlignage par tokens et la génération de patch unifié (.diff) dans `diff-checker-engine.ts` (< 200 LOC, 100 LOC réels), de remplacer le hook par `use-diff-checker-state.ts` (< 300 LOC, 272 LOC réels), tout en sanctuarisant la vitrine Awwwards (`DiffCheckerTopBar`, `DiffCheckerTelemetry`, `DiffWorkbench`).
+
+### Task 87.1 : Recherche d'Architecture Diff Checker
+- [x] **Step 1: Rédiger le document de recherche (`docs/research/diff-checker-research.md`).**
+- [x] **Step 2: Documenter les algorithmes LCS, inline token highlighting et génération patch unifié.**
+
+### Task 87.2 : Moteur `diff-checker-engine.ts` TDD
+- [x] **Step 1: Écrire les tests unitaires TDD RED (`diff-checker-engine.test.ts`).**
+- [x] **Step 2: Implémenter `diff-checker-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
+- [x] **Step 3: Valider que 100% des tests du moteur passent GREEN.**
+
+### Task 87.3 : Hook `use-diff-checker-state.ts` & Raccordement Page
+- [x] **Step 1: Créer le hook unifié `use-diff-checker-state.ts` (< 300 LOC) et adapter `apps/everydaytools/src/pages/diff-checker.tsx`.**
+- [x] **Step 2: Supprimer le hook obsolète `use-diff-checker-workflow.ts` et adapter les tests.**
+- [x] **Step 3: Valider les tests UI & workflow.**
+
+### Task 87.4 : Pipeline Mécanique & Verrouillage
+- [x] **Step 1: Exécuter `clean:codebase`, `check:rules`, `typecheck` et tests unitaires.**
+- [x] **Step 2: Mettre à jour `AGENTS.md` et clôturer le Sprint 15.**
+
+
 
 
 

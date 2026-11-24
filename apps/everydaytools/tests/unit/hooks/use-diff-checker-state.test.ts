@@ -1,11 +1,11 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import React, { act } from 'react';
 import { createRoot, Root } from 'react-dom/client';
-import { useDiffCheckerWorkflow } from '@/hooks/use-diff-checker-workflow';
+import { useDiffCheckerState } from '@/hooks/use-diff-checker-state';
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
-describe('useDiffCheckerWorkflow', () => {
+describe('useDiffCheckerState Hook (TDD)', () => {
   let container: HTMLDivElement;
   let root: Root;
 
@@ -23,9 +23,9 @@ describe('useDiffCheckerWorkflow', () => {
   });
 
   it('initializes with empty text and default edit mode', async () => {
-    let hook!: ReturnType<typeof useDiffCheckerWorkflow>;
+    let hook!: ReturnType<typeof useDiffCheckerState>;
     function Harness() {
-      hook = useDiffCheckerWorkflow(true);
+      hook = useDiffCheckerState(true);
       return null;
     }
 
@@ -37,12 +37,13 @@ describe('useDiffCheckerWorkflow', () => {
     expect(hook.textB).toBe('');
     expect(hook.viewMode).toBe('edit');
     expect(hook.hasContent).toBe(false);
+    expect(hook.hasDiffs).toBe(false);
   });
 
   it('loads sample datasets and switches to split view', async () => {
-    let hook!: ReturnType<typeof useDiffCheckerWorkflow>;
+    let hook!: ReturnType<typeof useDiffCheckerState>;
     function Harness() {
-      hook = useDiffCheckerWorkflow(true);
+      hook = useDiffCheckerState(true);
       return null;
     }
 
@@ -58,12 +59,13 @@ describe('useDiffCheckerWorkflow', () => {
     expect(hook.textB).toContain('accessibilité irréprochable');
     expect(hook.viewMode).toBe('split');
     expect(hook.hasContent).toBe(true);
+    expect(hook.hasDiffs).toBe(true);
   });
 
   it('swaps textA and textB when handleSwap is called', async () => {
-    let hook!: ReturnType<typeof useDiffCheckerWorkflow>;
+    let hook!: ReturnType<typeof useDiffCheckerState>;
     function Harness() {
-      hook = useDiffCheckerWorkflow(true);
+      hook = useDiffCheckerState(true);
       return null;
     }
 
@@ -85,9 +87,9 @@ describe('useDiffCheckerWorkflow', () => {
   });
 
   it('throttles rapid typing so intermediate single-character states do not flood history', async () => {
-    let hook!: ReturnType<typeof useDiffCheckerWorkflow>;
+    let hook!: ReturnType<typeof useDiffCheckerState>;
     function Harness() {
-      hook = useDiffCheckerWorkflow(true);
+      hook = useDiffCheckerState(true);
       return null;
     }
 

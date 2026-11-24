@@ -2,20 +2,29 @@ import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
 import { trackToolUsed } from '@/lib/analytics';
 import { consumeHandoffFile } from '@/lib/file-handoff';
+import { diffCheckerEngine } from '@/engine/engines/diff-checker-engine';
 import {
   downloadPatchFile,
   downloadOriginalFile,
   downloadModifiedFile,
 } from '@/lib/diff-checker-downloads';
 import {
-  computeTextDiff,
-  generateUnifiedPatch,
   DIFF_SAMPLES,
-  type DiffOptions,
   type DiffViewMode,
 } from '@/lib/diff-checker-logic';
 
-export function useDiffCheckerWorkflow(isFr: boolean) {
+export interface UseDiffCheckerStateOptions {
+  isFr?: boolean;
+}
+
+export function useDiffCheckerState(
+  optionsOrIsFr: UseDiffCheckerStateOptions | boolean = { isFr: true }
+) {
+  const isFr =
+    typeof optionsOrIsFr === 'boolean'
+      ? optionsOrIsFr
+      : (optionsOrIsFr?.isFr ?? true);
+
   // Source texts: Original & Modified
   const [textA, setTextA] = useState<string>('');
   const [textB, setTextB] = useState<string>('');
@@ -173,18 +182,25 @@ export function useDiffCheckerWorkflow(isFr: boolean) {
     }
   }, [handleFileUpload]);
 
-  const diffOptions: DiffOptions = useMemo(
-    () => ({
-      ignoreWhitespace,
-      ignoreCase,
-    }),
-    [ignoreWhitespace, ignoreCase]
-  );
-
-  const diffResult = useMemo(() => {
+  // Synchronous diff calculation through DiffCheckerEngine
+  const engineResult = useMemo(() => {
     trackToolUsed('diff-checker', 'textCode');
-    return computeTextDiff(textA, textB, diffOptions);
-  }, [textA, textB, diffOptions]);
+    return diffCheckerEngine.executeSync(
+      {
+        textA,
+        textB,
+        options: { ignoreWhitespace, ignoreCase },
+      },
+      { isFr }
+    );
+  }, [textA, textB, ignoreWhitespace, ignoreCase, isFr]);
+
+  const diffResult = useMemo(() => ({
+    lines: engineResult.lines,
+    stats: engineResult.stats,
+  }), [engineResult.lines, engineResult.stats]);
+
+  const unifiedPatchText = engineResult.unifiedPatchText;
 
   const changedLineIndices = useMemo(() => {
     const indices: number[] = [];
@@ -210,10 +226,6 @@ export function useDiffCheckerWorkflow(isFr: boolean) {
     },
     [changedLineIndices]
   );
-
-  const unifiedPatchText = useMemo(() => {
-    return generateUnifiedPatch(textA, textB, diffResult.lines);
-  }, [textA, textB, diffResult.lines]);
 
   const handleDownloadPatch = useCallback(() => {
     downloadPatchFile(unifiedPatchText, isFr);
