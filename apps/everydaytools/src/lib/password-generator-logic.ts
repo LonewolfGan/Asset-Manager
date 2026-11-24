@@ -1,3 +1,6 @@
+import { PASSPHRASE_WORDS } from './password-generator-words';
+export { PASSPHRASE_WORDS };
+
 export interface PasswordOptions {
   length: number;
   uppercase: boolean;
@@ -15,45 +18,22 @@ export interface PassphraseOptions {
   includeNumberInPassphrase: boolean;
 }
 
-export const PASSPHRASE_WORDS = [
-  'acid', 'acorn', 'action', 'actor', 'adapt', 'agent', 'agile', 'alarm', 'album', 'alert',
-  'alien', 'align', 'alpha', 'amber', 'anchor', 'angel', 'angle', 'animal', 'anthem', 'anvil',
-  'apple', 'arcade', 'arctic', 'arena', 'arrow', 'artist', 'aspect', 'atlas', 'atom', 'audio',
-  'author', 'avatar', 'avenue', 'badge', 'ballet', 'bamboo', 'banana', 'banner', 'beacon', 'breeze',
-  'bridge', 'bubble', 'cactus', 'camera', 'canyon', 'canvas', 'carpet', 'castle', 'cedar', 'celery',
-  'center', 'cereal', 'chalk', 'charm', 'cherry', 'cipher', 'circle', 'circus', 'cliff', 'clover',
-  'cobalt', 'coffee', 'comet', 'cookie', 'copper', 'coral', 'cosmos', 'cotton', 'crater', 'crayon',
-  'credit', 'cricket', 'crown', 'crystal', 'cube', 'curtain', 'cycle', 'daisy', 'dancer', 'dawn',
-  'desert', 'diamond', 'diorama', 'dolphin', 'dragon', 'drift', 'eagle', 'echo', 'eclipse', 'elastic',
-  'element', 'ember', 'emerald', 'engine', 'epoch', 'equal', 'falcon', 'feather', 'fender', 'ferret',
-  'filter', 'finish', 'flame', 'flash', 'flight', 'flower', 'flute', 'forest', 'fountain', 'fossil',
-  'galaxy', 'garden', 'garlic', 'garnet', 'gazelle', 'gecko', 'gemini', 'glacier', 'glass', 'glider',
-  'glow', 'gold', 'guitar', 'harbor', 'harvest', 'haven', 'hawk', 'hazel', 'helix', 'hero',
-  'honey', 'horizon', 'husky', 'hydra', 'iceberg', 'iguana', 'impact', 'indigo', 'island', 'ivory',
-  'jacket', 'jaguar', 'jasper', 'jazz', 'jelly', 'jester', 'jewel', 'journey', 'jungle', 'jupiter',
-  'karat', 'kayak', 'kernel', 'kite', 'kiwi', 'koala', 'lagoon', 'lantern', 'laser', 'lava',
-  'lemon', 'leopard', 'light', 'lilac', 'lime', 'linear', 'lion', 'lizard', 'lotus', 'lunar',
-  'magnet', 'mango', 'mantis', 'marble', 'matrix', 'meadow', 'melody', 'meteor', 'mineral', 'mirror',
-  'monarch', 'mosaic', 'moss', 'mountain', 'music', 'nebula', 'nectar', 'neon', 'ninja', 'nova',
-  'oasis', 'ocean', 'olive', 'onyx', 'opal', 'orbit', 'orchid', 'origami', 'otter', 'oxygen',
-  'ozone', 'palace', 'panda', 'panther', 'papaya', 'parcel', 'parrot', 'pearl', 'pebble', 'pelican',
-  'penguin', 'pepper', 'phoenix', 'piano', 'pilot', 'planet', 'plasma', 'platypus', 'polar', 'pollen',
-  'polygon', 'portal', 'prism', 'pulse', 'pyramid', 'quantum', 'quartz', 'quasar', 'radar', 'radiant',
-  'rainbow', 'ranger', 'raven', 'rebel', 'reflex', 'rhino', 'ripple', 'river', 'robot', 'rocket',
-  'ruby', 'safari', 'sailor', 'salmon', 'satellite', 'saturn', 'scanner', 'scarlet', 'scenic', 'scribe',
-  'scroll', 'season', 'shadow', 'shield', 'silver', 'siren', 'skyline', 'solar', 'sonic', 'spark',
-  'sphere', 'spider', 'spirit', 'spring', 'sprout', 'star', 'stellar', 'stream', 'summit', 'sunburst',
-  'sunset', 'swift', 'symphony', 'target', 'temple', 'terra', 'tiger', 'timber', 'titan', 'topaz',
-  'torpedo', 'tower', 'tracer', 'tulip', 'tundra', 'turtle', 'twilight', 'ultra', 'umbra', 'unicorn',
-  'valley', 'vanilla', 'vector', 'velvet', 'vessel', 'vibrant', 'violet', 'viper', 'virtual', 'vision',
-  'vortex', 'voyage', 'vulcan', 'walnut', 'walrus', 'warrior', 'wave', 'willow', 'wind', 'winter',
-  'wizard', 'wolf', 'wombat', 'zenith', 'zephyr', 'zero', 'zinc', 'zircon'
-];
+export const MIN_PASSWORD_LENGTH = 4;
+export const MAX_PASSWORD_LENGTH = 128;
+export const DEFAULT_PASSWORD_LENGTH = 16;
+export const MIN_PASSPHRASE_WORDS = 2;
+export const MAX_PASSPHRASE_WORDS = 20;
+export const DEFAULT_PASSPHRASE_WORDS = 4;
 
-function getRandomUint32(): number {
+/** Cryptographically secure random integer with rejection sampling to eliminate modulo bias */
+export function getSecureRandomIndex(max: number): number {
+  if (max <= 1) return 0;
+  const limit = Math.floor(0x100000000 / max) * max;
   const array = new Uint32Array(1);
-  crypto.getRandomValues(array);
-  return array[0];
+  while (true) {
+    crypto.getRandomValues(array);
+    if (array[0] < limit) return array[0] % max;
+  }
 }
 
 /** Generate a cryptographically secure random password */
@@ -64,8 +44,8 @@ export function generatePassword(opts: PasswordOptions): string {
     let pw = '';
     for (let i = 0; i < opts.length; i++) {
       const chars = i % 2 === 0 ? cons : vows;
-      let char = chars[getRandomUint32() % chars.length];
-      if (opts.uppercase && (i === 0 || getRandomUint32() % 4 === 0)) {
+      let char = chars[getSecureRandomIndex(chars.length)];
+      if (opts.uppercase && (i === 0 || getSecureRandomIndex(4) === 0)) {
         char = char.toUpperCase();
       }
       pw += char;
@@ -83,14 +63,11 @@ export function generatePassword(opts: PasswordOptions): string {
   if (opts.lowercase !== false) chars += lowerSet;
   if (opts.numbers) chars += numSet;
   if (opts.symbols) chars += symSet;
-
   if (!chars) chars = lowerSet;
 
   let pw = '';
-  const array = new Uint32Array(opts.length);
-  crypto.getRandomValues(array);
   for (let i = 0; i < opts.length; i++) {
-    pw += chars[array[i] % chars.length];
+    pw += chars[getSecureRandomIndex(chars.length)];
   }
   return pw;
 }
@@ -99,15 +76,13 @@ export function generatePassword(opts: PasswordOptions): string {
 export function generatePassphrase(opts: PassphraseOptions): string {
   const words: string[] = [];
   for (let i = 0; i < opts.wordCount; i++) {
-    let w = PASSPHRASE_WORDS[getRandomUint32() % PASSPHRASE_WORDS.length];
-    if (opts.capitalizeWords) {
-      w = w.charAt(0).toUpperCase() + w.slice(1);
-    }
+    let w = PASSPHRASE_WORDS[getSecureRandomIndex(PASSPHRASE_WORDS.length)];
+    if (opts.capitalizeWords) w = w.charAt(0).toUpperCase() + w.slice(1);
     words.push(w);
   }
   let phrase = words.join(opts.separator);
   if (opts.includeNumberInPassphrase) {
-    const num = (getRandomUint32() % 90 + 10).toString();
+    const num = (getSecureRandomIndex(90) + 10).toString();
     phrase += `${opts.separator}${num}`;
   }
   return phrase;
@@ -144,38 +119,18 @@ export interface VaultStrengthParams {
   numbers: boolean;
   symbols: boolean;
   length: number;
-  labels: {
-    weak: string;
-    fair: string;
-    strong: string;
-    exceptional: string;
-  };
+  labels: { weak: string; fair: string; strong: string; exceptional: string };
 }
 
 export function calculateVaultStrength(params: VaultStrengthParams): PasswordVaultStrength {
   if (params.mode === 'passphrase') {
     if (params.wordCount <= 3) {
-      return {
-        label: params.labels.fair,
-        level: 2,
-        color: 'text-amber-600 dark:text-amber-400',
-        stroke: 'text-amber-500',
-      };
+      return { label: params.labels.fair, level: 2, color: 'text-amber-600 dark:text-amber-400', stroke: 'text-amber-500' };
     }
     if (params.wordCount <= 4) {
-      return {
-        label: params.labels.strong,
-        level: 3,
-        color: 'text-emerald-600 dark:text-emerald-400',
-        stroke: 'text-emerald-500',
-      };
+      return { label: params.labels.strong, level: 3, color: 'text-emerald-600 dark:text-emerald-400', stroke: 'text-emerald-500' };
     }
-    return {
-      label: params.labels.exceptional,
-      level: 4,
-      color: 'text-[var(--accent,#f97316)]',
-      stroke: 'text-[var(--accent,#f97316)]',
-    };
+    return { label: params.labels.exceptional, level: 4, color: 'text-[var(--accent,#f97316)]', stroke: 'text-[var(--accent,#f97316)]' };
   }
 
   let pool = 0;
@@ -187,35 +142,15 @@ export function calculateVaultStrength(params: VaultStrengthParams): PasswordVau
 
   const entropy = params.length * Math.log2(pool);
   if (entropy < 40) {
-    return {
-      label: params.labels.weak,
-      level: 1,
-      color: 'text-red-600 dark:text-red-400',
-      stroke: 'text-red-500',
-    };
+    return { label: params.labels.weak, level: 1, color: 'text-red-600 dark:text-red-400', stroke: 'text-red-500' };
   }
   if (entropy < 65) {
-    return {
-      label: params.labels.fair,
-      level: 2,
-      color: 'text-amber-600 dark:text-amber-400',
-      stroke: 'text-amber-500',
-    };
+    return { label: params.labels.fair, level: 2, color: 'text-amber-600 dark:text-amber-400', stroke: 'text-amber-500' };
   }
   if (entropy < 90) {
-    return {
-      label: params.labels.strong,
-      level: 3,
-      color: 'text-emerald-600 dark:text-emerald-400',
-      stroke: 'text-emerald-500',
-    };
+    return { label: params.labels.strong, level: 3, color: 'text-emerald-600 dark:text-emerald-400', stroke: 'text-emerald-500' };
   }
-  return {
-    label: params.labels.exceptional,
-    level: 4,
-    color: 'text-[var(--accent,#f97316)]',
-    stroke: 'text-[var(--accent,#f97316)]',
-  };
+  return { label: params.labels.exceptional, level: 4, color: 'text-[var(--accent,#f97316)]', stroke: 'text-[var(--accent,#f97316)]' };
 }
 
 export function getTextSizeClass(length: number): string {
@@ -237,11 +172,13 @@ export function calculateEntropyBits(password: string): number {
   return Math.round(password.length * Math.log2(pool) * 10) / 10;
 }
 
+export interface CrackTimeEstimation {
+  offlineFast: string;
+  onlineThrottled: string;
+}
+
 /** Human-readable estimated time to crack */
-export function estimateCrackTime(
-  entropyBits: number,
-  isFr = false
-): { offlineFast: string; onlineThrottled: string } {
+export function estimateCrackTime(entropyBits: number, isFr = false): CrackTimeEstimation {
   const secondsOffline = Math.pow(2, entropyBits) / (2 * 1e11);
   const secondsOnline = Math.pow(2, entropyBits) / (2 * 100);
 
@@ -267,3 +204,66 @@ function formatDuration(seconds: number, isFr: boolean): string {
   return isFr ? 'Plusieurs millénaires' : 'Many millennia';
 }
 
+export interface PasswordValidationResult {
+  isValid: boolean;
+  error?: string;
+}
+
+export function validatePasswordGeneratorInput(
+  input: {
+    mode?: 'random' | 'passphrase';
+    length?: number;
+    wordCount?: number;
+    uppercase?: boolean;
+    lowercase?: boolean;
+    numbers?: boolean;
+    symbols?: boolean;
+    pronounceable?: boolean;
+  },
+  isFr = false
+): PasswordValidationResult {
+  if (input.mode === 'passphrase') {
+    const wc = input.wordCount ?? DEFAULT_PASSPHRASE_WORDS;
+    if (wc < MIN_PASSPHRASE_WORDS || wc > MAX_PASSPHRASE_WORDS) {
+      return {
+        isValid: false,
+        error: isFr
+          ? `Le nombre de mots doit être compris entre ${MIN_PASSPHRASE_WORDS} et ${MAX_PASSPHRASE_WORDS}.`
+          : `Word count must be between ${MIN_PASSPHRASE_WORDS} and ${MAX_PASSPHRASE_WORDS}.`,
+      };
+    }
+    return { isValid: true };
+  }
+
+  const len = input.length ?? DEFAULT_PASSWORD_LENGTH;
+  if (len < MIN_PASSWORD_LENGTH || len > MAX_PASSWORD_LENGTH) {
+    return {
+      isValid: false,
+      error: isFr
+        ? `La longueur du mot de passe doit être comprise entre ${MIN_PASSWORD_LENGTH} et ${MAX_PASSWORD_LENGTH}.`
+        : `Password length must be between ${MIN_PASSWORD_LENGTH} and ${MAX_PASSWORD_LENGTH}.`,
+    };
+  }
+
+  if (!input.pronounceable) {
+    const hasUpper = input.uppercase ?? true;
+    const hasLower = input.lowercase ?? true;
+    const hasNum = input.numbers ?? true;
+    const hasSym = input.symbols ?? true;
+    if (!hasUpper && !hasLower && !hasNum && !hasSym) {
+      return {
+        isValid: false,
+        error: isFr ? 'Au moins un jeu de caractères doit être activé.' : 'At least one character set must be enabled.',
+      };
+    }
+  }
+
+  return { isValid: true };
+}
+
+export function cleanErrorMessage(error: unknown, isFr = false): string {
+  if (!error) return isFr ? 'Une erreur est survenue lors de la génération.' : 'An error occurred during password generation.';
+  if (typeof error === 'string') return error;
+  if (error instanceof Error) return error.message;
+  return isFr ? 'Une erreur inconnue est survenue.' : 'An unknown error occurred.';
+}

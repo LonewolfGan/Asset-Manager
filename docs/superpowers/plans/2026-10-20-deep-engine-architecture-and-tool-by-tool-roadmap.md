@@ -2585,21 +2585,58 @@ Moteur Password Generator universel et cryptographiquement sûr (CSPRNG `crypto.
 5. Tests complets TDD RED-GREEN (engine, logic, entropy, presets, state, UI workbench).
 
 ### Task 73.1 : Recherche d'État de l'Art Password Generator (2026)
-- [ ] **Step 1: Rédiger le document de recherche d'architecture (`docs/research/password-generator-research.md`).**
-- [ ] **Step 2: Documenter les spécifications CSPRNG, rejection sampling, entropie NIST SP 800-63B et politique in-browser.**
+- [x] **Step 1: Rédiger le document de recherche d'architecture (`docs/research/password-generator-research.md`).**
+- [x] **Step 2: Documenter les spécifications CSPRNG, rejection sampling, entropie NIST SP 800-63B et politique in-browser.**
 
 ### Task 73.2 : Moteur Client & Logique Métier TDD
-- [ ] **Step 1: Écrire les tests unitaires TDD RED pour la logique et le moteur client (`password.test.ts`, `password-generator-engine.test.ts`).**
-- [ ] **Step 2: Mettre à jour `password-generator-logic.ts` (< 300 LOC) avec validation et assainissement d'erreurs.**
-- [ ] **Step 3: Implémenter `password-generator-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
-- [ ] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
+- [x] **Step 1: Écrire les tests unitaires TDD RED pour la logique et le moteur client (`password.test.ts`, `password-generator-engine.test.ts`).**
+- [x] **Step 2: Mettre à jour `password-generator-logic.ts` (< 300 LOC) avec validation et assainissement d'erreurs.**
+- [x] **Step 3: Implémenter `password-generator-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
+- [x] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
 
 ### Task 73.3 : Raccordement UI & Awwwards Scènes
-- [ ] **Step 1: Créer le hook léger `use-password-generator-state.ts` (< 250 LOC) et refondre `apps/everydaytools/src/pages/password-generator.tsx` (< 100 LOC).**
-- [ ] **Step 2: Supprimer le hook obsolète `use-password-generator-workflow.ts` et son test obsolète `use-password-generator-workflow.test.ts`.**
-- [ ] **Step 3: Mettre à jour et valider les tests UI (`password-generator-page.test.ts`, `use-password-generator-state.test.ts`).**
+- [x] **Step 1: Créer le hook léger `use-password-generator-state.ts` (< 250 LOC) et refondre `apps/everydaytools/src/pages/password-generator.tsx` (< 100 LOC).**
+- [x] **Step 2: Supprimer le hook obsolète `use-password-generator-workflow.ts` et son test obsolète `use-password-generator-workflow.test.ts`.**
+- [x] **Step 3: Mettre à jour et valider les tests UI (`password-generator-page.test.ts`, `use-password-generator-state.test.ts`).**
 
 ### Task 73.4 : Pipeline Mécanique, Audits & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #71.**
+
+---
+
+## Phase 74: Tool #72 — `unit-converter` (Sprint 12)
+
+### Contexte & Problématique
+`unit-converter.tsx` s'appuie sur le hook legacy `use-unit-converter-workflow.ts` et `unitConverterService.ts` sans passer par le contrat universel `ToolEngineContract<UnitConverterEngineInput, UnitConverterExecuteOptions, UnitConverterResultData>`.
+Il n'existe pas de moteur client universel `unitConverterEngine` implémentant `ToolEngineContract` avec conversion mathématique haute précision (BigNumber / décimale exacte sans dérive en virgule flottante IEEE 754), 13 catégories physiques standardisées (longueur, masse, température, aire, volume, vitesse, temps, pression, énergie, puissance, données numériques, consommation carburant, angle), table de conversion dimensionnelle bidirectionnelle, cycle d'annulation `AbortSignal`, et assainissement strict des erreurs bilingues (`cleanErrorMessage`).
+Le hook obsolète `use-unit-converter-workflow.ts` doit être supprimé et remplacé par une séparation stricte entre le moteur client d'exécution `unit-converter-engine.ts` (< 200 LOC), un hook d'état léger `use-unit-converter-state.ts` (< 250 LOC) et la page `unit-converter.tsx` (< 100 LOC) avec préservation intégrale de la vitrine Awwwards (`UnitCategoryTabs`, `UnitConversionWorkbench`, `UnitPrecisionSelector`).
+
+**Objectif du Deep-Dive :**
+Moteur Unit Converter universel et haute fidélité (In-browser precision converter, 13 catégories, 200+ unités, formats scientifiques, cycle d'annulation, et vitrine Awwwards sanctuarisée) :
+1. Recherche d'état de l'art sur la conversion d'unités physiques et métrologie en 2026 : standards SI (BIPM), formules affines (température Kelvin/Celsius/Fahrenheit), arithmétique de précision décimale, et politique 100% in-browser (`docs/research/unit-converter-research.md`).
+2. Moteur client `unit-converter-engine.ts` (< 200 LOC) conforme à `ToolEngineContract<UnitConverterEngineInput, UnitConverterExecuteOptions, UnitConverterResultData>` avec support de progression (10%, 50%, 100%) et `AbortSignal`.
+3. Module logique `unit-converter-logic.ts` (< 300 LOC) enrichi avec validation (`validateUnitConverterInput`), dictionnaires dimensionnels, et assainissement strict des erreurs bilingues (`cleanErrorMessage`).
+4. Hook d'interaction léger `use-unit-converter-state.ts` (< 250 LOC) et refonte de `apps/everydaytools/src/pages/unit-converter.tsx` (< 100 LOC), suppression de `use-unit-converter-workflow.ts`.
+5. Tests complets TDD RED-GREEN (engine, logic, precision, affine conversions, state, UI workbench).
+
+### Task 74.1 : Recherche d'État de l'Art Unit Converter (2026)
+- [ ] **Step 1: Rédiger le document de recherche d'architecture (`docs/research/unit-converter-research.md`).**
+- [ ] **Step 2: Documenter les spécifications métrologiques BIPM/SI, conversions affines, précision décimale et politique in-browser.**
+
+### Task 74.2 : Moteur Client & Logique Métier TDD
+- [ ] **Step 1: Écrire les tests unitaires TDD RED pour la logique et le moteur client (`unit-converter.test.ts`, `unit-converter-engine.test.ts`).**
+- [ ] **Step 2: Mettre à jour `unit-converter-logic.ts` (< 300 LOC) avec validation et assainissement d'erreurs.**
+- [ ] **Step 3: Implémenter `unit-converter-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
+- [ ] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
+
+### Task 74.3 : Raccordement UI & Awwwards Scènes
+- [ ] **Step 1: Créer le hook léger `use-unit-converter-state.ts` (< 250 LOC) et refondre `apps/everydaytools/src/pages/unit-converter.tsx` (< 100 LOC).**
+- [ ] **Step 2: Supprimer le hook obsolète `use-unit-converter-workflow.ts` et son test obsolète `use-unit-converter-workflow.test.ts`.**
+- [ ] **Step 3: Mettre à jour et valider les tests UI (`unit-converter-page.test.ts`, `use-unit-converter-state.test.ts`).**
+
+### Task 74.4 : Pipeline Mécanique, Audits & Certification
 - [ ] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [ ] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
-- [ ] **Step 3: Validation Awwwards et verrouillage de l'outil #71.**
+- [ ] **Step 3: Validation Awwwards et verrouillage de l'outil #72.**

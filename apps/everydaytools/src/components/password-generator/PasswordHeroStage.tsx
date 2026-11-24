@@ -5,7 +5,7 @@ import { ActionTooltip } from '@/components/ui/tooltip';
 import { trackToolUsed } from '@/lib/analytics';
 import { PasswordStrengthDial } from './PasswordStrengthDial';
 import type { PasswordVaultStrength } from '@/lib/password-generator-logic';
-import type { GeneratorMode } from '@/hooks/use-password-generator-workflow';
+import type { GeneratorMode } from '@/hooks/use-password-generator-state';
 
 export interface PasswordHeroStageProps {
   password: string;
@@ -74,6 +74,7 @@ export function PasswordHeroStage({
     <div className="w-full flex flex-col items-center justify-center text-center py-8 sm:py-14 px-4 border-b border-zinc-200/80 dark:border-white/10 relative">
       {/* The Hero Monospace Output */}
       <div
+        aria-live="polite"
         className={`w-full max-w-5xl font-mono ${textSizeClass} font-normal break-all select-all py-3 transition-opacity duration-150`}
       >
         {renderedCharacters}
@@ -105,6 +106,7 @@ export function PasswordHeroStage({
               type="button"
               onClick={undo}
               disabled={!canUndo}
+              aria-label={isFr ? 'Annuler le dernier mot de passe' : 'Undo last password'}
               className="h-9 w-9 inline-flex items-center justify-center rounded-lg text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white disabled:opacity-40 disabled:pointer-events-none transition-colors duration-150 cursor-pointer"
             >
               <Undo2 className="w-4 h-4" />
@@ -115,6 +117,7 @@ export function PasswordHeroStage({
               type="button"
               onClick={redo}
               disabled={!canRedo}
+              aria-label={isFr ? 'Rétablir le mot de passe' : 'Redo password'}
               className="h-9 w-9 inline-flex items-center justify-center rounded-lg text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white disabled:opacity-40 disabled:pointer-events-none transition-colors duration-150 cursor-pointer"
             >
               <Redo2 className="w-4 h-4" />

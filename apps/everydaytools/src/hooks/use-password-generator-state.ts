@@ -1,38 +1,35 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { trackToolUsed } from '@/lib/analytics';
 import { consumeHandoffText } from '@/lib/file-handoff';
 import { usePasswordHistory } from '@/hooks/use-password-history';
 import {
-  generatePassword,
-  generatePassphrase,
   calculateVaultStrength,
   getTextSizeClass,
   calculateEntropyBits,
   estimateCrackTime,
   type PasswordVaultStrength,
 } from '@/lib/password-generator-logic';
+import {
+  passwordGeneratorEngine,
+  type PasswordGeneratorEngineInput,
+} from '@/engine/engines/password-generator-engine';
 import type { PasswordPreset } from '@/lib/password-generator-presets';
 
 export type GeneratorMode = 'random' | 'passphrase';
 
-export interface UsePasswordGeneratorWorkflowOptions {
+export interface UsePasswordGeneratorStateOptions {
   onStopSpeaking?: () => void;
   onHandoffText?: (text: string) => void;
   isFr?: boolean;
-  labels: {
-    weak: string;
-    fair: string;
-    strong: string;
-    exceptional: string;
-  };
+  labels: { weak: string; fair: string; strong: string; exceptional: string };
 }
 
-export function usePasswordGeneratorWorkflow({
+export function usePasswordGeneratorState({
   onStopSpeaking,
   onHandoffText,
   isFr = false,
   labels,
-}: UsePasswordGeneratorWorkflowOptions) {
+}: UsePasswordGeneratorStateOptions) {
   const [mode, setMode] = useState<GeneratorMode>('random');
   const [activePresetId, setActivePresetId] = useState<string | null>(null);
 
@@ -51,73 +48,66 @@ export function usePasswordGeneratorWorkflow({
   const [capitalizeWords, setCapitalizeWords] = useState(true);
   const [includeNumberInPassphrase, setIncludeNumberInPassphrase] = useState(true);
 
-  // Password History Manager (Undo / Redo)
   const history = usePasswordHistory();
+  const { pushPassword } = history;
   const [isSpinning, setIsSpinning] = useState(false);
+  const spinTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const hasInitializedRef = useRef(false);
 
-  // Ingest handoff text on mount if available
   useEffect(() => {
     const text = consumeHandoffText();
-    if (text) {
-      onHandoffText?.(text);
-    }
+    if (text) onHandoffText?.(text);
   }, [onHandoffText]);
 
-  const generateNextPassword = useCallback(() => {
-    if (mode === 'passphrase') {
-      return generatePassphrase({
-        wordCount,
-        separator,
-        capitalizeWords,
-        includeNumberInPassphrase,
-      });
-    }
+  useEffect(() => {
+    return () => {
+      abortControllerRef.current?.abort();
+      if (spinTimerRef.current) clearTimeout(spinTimerRef.current);
+    };
+  }, []);
 
-    return generatePassword({
-      length,
-      uppercase,
-      lowercase,
-      numbers,
-      symbols,
-      excludeAmbiguous,
-      pronounceable,
-    });
-  }, [
-    mode,
-    wordCount,
-    separator,
-    capitalizeWords,
-    includeNumberInPassphrase,
-    length,
-    uppercase,
-    lowercase,
-    numbers,
-    symbols,
-    excludeAmbiguous,
-    pronounceable,
-  ]);
+  const buildEngineInput = useCallback((): PasswordGeneratorEngineInput => {
+    return mode === 'passphrase'
+      ? { mode, wordCount, separator, capitalizeWords, includeNumberInPassphrase }
+      : { mode, length, uppercase, lowercase, numbers, symbols, excludeAmbiguous, pronounceable };
+  }, [mode, wordCount, separator, capitalizeWords, includeNumberInPassphrase, length, uppercase, lowercase, numbers, symbols, excludeAmbiguous, pronounceable]);
 
-  const regenerate = useCallback(() => {
+  const regenerate = useCallback(async () => {
     onStopSpeaking?.();
     trackToolUsed('password-generator', 'utilities');
     setIsSpinning(true);
-    setTimeout(() => setIsSpinning(false), 300);
+    if (spinTimerRef.current) clearTimeout(spinTimerRef.current);
+    spinTimerRef.current = setTimeout(() => setIsSpinning(false), 300);
 
-    const next = generateNextPassword();
-    history.pushPassword(next);
-  }, [generateNextPassword, history, onStopSpeaking]);
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = new AbortController();
 
-  // Initial password generation on mount
+    try {
+      const res = await passwordGeneratorEngine.execute(buildEngineInput(), {
+        signal: abortControllerRef.current.signal,
+        isFr,
+      });
+      pushPassword(res.data.password);
+    } catch (err: unknown) {
+      if (err instanceof DOMException && err.name === 'AbortError') return;
+    }
+  }, [buildEngineInput, isFr, onStopSpeaking, pushPassword]);
+
   useEffect(() => {
-    if (!history.currentPassword) {
+    if (!hasInitializedRef.current && !history.currentPassword) {
+      hasInitializedRef.current = true;
       regenerate();
     }
   }, [history.currentPassword, regenerate]);
 
   const applyPreset = useCallback(
-    (preset: PasswordPreset) => {
+    async (preset: PasswordPreset) => {
       onStopSpeaking?.();
       setActivePresetId(preset.id);
+
+      abortControllerRef.current?.abort();
+      abortControllerRef.current = new AbortController();
 
       if (preset.mode === 'random') {
         setMode('random');
@@ -128,41 +118,38 @@ export function usePasswordGeneratorWorkflow({
         setSymbols(preset.symbols);
         setExcludeAmbiguous(preset.excludeAmbiguous);
         setPronounceable(preset.pronounceable);
-
-        const next = generatePassword({
-          length: preset.length,
-          uppercase: preset.uppercase,
-          lowercase: preset.lowercase,
-          numbers: preset.numbers,
-          symbols: preset.symbols,
-          excludeAmbiguous: preset.excludeAmbiguous,
-          pronounceable: preset.pronounceable,
-        });
-        history.pushPassword(next);
       } else {
         setMode('passphrase');
         setWordCount(preset.wordCount);
         setSeparator(preset.separator);
         setCapitalizeWords(preset.capitalizeWords);
         setIncludeNumberInPassphrase(preset.includeNumberInPassphrase);
+      }
 
-        const next = generatePassphrase({
-          wordCount: preset.wordCount,
-          separator: preset.separator,
-          capitalizeWords: preset.capitalizeWords,
-          includeNumberInPassphrase: preset.includeNumberInPassphrase,
-        });
-        history.pushPassword(next);
+      try {
+        const res = await passwordGeneratorEngine.execute(
+          preset,
+          { signal: abortControllerRef.current.signal, isFr }
+        );
+        pushPassword(res.data.password);
+      } catch (err: unknown) {
+        if (err instanceof DOMException && err.name === 'AbortError') return;
       }
     },
-    [history, onStopSpeaking]
+    [isFr, onStopSpeaking, pushPassword]
   );
 
-  // Global keyboard shortcuts: Spacebar (regenerate), Ctrl/Cmd+Z (Undo), Ctrl+Y / Cmd+Shift+Z (Redo)
+  // Global keyboard shortcuts: Space (regenerate), Ctrl/Cmd+Z (Undo), Ctrl+Y / Cmd+Shift+Z (Redo)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
-      if (target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA' || target?.isContentEditable) {
+      if (
+        target?.tagName === 'INPUT' ||
+        target?.tagName === 'TEXTAREA' ||
+        target?.tagName === 'BUTTON' ||
+        target?.closest('button') ||
+        target?.isContentEditable
+      ) {
         return;
       }
 
@@ -174,11 +161,8 @@ export function usePasswordGeneratorWorkflow({
         regenerate();
       } else if (isCmdOrCtrl && e.key.toLowerCase() === 'z') {
         e.preventDefault();
-        if (e.shiftKey) {
-          history.redo();
-        } else {
-          history.undo();
-        }
+        if (e.shiftKey) history.redo();
+        else history.undo();
       } else if (isCmdOrCtrl && e.key.toLowerCase() === 'y') {
         e.preventDefault();
         history.redo();
@@ -204,17 +188,9 @@ export function usePasswordGeneratorWorkflow({
     });
   }, [mode, wordCount, uppercase, lowercase, numbers, symbols, length, labels]);
 
-  const textSizeClass = useMemo(() => {
-    return getTextSizeClass(password.length);
-  }, [password.length]);
-
-  const entropyBits = useMemo(() => {
-    return calculateEntropyBits(password);
-  }, [password]);
-
-  const crackTime = useMemo(() => {
-    return estimateCrackTime(entropyBits, isFr);
-  }, [entropyBits, isFr]);
+  const textSizeClass = useMemo(() => getTextSizeClass(password.length), [password.length]);
+  const entropyBits = useMemo(() => calculateEntropyBits(password), [password]);
+  const crackTime = useMemo(() => estimateCrackTime(entropyBits, isFr), [entropyBits, isFr]);
 
   const createSetter = <T>(setter: React.Dispatch<React.SetStateAction<T>>) => (val: T) => {
     setActivePresetId(null);

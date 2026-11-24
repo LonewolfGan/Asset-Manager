@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import React, { act } from 'react';
 import { createRoot, Root } from 'react-dom/client';
-import { usePasswordGeneratorWorkflow } from '@/hooks/use-password-generator-workflow';
+import { usePasswordGeneratorState } from '@/hooks/use-password-generator-state';
 import { PASSWORD_PRESETS } from '@/lib/password-generator-presets';
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
@@ -21,7 +21,7 @@ vi.mock('@/lib/file-handoff', () => ({
   consumeHandoffFile: () => null,
 }));
 
-describe('usePasswordGeneratorWorkflow (TDD RED Phase)', () => {
+describe('usePasswordGeneratorState', () => {
   let container: HTMLDivElement;
   let root: Root;
 
@@ -47,9 +47,9 @@ describe('usePasswordGeneratorWorkflow (TDD RED Phase)', () => {
   };
 
   it('initializes with a valid password, non-zero entropy and undo support', async () => {
-    let hook!: ReturnType<typeof usePasswordGeneratorWorkflow>;
+    let hook!: ReturnType<typeof usePasswordGeneratorState>;
     function Harness() {
-      hook = usePasswordGeneratorWorkflow({ labels: defaultLabels });
+      hook = usePasswordGeneratorState({ labels: defaultLabels });
       return null;
     }
 
@@ -64,9 +64,9 @@ describe('usePasswordGeneratorWorkflow (TDD RED Phase)', () => {
   });
 
   it('supports undo and redo when regenerating new passwords', async () => {
-    let hook!: ReturnType<typeof usePasswordGeneratorWorkflow>;
+    let hook!: ReturnType<typeof usePasswordGeneratorState>;
     function Harness() {
-      hook = usePasswordGeneratorWorkflow({ labels: defaultLabels });
+      hook = usePasswordGeneratorState({ labels: defaultLabels });
       return null;
     }
 
@@ -77,7 +77,7 @@ describe('usePasswordGeneratorWorkflow (TDD RED Phase)', () => {
     const firstPwd = hook.password;
 
     await act(async () => {
-      hook.regenerate();
+      await hook.regenerate();
     });
 
     const secondPwd = hook.password;
@@ -99,9 +99,9 @@ describe('usePasswordGeneratorWorkflow (TDD RED Phase)', () => {
   });
 
   it('applies presets correctly and updates settings', async () => {
-    let hook!: ReturnType<typeof usePasswordGeneratorWorkflow>;
+    let hook!: ReturnType<typeof usePasswordGeneratorState>;
     function Harness() {
-      hook = usePasswordGeneratorWorkflow({ labels: defaultLabels });
+      hook = usePasswordGeneratorState({ labels: defaultLabels });
       return null;
     }
 
@@ -113,7 +113,7 @@ describe('usePasswordGeneratorWorkflow (TDD RED Phase)', () => {
     expect(pinPreset).toBeDefined();
 
     await act(async () => {
-      hook.applyPreset(pinPreset!);
+      await hook.applyPreset(pinPreset!);
     });
 
     expect(hook.mode).toBe('random');
@@ -123,12 +123,38 @@ describe('usePasswordGeneratorWorkflow (TDD RED Phase)', () => {
     expect(hook.activePresetId).toBe('pin-4');
   });
 
+  it('handles rapid sequential preset switches without throwing AbortError', async () => {
+    let hook!: ReturnType<typeof usePasswordGeneratorState>;
+    function Harness() {
+      hook = usePasswordGeneratorState({ labels: defaultLabels });
+      return null;
+    }
+
+    await act(async () => {
+      root.render(React.createElement(Harness));
+    });
+
+    const pin4 = PASSWORD_PRESETS.find((p) => p.id === 'pin-4')!;
+    const pin6 = PASSWORD_PRESETS.find((p) => p.id === 'pin-6')!;
+
+    await act(async () => {
+      // Fire two preset changes rapidly to trigger internal abort
+      const p1 = hook.applyPreset(pin4);
+      const p2 = hook.applyPreset(pin6);
+      await Promise.allSettled([p1, p2]);
+    });
+
+    expect(hook.mode).toBe('random');
+    expect(hook.length).toBe(6);
+    expect(hook.activePresetId).toBe('pin-6');
+  });
+
   it('triggers onHandoffText when handoff payload is present at mount', async () => {
     mockHandoffText = 'imported-password-from-audit';
     const handoffSpy = vi.fn();
 
     function Harness() {
-      usePasswordGeneratorWorkflow({
+      usePasswordGeneratorState({
         labels: defaultLabels,
         onHandoffText: handoffSpy,
       });

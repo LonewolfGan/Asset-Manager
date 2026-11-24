@@ -156,3 +156,65 @@ describe('Entropy & Crack Time Estimation (TDD RED Phase)', () => {
   });
 });
 
+describe('Validation & Cryptographic Rejection Sampling', () => {
+  it('validates password length bounds correctly', async () => {
+    const { validatePasswordGeneratorInput } = await import('@/lib/password-generator-logic');
+
+    expect(validatePasswordGeneratorInput({ mode: 'random', length: 16 }).isValid).toBe(true);
+    expect(validatePasswordGeneratorInput({ mode: 'random', length: 3 }).isValid).toBe(false);
+    expect(validatePasswordGeneratorInput({ mode: 'random', length: 150 }).isValid).toBe(false);
+
+    // French error message
+    const resFr = validatePasswordGeneratorInput({ mode: 'random', length: 2 }, true);
+    expect(resFr.isValid).toBe(false);
+    expect(resFr.error).toContain('longueur');
+  });
+
+  it('validates passphrase word count bounds correctly', async () => {
+    const { validatePasswordGeneratorInput } = await import('@/lib/password-generator-logic');
+
+    expect(validatePasswordGeneratorInput({ mode: 'passphrase', wordCount: 4 }).isValid).toBe(true);
+    expect(validatePasswordGeneratorInput({ mode: 'passphrase', wordCount: 1 }).isValid).toBe(false);
+    expect(validatePasswordGeneratorInput({ mode: 'passphrase', wordCount: 25 }).isValid).toBe(false);
+
+    const resFr = validatePasswordGeneratorInput({ mode: 'passphrase', wordCount: 1 }, true);
+    expect(resFr.isValid).toBe(false);
+    expect(resFr.error).toContain('nombre de mots');
+  });
+
+  it('requires at least one character set when not pronounceable', async () => {
+    const { validatePasswordGeneratorInput } = await import('@/lib/password-generator-logic');
+
+    const res = validatePasswordGeneratorInput({
+      mode: 'random',
+      length: 16,
+      uppercase: false,
+      lowercase: false,
+      numbers: false,
+      symbols: false,
+      pronounceable: false,
+    });
+    expect(res.isValid).toBe(false);
+    expect(res.error).toContain('character set');
+  });
+
+  it('provides unbiased random indices within bounds via getSecureRandomIndex', async () => {
+    const { getSecureRandomIndex } = await import('@/lib/password-generator-logic');
+
+    for (let i = 0; i < 50; i++) {
+      const idx = getSecureRandomIndex(10);
+      expect(idx).toBeGreaterThanOrEqual(0);
+      expect(idx).toBeLessThan(10);
+    }
+  });
+
+  it('cleans error messages into user-friendly strings', async () => {
+    const { cleanErrorMessage } = await import('@/lib/password-generator-logic');
+
+    expect(cleanErrorMessage(new Error('Out of bounds'))).toBe('Out of bounds');
+    expect(cleanErrorMessage('Custom error string')).toBe('Custom error string');
+    expect(cleanErrorMessage(null, true)).toContain('erreur');
+  });
+});
+
+
