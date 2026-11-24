@@ -3053,6 +3053,33 @@ Il convient d'encapsuler le calcul de diff LCS bi-flux, les options d'espacement
 - [x] **Step 1: Exécuter `clean:codebase`, `check:rules`, `typecheck` et tests unitaires.**
 - [x] **Step 2: Mettre à jour `AGENTS.md` et clôturer le Sprint 15.**
 
+---
+
+## Phase 88 : Sprint 16 — Tool 1 : `qr-code-generator`
+
+### Contexte & Problématique
+`qr-code-generator.tsx` utilisait un hook direct sans encapsulation dans un moteur universel `ToolEngineContract<QrCodeGeneratorEngineInput, QrCodeGeneratorExecuteOptions, QrCodeGeneratorResultData>`.
+Il convient d'encapsuler la génération vectorielle SVG/Canvas, l'encodage multi-formats (URL, Texte, Wi-Fi, vCard), l'évaluation colorimétrique du contraste et le rendu stylisé (dots, eyeStyles, logo injection) dans `qr-code-generator-engine.ts` (< 200 LOC, 145 LOC réels), de moderniser le hook d'état `use-qr-code-generator-state.ts` (< 300 LOC, 278 LOC réels) avec exécution synchrone, tout en sanctuarisant la vitrine Awwwards (`QrViewport`, `QrInputForms`, `QrStylingConfig`, `QrColorPalette`, `QrIconPickerModal`).
+
+### Task 88.1 : Recherche d'Architecture QR Code Generator
+- [x] **Step 1: Rédiger le document de recherche (`docs/research/qr-code-generator-research.md`).**
+- [x] **Step 2: Documenter les algorithmes d'assemblage de payload, les styles vectoriels et l'évaluation de contraste.**
+
+### Task 88.2 : Moteur `qr-code-generator-engine.ts` TDD
+- [x] **Step 1: Écrire les tests unitaires TDD RED (`qr-code-generator-engine.test.ts`).**
+- [x] **Step 2: Implémenter `qr-code-generator-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
+- [x] **Step 3: Valider que 100% des tests du moteur passent GREEN.**
+
+### Task 88.3 : Hook `use-qr-code-generator-state.ts` & Raccordement Page
+- [x] **Step 1: Créer le hook unifié `use-qr-code-generator-state.ts` (< 300 LOC) et adapter `apps/everydaytools/src/pages/qr-code-generator.tsx`.**
+- [x] **Step 2: Conserver le ré-export transparent dans `use-qr-code-generator.ts` pour rétro-compatibilité totale.**
+- [x] **Step 3: Valider les tests UI & hook d'état.**
+
+### Task 88.4 : Pipeline Mécanique & Verrouillage
+- [x] **Step 1: Exécuter `clean:codebase`, `check:rules`, `typecheck` et 100% des tests unitaires.**
+- [x] **Step 2: Mettre à jour `AGENTS.md` et verrouiller `qr-code-generator`.**
+
+
 
 
 
