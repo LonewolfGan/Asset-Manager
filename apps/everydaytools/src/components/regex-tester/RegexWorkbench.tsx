@@ -1,12 +1,12 @@
 import React from 'react';
 import { Upload } from 'lucide-react';
 import { ActionTooltip } from '@/components/ui/tooltip';
-import { useRegexTesterWorkflow } from '@/hooks/use-regex-tester-workflow';
+import { useRegexTesterState } from '@/hooks/use-regex-tester-state';
 import { RegexSourcePane } from './RegexSourcePane';
 import { RegexResultsPane } from './RegexResultsPane';
 
 interface RegexWorkbenchProps {
-  workflow: ReturnType<typeof useRegexTesterWorkflow>;
+  workflow: ReturnType<typeof useRegexTesterState>;
   isFr: boolean;
 }
 

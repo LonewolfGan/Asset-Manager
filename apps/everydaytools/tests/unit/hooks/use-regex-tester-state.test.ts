@@ -1,11 +1,11 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import React, { act } from 'react';
 import { createRoot, Root } from 'react-dom/client';
-import { useRegexTesterWorkflow } from '@/hooks/use-regex-tester-workflow';
+import { useRegexTesterState } from '@/hooks/use-regex-tester-state';
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
-describe('useRegexTesterWorkflow', () => {
+describe('useRegexTesterState', () => {
   let container: HTMLDivElement;
   let root: Root;
 
@@ -23,9 +23,9 @@ describe('useRegexTesterWorkflow', () => {
   });
 
   it('initializes with default pattern and evaluates matches', async () => {
-    let hook!: ReturnType<typeof useRegexTesterWorkflow>;
+    let hook!: ReturnType<typeof useRegexTesterState>;
     function Harness() {
-      hook = useRegexTesterWorkflow(true);
+      hook = useRegexTesterState(true);
       return null;
     }
 
@@ -41,9 +41,9 @@ describe('useRegexTesterWorkflow', () => {
   });
 
   it('toggles flags correctly', async () => {
-    let hook!: ReturnType<typeof useRegexTesterWorkflow>;
+    let hook!: ReturnType<typeof useRegexTesterState>;
     function Harness() {
-      hook = useRegexTesterWorkflow(true);
+      hook = useRegexTesterState(true);
       return null;
     }
 
@@ -65,9 +65,9 @@ describe('useRegexTesterWorkflow', () => {
   });
 
   it('applies a preset and updates pattern and sample', async () => {
-    let hook!: ReturnType<typeof useRegexTesterWorkflow>;
+    let hook!: ReturnType<typeof useRegexTesterState>;
     function Harness() {
-      hook = useRegexTesterWorkflow(true);
+      hook = useRegexTesterState(true);
       return null;
     }
 
@@ -85,9 +85,9 @@ describe('useRegexTesterWorkflow', () => {
   });
 
   it('throttles rapid typing so history does not get flooded', async () => {
-    let hook!: ReturnType<typeof useRegexTesterWorkflow>;
+    let hook!: ReturnType<typeof useRegexTesterState>;
     function Harness() {
-      hook = useRegexTesterWorkflow(true);
+      hook = useRegexTesterState(true);
       return null;
     }
 

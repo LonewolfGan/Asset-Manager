@@ -2844,24 +2844,24 @@ Moteur Regex Tester universel, sécurisé et performant (moteur RegExp in-browse
 5. Tests complets TDD RED-GREEN (engine, flags, match groups, substitution, state, UI).
 
 ### Task 80.1 : Recherche d'État de l'Art Regex Tester (2026)
-- [ ] **Step 1: Rédiger le document de recherche d'architecture (`docs/research/regex-tester-research.md`).**
-- [ ] **Step 2: Documenter les spécifications ECMAScript RegExp, drapeaux, groupes et protection ReDoS.**
+- [x] **Step 1: Rédiger le document de recherche d'architecture (`docs/research/regex-tester-research.md`).**
+- [x] **Step 2: Documenter les spécifications ECMAScript RegExp, drapeaux, groupes et protection ReDoS.**
 
 ### Task 80.2 : Moteur Client & Logique Métier TDD
-- [ ] **Step 1: Écrire les tests unitaires TDD RED pour la logique et le moteur client (`regex-tester-engine.test.ts`).**
-- [ ] **Step 2: Mettre à jour ou créer `regex-tester-logic.ts` (< 300 LOC) avec validation et assainissement d'erreurs.**
-- [ ] **Step 3: Implémenter `regex-tester-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
-- [ ] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
+- [x] **Step 1: Écrire les tests unitaires TDD RED pour la logique et le moteur client (`regex-tester-engine.test.ts`).**
+- [x] **Step 2: Mettre à jour ou créer `regex-tester-logic.ts` (< 300 LOC) avec validation et assainissement d'erreurs.**
+- [x] **Step 3: Implémenter `regex-tester-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
+- [x] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
 
 ### Task 80.3 : Raccordement UI & Awwwards Scènes
-- [ ] **Step 1: Créer le hook léger `use-regex-tester-state.ts` (< 250 LOC) et adapter `apps/everydaytools/src/pages/regex-tester.tsx` (< 150 LOC).**
-- [ ] **Step 2: Supprimer le hook obsolète `use-regex-tester-workflow.ts` et ses tests obsolètes.**
-- [ ] **Step 3: Mettre à jour et valider les tests UI (`use-regex-tester-state.test.ts`).**
+- [x] **Step 1: Créer le hook léger `use-regex-tester-state.ts` (< 250 LOC) et adapter `apps/everydaytools/src/pages/regex-tester.tsx` (< 150 LOC).**
+- [x] **Step 2: Supprimer le hook obsolète `use-regex-tester-workflow.ts` et ses tests obsolètes.**
+- [x] **Step 3: Mettre à jour et valider les tests UI (`use-regex-tester-state.test.ts`).**
 
 ### Task 80.4 : Pipeline Mécanique, Audits & Certification
-- [ ] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
-- [ ] **Step 2: Validation et certification de conformité du moteur et de la vitrine Awwwards.**
-- [ ] **Step 3: Verrouillage de l'outil #78.**
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Validation et certification de conformité du moteur et de la vitrine Awwwards.**
+- [x] **Step 3: Verrouillage de l'outil #78.**
 
 
 

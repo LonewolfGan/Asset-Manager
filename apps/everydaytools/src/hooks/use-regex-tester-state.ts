@@ -14,7 +14,7 @@ import {
   type RegexPreset,
 } from '@/lib/regex-tester-logic';
 
-export function useRegexTesterWorkflow(isFr: boolean) {
+export function useRegexTesterState(isFr: boolean) {
   const presets = useMemo(() => getPresets(isFr), [isFr]);
   const flagOptions = useMemo(() => getFlagOptions(isFr), [isFr]);
   const cheatSheet = useMemo(() => getCheatSheet(isFr), [isFr]);
@@ -97,6 +97,23 @@ export function useRegexTesterWorkflow(isFr: boolean) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleUndo, history.length]);
 
+  const handleFileUpload = useCallback(
+    (file: File) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const text = e.target?.result as string;
+        if (text) {
+          setHistory((prev) => [...prev.slice(-30), testString]);
+          lastHistoryPushRef.current = 0;
+          setTestString(text);
+          toast.success(isFr ? `Fichier « ${file.name} » importé` : `File "${file.name}" imported`);
+        }
+      };
+      reader.readAsText(file);
+    },
+    [isFr, testString]
+  );
+
   useEffect(() => {
     const handoff = consumeHandoffFile();
     if (handoff) {
@@ -108,7 +125,7 @@ export function useRegexTesterWorkflow(isFr: boolean) {
         setTestString(textHandoff);
       }
     }
-  }, []);
+  }, [handleFileUpload, testString]);
 
   const toggleFlag = (flagChar: string) => {
     setFlags((prev) => (prev.includes(flagChar) ? prev.replace(flagChar, '') : prev + flagChar));
@@ -133,20 +150,6 @@ export function useRegexTesterWorkflow(isFr: boolean) {
     lastHistoryPushRef.current = 0;
     setTestString('');
     toast.info(isFr ? 'Texte de test vidé' : 'Test text cleared');
-  };
-
-  const handleFileUpload = (file: File) => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const text = e.target?.result as string;
-      if (text) {
-        setHistory((prev) => [...prev.slice(-30), testString]);
-        lastHistoryPushRef.current = 0;
-        setTestString(text);
-        toast.success(isFr ? `Fichier « ${file.name} » importé` : `File "${file.name}" imported`);
-      }
-    };
-    reader.readAsText(file);
   };
 
   const handleApplyPreset = (preset: RegexPreset) => {
@@ -180,6 +183,7 @@ export function useRegexTesterWorkflow(isFr: boolean) {
     flags,
     toggleFlag,
     testString,
+    setTestString,
     replaceWith,
     setReplaceWith,
     resultTab,
@@ -214,3 +218,6 @@ export function useRegexTesterWorkflow(isFr: boolean) {
     handleInsertToken,
   };
 }
+
+// Backward compatibility alias
+export const useRegexTesterWorkflow = useRegexTesterState;
