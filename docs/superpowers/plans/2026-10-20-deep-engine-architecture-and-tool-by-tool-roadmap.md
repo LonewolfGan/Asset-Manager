@@ -2696,22 +2696,60 @@ Moteur UUID Generator universel et conforme RFC 9562 (UUID v4, v7, v1, CSPRNG in
 5. Tests complets TDD RED-GREEN (engine, logic, formatting, state, UI).
 
 ### Task 76.1 : Recherche d'État de l'Art UUID Generator (2026)
-- [ ] **Step 1: Rédiger le document de recherche d'architecture (`docs/research/uuid-generator-research.md`).**
-- [ ] **Step 2: Documenter les spécifications RFC 9562 (v4, v7, v1), CSPRNG in-browser et benchmarking par lot.**
+- [x] **Step 1: Rédiger le document de recherche d'architecture (`docs/research/uuid-generator-research.md`).**
+- [x] **Step 2: Documenter les spécifications RFC 9562 (v4, v7, v1), CSPRNG in-browser et benchmarking par lot.**
 
 ### Task 76.2 : Moteur Client & Logique Métier TDD
-- [ ] **Step 1: Écrire les tests unitaires TDD RED pour la logique et le moteur client (`uuid-generator-engine.test.ts`).**
-- [ ] **Step 2: Mettre à jour ou créer `uuid-generator-logic.ts` (< 300 LOC) avec validation et assainissement d'erreurs.**
-- [ ] **Step 3: Implémenter `uuid-generator-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
-- [ ] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
+- [x] **Step 1: Écrire les tests unitaires TDD RED pour la logique et le moteur client (`uuid-generator-engine.test.ts`).**
+- [x] **Step 2: Mettre à jour ou créer `uuid-generator-logic.ts` (< 300 LOC) avec validation et assainissement d'erreurs.**
+- [x] **Step 3: Implémenter `uuid-generator-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
+- [x] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
 
 ### Task 76.3 : Raccordement UI & Awwwards Scènes
-- [ ] **Step 1: Créer le hook léger `use-uuid-generator-state.ts` (< 250 LOC) et adapter `apps/everydaytools/src/pages/uuid-generator.tsx` (< 150 LOC).**
-- [ ] **Step 2: Supprimer le hook obsolète `use-uuid-generator-workflow.ts` et ses tests obsolètes.**
-- [ ] **Step 3: Mettre à jour et valider les tests UI (`use-uuid-generator-state.test.ts`).**
+- [x] **Step 1: Créer le hook léger `use-uuid-generator-state.ts` (< 250 LOC) et adapter `apps/everydaytools/src/pages/uuid-generator.tsx` (< 150 LOC).**
+- [x] **Step 2: Supprimer le hook obsolète `use-uuid-generator-workflow.ts` et ses tests obsolètes.**
+- [x] **Step 3: Mettre à jour et valider les tests UI (`use-uuid-generator-state.test.ts`).**
 
 ### Task 76.4 : Pipeline Mécanique, Audits & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Validation et certification de conformité du moteur et de la vitrine Awwwards.**
+- [x] **Step 3: Verrouillage de l'outil #74.**
+
+---
+
+## Phase 77: Tool #75 — `hash-generator` (Sprint 12)
+
+### Contexte & Problématique
+`hash-generator.tsx` s'appuie sur le hook legacy `use-hash-generator-workflow.ts` sans passer par le contrat universel `ToolEngineContract<HashGeneratorEngineInput, HashGeneratorExecuteOptions, HashGeneratorResultData>`.
+Il n'existe pas de moteur client universel `hashGeneratorEngine` implémentant `ToolEngineContract` avec calcul cryptographique Web Crypto natif in-browser (`crypto.subtle.digest` pour SHA-256, SHA-512, SHA-384, SHA-1), implémentation pure JS sans dépendance externe pour MD5, support du hachage de texte brut et de fichiers binaires volumineux par streaming/chunks, mode HMAC (Hash-based Message Authentication Code), comparateur d'intégrité (checksum matching), cycle d'annulation `AbortSignal`, et assainissement strict des erreurs bilingues (`cleanErrorMessage`).
+Le hook obsolète `use-hash-generator-workflow.ts` doit être supprimé et remplacé par une séparation stricte entre le moteur d'exécution `hash-generator-engine.ts` (< 200 LOC), un hook d'état réactif `use-hash-generator-state.ts` (< 250 LOC) et la page `hash-generator.tsx` (< 150 LOC) avec préservation intégrale de la vitrine Awwwards (`HashGeneratorHeader`, `HashGeneratorSourceArea`, `HashIntegrityCommandBar`, `HashResultsMatrix`).
+
+**Objectif du Deep-Dive :**
+Moteur Hash Generator universel et haute performance (Web Crypto API SHA-256/384/512/1 + Pure JS MD5, texte et streaming de fichier, HMAC, comparateur d'intégrité, cycle d'annulation, et vitrine Awwwards sanctuarisée) :
+1. Recherche d'état de l'art sur le hachage cryptographique in-browser : Web Crypto API vs Pure JS fallback, algorithmes supportés (SHA-2, SHA-1, MD5), complexité et streaming pour gros fichiers (`docs/research/hash-generator-research.md`).
+2. Moteur client `hash-generator-engine.ts` (< 200 LOC) conforme à `ToolEngineContract<HashGeneratorEngineInput, HashGeneratorExecuteOptions, HashGeneratorResultData>` avec support de progression et `AbortSignal`.
+3. Module logique `hash-generator-logic.ts` (< 300 LOC) enrichi avec validation, matrice de hachage, comparateur et assainissement strict des erreurs (`cleanErrorMessage`).
+4. Hook d'interaction léger `use-hash-generator-state.ts` (< 250 LOC) et refonte de `apps/everydaytools/src/pages/hash-generator.tsx` (< 150 LOC), suppression de `use-hash-generator-workflow.ts`.
+5. Tests complets TDD RED-GREEN (engine, logic, MD5/SHA algorithms, HMAC, state, UI).
+
+### Task 77.1 : Recherche d'État de l'Art Hash Generator (2026)
+- [ ] **Step 1: Rédiger le document de recherche d'architecture (`docs/research/hash-generator-research.md`).**
+- [ ] **Step 2: Documenter les spécifications Web Crypto API, chunks streaming, HMAC et matrice d'intégrité.**
+
+### Task 77.2 : Moteur Client & Logique Métier TDD
+- [ ] **Step 1: Écrire les tests unitaires TDD RED pour la logique et le moteur client (`hash-generator-engine.test.ts`).**
+- [ ] **Step 2: Mettre à jour ou créer `hash-generator-logic.ts` (< 300 LOC) avec validation et assainissement d'erreurs.**
+- [ ] **Step 3: Implémenter `hash-generator-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
+- [ ] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
+
+### Task 77.3 : Raccordement UI & Awwwards Scènes
+- [ ] **Step 1: Créer le hook léger `use-hash-generator-state.ts` (< 250 LOC) et adapter `apps/everydaytools/src/pages/hash-generator.tsx` (< 150 LOC).**
+- [ ] **Step 2: Supprimer le hook obsolète `use-hash-generator-workflow.ts` et ses tests obsolètes.**
+- [ ] **Step 3: Mettre à jour et valider les tests UI (`use-hash-generator-state.test.ts`).**
+
+### Task 77.4 : Pipeline Mécanique, Audits & Certification
 - [ ] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [ ] **Step 2: Validation et certification de conformité du moteur et de la vitrine Awwwards.**
-- [ ] **Step 3: Verrouillage de l'outil #74.**
+- [ ] **Step 3: Verrouillage de l'outil #75.**
+
 

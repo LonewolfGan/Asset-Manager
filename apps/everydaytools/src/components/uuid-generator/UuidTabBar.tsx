@@ -1,6 +1,6 @@
 import React from 'react';
 import { Fingerprint, Search } from 'lucide-react';
-import type { TabMode } from '@/hooks/use-uuid-generator-workflow';
+import type { TabMode } from '@/hooks/use-uuid-generator-state';
 
 interface UuidTabBarProps {
   activeTab: TabMode;

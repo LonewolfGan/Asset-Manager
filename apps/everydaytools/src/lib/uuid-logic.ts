@@ -193,3 +193,53 @@ export function parseUuidInfo(input: string, isFr: boolean = true): UuidParsedIn
     isNil: false
   };
 }
+
+export interface UuidGeneratorValidationInput {
+  version?: string;
+  count?: number;
+}
+
+export function validateUuidGeneratorInput(
+  input: UuidGeneratorValidationInput,
+  isFr = false
+): { isValid: boolean; error?: string } {
+  if (input.version && !['v4', 'v7', 'nil'].includes(input.version)) {
+    return {
+      isValid: false,
+      error: isFr
+        ? 'Version d’UUID non prise en charge. Choisissez v4, v7 ou nil.'
+        : 'Unsupported UUID version. Choose v4, v7, or nil.',
+    };
+  }
+
+  if (input.count !== undefined) {
+    if (typeof input.count !== 'number' || isNaN(input.count) || input.count < 1) {
+      return {
+        isValid: false,
+        error: isFr
+          ? 'La quantité doit être un entier supérieur ou égal à 1.'
+          : 'Count must be an integer greater than or equal to 1.',
+      };
+    }
+    if (input.count > 10000) {
+      return {
+        isValid: false,
+        error: isFr
+          ? 'La quantité maximale autorisée est de 10 000 UUIDs.'
+          : 'Maximum allowed batch count is 10,000 UUIDs.',
+      };
+    }
+  }
+
+  return { isValid: true };
+}
+
+export function cleanErrorMessage(err: unknown, isFr = false): string {
+  if (err instanceof Error && err.message) {
+    return err.message;
+  }
+  return isFr
+    ? 'Une erreur est survenue lors de la génération des identifiants UUID.'
+    : 'An error occurred while generating UUID identifiers.';
+}
+

@@ -21,7 +21,7 @@ import { consumeHandoffText } from '@/lib/file-handoff';
 
 export type TabMode = 'generator' | 'inspector';
 
-export function useUuidGeneratorWorkflow(isFr: boolean) {
+export function useUuidGeneratorState(isFr: boolean) {
   const [activeTab, setActiveTab] = useState<TabMode>('generator');
   const [version, setVersion] = useState<UuidVersion | 'nil'>('v4');
   const [count, setCount] = useState<number>(1);

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import React, { act } from 'react';
 import { createRoot, Root } from 'react-dom/client';
-import { useUuidGeneratorWorkflow } from '@/hooks/use-uuid-generator-workflow';
+import { useUuidGeneratorState } from '@/hooks/use-uuid-generator-state';
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -17,7 +17,7 @@ vi.mock('sonner', () => ({
   },
 }));
 
-describe('useUuidGeneratorWorkflow', () => {
+describe('useUuidGeneratorState (TDD RED-GREEN Phase)', () => {
   let container: HTMLDivElement;
   let root: Root;
 
@@ -35,9 +35,9 @@ describe('useUuidGeneratorWorkflow', () => {
   });
 
   it('initializes with 1 v4 UUID and generates new UUIDs', async () => {
-    let hook!: ReturnType<typeof useUuidGeneratorWorkflow>;
+    let hook!: ReturnType<typeof useUuidGeneratorState>;
     function Harness() {
-      hook = useUuidGeneratorWorkflow(true);
+      hook = useUuidGeneratorState(true);
       return null;
     }
 
@@ -62,9 +62,9 @@ describe('useUuidGeneratorWorkflow', () => {
   });
 
   it('updates batch size and version', async () => {
-    let hook!: ReturnType<typeof useUuidGeneratorWorkflow>;
+    let hook!: ReturnType<typeof useUuidGeneratorState>;
     function Harness() {
-      hook = useUuidGeneratorWorkflow(true);
+      hook = useUuidGeneratorState(true);
       return null;
     }
 
@@ -82,9 +82,9 @@ describe('useUuidGeneratorWorkflow', () => {
   });
 
   it('inspects input accurately in inspector tab', async () => {
-    let hook!: ReturnType<typeof useUuidGeneratorWorkflow>;
+    let hook!: ReturnType<typeof useUuidGeneratorState>;
     function Harness() {
-      hook = useUuidGeneratorWorkflow(true);
+      hook = useUuidGeneratorState(true);
       return null;
     }
 
@@ -99,5 +99,25 @@ describe('useUuidGeneratorWorkflow', () => {
 
     expect(hook.inspectedData.valid).toBe(true);
     expect(hook.inspectedData.version).toBe(4);
+  });
+
+  it('supports formatting options: uppercase, hyphens and enclosure', async () => {
+    let hook!: ReturnType<typeof useUuidGeneratorState>;
+    function Harness() {
+      hook = useUuidGeneratorState(true);
+      return null;
+    }
+
+    await act(async () => {
+      root.render(React.createElement(Harness));
+    });
+
+    act(() => {
+      hook.setHyphens(false);
+      hook.setUppercase(true);
+      hook.setEnclosure('braces');
+    });
+
+    expect(hook.singleUuid).toMatch(/^\{[0-9A-F]{32}\}$/);
   });
 });

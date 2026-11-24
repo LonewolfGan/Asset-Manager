@@ -3,7 +3,7 @@ import ToolPageLayout from '@/components/ToolPageLayout';
 import { useLocale } from '@/hooks/use-locale';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { trackToolUsed } from '@/lib/analytics';
-import { useUuidGeneratorWorkflow } from '@/hooks/use-uuid-generator-workflow';
+import { useUuidGeneratorState } from '@/hooks/use-uuid-generator-state';
 import {
   UuidTabBar,
   UuidConfigBar,
@@ -48,7 +48,7 @@ export default function UuidGenerator() {
     handleDownloadTxt,
     handleExportJson,
     handleExportCsv,
-  } = useUuidGeneratorWorkflow(isFr);
+  } = useUuidGeneratorState(isFr);
 
   return (
     <ToolPageLayout
