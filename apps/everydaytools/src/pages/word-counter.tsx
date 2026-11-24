@@ -3,9 +3,7 @@ import ToolPageLayout from '@/components/ToolPageLayout';
 import { useLocale } from '@/hooks/use-locale';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { DocumentNextActionModal } from '@/components/conversion';
-import { toast } from 'sonner';
-import { trackToolUsed } from '@/lib/analytics';
-import { useWordCounterWorkflow } from '@/hooks/use-word-counter-workflow';
+import { useWordCounterState } from '@/hooks/use-word-counter-state';
 import {
   WordCounterCommandBar,
   WordCounterMetricRibbon,
@@ -26,33 +24,7 @@ export default function WordCounter() {
       ? 'Analysez en temps réel vos textes : décompte de mots, caractères, temps de lecture/parole et densité lexicale.'
       : 'Analyze your text in real time: word and character count, reading/speaking time, and lexical density.');
 
-  const {
-    text,
-    undoStack,
-    redoStack,
-    loadedFile,
-    isDraggingOver,
-    isNextActionOpen,
-    stats,
-    fileInputRef,
-    textareaRef,
-    setIsNextActionOpen,
-    handleTextChange,
-    handleUndo,
-    handleRedo,
-    handleClear,
-    handleFileUpload,
-    handleDetachFile,
-    handleDragOver,
-    handleDragLeave,
-    handleDrop,
-    handleTransformCase,
-    handleLoadSample,
-    handleCopyText,
-    handleDownloadTxt,
-    handleCopyReport,
-    handleExportJson,
-  } = useWordCounterWorkflow(isFr);
+  const s = useWordCounterState(isFr);
 
   return (
     <ToolPageLayout
@@ -67,54 +39,47 @@ export default function WordCounter() {
           <div className="w-full rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-zinc-950 overflow-hidden shadow-xs">
             {/* 1. Barre de commande supérieure */}
             <WordCounterCommandBar
-              loadedFile={loadedFile}
-              text={text}
-              undoStackLength={undoStack.length}
-              redoStackLength={redoStack.length}
-              fileInputRef={fileInputRef}
+              loadedFile={s.loadedFile}
+              text={s.text}
+              undoStackLength={s.undoStack.length}
+              redoStackLength={s.redoStack.length}
+              fileInputRef={s.fileInputRef}
               isFr={isFr}
-              onFileUpload={handleFileUpload}
-              onDetachFile={handleDetachFile}
-              onTransformCase={handleTransformCase}
-              onUndo={handleUndo}
-              onRedo={handleRedo}
-              onClear={handleClear}
-              onCopyText={handleCopyText}
-              onDownloadTxt={handleDownloadTxt}
-              onCopyReport={handleCopyReport}
-              onExportJson={handleExportJson}
+              onFileUpload={s.handleFileUpload}
+              onDetachFile={s.handleDetachFile}
+              onTransformCase={s.handleTransformCase}
+              onUndo={s.handleUndo}
+              onRedo={s.handleRedo}
+              onClear={s.handleClear}
+              onCopyText={s.handleCopyText}
+              onDownloadTxt={s.handleDownloadTxt}
+              onCopyReport={s.handleCopyReport}
+              onExportJson={s.handleExportJson}
             />
 
             {/* 2. Ruban métrique architectural */}
-            <WordCounterMetricRibbon stats={stats} isFr={isFr} />
+            <WordCounterMetricRibbon stats={s.stats} isFr={isFr} />
 
             {/* 3. Canvas d'écriture & d'analyse */}
             <WordCounterCanvas
-              text={text}
-              isDraggingOver={isDraggingOver}
-              textareaRef={textareaRef}
+              text={s.text}
+              isDraggingOver={s.isDraggingOver}
+              textareaRef={s.textareaRef}
               isFr={isFr}
               copiedLabel={t.common.copied}
-              onTextChange={handleTextChange}
-              onDragOver={handleDragOver}
-              onDragLeave={handleDragLeave}
-              onDrop={handleDrop}
-              onLoadSample={handleLoadSample}
-              onQuickCopy={() => {
-                toast.success(
-                  isFr
-                    ? 'Texte copié dans le presse-papier'
-                    : 'Text copied to clipboard'
-                );
-                trackToolUsed('word-counter', 'copy-text');
-              }}
+              onTextChange={s.handleTextChange}
+              onDragOver={s.handleDragOver}
+              onDragLeave={s.handleDragLeave}
+              onDrop={s.handleDrop}
+              onLoadSample={s.handleLoadSample}
+              onQuickCopy={s.handleCopyText}
             />
 
             {/* 4. Registre de densité lexicale */}
             <WordCounterDensityBar
-              topKeywords={stats.topKeywords}
-              lines={stats.lines}
-              avgWordLength={stats.avgWordLength}
+              topKeywords={s.stats.topKeywords}
+              lines={s.stats.lines}
+              avgWordLength={s.stats.avgWordLength}
               isFr={isFr}
             />
           </div>
@@ -122,9 +87,9 @@ export default function WordCounter() {
 
         <DocumentNextActionModal
           toolId="word-counter"
-          isOpen={isNextActionOpen}
-          onClose={() => setIsNextActionOpen(false)}
-          resultBlob={new Blob([text], { type: 'text/plain;charset=utf-8' })}
+          isOpen={s.isNextActionOpen}
+          onClose={() => s.setIsNextActionOpen(false)}
+          resultBlob={new Blob([s.text], { type: 'text/plain;charset=utf-8' })}
           resultFilename="document.txt"
           formatType="txt"
         />

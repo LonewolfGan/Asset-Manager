@@ -2511,21 +2511,58 @@ Moteur Word Counter universel et haute fidélité (In-browser `Intl.Segmenter` g
 5. Tests complets TDD RED-GREEN (engine, logic, stats, density, state, UI workbench).
 
 ### Task 71.1 : Recherche d'État de l'Art Word Counter (2026)
-- [ ] **Step 1: Rédiger le document de recherche d'architecture (`docs/research/word-counter-research.md`).**
-- [ ] **Step 2: Documenter les spécifications `Intl.Segmenter`, métriques de lisibilité, limites mémoires (50 Mo) et la politique 100% in-browser.**
+- [x] **Step 1: Rédiger le document de recherche d'architecture (`docs/research/word-counter-research.md`).**
+- [x] **Step 2: Documenter les spécifications `Intl.Segmenter`, métriques de lisibilité, limites mémoires (50 Mo) et la politique 100% in-browser.**
 
 ### Task 71.2 : Moteur Client & Logique Métier TDD
-- [ ] **Step 1: Écrire les tests unitaires TDD RED pour la logique et le moteur client (`word-counter-logic.test.ts`, `word-counter-engine.test.ts`).**
-- [ ] **Step 2: Mettre à jour `word-counter-logic.ts` (< 300 LOC) avec validation et assainissement d'erreurs.**
-- [ ] **Step 3: Implémenter `word-counter-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
-- [ ] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
+- [x] **Step 1: Écrire les tests unitaires TDD RED pour la logique et le moteur client (`word-counter-logic.test.ts`, `word-counter-engine.test.ts`).**
+- [x] **Step 2: Mettre à jour `word-counter-logic.ts` (< 300 LOC) avec validation et assainissement d'erreurs.**
+- [x] **Step 3: Implémenter `word-counter-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
+- [x] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
 
 ### Task 71.3 : Raccordement UI & Awwwards Scènes
-- [ ] **Step 1: Créer le hook léger `use-word-counter-state.ts` (< 250 LOC) et refondre `apps/everydaytools/src/pages/word-counter.tsx` (< 100 LOC).**
-- [ ] **Step 2: Supprimer le hook obsolète `use-word-counter-workflow.ts` et son test obsolète `use-word-counter-workflow.test.ts`.**
-- [ ] **Step 3: Mettre à jour et valider les tests UI (`word-counter.test.ts`, `use-word-counter-state.test.ts`).**
+- [x] **Step 1: Créer le hook léger `use-word-counter-state.ts` (< 250 LOC) et refondre `apps/everydaytools/src/pages/word-counter.tsx` (< 100 LOC).**
+- [x] **Step 2: Supprimer le hook obsolète `use-word-counter-workflow.ts` et son test obsolète `use-word-counter-workflow.test.ts`.**
+- [x] **Step 3: Mettre à jour et valider les tests UI (`word-counter.test.ts`, `use-word-counter-state.test.ts`).**
 
 ### Task 71.4 : Pipeline Mécanique, Audits & Certification
+- [x] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
+- [x] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
+- [x] **Step 3: Validation Awwwards et verrouillage de l'outil #69.**
+
+---
+
+## Phase 72: Tool #70 — `lorem-ipsum` (Sprint 11)
+
+### Contexte & Problématique
+`lorem-ipsum.tsx` s'appuie sur le hook `use-lorem-ipsum-workflow.ts` pour générer du faux texte (paragraphes, phrases, mots, listes) sans passer par le contrat universel `ToolEngineContract<LoremIpsumEngineInput, LoremIpsumExecuteOptions, LoremIpsumResultData>`.
+Il n'existe pas de moteur client universel `loremIpsumEngine` implémentant `ToolEngineContract` avec cycle d'annulation `AbortSignal`, suivi de progression (`onProgress`), contrôle fin des dictionnaires (Latin classique, Cicero 45 av. J.-C., Kafkaesque, hipster/moderne, HTML tags wrapper `<p>`, `<li>`), plafonds stricts de génération (10 000 mots / 1 000 paragraphes max), et assainissement strict des erreurs bilingues (`cleanErrorMessage`).
+Le hook obsolète `use-lorem-ipsum-workflow.ts` doit être supprimé et remplacé par une séparation stricte entre le moteur client d'exécution `lorem-ipsum-engine.ts` (< 200 LOC), un hook d'état léger `use-lorem-ipsum-state.ts` (< 250 LOC) et la page `lorem-ipsum.tsx` (< 100 LOC) avec préservation intégrale de la vitrine Awwwards (`LoremIpsumWorkbench`, `LoremIpsumControlsBar`, `LoremIpsumOutputCanvas`).
+
+**Objectif du Deep-Dive :**
+Moteur Lorem Ipsum universel et haute fidélité (In-browser dictionary generator, options paragraphes/phrases/mots/listes, wrapper HTML optionnel, "Start with Lorem ipsum...", cycle d'annulation, et vitrine Awwwards sanctuarisée) :
+1. Recherche d'état de l'art sur la génération de placeholder text en 2026 : corpus Latin originel de Cicéron (*De finibus bonorum et malorum*), distribution pseudo-aléatoire de Markov pour des longueurs de phrases réalistes, plafonds de calcul in-browser, et politique 100% in-browser (`docs/research/lorem-ipsum-research.md`).
+2. Moteur client `lorem-ipsum-engine.ts` (< 200 LOC) conforme à `ToolEngineContract<LoremIpsumEngineInput, LoremIpsumExecuteOptions, LoremIpsumResultData>` avec support de progression (10%, 50%, 100%) et `AbortSignal`.
+3. Module logique `lorem-ipsum-logic.ts` (< 300 LOC) enrichi avec validation (`validateLoremIpsumInput`), constantes de plafonds, et assainissement strict des erreurs bilingues (`cleanErrorMessage`).
+4. Hook d'interaction léger `use-lorem-ipsum-state.ts` (< 250 LOC) et refonte de `apps/everydaytools/src/pages/lorem-ipsum.tsx` (< 100 LOC), suppression de `use-lorem-ipsum-workflow.ts`.
+5. Tests complets TDD RED-GREEN (engine, logic, generator, state, UI workbench).
+
+### Task 72.1 : Recherche d'État de l'Art Lorem Ipsum (2026)
+- [ ] **Step 1: Rédiger le document de recherche d'architecture (`docs/research/lorem-ipsum-research.md`).**
+- [ ] **Step 2: Documenter les spécifications des corpus, distributions markoviennes, plafonds et politique in-browser.**
+
+### Task 72.2 : Moteur Client & Logique Métier TDD
+- [ ] **Step 1: Écrire les tests unitaires TDD RED pour la logique et le moteur client (`lorem-ipsum.test.ts`, `lorem-ipsum-engine.test.ts`).**
+- [ ] **Step 2: Mettre à jour `lorem-ipsum-logic.ts` (< 300 LOC) avec validation et assainissement d'erreurs.**
+- [ ] **Step 3: Implémenter `lorem-ipsum-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
+- [ ] **Step 4: Valider que 100% des tests logiques et moteur passent GREEN.**
+
+### Task 72.3 : Raccordement UI & Awwwards Scènes
+- [ ] **Step 1: Créer le hook léger `use-lorem-ipsum-state.ts` (< 250 LOC) et refondre `apps/everydaytools/src/pages/lorem-ipsum.tsx` (< 100 LOC).**
+- [ ] **Step 2: Supprimer le hook obsolète `use-lorem-ipsum-workflow.ts` et son test obsolète `use-lorem-ipsum-workflow.test.ts`.**
+- [ ] **Step 3: Mettre à jour et valider les tests UI (`lorem-ipsum.test.ts`, `use-lorem-ipsum-state.test.ts`).**
+
+### Task 72.4 : Pipeline Mécanique, Audits & Certification
 - [ ] **Step 1: Pipeline de vérification mécanique (clean, check:rules, typecheck, test).**
 - [ ] **Step 2: Double revue `code-reviewer` & `spec-reviewer`.**
-- [ ] **Step 3: Validation Awwwards et verrouillage de l'outil #69.**
+- [ ] **Step 3: Validation Awwwards et verrouillage de l'outil #70.**

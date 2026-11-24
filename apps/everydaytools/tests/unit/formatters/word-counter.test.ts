@@ -2,6 +2,10 @@ import { describe, it, expect } from 'vitest';
 import {
   analyzeText,
   transformTextCase,
+  validateWordCounterInput,
+  cleanErrorMessage,
+  MAX_WORD_COUNTER_FILE_BYTES,
+  MAX_WORD_COUNTER_TEXT_CHARS,
 } from '../../../src/lib/word-counter-logic';
 
 describe('word-counter-logic', () => {
@@ -41,5 +45,49 @@ describe('word-counter-logic', () => {
     expect(transformTextCase(str, 'title')).toBe('Hello World. How Are You?');
     expect(transformTextCase(str, 'sentence')).toBe('Hello world. How are you?');
     expect(transformTextCase('Événement Développeur Web', 'slug')).toBe('evenement-developpeur-web');
+  });
+
+  it('validates file input correctly against 50MB ceiling and 0-byte size', () => {
+    const emptyFile = { name: 'empty.txt', size: 0 } as File;
+    const emptyRes = validateWordCounterInput(emptyFile, true);
+    expect(emptyRes.isValid).toBe(false);
+    expect(emptyRes.error).toContain('vide');
+
+    const oversizedFile = { name: 'huge.txt', size: MAX_WORD_COUNTER_FILE_BYTES + 1 } as File;
+    const overRes = validateWordCounterInput(oversizedFile, false);
+    expect(overRes.isValid).toBe(false);
+    expect(overRes.error).toContain('50MB');
+
+    const validFile = { name: 'doc.txt', size: 1024 } as File;
+    const validRes = validateWordCounterInput(validFile, true);
+    expect(validRes.isValid).toBe(true);
+  });
+
+  it('validates text length against 50M character ceiling', () => {
+    const hugeText = { length: MAX_WORD_COUNTER_TEXT_CHARS + 1 } as string;
+    const overRes = validateWordCounterInput(hugeText, true);
+    expect(overRes.isValid).toBe(false);
+    expect(overRes.error).toContain('50M');
+
+    const validRes = validateWordCounterInput('Valid small text', false);
+    expect(validRes.isValid).toBe(true);
+  });
+
+  it('sanitizes error messages avoiding internal path leaks', () => {
+    const err = new Error('Crash at /home/user/project/api-server/secret.ts');
+    const cleaned = cleanErrorMessage(err, true);
+    expect(cleaned).not.toContain('/home/');
+    expect(cleaned).not.toContain('api-server');
+    expect(cleaned).toContain('Erreur');
+  });
+
+  it('correctly segments CJK non-spaced text using Intl.Segmenter', () => {
+    // In Chinese, words are not separated by spaces
+    const cjkSample = '这是一个测试。我们正在分析文本。';
+    const res = analyzeText(cjkSample);
+    // With Intl.Segmenter, it segments into distinct words rather than 1 word
+    expect(res.words).toBeGreaterThan(1);
+    expect(res.characters).toBe(16);
+    expect(res.sentences).toBe(2);
   });
 });
