@@ -3131,6 +3131,33 @@ Il convient d'encapsuler la génération d'harmonies chromatiques (trending, mon
 - [x] **Step 1: Exécuter `clean:codebase`, `check:rules`, `typecheck` et 100% des tests unitaires.**
 - [x] **Step 2: Mettre à jour `AGENTS.md` et verrouiller `color-palette`.**
 
+---
+
+## Phase 91 : Sprint 16 — Tool 4 : `csv-viewer`
+
+### Contexte & Problématique
+`csv-viewer.tsx` s'appuyait sur le hook legacy `use-csv-viewer-workflow.ts` qui gérait directement Papa.parse et XLSX sans moteur unifié `ToolEngineContract<CsvViewerEngineInput, CsvViewerExecuteOptions, CsvViewerResultData>`.
+Il convient d'encapsuler l'analyse et la structuration tabulaire (détection automatique de séparateur, extraction de colonnes/lignes, gestion binaire Excel XLSX/XLS, métadonnées de volumétrie) dans `csv-viewer-engine.ts` (< 200 LOC, 181 LOC réels), d'unifier l'état dans `use-csv-viewer-state.ts` (< 300 LOC, 226 LOC réels) avec exécution synchrone `executeSync`, d'unifier les téléchargements via l'autorité SSOT `@/lib/download` (`downloadBlob`) dans `use-csv-viewer-export.ts`, tout en sanctuarisant la scène Awwwards à deux scènes (`CsvViewerDropzoneScene`, `CsvViewerWorkbench`).
+
+### Task 91.1 : Recherche d'Architecture CSV Viewer
+- [x] **Step 1: Rédiger le document de recherche (`docs/research/csv-viewer-research.md`).**
+- [x] **Step 2: Documenter les flux tabulaires, la détection de délimiteurs et le parsing binaire Excel.**
+
+### Task 91.2 : Moteur `csv-viewer-engine.ts` TDD
+- [x] **Step 1: Écrire les tests unitaires TDD RED (`csv-viewer-engine.test.ts`).**
+- [x] **Step 2: Implémenter `csv-viewer-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
+- [x] **Step 3: Valider que 100% des tests du moteur passent GREEN.**
+
+### Task 91.3 : Hook `use-csv-viewer-state.ts`, SSOT Export & Raccordement Page
+- [x] **Step 1: Créer le hook unifié `use-csv-viewer-state.ts` (< 300 LOC) et adapter `apps/everydaytools/src/pages/csv-viewer.tsx`.**
+- [x] **Step 2: Aligner `use-csv-viewer-export.ts` sur `@/lib/download` (`downloadBlob`) et conserver l'alias `useCsvViewerWorkflow`.**
+- [x] **Step 3: Valider les tests UI, data logic, export & hook d'état.**
+
+### Task 91.4 : Pipeline Mécanique & Verrouillage
+- [x] **Step 1: Exécuter `clean:codebase`, `check:rules`, `typecheck` et 100% des tests unitaires.**
+- [x] **Step 2: Mettre à jour `AGENTS.md` et verrouiller `csv-viewer`.**
+
+
 
 
 

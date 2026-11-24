@@ -9,7 +9,7 @@ import {
 } from '@/components/conversion';
 import { useCsvViewerData } from '@/hooks/use-csv-viewer-data';
 import { useCsvViewerExport } from '@/hooks/use-csv-viewer-export';
-import { useCsvViewerWorkflow } from '@/hooks/use-csv-viewer-workflow';
+import { useCsvViewerState } from '@/hooks/use-csv-viewer-state';
 import {
   CsvViewerDropzoneScene,
   CsvViewerWorkbench,
@@ -34,7 +34,7 @@ export default function CsvViewer() {
 
   const sourceFormat = useMemo(() => getSourceFormat(isFr), [isFr]);
 
-  const workflow = useCsvViewerWorkflow({
+  const workflow = useCsvViewerState({
     isFr,
     onResetView: () => data.resetViewParams(),
   });

@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react';
 import Papa from 'papaparse';
 import * as XLSX from 'xlsx';
+import { downloadBlob } from '@/lib/download';
 
 export interface UseCsvViewerExportOptions {
   headers: string[];
@@ -25,13 +26,8 @@ export function useCsvViewerExport({
     (delimiter = ',') => {
       const csvContent = Papa.unparse({ fields: headers, data: rows }, { delimiter });
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
       const filename = `${documentName || (isFr ? 'donnees' : 'data')}.csv`;
-      link.href = url;
-      link.download = filename;
-      link.click();
-      URL.revokeObjectURL(url);
+      downloadBlob(blob, filename);
       setShowExportMenu(false);
 
       setExportedFormat('csv');
@@ -52,7 +48,7 @@ export function useCsvViewerExport({
       type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     });
     const filename = `${documentName || (isFr ? 'donnees' : 'data')}.xlsx`;
-    XLSX.writeFile(workbook, filename);
+    downloadBlob(excelBlob, filename);
     setShowExportMenu(false);
 
     setExportedFormat('xlsx');
