@@ -1,11 +1,11 @@
 import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
-import { useLocale } from '@/hooks/use-locale';
-import { trackToolUsed } from '@/lib/analytics';
-import { downloadText } from '@/lib/download';
 import { toast } from 'sonner';
 import hljs from 'highlight.js/lib/core';
 import jsLang from 'highlight.js/lib/languages/javascript';
 import tsLang from 'highlight.js/lib/languages/typescript';
+import { trackToolUsed } from '@/lib/analytics';
+import { downloadText } from '@/lib/download';
+import { jsFormatterEngine } from '@/engine/engines/js-formatter-engine';
 import {
   type Mode,
   type Language,
@@ -13,14 +13,9 @@ import {
   type QuotesStyle,
   type ViewOutput,
   type ExecutionLog,
-  type JsIssue,
-  beautifyJs,
-  minifyJs,
-  computeJsMetrics,
-  detectJsIssues,
   JS_SAMPLES,
-} from '../lib/js-formatter-logic';
-import { runJsInSandbox } from '../lib/js-formatter-sandbox';
+} from '@/lib/js-formatter-logic';
+import { runJsInSandbox } from '@/lib/js-formatter-sandbox';
 
 hljs.registerLanguage('javascript', jsLang);
 hljs.registerLanguage('typescript', tsLang);
@@ -34,8 +29,17 @@ export function escapeHtml(str: string): string {
     .replace(/'/g, '&#039;');
 }
 
-export function useJsFormatterWorkflow() {
-  const { isFr } = useLocale();
+export interface UseJsFormatterStateOptions {
+  isFr?: boolean;
+}
+
+export function useJsFormatterState(
+  optionsOrIsFr: UseJsFormatterStateOptions | boolean = { isFr: true }
+) {
+  const isFr =
+    typeof optionsOrIsFr === 'boolean'
+      ? optionsOrIsFr
+      : (optionsOrIsFr?.isFr ?? true);
 
   const [input, setInput] = useState<string>('');
   const [history, setHistory] = useState<string[]>([]);
@@ -59,6 +63,7 @@ export function useJsFormatterWorkflow() {
 
   const [isDragOver, setIsDragOver] = useState(false);
 
+  // Auto-detect TypeScript syntax
   useEffect(() => {
     if (
       /\b(interface|type\s+[A-Z]|:\s*(string|number|boolean|any|void)|as\s+[A-Z]|<[A-Z][a-zA-Z0-9, ]*>)\b/.test(
@@ -86,20 +91,6 @@ export function useJsFormatterWorkflow() {
     setInput(last);
     toast.info(isFr ? 'Action annulée' : 'Action undone');
   }, [history, isFr]);
-
-  const issues = useMemo(() => detectJsIssues(input), [input]);
-
-  const handleLoadSample = useCallback(
-    (key: keyof typeof JS_SAMPLES) => {
-      const sample = JS_SAMPLES[key];
-      if (sample) {
-        setHistory((prev) => [...prev.slice(-30), input]);
-        setInput(sample);
-        toast.success(isFr ? 'Exemple de code chargé' : 'Code sample loaded');
-      }
-    },
-    [input, isFr]
-  );
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -137,13 +128,23 @@ export function useJsFormatterWorkflow() {
     window.addEventListener('mouseup', handleMouseUp);
   }, [editorHeight]);
 
-  const output = useMemo(() => {
-    if (!input.trim()) return '';
-    if (mode === 'format') {
-      return beautifyJs(input, indent, stripComments, semicolons, quotes);
-    }
-    return minifyJs(input, stripComments);
-  }, [input, mode, indent, stripComments, semicolons, quotes]);
+  // Synchronous calculation via JsFormatterEngine
+  const engineResult = useMemo(() => {
+    return jsFormatterEngine.executeSync(
+      {
+        code: input,
+        mode,
+        language,
+        indent,
+        semicolons,
+        quotes,
+        stripComments,
+      },
+      { isFr }
+    );
+  }, [input, mode, language, indent, semicolons, quotes, stripComments, isFr]);
+
+  const { output, metrics, issues } = engineResult;
 
   const highlightedOutput = useMemo(() => {
     if (!output) return '';
@@ -153,8 +154,6 @@ export function useJsFormatterWorkflow() {
       return escapeHtml(output);
     }
   }, [output, language]);
-
-  const metrics = useMemo(() => computeJsMetrics(input, output), [input, output]);
 
   const handleRunCode = useCallback(() => {
     if (!input.trim()) return;
@@ -193,6 +192,18 @@ export function useJsFormatterWorkflow() {
     toast.info(isFr ? 'Atelier vidé' : 'Workspace cleared');
   }, [input, isFr]);
 
+  const handleLoadSample = useCallback(
+    (key: keyof typeof JS_SAMPLES) => {
+      const sample = JS_SAMPLES[key];
+      if (sample) {
+        setHistory((prev) => [...prev.slice(-30), input]);
+        setInput(sample);
+        toast.success(isFr ? 'Exemple de code chargé' : 'Code sample loaded');
+      }
+    },
+    [input, isFr]
+  );
+
   const handleFileUpload = useCallback((file: File) => {
     const reader = new FileReader();
     reader.onload = (e) => {
@@ -215,7 +226,7 @@ export function useJsFormatterWorkflow() {
 
   return {
     input,
-    setInput,
+    setInput: handleInputChange,
     history,
     mode,
     setMode,

@@ -3001,6 +3001,33 @@ Il convient d'encapsuler la logique de tokenization CSS, parsing AST de règles/
 - [x] **Step 1: Exécuter `clean:codebase`, `check:rules`, `typecheck` et `pnpm test css-formatter`.**
 - [x] **Step 2: Mettre à jour `AGENTS.md` et verrouiller `css-formatter`.**
 
+---
+
+## Phase 86 : Sprint 15 — Tool 5 : `js-formatter`
+
+### Contexte & Problématique
+`js-formatter.tsx` s'appuyait sur le hook legacy `use-js-formatter-workflow.ts` sans passer par un moteur universel conforme à `ToolEngineContract<JsFormatterEngineInput, JsFormatterExecuteOptions, JsFormatterResultData>`.
+Il convient d'encapsuler la logique de tokenization lexicale JavaScript & TypeScript, l'indentation hiérarchique, la transformation des styles de guillemets, la minification avec suppression des commentaires et la détection d'anomalies de parenthèses/accolades non fermées dans `js-formatter-engine.ts` (< 200 LOC, 107 LOC réels), d'adapter le hook `use-js-formatter-state.ts` (< 250 LOC, 246 LOC réels), tout en sanctuarisant la vitrine Awwwards (`JsFormatterToolbar`, `JsFormatterWorkbench`).
+
+### Task 86.1 : Recherche d'Architecture JS/TS Formatter
+- [x] **Step 1: Rédiger le document de recherche (`docs/research/js-formatter-research.md`).**
+- [x] **Step 2: Documenter les flux lexicaux, le sandbox d'exécution et les règles de minification.**
+
+### Task 86.2 : Moteur `js-formatter-engine.ts` TDD
+- [x] **Step 1: Écrire les tests unitaires TDD RED (`js-formatter-engine.test.ts`).**
+- [x] **Step 2: Implémenter `js-formatter-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
+- [x] **Step 3: Valider que 100% des tests du moteur passent GREEN.**
+
+### Task 86.3 : Hook `use-js-formatter-state.ts` & Raccordement Page
+- [x] **Step 1: Créer le hook unifié `use-js-formatter-state.ts` (< 250 LOC) et adapter `apps/everydaytools/src/pages/js-formatter.tsx`.**
+- [x] **Step 2: Supprimer le hook obsolète `use-js-formatter-workflow.ts` et adapter les tests.**
+- [x] **Step 3: Valider les tests UI & workflow.**
+
+### Task 86.4 : Pipeline Mécanique & Verrouillage
+- [x] **Step 1: Exécuter `clean:codebase`, `check:rules`, `typecheck` et tests unitaires.**
+- [x] **Step 2: Mettre à jour `AGENTS.md` et verrouiller `js-formatter`.**
+
+
 
 
 

@@ -1,7 +1,7 @@
 import React from 'react';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { useLocale } from '@/hooks/use-locale';
-import { useJsFormatterWorkflow } from '@/hooks/use-js-formatter-workflow';
+import { useJsFormatterState } from '@/hooks/use-js-formatter-state';
 import { JsFormatterWorkbench } from '@/components/js-formatter/JsFormatterWorkbench';
 
 export default function JsFormatter() {
@@ -52,7 +52,7 @@ export default function JsFormatter() {
     handleDownload,
     handleClear,
     handleFileUpload,
-  } = useJsFormatterWorkflow();
+  } = useJsFormatterState({ isFr });
 
   return (
     <ToolPageLayout

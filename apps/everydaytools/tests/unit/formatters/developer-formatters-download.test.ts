@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { useJsonFormatterState } from '@/hooks/use-json-formatter-state';
 import { useHtmlFormatterState } from '@/hooks/use-html-formatter-state';
 import { useCssFormatterState } from '@/hooks/use-css-formatter-state';
-import { useJsFormatterWorkflow } from '@/hooks/use-js-formatter-workflow';
+import { useJsFormatterState } from '@/hooks/use-js-formatter-state';
 import * as downloadModule from '@/lib/download';
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
@@ -143,8 +143,8 @@ describe('SSOT Download Unification — Hooks Integration', () => {
     hook.unmount();
   });
 
-  it('useJsFormatterWorkflow delegates download to SSOT @/lib/download without manual anchor creation', () => {
-    const hook = renderHookHelper(() => useJsFormatterWorkflow());
+  it('useJsFormatterState delegates download to SSOT @/lib/download without manual anchor creation', () => {
+    const hook = renderHookHelper(() => useJsFormatterState());
     act(() => {
       hook.current.handleInputChange('const version = 1;');
     });

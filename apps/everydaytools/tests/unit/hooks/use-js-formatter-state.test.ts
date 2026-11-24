@@ -2,15 +2,15 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import React, { act } from 'react';
 import { createRoot, Root } from 'react-dom/client';
 import {
-  useJsFormatterWorkflow,
+  useJsFormatterState,
   escapeHtml,
-} from '@/hooks/use-js-formatter-workflow';
+} from '@/hooks/use-js-formatter-state';
 import { LocaleContext } from '@/contexts/locale-context';
 import { TRANSLATIONS } from '@/i18n/translations';
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
-describe('useJsFormatterWorkflow Hook & Security (TDD)', () => {
+describe('useJsFormatterState Hook & Security (TDD)', () => {
   let container: HTMLDivElement;
   let root: Root;
 
@@ -44,10 +44,10 @@ describe('useJsFormatterWorkflow Hook & Security (TDD)', () => {
   });
 
   it('provides workflow actions to load samples, format, and detect issues', async () => {
-    let hook!: ReturnType<typeof useJsFormatterWorkflow>;
+    let hook!: ReturnType<typeof useJsFormatterState>;
 
     function Harness() {
-      hook = useJsFormatterWorkflow();
+      hook = useJsFormatterState({ isFr: true });
       return null;
     }
 
@@ -70,31 +70,12 @@ describe('useJsFormatterWorkflow Hook & Security (TDD)', () => {
     });
 
     expect(hook.hasContent).toBe(true);
-    expect(hook.input).toContain('fetchUser');
-    expect(hook.output).toContain('fetchUser');
+    expect(hook.input).toContain('fetchUserProfile');
+    expect(hook.output).toContain('fetchUserProfile');
     expect(hook.issues).toEqual([]);
-  });
-
-  it('detects syntax issues on malformed code in workflow', async () => {
-    let hook!: ReturnType<typeof useJsFormatterWorkflow>;
-
-    function Harness() {
-      hook = useJsFormatterWorkflow();
-      return null;
-    }
 
     await act(async () => {
-      root.render(
-        React.createElement(
-          LocaleContext.Provider,
-          { value: dummyLocale },
-          React.createElement(Harness)
-        )
-      );
-    });
-
-    await act(async () => {
-      hook.handleInputChange('function broken() { const x = 1;');
+      hook.handleInputChange('function broken() { if (true) { console.log(1); }');
     });
 
     expect(hook.issues.length).toBeGreaterThan(0);
