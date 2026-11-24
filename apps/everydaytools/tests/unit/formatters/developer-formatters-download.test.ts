@@ -3,7 +3,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { useJsonFormatterState } from '@/hooks/use-json-formatter-state';
 import { useHtmlFormatterState } from '@/hooks/use-html-formatter-state';
-import { useCssFormatterWorkflow } from '@/hooks/use-css-formatter-workflow';
+import { useCssFormatterState } from '@/hooks/use-css-formatter-state';
 import { useJsFormatterWorkflow } from '@/hooks/use-js-formatter-workflow';
 import * as downloadModule from '@/lib/download';
 
@@ -122,8 +122,8 @@ describe('SSOT Download Unification — Hooks Integration', () => {
     hook.unmount();
   });
 
-  it('useCssFormatterWorkflow delegates download to SSOT @/lib/download without manual anchor creation', () => {
-    const hook = renderHookHelper(() => useCssFormatterWorkflow(true));
+  it('useCssFormatterState delegates download to SSOT @/lib/download without manual anchor creation', () => {
+    const hook = renderHookHelper(() => useCssFormatterState(true));
     act(() => {
       hook.current.handleInputChange('.title { font-size: 16px; }');
     });

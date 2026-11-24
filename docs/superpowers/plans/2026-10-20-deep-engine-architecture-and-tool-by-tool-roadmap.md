@@ -2975,6 +2975,32 @@ Il convient d'encapsuler la logique de tokenization HTML, formatage avec indenta
 - [x] **Step 1: Exécuter `clean:codebase`, `check:rules`, `typecheck` et `pnpm test html-formatter`.**
 - [x] **Step 2: Mettre à jour `AGENTS.md` et verrouiller `html-formatter`.**
 
+---
+
+## Phase 85 : Sprint 15 — Tool 4 : `css-formatter`
+
+### Contexte & Problématique
+`css-formatter.tsx` utilisait actuellement le hook legacy `use-css-formatter-workflow.ts` sans passer par un moteur universel conforme à `ToolEngineContract<CssFormatterEngineInput, CssFormatterExecuteOptions, CssFormatterResultData>`.
+Il convient d'encapsuler la logique de tokenization CSS, parsing AST de règles/déclarations, tri alphabétique des propriétés, minification préservant `calc()` et détection d'anomalies structurelles dans `css-formatter-engine.ts` (< 200 LOC), de remplacer le hook par `use-css-formatter-state.ts` (< 250 LOC), tout en sanctuarisant la vitrine Awwwards (`CssFormatterToolbar`, `CssFormatterWorkbench`).
+
+### Task 85.1 : Recherche d'Architecture CSS Formatter
+- [x] **Step 1: Rédiger le document de recherche (`docs/research/css-formatter-research.md`).**
+- [x] **Step 2: Documenter les algorithmes de parsing AST, tri des propriétés et minification calc().**
+
+### Task 85.2 : Moteur `css-formatter-engine.ts` TDD
+- [x] **Step 1: Écrire les tests unitaires TDD RED (`css-formatter-engine.test.ts`).**
+- [x] **Step 2: Implémenter `css-formatter-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
+- [x] **Step 3: Valider que 100% des tests du moteur passent GREEN.**
+
+### Task 85.3 : Hook `use-css-formatter-state.ts` & Raccordement Page
+- [x] **Step 1: Créer le hook léger `use-css-formatter-state.ts` (< 250 LOC) et adapter `apps/everydaytools/src/pages/css-formatter.tsx`.**
+- [x] **Step 2: Supprimer le hook obsolète `use-css-formatter-workflow.ts` et adapter les tests.**
+- [x] **Step 3: Valider les tests UI & workflow.**
+
+### Task 85.4 : Pipeline Mécanique & Verrouillage
+- [x] **Step 1: Exécuter `clean:codebase`, `check:rules`, `typecheck` et `pnpm test css-formatter`.**
+- [x] **Step 2: Mettre à jour `AGENTS.md` et verrouiller `css-formatter`.**
+
 
 
 

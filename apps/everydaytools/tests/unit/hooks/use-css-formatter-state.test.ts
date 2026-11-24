@@ -2,15 +2,15 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import React, { act } from 'react';
 import { createRoot, Root } from 'react-dom/client';
 import {
-  useCssFormatterWorkflow,
+  useCssFormatterState,
   escapeHtml,
-} from '@/hooks/use-css-formatter-workflow';
+} from '@/hooks/use-css-formatter-state';
 import { LocaleContext } from '@/contexts/locale-context';
 import { TRANSLATIONS } from '@/i18n/translations';
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
-describe('useCssFormatterWorkflow Hook & Security (TDD)', () => {
+describe('useCssFormatterState Hook & Security (TDD)', () => {
   let container: HTMLDivElement;
   let root: Root;
 
@@ -44,10 +44,10 @@ describe('useCssFormatterWorkflow Hook & Security (TDD)', () => {
   });
 
   it('provides workflow actions to load samples, format, and detect issues', async () => {
-    let hook!: ReturnType<typeof useCssFormatterWorkflow>;
+    let hook!: ReturnType<typeof useCssFormatterState>;
 
     function Harness() {
-      hook = useCssFormatterWorkflow({ isFr: true });
+      hook = useCssFormatterState({ isFr: true });
       return null;
     }
 

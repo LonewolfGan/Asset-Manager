@@ -4,18 +4,14 @@ import hljs from 'highlight.js/lib/core';
 import cssLang from 'highlight.js/lib/languages/css';
 import { trackToolUsed } from '@/lib/analytics';
 import { downloadText } from '@/lib/download';
+import { cssFormatterEngine } from '@/engine/engines/css-formatter-engine';
 import {
-  formatCssAdvanced,
-  minifyCssAdvanced,
-  calculateCssMetrics,
   generateCssSandboxHtml,
-  detectCssIssues,
   CSS_SAMPLES,
   type Mode,
   type IndentSize,
   type ViewOutput,
   type DeviceWidth,
-  type CssIssue,
 } from '@/lib/css-formatter-logic';
 
 hljs.registerLanguage('css', cssLang);
@@ -29,17 +25,18 @@ export function escapeHtml(str: string): string {
     .replace(/'/g, '&#039;');
 }
 
-export interface UseCssFormatterWorkflowOptions {
-  isFr: boolean;
+export interface UseCssFormatterStateOptions {
+  isFr?: boolean;
 }
 
-export function useCssFormatterWorkflow(
-  optionsOrIsFr: UseCssFormatterWorkflowOptions | boolean = { isFr: true }
+export function useCssFormatterState(
+  optionsOrIsFr: UseCssFormatterStateOptions | boolean = { isFr: true }
 ) {
   const isFr =
     typeof optionsOrIsFr === 'boolean'
       ? optionsOrIsFr
       : (optionsOrIsFr?.isFr ?? true);
+
   // Input and undo history
   const [input, setInput] = useState<string>('');
   const [history, setHistory] = useState<string[]>([]);
@@ -127,14 +124,15 @@ export function useCssFormatterWorkflow(
     [editorHeight]
   );
 
-  // Computed formatted/minified output
-  const output = useMemo(() => {
-    if (!input.trim()) return '';
-    if (mode === 'format') {
-      return formatCssAdvanced(input, indent, stripComments, sortProperties);
-    }
-    return minifyCssAdvanced(input, stripComments);
-  }, [input, mode, indent, stripComments, sortProperties]);
+  // Calcul synchrone via CssFormatterEngine
+  const engineResult = useMemo(() => {
+    return cssFormatterEngine.executeSync(
+      { css: input, mode, indent, stripComments, sortProperties },
+      { isFr }
+    );
+  }, [input, mode, indent, stripComments, sortProperties, isFr]);
+
+  const { output, metrics, issues } = engineResult;
 
   // Highlight.js syntax highlighting
   const highlightedOutput = useMemo(() => {
@@ -146,25 +144,18 @@ export function useCssFormatterWorkflow(
     }
   }, [output]);
 
-  // CSS metrics & savings
-  const metrics = useMemo(() => {
-    return calculateCssMetrics(input, output);
-  }, [input, output]);
+  // Sandbox HTML generation
+  const sandboxHtml = useMemo(() => {
+    return generateCssSandboxHtml(output || input, isFr);
+  }, [output, input, isFr]);
 
-  // Détection des anomalies de syntaxe CSS
-  const issues = useMemo(() => {
-    return detectCssIssues(input);
-  }, [input]);
-
-  // Download handler via SSOT download module
+  // Single source of truth file download
   const handleDownload = useCallback(() => {
     if (!output) return;
     trackToolUsed('css-formatter', 'download');
-    const filename = mode === 'minify' ? 'styles.min.css' : 'formatted.css';
+    const filename = mode === 'minify' ? 'style.min.css' : 'formatted.css';
     downloadText(output, filename, 'text/css;charset=utf-8');
-    toast.success(
-      isFr ? 'Feuille de style CSS téléchargée' : 'CSS stylesheet downloaded'
-    );
+    toast.success(isFr ? 'Feuille de style téléchargée' : 'Stylesheet downloaded');
   }, [output, mode, isFr]);
 
   const handleClear = useCallback(() => {
@@ -193,9 +184,7 @@ export function useCssFormatterWorkflow(
         if (typeof text === 'string') {
           setHistory((prev) => [...prev.slice(-30), input]);
           setInput(text);
-          toast.success(
-            isFr ? `Fichier « ${file.name} » chargé` : `File "${file.name}" loaded`
-          );
+          toast.success(isFr ? `Fichier « ${file.name} » chargé` : `File "${file.name}" loaded`);
         }
       };
       reader.readAsText(file);
@@ -205,15 +194,9 @@ export function useCssFormatterWorkflow(
 
   const hasContent = Boolean(input.trim());
 
-  // Sandbox HTML template
-  const sandboxHtml = useMemo(() => {
-    const appliedCss = output || input;
-    return generateCssSandboxHtml(appliedCss, isFr);
-  }, [output, input, isFr]);
-
   return {
     input,
-    setInput,
+    setInput: handleInputChange,
     output,
     highlightedOutput,
     history,
