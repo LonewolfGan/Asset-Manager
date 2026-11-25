@@ -3209,6 +3209,33 @@ Il convient d'encapsuler le parsing GFM, la coloration syntaxique, les blocs d'a
 - [x] **Step 1: Exécuter `clean:codebase`, `check:rules`, `typecheck` et 100% des tests unitaires.**
 - [x] **Step 2: Mettre à jour `AGENTS.md` et verrouiller `markdown-preview`.**
 
+---
+
+## Phase 94 : Sprint 16 — Tool 7 : `speed-test`
+
+### Contexte & Problématique
+`speed-test.tsx` s'appuyait sur le hook legacy `use-speed-test-workflow.ts` qui gérait directement l'exécution réseau et l'évaluation sans moteur unifié `ToolEngineContract<SpeedTestEngineInput, SpeedTestExecuteOptions, SpeedTestResultData>`.
+Il convient d'encapsuler le banc d'essai réseau (ping, gigue, bande passante descendante, débit montant multi-paliers), l'évaluation de qualité réseau et la génération de rapports de diagnostic dans `speed-test-engine.ts` (< 200 LOC, 169 LOC réels), d'unifier l'état dans `use-speed-test-state.ts` (< 300 LOC, 184 LOC réels) avec exécution synchrone `executeSync`, d'assurer la gestion d'annulation avec pré-vérification du signal d'interruption (`AbortSignal`), tout en sanctuarisant la scène Awwwards à cockpit d'instruments (`SpeedTestInstrumentPanel`, `SpeedTestDiagnosticCockpit`, `SpeedTestDial`, `SpeedTestWaveform`).
+
+### Task 94.1 : Recherche d'Architecture Speed Test
+- [x] **Step 1: Rédiger le document de recherche (`docs/research/speed-test-research.md`).**
+- [x] **Step 2: Documenter les flux de mesure multi-paliers, l'évaluation de qualité et la génération de rapport.**
+
+### Task 94.2 : Moteur `speed-test-engine.ts` TDD
+- [x] **Step 1: Écrire les tests unitaires TDD RED (`speed-test-engine.test.ts`).**
+- [x] **Step 2: Implémenter `speed-test-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
+- [x] **Step 3: Valider que 100% des tests du moteur passent GREEN.**
+
+### Task 94.3 : Hook `use-speed-test-state.ts` & Raccordement Page
+- [x] **Step 1: Créer le hook unifié `use-speed-test-state.ts` (< 300 LOC) et adapter `apps/everydaytools/src/pages/speed-test.tsx`.**
+- [x] **Step 2: Conserver l'alias `useSpeedTestWorkflow` pour rétro-compatibilité totale.**
+- [x] **Step 3: Valider les tests UI, dial logic, network runner & hook d'état.**
+
+### Task 94.4 : Pipeline Mécanique & Verrouillage
+- [x] **Step 1: Exécuter `clean:codebase`, `check:rules`, `typecheck` et 100% des tests unitaires.**
+- [x] **Step 2: Mettre à jour `AGENTS.md` et verrouiller `speed-test`.**
+
+
 
 
 
