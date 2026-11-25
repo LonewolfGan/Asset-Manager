@@ -3157,6 +3157,33 @@ Il convient d'encapsuler l'analyse et la structuration tabulaire (détection aut
 - [x] **Step 1: Exécuter `clean:codebase`, `check:rules`, `typecheck` et 100% des tests unitaires.**
 - [x] **Step 2: Mettre à jour `AGENTS.md` et verrouiller `csv-viewer`.**
 
+---
+
+## Phase 92 : Sprint 16 — Tool 5 : `csv-editor`
+
+### Contexte & Problématique
+`csv-editor.tsx` s'appuyait sur le hook legacy `use-csv-editor-workflow.ts` qui gérait les interactions, l'historique et des créations manuelles de liens d'ancrage pour le téléchargement sans moteur unifié `ToolEngineContract<CsvEditorEngineInput, CsvEditorExecuteOptions, CsvEditorResultData>`.
+Il convient d'encapsuler la création de feuilles vierges, le chargement d'échantillons, l'analyse bidirectionnelle (CSV/TSV/Excel) et l'exportation de blobs dans `csv-editor-engine.ts` (< 200 LOC, 178 LOC réels), d'unifier l'état dans `use-csv-editor-state.ts` (< 300 LOC, 288 LOC réels) avec exécution synchrone `executeSync`, d'unifier les téléchargements via l'autorité SSOT `@/lib/download` (`downloadBlob`), tout en sanctuarisant la scène Awwwards à double état (`CsvEditorTopBar`, `CsvEditorTable`, `CsvEditorUndoToast`, `ConversionDropzone`).
+
+### Task 92.1 : Recherche d'Architecture CSV Editor
+- [x] **Step 1: Rédiger le document de recherche (`docs/research/csv-editor-research.md`).**
+- [x] **Step 2: Documenter les flux tabulaires, la création vierge/échantillon et les exports CSV/Excel.**
+
+### Task 92.2 : Moteur `csv-editor-engine.ts` TDD
+- [x] **Step 1: Écrire les tests unitaires TDD RED (`csv-editor-engine.test.ts`).**
+- [x] **Step 2: Implémenter `csv-editor-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
+- [x] **Step 3: Valider que 100% des tests du moteur passent GREEN.**
+
+### Task 92.3 : Hook `use-csv-editor-state.ts`, SSOT Export & Raccordement Page
+- [x] **Step 1: Créer le hook unifié `use-csv-editor-state.ts` (< 300 LOC) et adapter `apps/everydaytools/src/pages/csv-editor.tsx`.**
+- [x] **Step 2: Aligner les exports sur `@/lib/download` (`downloadBlob`) et conserver l'alias `useCsvEditorWorkflow`.**
+- [x] **Step 3: Valider les tests UI, topbar, export & hook d'état.**
+
+### Task 92.4 : Pipeline Mécanique & Verrouillage
+- [x] **Step 1: Exécuter `clean:codebase`, `check:rules`, `typecheck` et 100% des tests unitaires.**
+- [x] **Step 2: Mettre à jour `AGENTS.md` et verrouiller `csv-editor`.**
+
+
 
 
 
