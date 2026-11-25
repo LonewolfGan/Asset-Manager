@@ -1,4 +1,5 @@
 import { apiUrl } from '@/lib/apiBase';
+import { downloadBlob } from '@/lib/download';
 import type { ConversionFormat } from '@/components/conversion';
 
 export const HTML_MIME_TYPE = 'text/html; charset=utf-8';
@@ -200,3 +201,26 @@ export async function convertPdfToHtml(
     throw new Error(cleanErrorMessage(err, isFr));
   }
 }
+
+export function downloadPdfToHtmlResult(
+  result: { data: Blob; filename: string } | Blob,
+  filenameOrAfterDownload?: string | (() => void),
+  onAfterDownload?: () => void
+): void {
+  if (result instanceof Blob) {
+    const filename = typeof filenameOrAfterDownload === 'string' ? filenameOrAfterDownload : 'document.html';
+    downloadBlob(result, filename);
+    if (typeof onAfterDownload === 'function') onAfterDownload();
+    return;
+  }
+  downloadBlob(result.data, result.filename);
+  if (typeof filenameOrAfterDownload === 'function') {
+    filenameOrAfterDownload();
+  } else if (typeof onAfterDownload === 'function') {
+    onAfterDownload();
+  }
+}
+
+export const triggerDownload = (blob: Blob, filename: string): void => {
+  downloadBlob(blob, filename);
+};

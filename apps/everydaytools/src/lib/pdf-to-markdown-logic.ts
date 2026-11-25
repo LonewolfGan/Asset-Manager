@@ -234,12 +234,24 @@ export async function convertPdfToMarkdown(
 }
 
 export function downloadPdfToMarkdownResult(
-  result: PdfToMarkdownResult,
+  resultOrBlob: PdfToMarkdownResult | Blob,
+  filenameOrAfterDownload?: string | (() => void),
   onAfterDownload?: () => void
 ): void {
-  downloadBlob(result.blob, result.filename);
+  if (resultOrBlob instanceof Blob) {
+    const filename = typeof filenameOrAfterDownload === 'string' ? filenameOrAfterDownload : 'document.md';
+    downloadBlob(resultOrBlob, filename);
+    if (typeof onAfterDownload === 'function') {
+      onAfterDownload();
+    }
+    return;
+  }
 
-  if (onAfterDownload) {
+  downloadBlob(resultOrBlob.blob, resultOrBlob.filename);
+
+  if (typeof filenameOrAfterDownload === 'function') {
+    filenameOrAfterDownload();
+  } else if (typeof onAfterDownload === 'function') {
     onAfterDownload();
   }
 }
