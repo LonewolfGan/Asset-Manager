@@ -3183,6 +3183,33 @@ Il convient d'encapsuler la création de feuilles vierges, le chargement d'écha
 - [x] **Step 1: Exécuter `clean:codebase`, `check:rules`, `typecheck` et 100% des tests unitaires.**
 - [x] **Step 2: Mettre à jour `AGENTS.md` et verrouiller `csv-editor`.**
 
+---
+
+## Phase 93 : Sprint 16 — Tool 6 : `markdown-preview`
+
+### Contexte & Problématique
+`markdown-preview.tsx` s'appuyait sur le hook legacy `use-markdown-preview-workflow.ts` qui gérait directement le parsing marked/hljs, le calcul des métriques et des téléchargements manuels par injection de balises d'ancrage sans moteur unifié `ToolEngineContract<MarkdownPreviewEngineInput, MarkdownPreviewExecuteOptions, MarkdownPreviewResultData>`.
+Il convient d'encapsuler le parsing GFM, la coloration syntaxique, les blocs d'alerte, la génération HTML autonome et le calcul des métriques statistiques dans `markdown-preview-engine.ts` (< 200 LOC, 140 LOC réels), d'unifier l'état dans `use-markdown-preview-state.ts` (< 300 LOC, 283 LOC réels) avec exécution synchrone `executeSync`, d'unifier les téléchargements (.md et .html) via l'autorité SSOT `@/lib/download` (`downloadBlob`), tout en sanctuarisant la scène Awwwards à double volet studio (`MarkdownToolbarLayout`, `MarkdownFormattingBar`, `MarkdownWorkbench`).
+
+### Task 93.1 : Recherche d'Architecture Markdown Preview
+- [x] **Step 1: Rédiger le document de recherche (`docs/research/markdown-preview-research.md`).**
+- [x] **Step 2: Documenter les flux de rendu GFM, le calcul des métriques et les exports HTML/MD.**
+
+### Task 93.2 : Moteur `markdown-preview-engine.ts` TDD
+- [x] **Step 1: Écrire les tests unitaires TDD RED (`markdown-preview-engine.test.ts`).**
+- [x] **Step 2: Implémenter `markdown-preview-engine.ts` (< 200 LOC) conforme à `ToolEngineContract`.**
+- [x] **Step 3: Valider que 100% des tests du moteur passent GREEN.**
+
+### Task 93.3 : Hook `use-markdown-preview-state.ts`, SSOT Export & Raccordement Page
+- [x] **Step 1: Créer le hook unifié `use-markdown-preview-state.ts` (< 300 LOC) et adapter `apps/everydaytools/src/pages/markdown-preview.tsx`.**
+- [x] **Step 2: Aligner les exports sur `@/lib/download` (`downloadBlob`) et conserver l'alias `useMarkdownPreviewWorkflow`.**
+- [x] **Step 3: Valider les tests UI, toolbar, parser & hook d'état.**
+
+### Task 93.4 : Pipeline Mécanique & Verrouillage
+- [x] **Step 1: Exécuter `clean:codebase`, `check:rules`, `typecheck` et 100% des tests unitaires.**
+- [x] **Step 2: Mettre à jour `AGENTS.md` et verrouiller `markdown-preview`.**
+
+
 
 
 

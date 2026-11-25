@@ -2,7 +2,8 @@ import React from 'react';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { useLocale } from '@/hooks/use-locale';
 import { DocumentNextActionModal } from '@/components/conversion';
-import { useMarkdownPreviewWorkflow } from '@/hooks/use-markdown-preview-workflow';
+import { markdownPreviewEngine } from '@/engine/engines/markdown-preview-engine';
+import { useMarkdownPreviewState } from '@/hooks/use-markdown-preview-state';
 import {
   MarkdownToolbarLayout,
   MarkdownFormattingBar,
@@ -53,7 +54,7 @@ export default function MarkdownPreview() {
     handleFileUpload,
     handleLoadSample,
     hasContent,
-  } = useMarkdownPreviewWorkflow(isFr);
+  } = useMarkdownPreviewState(isFr);
 
   return (
     <ToolPageLayout
@@ -178,7 +179,7 @@ export default function MarkdownPreview() {
           toolId="markdown-preview"
           isOpen={isNextActionOpen}
           onClose={() => setIsNextActionOpen(false)}
-          resultBlob={new Blob([markdown], { type: 'text/markdown;charset=utf-8' })}
+          resultBlob={markdownPreviewEngine.exportBlob(markdown, 'md', isFr)}
           resultFilename="document.md"
           formatType="md"
         />
