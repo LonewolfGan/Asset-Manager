@@ -42,13 +42,17 @@ const JUNK_PATTERNS = [
   /(^|\/)tests\.txt$/,
   /\.bak$/,
   /\.orig$/,
+  /\.traineddata$/,
+  /(^|\/)(ARCHITECTURE|threat_model|memory|REMBG_DEPLOYMENT)\.md$/i,
+  /(^|\/).*report.*\.md$/i,
+  /(^|\/)scripts\/post-merge\.sh$/,
 ];
 
 function scanDirectory(dir, list = []) {
   try {
     const entries = fs.readdirSync(dir, { withFileTypes: true });
     for (const entry of entries) {
-      if (entry.name === 'node_modules' || entry.name === '.git' || entry.name === '.venv' || entry.name === 'dist') {
+      if (entry.name === 'node_modules' || entry.name === '.git' || entry.name === '.venv' || entry.name === 'dist' || entry.name === '.agents' || entry.name === '.claude') {
         continue;
       }
       const fullPath = path.join(dir, entry.name);

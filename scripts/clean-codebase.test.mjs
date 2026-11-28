@@ -59,4 +59,30 @@ describe("Codebase Sanitation Rules", () => {
       false
     );
   });
+
+  it("ensures no redundant .traineddata binary files exist in repository", () => {
+    const forbidden = [
+      path.join(rootDir, "apps", "api-server", "eng.traineddata"),
+      path.join(rootDir, "apps", "everydaytools", "eng.traineddata"),
+      path.join(rootDir, "apps", "everydaytools", "fra.traineddata"),
+    ];
+    for (const file of forbidden) {
+      assert.strictEqual(fs.existsSync(file), false, `Expected ${file} to not exist`);
+    }
+  });
+
+  it("ensures no agent audit reports or internal markdown scratch files exist", () => {
+    const forbidden = [
+      path.join(rootDir, "apps", "api-server", "ARCHITECTURE.md"),
+      path.join(rootDir, "apps", "api-server", "PHASE5_CURL_REPORT.md"),
+      path.join(rootDir, "apps", "api-server", "src", "python", "REMBG_DEPLOYMENT.md"),
+      path.join(rootDir, "apps", "everydaytools", "design-audit-report.md"),
+      path.join(rootDir, "threat_model.md"),
+      path.join(rootDir, "memory.md"),
+      path.join(rootDir, "scripts", "post-merge.sh"),
+    ];
+    for (const file of forbidden) {
+      assert.strictEqual(fs.existsSync(file), false, `Expected ${file} to not exist`);
+    }
+  });
 });

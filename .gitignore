@@ -82,5 +82,12 @@ apps/everydaytools/public/og/
 /scratch/
 /artifacts/
 /.playwright-mcp/
+ARCHITECTURE.md
+threat_model.md
+REMBG_DEPLOYMENT.md
+*report*.md
+*REPORT*.md
+*.traineddata
+
 
 
