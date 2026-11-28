@@ -2,7 +2,7 @@ import { describe, it, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
 import express from "express";
-import { buildMarkdownHtmlDocument, renderMarkdownToPdfBuffer } from "./markdown-to-pdf-logic.js";
+import { buildMarkdownHtmlDocument, renderMarkdownToPdfBuffer, sanitizeMarkdownHtml } from "./markdown-to-pdf-logic.js";
 import htmlMarkdownRouter from "./html-markdown-to-pdf.js";
 
 function startTestServer(): Promise<{ server: http.Server; port: number }> {
@@ -40,6 +40,81 @@ describe("Markdown to PDF Logic & Gotenberg Modern Pipeline (TDD)", () => {
     it("uses default title when omitted or empty", () => {
       const doc = buildMarkdownHtmlDocument("<p>No title</p>");
       assert.ok(doc.includes("<title>Document</title>"));
+    });
+  });
+
+  describe("sanitizeMarkdownHtml (Security Hardening)", () => {
+    it("strips script, iframe, object, embed, link, meta, and base tags", () => {
+      const maliciousHtml = `
+        <h1>Title</h1>
+        <script>alert('xss')</script>
+        <iframe src="file:///etc/passwd"></iframe>
+        <object data="file:///etc/hosts"></object>
+        <embed src="exploit.swf">
+        <link rel="attachment" href="file:///root">
+        <meta http-equiv="refresh" content="0;url=http://evil.com">
+        <base href="http://evil.com">
+        <p>Safe paragraph</p>
+      `;
+      const clean = sanitizeMarkdownHtml(maliciousHtml);
+      assert.ok(!clean.includes("<script"));
+      assert.ok(!clean.includes("<iframe"));
+      assert.ok(!clean.includes("<object"));
+      assert.ok(!clean.includes("<embed"));
+      assert.ok(!clean.includes("<link"));
+      assert.ok(!clean.includes("<meta"));
+      assert.ok(!clean.includes("<base"));
+      assert.ok(clean.includes("<h1>Title</h1>"));
+      assert.ok(clean.includes("<p>Safe paragraph</p>"));
+    });
+
+    it("strips inline event handlers (onerror, onload, onclick)", () => {
+      const xssHtml = '<img src="x" onerror="alert(1)"><a href="#" onclick="evil()">Click</a>';
+      const clean = sanitizeMarkdownHtml(xssHtml);
+      assert.ok(!clean.includes("onerror"));
+      assert.ok(!clean.includes("onclick"));
+      assert.ok(clean.includes("<img src=\"x\""));
+    });
+
+    it("neutralizes dangerous protocols (javascript:, file:, data:text/html)", () => {
+      const protocolHtml = '<a href="javascript:alert(1)">Bad</a><a href="file:///etc/passwd">File</a><a href="https://example.com">Good</a>';
+      const clean = sanitizeMarkdownHtml(protocolHtml);
+      assert.ok(!clean.includes("javascript:"));
+      assert.ok(!clean.includes("file:///etc/passwd"));
+      assert.ok(clean.includes("https://example.com"));
+    });
+
+    it("prevents SSRF to Cloud metadata and local/private networks in img src", () => {
+      const ssrfHtml = `
+        <img src="http://169.254.169.254/opc/v1/instance/">
+        <img src="http://127.0.0.1:8080/secret">
+        <img src="http://localhost:3000/internal">
+        <img src="http://192.168.1.10/router">
+        <img src="http://10.0.0.1/corp">
+        <img src="https://images.unsplash.com/photo-safe.jpg">
+      `;
+      const clean = sanitizeMarkdownHtml(ssrfHtml);
+      assert.ok(!clean.includes("169.254.169.254"));
+      assert.ok(!clean.includes("127.0.0.1"));
+      assert.ok(!clean.includes("localhost"));
+      assert.ok(!clean.includes("192.168.1.10"));
+      assert.ok(!clean.includes("10.0.0.1"));
+      assert.ok(clean.includes("https://images.unsplash.com/photo-safe.jpg"));
+    });
+
+    it("resists obfuscation, slash delimiters, unquoted attributes and HTML entity bypasses", () => {
+      const evasiveHtml = `
+        <img/src="x"/onerror="alert(1)">
+        <img src=file:///etc/passwd>
+        <a href="&#x66;ile:///etc/passwd">Secret</a>
+        <style>@import url('http://evil.com/leak');</style>
+      `;
+      const clean = sanitizeMarkdownHtml(evasiveHtml);
+      assert.ok(!clean.includes("onerror"));
+      assert.ok(!clean.includes("file:///etc/passwd"));
+      assert.ok(!clean.includes("&#x66;ile"));
+      assert.ok(!clean.includes("@import"));
+      assert.ok(!clean.includes("<style"));
     });
   });
 

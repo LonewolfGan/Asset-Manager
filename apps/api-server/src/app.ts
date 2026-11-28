@@ -3,6 +3,19 @@ import cors from "cors";
 import pinoHttp from "pino-http";
 import path from "path";
 import fs from "fs";
+
+// Load local .env file safely if present
+if (typeof process.loadEnvFile === "function") {
+  const localEnvPath = path.resolve(process.cwd(), ".env");
+  if (fs.existsSync(localEnvPath)) {
+    try {
+      process.loadEnvFile(localEnvPath);
+    } catch {
+      // Ignored in containerized production where env comes from system
+    }
+  }
+}
+
 import router from "./routes/index.js";
 import { logger } from "./lib/logger.js";
 

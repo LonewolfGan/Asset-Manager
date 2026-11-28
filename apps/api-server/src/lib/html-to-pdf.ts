@@ -74,7 +74,7 @@ function extractTopLevel(html: string): Array<{ tag: string; content: string }> 
       }
       pos = nextClose + closeStr.length;
     }
-    if (depth > 0) i = lt + 1;
+    if (depth > 0) i = lt + openLen;
   }
   return result;
 }

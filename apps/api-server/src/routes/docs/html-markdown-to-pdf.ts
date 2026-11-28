@@ -1,12 +1,12 @@
 import { Router, type Request, type Response } from "express";
-import { renderMarkdownToPdfBuffer } from "./markdown-to-pdf-logic.js";
+import { renderMarkdownToPdfBuffer, sanitizeMarkdownHtml } from "./markdown-to-pdf-logic.js";
 import { execFile } from "child_process";
 import { promisify } from "util";
 import { tmpdir } from "os";
 import { randomUUID } from "crypto";
 import { writeFile, rm, mkdir } from "fs/promises";
 import { join } from "path";
-import { upload } from "../../middlewares/upload.js";
+import { upload, uploadTextDoc } from "../../middlewares/upload.js";
 import { htmlToPdfBuffer } from "../../lib/html-to-pdf.js";
 import { convertWithLibreOffice } from "../../lib/libreoffice.js";
 import { defaultRateLimit, mediumRateLimit } from "../../middlewares/rateLimit.js";
@@ -26,7 +26,7 @@ const router = Router();
 // ─────────────────────────────────────────────────────────
 // POST /tools/html-to-pdf
 // ─────────────────────────────────────────────────────────
-router.post("/tools/html-to-pdf", defaultRateLimit, upload.single("file"), async (req: Request, res: Response) => {
+router.post("/tools/html-to-pdf", defaultRateLimit, uploadTextDoc.single("file"), async (req: Request, res: Response) => {
   try {
     let html = "";
     let filename = "webpage.pdf";
@@ -46,16 +46,18 @@ router.post("/tools/html-to-pdf", defaultRateLimit, upload.single("file"), async
       return;
     }
 
+    const cleanHtml = sanitizeMarkdownHtml(html);
+
     let pdfBuf: Buffer;
     if (await isGotenbergHealthy()) {
       try {
-        pdfBuf = await convertHtmlWithGotenberg(html);
+        pdfBuf = await convertHtmlWithGotenberg(cleanHtml);
       } catch (err) {
         logger.warn({ err }, "Gotenberg Chromium conversion failed, falling back to PDFKit");
-        pdfBuf = await htmlToPdfBuffer(html);
+        pdfBuf = await htmlToPdfBuffer(cleanHtml);
       }
     } else {
-      pdfBuf = await htmlToPdfBuffer(html);
+      pdfBuf = await htmlToPdfBuffer(cleanHtml);
     }
 
     await sendPdf(res, pdfBuf, filename);
@@ -67,7 +69,7 @@ router.post("/tools/html-to-pdf", defaultRateLimit, upload.single("file"), async
 // ─────────────────────────────────────────────────────────
 // POST /tools/markdown-to-pdf
 // ─────────────────────────────────────────────────────────
-router.post("/tools/markdown-to-pdf", defaultRateLimit, upload.single("file"), async (req: Request, res: Response) => {
+router.post("/tools/markdown-to-pdf", defaultRateLimit, uploadTextDoc.single("file"), async (req: Request, res: Response) => {
   try {
     let markdown = "";
     let filename = "document.pdf";

@@ -7,6 +7,12 @@ export const upload = multer({
   limits: { fileSize: 50 * 1024 * 1024 },
 });
 
+// Text/HTML/Markdown upload instance — memory storage, 2 MB hard cap
+export const uploadTextDoc = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 2 * 1024 * 1024 },
+});
+
 import { extname } from "path";
 import { apiError } from "../lib/errors.js";
 

@@ -10,6 +10,7 @@ import pdfToolsRouter from "./pdf-tools.js";
 import documentToolsRouter from "./document-tools.js";
 import extractToolsRouter from "./extract-tools.js";
 import jobsRouter from "./jobs.js";
+import contactRouter from "./contact.js";
 
 const router: IRouter = Router();
 
@@ -24,5 +25,6 @@ router.use(pdfToolsRouter);
 router.use(documentToolsRouter);
 router.use(extractToolsRouter);
 router.use(jobsRouter);
+router.use(contactRouter);
 
 export default router;
