@@ -21,29 +21,32 @@ describe("PostHog Product Analytics Module (TDD)", () => {
     resetPostHogState();
   });
 
-  it("safely stays disabled when VITE_POSTHOG_KEY is not configured", () => {
+  it("safely stays disabled when VITE_POSTHOG_KEY is not configured", async () => {
     import.meta.env.VITE_POSTHOG_KEY = "";
-    const enabled = initPostHog();
+    const enabled = await initPostHog();
     expect(enabled).toBe(false);
     expect(isPostHogActive()).toBe(false);
   });
 
-  it("handles capturePostHogEvent safely without throwing when disabled", () => {
+  it("handles capturePostHogEvent safely without throwing when disabled", async () => {
     import.meta.env.VITE_POSTHOG_KEY = "";
-    initPostHog();
+    await initPostHog();
 
     expect(() => {
       capturePostHogEvent("tool_started", { tool: "pdf-compress" });
     }).not.toThrow();
   });
 
-  it("initializes posthog with privacy safeguards when valid key is provided", () => {
+  it("initializes posthog with privacy safeguards when valid key is provided", async () => {
     import.meta.env.VITE_POSTHOG_KEY = "phc_test123456789";
     import.meta.env.VITE_POSTHOG_HOST = "https://eu.i.posthog.com";
 
-    const initSpy = vi.spyOn(posthog, "init").mockImplementation(() => posthog);
+    const initSpy = vi.spyOn(posthog, "init").mockImplementation((_key, opts) => {
+      opts?.loaded?.(posthog);
+      return posthog;
+    });
 
-    const enabled = initPostHog();
+    const enabled = await initPostHog();
     expect(enabled).toBe(true);
     expect(isPostHogActive()).toBe(true);
     expect(initSpy).toHaveBeenCalledWith(
@@ -57,12 +60,15 @@ describe("PostHog Product Analytics Module (TDD)", () => {
     initSpy.mockRestore();
   });
 
-  it("forwards events to posthog.capture when active", () => {
+  it("forwards events to posthog.capture when active", async () => {
     import.meta.env.VITE_POSTHOG_KEY = "phc_test123456789";
-    const initSpy = vi.spyOn(posthog, "init").mockImplementation(() => posthog);
+    const initSpy = vi.spyOn(posthog, "init").mockImplementation((_key, opts) => {
+      opts?.loaded?.(posthog);
+      return posthog;
+    });
     const captureSpy = vi.spyOn(posthog, "capture").mockImplementation(() => undefined);
 
-    initPostHog();
+    await initPostHog();
     capturePostHogEvent("tool_completed", { tool: "image-convert", duration_ms: 120 });
 
     expect(captureSpy).toHaveBeenCalledWith("tool_completed", {

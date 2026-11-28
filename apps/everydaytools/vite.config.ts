@@ -116,6 +116,7 @@ export default defineConfig({
         manualChunks: {
           "vendor-react": ["react", "react-dom", "react-helmet-async"],
           "vendor-router": ["wouter"],
+          "vendor-analytics": ["posthog-js"],
         },
       },
       onwarn(warning, warn) {
