@@ -32,6 +32,7 @@ export interface HtmlToMarkdownScenesProps {
   result: ToolResult<Blob> | null;
   onDownload: () => void;
   onOpenPreview: () => void;
+  onOpenNextAction?: () => void;
   textOutput: string;
   isFr: boolean;
 }
@@ -56,6 +57,7 @@ export function HtmlToMarkdownScenes({
   result,
   onDownload,
   onOpenPreview,
+  onOpenNextAction,
   textOutput,
   isFr,
 }: HtmlToMarkdownScenesProps) {
@@ -132,6 +134,7 @@ export function HtmlToMarkdownScenes({
           resetBtnLabel={isFr ? 'Convertir un autre document' : 'Convert another document'}
           onDownload={onDownload}
           onReset={onReset}
+          onOpenNextAction={onOpenNextAction}
           extraActions={
             <div className="flex items-center gap-2">
               <button

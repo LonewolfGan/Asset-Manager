@@ -1,6 +1,6 @@
 import React from 'react';
 import { AnimatePresence } from 'framer-motion';
-import { Sparkles, Eye } from 'lucide-react';
+import { Eye } from 'lucide-react';
 import { CopyButton } from '@/components/ui/copy-button';
 import {
   ConversionDropzone,
@@ -132,6 +132,7 @@ export function PdfToMarkdownScenes({
           }
           onReset={onReset}
           onDownload={onDownload}
+          onOpenNextAction={onOpenNextActions}
           extraActions={
             <div className="flex items-center gap-2">
               <CopyButton
@@ -148,14 +149,6 @@ export function PdfToMarkdownScenes({
               >
                 <Eye className="w-3.5 h-3.5" />
                 {isFr ? 'Aperçu du texte' : 'Preview text'}
-              </button>
-              <button
-                type="button"
-                onClick={onOpenNextActions}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-accent/40 bg-accent/10 hover:bg-accent/20 text-accent transition-colors cursor-pointer"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                {isFr ? 'Continuer avec...' : 'Continue with...'}
               </button>
             </div>
           }

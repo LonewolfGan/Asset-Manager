@@ -10,6 +10,7 @@ import {
   ConversionStaging,
   ConversionConduit,
   ConversionResult,
+  DocumentNextActionModal,
 } from '@/components/conversion';
 import { OcrLanguageSelector, OcrErrorBanner } from '@/components/ocr';
 import { useLocale } from '@/hooks/use-locale';
@@ -28,6 +29,7 @@ export default function Ocr() {
 
   const [lang, setLang] = useState<string>('fra+eng');
   const [isDragging, setIsDragging] = useState<boolean>(false);
+  const [isNextActionOpen, setIsNextActionOpen] = useState<boolean>(false);
 
   const sourceFormat = useMemo(() => getSourceFormat(isFr), [isFr]);
   const targetFormat = useMemo(() => getTargetFormat(isFr), [isFr]);
@@ -92,6 +94,7 @@ export default function Ocr() {
   const handleReset = useCallback(() => {
     handleWorkflowReset();
     setIsDragging(false);
+    setIsNextActionOpen(false);
   }, [handleWorkflowReset]);
 
   useEffect(() => {
@@ -242,6 +245,7 @@ export default function Ocr() {
                 resetBtnLabel={tc.convertAnother ?? (isFr ? 'Scanner une autre image' : 'Scan another image')}
                 onDownload={handleDownload}
                 onReset={handleReset}
+                onOpenNextAction={() => setIsNextActionOpen(true)}
               >
                 <div className="w-full max-w-4xl mx-auto mt-6 text-left">
                   <CodeWorkspace
@@ -258,6 +262,16 @@ export default function Ocr() {
               </ConversionResult>
             )}
           </AnimatePresence>
+
+          {/* Continuum Modal */}
+          <DocumentNextActionModal
+            toolId="ocr"
+            isOpen={isNextActionOpen}
+            onClose={() => setIsNextActionOpen(false)}
+            resultBlob={ocrResult?.blob}
+            resultFilename={ocrResult?.filename}
+            formatType="txt"
+          />
         </div>
       </ToolWorkspace>
     </ToolPageLayout>

@@ -85,6 +85,7 @@ const VISUAL_REGISTRY: Record<string, ActionVisualConfig> = {
   'word-counter': { graphic: <WordCounterGraphic />, tagColor: 'text-emerald-600 dark:text-emerald-400', accentBorder: 'hover:border-emerald-500/50 dark:hover:border-emerald-400/50', glowColor: '#10B981' },
   'ai-text-scrubber': { graphic: <AiScrubberGraphic />, tagColor: 'text-purple-600 dark:text-purple-400', accentBorder: 'hover:border-purple-500/50 dark:hover:border-purple-400/50', glowColor: '#8B5CF6' },
   'diff-checker': { graphic: <DiffCheckerGraphic />, tagColor: 'text-indigo-600 dark:text-indigo-400', accentBorder: 'hover:border-indigo-500/50 dark:hover:border-indigo-400/50', glowColor: '#6366F1' },
+  'base64': { graphic: <TextDocGraphic />, tagColor: 'text-violet-600 dark:text-violet-400', accentBorder: 'hover:border-violet-500/50 dark:hover:border-violet-400/50', glowColor: '#8B5CF6' },
   'metadata-cleaner': { graphic: <MetadataCleanGraphic />, tagColor: 'text-teal-600 dark:text-teal-400', accentBorder: 'hover:border-teal-500/50 dark:hover:border-teal-400/50', glowColor: '#0D9488' },
 
   // ─── IMAGE BESPOKE PACK (ZERO GENERIC FALLBACKS) ───

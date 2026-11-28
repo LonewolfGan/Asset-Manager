@@ -79,7 +79,6 @@ export default function PdfRepair() {
   const handleDownload = useCallback(() => {
     if (!repairResult) return;
     downloadBlob(repairResult.blob, repairResult.filename);
-    setTimeout(() => setIsNextActionOpen(true), 450);
   }, [repairResult]);
 
   const handleDrop = useCallback(

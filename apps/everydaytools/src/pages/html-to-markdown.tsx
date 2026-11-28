@@ -119,7 +119,6 @@ export default function HtmlToMarkdown() {
   const handleDownload = useCallback(() => {
     if (result?.data && result?.filename) {
       downloadBlob(result.data, result.filename);
-      setIsNextActionOpen(true);
     }
   }, [result]);
 
@@ -185,6 +184,7 @@ export default function HtmlToMarkdown() {
             result={result}
             onDownload={handleDownload}
             onOpenPreview={() => setPreviewOpen(true)}
+            onOpenNextAction={() => setIsNextActionOpen(true)}
             textOutput={textOutput}
             isFr={isFr}
           />

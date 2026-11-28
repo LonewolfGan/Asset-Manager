@@ -91,9 +91,6 @@ export default function PdfToText() {
   const handleDownload = useCallback(() => {
     if (result?.data) {
       downloadBlob(result.data, result.filename ?? 'document.txt');
-      setTimeout(() => {
-        setIsNextActionOpen(true);
-      }, 450);
     }
   }, [result]);
 

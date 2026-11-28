@@ -213,6 +213,7 @@ export default function ImageConvertPage({
                       resetBtnLabel={isFr ? 'Convertir un autre fichier' : 'Convert another file'}
                       onDownload={() => downloadOne(singleFile)}
                       onReset={handleResetAll}
+                      onOpenNextAction={() => setIsNextActionOpen(true)}
                     />
 
                     {/* Single Image Preview Slab */}
@@ -250,8 +251,8 @@ export default function ImageConvertPage({
               toolId={slug}
               isOpen={isNextActionOpen}
               onClose={() => setIsNextActionOpen(false)}
-              resultBlob={downloadedPdf?.blob}
-              resultFilename={downloadedPdf?.filename}
+              resultBlob={downloadedPdf?.blob ?? singleFile?.blob}
+              resultFilename={downloadedPdf?.filename ?? (singleFile ? `${singleFile.file.name.replace(/\.[^/.]+$/, '')}.${toExt}` : undefined)}
             />
           )}
 
@@ -261,8 +262,8 @@ export default function ImageConvertPage({
               toolId={slug}
               isOpen={isNextActionOpen}
               onClose={() => setIsNextActionOpen(false)}
-              resultBlob={downloadedImage?.blob}
-              resultFilename={downloadedImage?.filename}
+              resultBlob={downloadedImage?.blob ?? singleFile?.blob}
+              resultFilename={downloadedImage?.filename ?? (singleFile ? `${singleFile.file.name.replace(/\.[^/.]+$/, '')}.${toExt}` : undefined)}
             />
           )}
         </div>

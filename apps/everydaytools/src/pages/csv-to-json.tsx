@@ -192,7 +192,6 @@ export default function CsvToJson({
     if (!result?.data) return;
     const filename = result.filename || resolveConvertedFilename(mode, stagedFile, 'csv-to-json', isFr);
     downloadBlob(result.data, filename);
-    setIsNextActionOpen(true);
   }, [result, mode, stagedFile, isFr]);
 
   const pageTitle = t.tools['csv-to-json']?.title ?? (isFr ? 'CSV en JSON' : 'CSV to JSON');
@@ -263,6 +262,7 @@ export default function CsvToJson({
             result={result}
             onDownload={handleDownload}
             onOpenPreview={() => setPreviewOpen(true)}
+            onOpenNextAction={() => setIsNextActionOpen(true)}
             textOutput={textOutput}
             isFr={isFr}
           />

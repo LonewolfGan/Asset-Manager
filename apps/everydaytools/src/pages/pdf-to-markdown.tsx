@@ -99,9 +99,6 @@ export default function PdfToMarkdown() {
   const handleDownload = useCallback(() => {
     if (result?.data) {
       downloadBlob(result.data, result.filename ?? 'document.md');
-      setTimeout(() => {
-        setIsNextActionOpen(true);
-      }, 450);
     }
   }, [result]);
 

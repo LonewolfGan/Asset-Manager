@@ -117,7 +117,6 @@ export default function WordToPdf() {
   const handleDownload = useCallback(() => {
     if (result?.data && result.filename) {
       downloadBlob(result.data, result.filename);
-      setTimeout(() => setIsNextActionOpen(true), 450);
     }
   }, [result]);
 

@@ -114,7 +114,6 @@ export default function PdfOcr() {
   const handleDownload = useCallback(() => {
     if (!ocrResult) return;
     downloadBlob(ocrResult.blob, ocrResult.filename);
-    setTimeout(() => setIsNextActionOpen(true), 450);
   }, [ocrResult]);
 
   const handleDrop = useCallback(

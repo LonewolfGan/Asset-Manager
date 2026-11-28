@@ -112,7 +112,6 @@ export default function MarkdownToDocx() {
   const handleDownload = useCallback(() => {
     if (result?.data && result?.filename) {
       downloadBlob(result.data, result.filename);
-      setIsNextActionOpen(true);
     }
   }, [result]);
 
@@ -183,6 +182,7 @@ export default function MarkdownToDocx() {
             onReset={handleReset}
             result={result}
             onDownload={handleDownload}
+            onOpenNextAction={() => setIsNextActionOpen(true)}
             isFr={isFr}
           />
 

@@ -202,8 +202,6 @@ export function useMarkdownPreviewState(isFr: boolean): UseMarkdownPreviewStateR
     trackToolUsed('markdown-preview', 'download-md');
     downloadBlob(markdownPreviewEngine.exportBlob(markdown, 'md', isFr), 'document.md');
     toast.success(isFr ? 'Document Markdown téléchargé (.md)' : 'Markdown document downloaded (.md)');
-    if (nextActionTimerRef.current) clearTimeout(nextActionTimerRef.current);
-    nextActionTimerRef.current = setTimeout(() => setIsNextActionOpen(true), 450);
   };
 
   const handleDownloadHtml = () => {

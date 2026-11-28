@@ -128,7 +128,6 @@ export default function ReorderPdf() {
   const handleDownload = useCallback(() => {
     if (!result?.data) return;
     downloadBlob(result.data, result.filename);
-    setTimeout(() => setIsNextActionOpen(true), 450);
   }, [result]);
 
   const handleDrop = useCallback(

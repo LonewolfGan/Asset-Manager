@@ -57,6 +57,7 @@ describe('Workflow Follow-Up Registry (TDD)', () => {
 
     it('returns clean, non-corrupting tools for JSON output', () => {
       const actions = getFollowUpActions('csv-to-json', 'json', 'en');
+      expect(actions.length).toBeGreaterThanOrEqual(6);
       const ids = actions.map((a) => a.id);
       expect(ids).toContain('json-to-csv');
       expect(ids).toContain('json-formatter');
@@ -76,13 +77,14 @@ describe('Workflow Follow-Up Registry (TDD)', () => {
 
     it('returns text processing tools for TXT output without redundant Markdown duplicates', () => {
       const actions = getFollowUpActions('pdf-to-text', 'txt', 'en');
-      expect(actions.length).toBeGreaterThanOrEqual(2);
+      expect(actions.length).toBeGreaterThanOrEqual(6);
       const ids = actions.map((a) => a.id);
       expect(ids).toContain('txt-to-pdf');
       expect(ids).toContain('txt-to-docx');
       expect(ids).toContain('word-counter');
       expect(ids).toContain('ai-text-scrubber');
       expect(ids).toContain('diff-checker');
+      expect(ids).toContain('base64');
       // Must NOT contain redundant markdown-to-pdf / markdown-to-docx slop
       expect(ids).not.toContain('markdown-to-pdf');
       expect(ids).not.toContain('markdown-to-docx');
@@ -97,6 +99,7 @@ describe('Workflow Follow-Up Registry (TDD)', () => {
 
     it('returns French routes for TXT output when locale is fr', () => {
       const actions = getFollowUpActions('pdf-to-text', 'txt', 'fr');
+      expect(actions.length).toBeGreaterThanOrEqual(6);
       const txtToPdf = actions.find((a) => a.id === 'txt-to-pdf');
       expect(txtToPdf?.route).toBe('/fr/convertir-texte-en-pdf');
       expect(txtToPdf?.title).toBe('Convertir le texte en PDF');
@@ -107,6 +110,7 @@ describe('Workflow Follow-Up Registry (TDD)', () => {
 
     it('returns coherent EPUB actions (epub-to-pdf, epub-to-word) and no pdf-compress', () => {
       const actions = getFollowUpActions('word-to-epub', 'epub', 'en');
+      expect(actions.length).toBeGreaterThanOrEqual(6);
       const ids = actions.map((a) => a.id);
       expect(ids).toContain('epub-to-pdf');
       expect(ids).toContain('epub-to-word');
@@ -117,6 +121,7 @@ describe('Workflow Follow-Up Registry (TDD)', () => {
 
     it('returns coherent HTML actions without word-to-epub', () => {
       const actions = getFollowUpActions('pdf-to-html', 'html', 'en');
+      expect(actions.length).toBeGreaterThanOrEqual(6);
       const ids = actions.map((a) => a.id);
       expect(ids).toContain('html-to-pdf');
       expect(ids).toContain('html-to-word');
@@ -128,6 +133,7 @@ describe('Workflow Follow-Up Registry (TDD)', () => {
 
     it('returns coherent PPTX actions without PDF manipulation slop', () => {
       const actions = getFollowUpActions('pdf-to-pptx', 'pptx', 'en');
+      expect(actions.length).toBeGreaterThanOrEqual(6);
       const ids = actions.map((a) => a.id);
       expect(ids).toContain('pptx-to-pdf');
       expect(ids).toContain('pptx-to-images');
@@ -138,9 +144,11 @@ describe('Workflow Follow-Up Registry (TDD)', () => {
 
     it('returns coherent ODT and RTF actions', () => {
       const odtActions = getFollowUpActions('pdf-to-odt', 'odt', 'en');
+      expect(odtActions.length).toBeGreaterThanOrEqual(6);
       expect(odtActions.map((a) => a.id)).toContain('odt-to-pdf');
 
       const rtfActions = getFollowUpActions('pdf-to-rtf', 'rtf', 'en');
+      expect(rtfActions.length).toBeGreaterThanOrEqual(6);
       expect(rtfActions.map((a) => a.id)).toContain('rtf-to-pdf');
     });
   });

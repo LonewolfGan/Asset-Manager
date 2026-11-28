@@ -33,7 +33,6 @@ export function useCsvViewerExport({
       setExportedFormat('csv');
       setExportedBlob(blob);
       setExportedFilename(filename);
-      setTimeout(() => setIsNextActionOpen(true), 450);
     },
     [documentName, headers, isFr, rows]
   );
@@ -54,7 +53,6 @@ export function useCsvViewerExport({
     setExportedFormat('xlsx');
     setExportedBlob(excelBlob);
     setExportedFilename(filename);
-    setTimeout(() => setIsNextActionOpen(true), 450);
   }, [documentName, headers, isFr, rows]);
 
   return {

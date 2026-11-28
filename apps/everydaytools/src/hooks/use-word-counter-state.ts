@@ -209,7 +209,6 @@ export function useWordCounterState(isFr: boolean) {
     if (!text) return;
     downloadTextFile(text, 'document.txt');
     toast.success(isFr ? 'Fichier texte téléchargé' : 'Text file downloaded');
-    setTimeout(() => setIsNextActionOpen(true), 450);
   }, [text, isFr]);
 
   const handleCopyReport = useCallback(async () => {

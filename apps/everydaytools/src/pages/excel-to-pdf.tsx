@@ -2,7 +2,6 @@ import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
-import { Eye } from 'lucide-react';
 import {
   ConversionDropzone,
   ConversionStaging,
@@ -252,26 +251,9 @@ export default function ExcelToPdf() {
                 resetBtnLabel={tc.convertAnother ?? (isFr ? 'Convertir un autre document' : 'Convert another document')}
                 onDownload={handleDownload}
                 onReset={handleReset}
-                extraActions={
-                  <div className="flex flex-wrap items-center justify-center gap-3">
-                    <button
-                      type="button"
-                      onClick={handleOpenPreview}
-                      className="h-12 px-6 rounded-full border border-neutral-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-neutral-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-medium text-base active:scale-[0.98] transition-[color,background-color,border-color,opacity,box-shadow,transform] flex items-center gap-2.5 shadow-sm cursor-pointer"
-                    >
-                      <Eye size={16} strokeWidth={2.2} />
-                      <span>{isFr ? "Ouvrir l'aperçu PDF" : 'Open PDF preview'}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setIsNextActionOpen(true)}
-                      className="h-12 px-6 rounded-full border border-neutral-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-neutral-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-medium text-base active:scale-[0.98] transition-[color,background-color,border-color,opacity,box-shadow,transform] flex items-center gap-2.5 shadow-sm cursor-pointer"
-                    >
-                      <span>{isFr ? 'Actions suivantes' : 'Next actions'}</span>
-                    </button>
-                  </div>
-                }
+                onOpenNextAction={() => setIsNextActionOpen(true)}
+                onPreview={handleOpenPreview}
+                previewLabel={isFr ? "Ouvrir l'aperçu PDF" : 'Open PDF preview'}
               />
             )}
           </AnimatePresence>

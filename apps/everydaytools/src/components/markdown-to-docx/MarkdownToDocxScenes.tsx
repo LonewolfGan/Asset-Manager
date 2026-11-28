@@ -30,6 +30,7 @@ export interface MarkdownToDocxScenesProps {
   onReset: () => void;
   result: ToolResult<Blob> | null;
   onDownload: () => void;
+  onOpenNextAction?: () => void;
   isFr: boolean;
 }
 
@@ -52,6 +53,7 @@ export function MarkdownToDocxScenes({
   onReset,
   result,
   onDownload,
+  onOpenNextAction,
   isFr,
 }: MarkdownToDocxScenesProps) {
   return (
@@ -131,6 +133,7 @@ export function MarkdownToDocxScenes({
           resetBtnLabel={isFr ? 'Convertir un autre document' : 'Convert another document'}
           onDownload={onDownload}
           onReset={onReset}
+          onOpenNextAction={onOpenNextAction}
         />
       )}
     </AnimatePresence>

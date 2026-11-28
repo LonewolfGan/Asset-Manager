@@ -2,7 +2,7 @@ import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
-import { Eye, Sparkles } from 'lucide-react';
+import { Eye } from 'lucide-react';
 import { CopyButton } from '@/components/ui/copy-button';
 import {
   ConversionDropzone,
@@ -123,7 +123,6 @@ export default function WordToText() {
   const handleDownload = useCallback(() => {
     if (result?.data && result.filename) {
       downloadBlob(result.data, result.filename);
-      setTimeout(() => setIsNextActionOpen(true), 450);
     }
   }, [result]);
 
@@ -220,6 +219,7 @@ export default function WordToText() {
                 resetBtnLabel={tc.convertAnother ?? (isFr ? 'Convertir un autre document' : 'Convert another document')}
                 onDownload={handleDownload}
                 onReset={handleReset}
+                onOpenNextAction={() => setIsNextActionOpen(true)}
                 extraActions={
                   <div className="flex flex-wrap items-center justify-center gap-3">
                     <button
@@ -238,15 +238,6 @@ export default function WordToText() {
                       variant="pill"
                       className="h-12 px-6 text-sm font-sans"
                     />
-
-                    <button
-                      type="button"
-                      onClick={() => setIsNextActionOpen(true)}
-                      className="h-12 px-6 rounded-full border border-neutral-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-neutral-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-medium text-base active:scale-[0.98] transition-[transform,background-color,border-color] duration-150 flex items-center gap-2.5 shadow-sm cursor-pointer"
-                    >
-                      <Sparkles size={16} strokeWidth={2.2} className="text-amber-500" />
-                      <span>{isFr ? 'Actions suivantes' : 'Next actions'}</span>
-                    </button>
                   </div>
                 }
               />

@@ -201,10 +201,8 @@ export function useImageBatchConvert({
 
       if (isPdfOutput) {
         setDownloadedPdf({ blob: entry.blob, filename });
-        setTimeout(() => setIsNextActionOpen(true), 450);
       } else {
         setDownloadedImage({ blob: entry.blob, filename });
-        setTimeout(() => setIsNextActionOpen(true), 450);
       }
     },
     [trackUsed, slug, toExt, isPdfOutput]

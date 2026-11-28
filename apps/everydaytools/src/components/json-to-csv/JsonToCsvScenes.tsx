@@ -32,6 +32,7 @@ export interface JsonToCsvScenesProps {
   result: ToolResult<Blob> | null;
   onDownload: () => void;
   onOpenPreview: () => void;
+  onOpenNextAction?: () => void;
   textOutput: string;
   isFr: boolean;
 }
@@ -56,6 +57,7 @@ export function JsonToCsvScenes({
   result,
   onDownload,
   onOpenPreview,
+  onOpenNextAction,
   textOutput,
   isFr,
 }: JsonToCsvScenesProps) {
@@ -138,6 +140,7 @@ export function JsonToCsvScenes({
           resetBtnLabel={isFr ? "Convertir d'autres données" : 'Convert more data'}
           onDownload={onDownload}
           onReset={onReset}
+          onOpenNextAction={onOpenNextAction}
           extraActions={
             <CsvJsonResultActions
               onOpenPreview={onOpenPreview}
