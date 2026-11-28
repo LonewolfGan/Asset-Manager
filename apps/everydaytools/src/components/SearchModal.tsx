@@ -6,6 +6,7 @@ import { useSearchFilter } from '@/hooks/use-search-filter';
 import { SearchHistorySection } from '@/components/search/SearchHistorySection';
 import { SearchResultRow } from '@/components/search/SearchResultRow';
 import { SearchModalFooter } from '@/components/search/SearchModalFooter';
+import { posthog } from '@/lib/posthog';
 
 interface SearchModalProps {
   open: boolean;
@@ -60,9 +61,11 @@ export default function SearchModal({ open, onClose }: SearchModalProps) {
   }, [activeIdx]);
 
   const handleNavigate = useCallback(() => {
-    if (query.trim()) {
+    const queryLength = query.trim().length;
+    if (queryLength) {
       saveQuery(query);
     }
+    posthog?.capture('tool_search_result_selected', { query_length: queryLength });
     onClose();
   }, [query, saveQuery, onClose]);
 

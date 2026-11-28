@@ -9,6 +9,7 @@ import { BorderBeam } from "@/components/ui/border-beam";
 import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
 import { toast } from "sonner";
 import { CheckCircle2, Loader2 } from "lucide-react";
+import { posthog } from "@/lib/posthog";
 
 const ERROR_CODE_MAP: Record<string, { fr: string; en: string }> = {
   INVALID_EMAIL: {
@@ -89,6 +90,7 @@ export function ContactConsole() {
         return;
       }
 
+      posthog?.capture("contact_form_submitted", { topic });
       setSubmitted(true);
       toast.success(
         isFr

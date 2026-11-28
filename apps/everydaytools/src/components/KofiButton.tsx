@@ -1,4 +1,5 @@
 import React from 'react';
+import { posthog } from '@/lib/posthog';
 
 /**
  * Official Ko-fi Cup Vector Icon
@@ -61,6 +62,7 @@ export function KofiButton({ className = '', forceFull = false }: KofiButtonProp
         className={`inline-flex items-center active:scale-[0.98] transition-transform ${className}`}
         title="Buy Me a Coffee at ko-fi.com"
         aria-label="Buy Me a Coffee at ko-fi.com"
+        onClick={() => posthog?.capture('support_link_clicked', { destination: 'kofi' })}
       >
         <img
           height="36"
@@ -80,6 +82,7 @@ export function KofiButton({ className = '', forceFull = false }: KofiButtonProp
       className={`inline-flex items-center active:scale-[0.98] transition-transform ${className}`}
       title="Buy Me a Coffee at ko-fi.com"
       aria-label="Buy Me a Coffee at ko-fi.com"
+      onClick={() => posthog?.capture('support_link_clicked', { destination: 'kofi' })}
     >
       {/* On desktop: official image badge */}
       <img
