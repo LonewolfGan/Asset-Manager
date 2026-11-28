@@ -24,13 +24,18 @@ else
   exit 1
 fi
 
-echo "📦 Using Compose: $COMPOSE_CMD"
+COMPOSE_FILE="docker-compose.yml"
+if [ -f "docker-compose.prod.yml" ]; then
+  COMPOSE_FILE="docker-compose.prod.yml"
+fi
+
+echo "📦 Using Compose: $COMPOSE_CMD ($COMPOSE_FILE)"
 echo "📂 Project root:  $ROOT_DIR"
 echo ""
 
 # 2. Build and restart containers gracefully
 echo "🔄 [1/4] Building and launching containers in background..."
-$COMPOSE_CMD up -d --build --remove-orphans
+$COMPOSE_CMD -f "$COMPOSE_FILE" up -d --build --remove-orphans
 
 # 3. Wait for API Healthcheck
 echo ""
