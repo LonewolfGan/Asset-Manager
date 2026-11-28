@@ -1,5 +1,5 @@
 services:
-  api:
+  api-server:
     build:
       context: .
       dockerfile: apps/api-server/Dockerfile
@@ -19,7 +19,11 @@ services:
     volumes:
       - rembg_cache:/app/.u2net
     networks:
-      - n8n-stack_default
+      n8n-stack_default:
+        aliases:
+          - api-server
+          - api
+          - everydaytools-api
 
 networks:
   n8n-stack_default:
