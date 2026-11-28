@@ -144,9 +144,6 @@ export function useMetadataCleanerWorkflow(isFr: boolean) {
   const handleDownload = () => {
     if (!result) return;
     downloadBlob(result.blob, result.filename);
-    setTimeout(() => {
-      setIsNextActionOpen(true);
-    }, 450);
   };
 
   const handleOpenMoreActions = async () => {

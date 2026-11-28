@@ -18,6 +18,7 @@ export interface CropStudioHeaderProps {
   disabled: boolean;
   onCropWithFormat: (format: CropOutputFormat) => void;
   onFastCrop: () => void;
+  onOpenMoreActions?: () => void;
   isFr: boolean;
 }
 
@@ -33,6 +34,7 @@ export function CropStudioHeader({
   disabled,
   onCropWithFormat,
   onFastCrop,
+  onOpenMoreActions,
   isFr,
 }: CropStudioHeaderProps) {
   return (
@@ -114,6 +116,7 @@ export function CropStudioHeader({
           disabled={disabled}
           onCropWithFormat={onCropWithFormat}
           onFastCrop={onFastCrop}
+          onOpenMoreActions={onOpenMoreActions}
           isFr={isFr}
         />
       </div>

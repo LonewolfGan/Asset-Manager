@@ -4,7 +4,7 @@ import { StudioCommandBar } from '@workspace/ui';
 import { getFileFormatIcon } from '@/lib/file-format-icon';
 import { ActionTooltip } from '@/components/ui/tooltip';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
-import { Download, ChevronDown, Loader2 } from 'lucide-react';
+import { Download, ChevronDown, Loader2, SlidersHorizontal } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { WatermarkCanvasViewport } from './WatermarkCanvasViewport';
 import { WatermarkControlPanel } from './WatermarkControlPanel';
@@ -36,6 +36,7 @@ export interface WatermarkWorkbenchProps {
   onFullReset: () => void;
   onResetConfig: () => void;
   onExportWithFormat: (fmt: OutputFormat) => void;
+  onOpenMoreActions?: () => void;
 }
 
 const EXPORT_FORMATS: {
@@ -89,6 +90,7 @@ export const WatermarkWorkbench: React.FC<WatermarkWorkbenchProps> = ({
   onFullReset,
   onResetConfig,
   onExportWithFormat,
+  onOpenMoreActions,
 }) => {
   return (
     <motion.div
@@ -149,59 +151,74 @@ export const WatermarkWorkbench: React.FC<WatermarkWorkbenchProps> = ({
           </ActionTooltip>
         }
         actionSlot={
-          <Popover open={isExportMenuOpen} onOpenChange={setIsExportMenuOpen}>
-            <PopoverTrigger asChild>
+          <div className="flex items-center gap-2">
+            <Popover open={isExportMenuOpen} onOpenChange={setIsExportMenuOpen}>
+              <PopoverTrigger asChild>
+                <button
+                  type="button"
+                  disabled={isExporting}
+                  className="flex items-center gap-2 h-9 px-4 rounded-xl font-semibold text-xs text-white bg-[#FF6B35] hover:bg-[#ff5a1f] active:scale-[0.98] transition-[color,background-color,border-color,opacity,box-shadow,transform] cursor-pointer shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {isExporting ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <span>{isFr ? 'Exportation...' : 'Exporting...'}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Download className="w-3.5 h-3.5" />
+                      <span>{isFr ? 'Exporter' : 'Export'}</span>
+                      <ChevronDown
+                        className={cn(
+                          'w-3 h-3 transition-transform duration-200',
+                          isExportMenuOpen && 'rotate-180'
+                        )}
+                      />
+                    </>
+                  )}
+                </button>
+              </PopoverTrigger>
+              <PopoverContent align="end" className="w-64 p-1">
+                <div className="px-3 py-1.5 text-[11px] font-medium text-zinc-500 dark:text-zinc-400 border-b border-black/[0.05] dark:border-white/5">
+                  {isFr ? "Choisir le format d'image" : 'Choose image format'}
+                </div>
+                {EXPORT_FORMATS.map((fmt) => (
+                  <button
+                    key={fmt.value}
+                    type="button"
+                    onClick={() => onExportWithFormat(fmt.value)}
+                    className="w-full px-3 py-2 text-left flex items-center justify-between gap-2 text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800/80 rounded-lg transition-colors cursor-pointer group"
+                  >
+                    <div className="space-y-0.5 min-w-0">
+                      <div className="text-xs font-semibold whitespace-nowrap text-zinc-900 dark:text-zinc-100">
+                        Image {fmt.label}{' '}
+                        <span className="font-mono text-[10px] text-zinc-500 dark:text-zinc-400 font-normal">
+                          (.{fmt.ext})
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
+                        {isFr ? fmt.descFr : fmt.descEn}
+                      </div>
+                    </div>
+                    <Download className="w-3.5 h-3.5 text-zinc-400 group-hover:text-[#FF6B35] transition-colors shrink-0" />
+                  </button>
+                ))}
+              </PopoverContent>
+            </Popover>
+
+            {onOpenMoreActions && (
               <button
                 type="button"
+                onClick={onOpenMoreActions}
+                data-testid="watermark-more-actions-btn"
                 disabled={isExporting}
-                className="flex items-center gap-2 h-9 px-4 rounded-xl font-semibold text-xs text-white bg-[#FF6B35] hover:bg-[#ff5a1f] active:scale-[0.98] transition-[color,background-color,border-color,opacity,box-shadow,transform] cursor-pointer shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center gap-1.5 h-9 px-3 rounded-xl border border-zinc-200/80 dark:border-white/10 bg-zinc-100 dark:bg-zinc-800 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200/60 dark:hover:bg-zinc-700/60 transition-transform active:scale-[0.98] cursor-pointer shadow-xs disabled:opacity-50 select-none"
               >
-                {isExporting ? (
-                  <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    <span>{isFr ? 'Exportation...' : 'Exporting...'}</span>
-                  </>
-                ) : (
-                  <>
-                    <Download className="w-3.5 h-3.5" />
-                    <span>{isFr ? 'Exporter' : 'Export'}</span>
-                    <ChevronDown
-                      className={cn(
-                        'w-3 h-3 transition-transform duration-200',
-                        isExportMenuOpen && 'rotate-180'
-                      )}
-                    />
-                  </>
-                )}
+                <SlidersHorizontal className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
+                <span>{isFr ? "Plus d'actions" : 'More actions'}</span>
               </button>
-            </PopoverTrigger>
-            <PopoverContent align="end" className="w-64 p-1">
-              <div className="px-3 py-1.5 text-[11px] font-medium text-zinc-500 dark:text-zinc-400 border-b border-black/[0.05] dark:border-white/5">
-                {isFr ? "Choisir le format d'image" : 'Choose image format'}
-              </div>
-              {EXPORT_FORMATS.map((fmt) => (
-                <button
-                  key={fmt.value}
-                  type="button"
-                  onClick={() => onExportWithFormat(fmt.value)}
-                  className="w-full px-3 py-2 text-left flex items-center justify-between gap-2 text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800/80 rounded-lg transition-colors cursor-pointer group"
-                >
-                  <div className="space-y-0.5 min-w-0">
-                    <div className="text-xs font-semibold whitespace-nowrap text-zinc-900 dark:text-zinc-100">
-                      Image {fmt.label}{' '}
-                      <span className="font-mono text-[10px] text-zinc-500 dark:text-zinc-400 font-normal">
-                        (.{fmt.ext})
-                      </span>
-                    </div>
-                    <div className="text-[11px] text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
-                      {isFr ? fmt.descFr : fmt.descEn}
-                    </div>
-                  </div>
-                  <Download className="w-3.5 h-3.5 text-zinc-400 group-hover:text-[#FF6B35] transition-colors shrink-0" />
-                </button>
-              ))}
-            </PopoverContent>
-          </Popover>
+            )}
+          </div>
         }
       />
 

@@ -199,7 +199,6 @@ export function useImageCropWorkflow(propIsFr?: boolean) {
         downloadCropResult(cropRes);
         setResult(cropRes);
         setResultPreviewUrl(URL.createObjectURL(blob));
-        setTimeout(() => setIsNextActionOpen(true), 450);
         setIsProcessing(false);
         return cropRes;
       } catch {
@@ -208,7 +207,6 @@ export function useImageCropWorkflow(propIsFr?: boolean) {
         downloadCropResult(cropRes);
         setResult(cropRes);
         setResultPreviewUrl(URL.createObjectURL(cropRes.blob));
-        setTimeout(() => setIsNextActionOpen(true), 450);
         setIsProcessing(false);
         return cropRes;
       }

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Download, ChevronDown, Loader2 } from 'lucide-react';
+import { Download, ChevronDown, Loader2, SlidersHorizontal } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -47,6 +47,7 @@ export interface CropActionDockProps {
   disabled?: boolean;
   onCropWithFormat: (format: CropOutputFormat) => void;
   onFastCrop?: () => void;
+  onOpenMoreActions?: () => void;
   isFr: boolean;
 }
 
@@ -55,6 +56,7 @@ export function CropActionDock({
   disabled = false,
   onCropWithFormat,
   onFastCrop,
+  onOpenMoreActions,
   isFr,
 }: CropActionDockProps) {
   const handlePrimaryClick = () => {
@@ -131,6 +133,20 @@ export function CropActionDock({
           ))}
         </DropdownMenuContent>
       </DropdownMenu>
+
+      {/* 3. Action Secondaire : Plus d'actions */}
+      {onOpenMoreActions && (
+        <button
+          type="button"
+          onClick={onOpenMoreActions}
+          data-testid="crop-more-actions-btn"
+          disabled={isProcessing || disabled}
+          className="flex items-center gap-1.5 px-3 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer select-none disabled:opacity-40"
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
+          <span>{isFr ? "Plus d'actions" : 'More actions'}</span>
+        </button>
+      )}
     </div>
   );
 }

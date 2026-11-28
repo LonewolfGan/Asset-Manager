@@ -149,9 +149,6 @@ export default function ImageFilters() {
         const outName = res.filename || getFilteredFilename(activeFile.name, activePresetId, targetExt);
         downloadBlob(res.data, outName);
         setExportedResult({ blob: res.data, filename: outName });
-        setTimeout(() => {
-          setIsNextActionOpen(true);
-        }, 450);
       }
     },
     [activeFile, activePresetId, engine, formatOptions, handleExecute, setOutputFormat, setIsExportMenuOpen]
@@ -232,6 +229,7 @@ export default function ImageFilters() {
                   isExporting={isExporting}
                   onExportWithFormat={handleExportWithFormat}
                   onFastExport={() => handleExportWithFormat('image/png')}
+                  onOpenMoreActions={() => setIsNextActionOpen(true)}
                   formatOptions={formatOptions}
                   isFr={isFr}
                 />

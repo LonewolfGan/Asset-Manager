@@ -8,10 +8,13 @@ import {
   validateBackgroundFile,
   cleanErrorMessage,
   getOutputFilename,
+  type BackgroundRemovalMode,
 } from '@/lib/background-remover-logic';
+import { removeSolidBackgroundCanvas } from '@/lib/solid-background-removal';
 
 export interface BackgroundRemoverExecuteOptions extends ToolExecuteOptions {
   isFr?: boolean;
+  mode?: BackgroundRemovalMode;
 }
 
 export interface BackgroundRemoverEngineConfig {
@@ -67,17 +70,41 @@ export class BackgroundRemoverEngine
 
     onProgress?.({ percent: 10 });
 
+    const mode = options?.mode || 'auto';
     let resultBlob: Blob | null = null;
     let serverError: unknown = null;
 
-    // 1. Primary Execution: Server API (daemon rembg ONNX)
+    // 1. Instant Zero-Latency Browser Execution for Logos & Solid Backgrounds
+    if (mode !== 'photo' && typeof window !== 'undefined') {
+      try {
+        const solidRes = await removeSolidBackgroundCanvas(input, {
+          force: mode === 'logo',
+        });
+        if (solidRes.success) {
+          onProgress?.({ percent: 100 });
+          const outFilename = getOutputFilename(input.name, 'transparent');
+          return {
+            data: solidRes.blob,
+            filename: outFilename,
+            mimeType: 'image/png',
+            originalSize: input.size,
+            resultSize: solidRes.blob.size,
+          };
+        }
+      } catch {
+        // Fallback to server/wasm pipeline if canvas extraction fails
+      }
+    }
+
+    // 2. Primary Execution: Server API (daemon rembg ONNX + hybrid solid fallback)
     try {
       const formData = new FormData();
       formData.append('file', input);
+      formData.append('mode', mode);
 
       onProgress?.({ percent: 30 });
 
-      const response = await fetch(apiUrl('/api/remove-background'), {
+      const response = await fetch(apiUrl(`/api/remove-background?mode=${encodeURIComponent(mode)}`), {
         method: 'POST',
         body: formData,
         signal,

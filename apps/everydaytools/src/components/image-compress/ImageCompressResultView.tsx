@@ -25,9 +25,6 @@ export const ImageCompressResultView: React.FC<ImageCompressResultViewProps> = (
 
   const handleDownload = () => {
     downloadBlob(result.blob, result.filename);
-    setTimeout(() => {
-      onOpenNextAction?.();
-    }, 450);
   };
 
   return (
@@ -51,6 +48,8 @@ export const ImageCompressResultView: React.FC<ImageCompressResultViewProps> = (
         resetLabel={isFr ? 'Compresser une autre image' : 'Compress another image'}
         onDownload={handleDownload}
         onReset={onReset}
+        onOpenNextAction={onOpenNextAction}
+        nextActionLabel={isFr ? "Plus d'actions" : 'More actions'}
       />
     </motion.div>
   );

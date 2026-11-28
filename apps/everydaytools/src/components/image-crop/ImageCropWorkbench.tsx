@@ -46,6 +46,7 @@ export function ImageCropWorkbench({
   onSwapOrientation,
   croppedRatioLabel,
   surfaceRetainedPct,
+  onOpenMoreActions,
 }: ImageCropWorkbenchProps) {
   const canCrop = !isProcessing && crop.w > 0 && crop.h > 0;
 
@@ -63,6 +64,7 @@ export function ImageCropWorkbench({
         disabled={!canCrop}
         onCropWithFormat={(fmt) => onProcessCrop(fmt)}
         onFastCrop={() => onProcessCrop('png')}
+        onOpenMoreActions={onOpenMoreActions}
         isFr={isFr}
       />
 

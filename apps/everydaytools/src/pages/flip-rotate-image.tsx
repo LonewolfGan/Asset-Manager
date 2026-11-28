@@ -112,9 +112,6 @@ export default function FlipRotateImage() {
       const filename = res.filename || getOutputFilename(activeFile.name, ext);
       downloadBlob(res.data, filename);
       setExportedResult({ blob: res.data, filename });
-      setTimeout(() => {
-        setIsNextActionOpen(true);
-      }, 450);
     }
   }, [activeFile, handleExecute, outputFormat]);
 
@@ -196,6 +193,7 @@ export default function FlipRotateImage() {
                 onFormatChange={setOutputFormat}
                 onResetTransform={handleResetTransform}
                 onDownload={handleDownload}
+                onOpenMoreActions={() => setIsNextActionOpen(true)}
                 onRotatePointerDown={handleRotatePointerDown}
                 onRotatePointerMove={handleRotatePointerMove}
                 onRotatePointerUp={handleRotatePointerUp}

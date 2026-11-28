@@ -52,4 +52,20 @@ describe('background-remover-logic', () => {
     const transparentStyle = getStageBackgroundStyle('cutout', 'transparent', '#ffffff', null);
     expect(transparentStyle.backgroundImage).toContain('repeating-conic-gradient');
   });
+
+  it('validates background remover engine options and error sanitization', async () => {
+    const { backgroundRemoverEngine } = await import('../../../src/engine/engines/background-remover-engine');
+    const { cleanErrorMessage } = await import('../../../src/lib/background-remover-logic');
+
+    // Engine validation
+    const invalidValidation = await backgroundRemoverEngine.validate(null as unknown as File);
+    expect(invalidValidation.valid).toBe(false);
+
+    // Sanitization masks neural network/python runtime leaks
+    const leaked = 'onnxruntime::InferenceSession failed with u2net model in python';
+    const sanitizedFr = cleanErrorMessage(leaked, true);
+    expect(sanitizedFr).not.toContain('onnx');
+    expect(sanitizedFr).not.toContain('u2net');
+    expect(sanitizedFr).toContain('erreur');
+  });
 });

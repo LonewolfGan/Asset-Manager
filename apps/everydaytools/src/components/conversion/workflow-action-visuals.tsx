@@ -94,6 +94,7 @@ const VISUAL_REGISTRY: Record<string, ActionVisualConfig> = {
   'background-remover': { graphic: <BackgroundRemoverGraphic />, tagColor: 'text-pink-600 dark:text-pink-400', accentBorder: 'hover:border-pink-500/50 dark:hover:border-pink-400/50', glowColor: '#EC4899' },
   'watermark-image': { graphic: <ImageWatermarkGraphic />, tagColor: 'text-amber-600 dark:text-amber-400', accentBorder: 'hover:border-amber-500/50 dark:hover:border-amber-400/50', glowColor: '#D97706' },
   'image-to-pdf': { graphic: <ImageToPdfGraphic />, tagColor: 'text-rose-600 dark:text-rose-400', accentBorder: 'hover:border-rose-500/50 dark:hover:border-rose-400/50', glowColor: '#E11D48' },
+  'image-converter': { graphic: <ImageCompressGraphic />, tagColor: 'text-violet-600 dark:text-violet-400', accentBorder: 'hover:border-violet-500/50 dark:hover:border-violet-400/50', glowColor: '#7C3AED' },
 
   // ─── EPUB CONTINUUM ───
   'epub-to-pdf': { graphic: <EpubBookGraphic />, tagColor: 'text-amber-600 dark:text-amber-400', accentBorder: 'hover:border-amber-500/50 dark:hover:border-amber-400/50', glowColor: '#D97706' },

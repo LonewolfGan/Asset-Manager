@@ -29,6 +29,7 @@ export interface FlipRotateWorkbenchProps {
   onFormatChange: (fmt: OutputFormat) => void;
   onResetTransform: () => void;
   onDownload: () => void;
+  onOpenMoreActions?: () => void;
   onRotatePointerDown: (e: React.PointerEvent) => void;
   onRotatePointerMove: (e: React.PointerEvent) => void;
   onRotatePointerUp: (e: React.PointerEvent) => void;
@@ -57,6 +58,7 @@ export function FlipRotateWorkbench({
   onFormatChange,
   onResetTransform,
   onDownload,
+  onOpenMoreActions,
   onRotatePointerDown,
   onRotatePointerMove,
   onRotatePointerUp,
@@ -91,6 +93,7 @@ export function FlipRotateWorkbench({
           onToggleFlipH={onToggleFlipH}
           onToggleFlipV={onToggleFlipV}
           onDownload={onDownload}
+          onOpenMoreActions={onOpenMoreActions}
           onSelectFormat={onFormatChange}
           isFr={isFr}
         />

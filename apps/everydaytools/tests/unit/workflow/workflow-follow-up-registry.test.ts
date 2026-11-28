@@ -33,12 +33,14 @@ describe('Workflow Follow-Up Registry (TDD)', () => {
   describe('Image output format', () => {
     it('returns coherent image actions and excludes active tool and pdf-compress', () => {
       const actions = getFollowUpActions('background-remover', 'image', 'en');
-      expect(actions.length).toBeGreaterThanOrEqual(3);
+      expect(actions.length).toBeGreaterThanOrEqual(6);
       expect(actions.some((a) => a.id === 'background-remover')).toBe(false);
       const ids = actions.map((a) => a.id);
       expect(ids).toContain('image-compress');
       expect(ids).toContain('image-to-pdf');
       expect(ids).toContain('image-resize');
+      expect(ids).toContain('image-converter');
+      expect(ids).toContain('metadata-cleaner');
       expect(ids).not.toContain('pdf-compress');
     });
   });

@@ -41,7 +41,6 @@ export function useBackgroundRemoverState(isFr: boolean = true) {
       const filename = getOutputFilename(item.file.name, 'transparent');
       triggerDownload(item.resultBlob, filename);
       setDownloadedResult({ blob: item.resultBlob, filename });
-      setTimeout(() => setIsNextActionOpen(true), 450);
       return;
     }
 
@@ -55,7 +54,6 @@ export function useBackgroundRemoverState(isFr: boolean = true) {
         const filename = getOutputFilename(item.file.name, 'image');
         triggerDownload(composedBlob, filename);
         setDownloadedResult({ blob: composedBlob, filename });
-        setTimeout(() => setIsNextActionOpen(true), 450);
         return;
       }
 
@@ -69,12 +67,10 @@ export function useBackgroundRemoverState(isFr: boolean = true) {
       const filename = getOutputFilename(item.file.name, 'color');
       triggerDownload(composedBlob, filename);
       setDownloadedResult({ blob: composedBlob, filename });
-      setTimeout(() => setIsNextActionOpen(true), 450);
     } catch {
       const filename = getOutputFilename(item.file.name, 'transparent');
       triggerDownload(item.resultBlob, filename);
       setDownloadedResult({ blob: item.resultBlob, filename });
-      setTimeout(() => setIsNextActionOpen(true), 450);
     } finally {
       setIsCompositing(false);
     }

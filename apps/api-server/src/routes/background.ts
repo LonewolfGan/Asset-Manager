@@ -27,6 +27,9 @@ router.post(
       return;
     }
 
+    const rawMode = (req.body?.mode || req.query?.mode || "auto").toString().toLowerCase();
+    const mode = ["auto", "logo", "photo"].includes(rawMode) ? rawMode : "auto";
+
     const rawBaseName = (req.file.originalname ?? "image").replace(/\.[^.]+$/, "");
     const asciiBaseName =
       rawBaseName.replace(/[^\x20-\x7E]/g, "_").replace(/["\r\n\\]/g, "_").trim() || "image";
@@ -36,10 +39,13 @@ router.post(
 
     // 1. Try persistent in-memory daemon first (fastest, keeps model resident in RAM)
     try {
-      const daemonUrl = `${getRembgDaemonUrl()}/remove`;
+      const daemonUrl = `${getRembgDaemonUrl()}/remove?mode=${encodeURIComponent(mode)}`;
       const daemonRes = await fetch(daemonUrl, {
         method: "POST",
-        headers: { "Content-Type": "application/octet-stream" },
+        headers: {
+          "Content-Type": "application/octet-stream",
+          "X-Mode": mode,
+        },
         body: req.file.buffer,
         signal: AbortSignal.timeout(30_000),
       });
@@ -47,6 +53,10 @@ router.post(
       if (daemonRes.ok) {
         const outArray = await daemonRes.arrayBuffer();
         const outBuffer = Buffer.from(outArray);
+        const removalMethod = daemonRes.headers.get("X-Removal-Method");
+        if (removalMethod) {
+          res.set("X-Removal-Method", removalMethod);
+        }
         res.set("Content-Type", "image/png");
         res.set("Content-Disposition", contentDisposition);
         res.set("Cache-Control", "no-store");
@@ -70,7 +80,7 @@ router.post(
       const bgRemoveScript = getPythonScriptPath("bg_remove.py");
       await execFileAsync(
         BIN.python3,
-        [bgRemoveScript, "--input", inputPath, "--output", outputPath, "--model", "isnet-general-use"],
+        [bgRemoveScript, "--input", inputPath, "--output", outputPath, "--mode", mode, "--model", "isnet-general-use"],
         { timeout: 120_000 },
       );
 
@@ -87,7 +97,7 @@ router.post(
           const bgRemoveScript = getPythonScriptPath("bg_remove.py");
           await execFileAsync(
             BIN.python3,
-            [bgRemoveScript, "--input", inputPath, "--output", outputPath],
+            [bgRemoveScript, "--input", inputPath, "--output", outputPath, "--mode", mode],
             { timeout: 120_000 },
           );
           const outBuffer = await readFile(outputPath);

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Download, ChevronDown, Loader2 } from 'lucide-react';
+import { Download, ChevronDown, Loader2, SlidersHorizontal } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -13,6 +13,7 @@ export interface FiltersActionDockProps {
   isExporting: boolean;
   onExportWithFormat: (format: OutputFormat) => void;
   onFastExport?: () => void;
+  onOpenMoreActions?: () => void;
   formatOptions: FormatOption[];
   isFr: boolean;
 }
@@ -21,6 +22,7 @@ export function FiltersActionDock({
   isExporting,
   onExportWithFormat,
   onFastExport,
+  onOpenMoreActions,
   formatOptions,
   isFr,
 }: FiltersActionDockProps) {
@@ -98,6 +100,20 @@ export function FiltersActionDock({
           ))}
         </DropdownMenuContent>
       </DropdownMenu>
+
+      {/* 3. Action Secondaire : Plus d'actions */}
+      {onOpenMoreActions && (
+        <button
+          type="button"
+          onClick={onOpenMoreActions}
+          data-testid="filters-more-actions-btn"
+          disabled={isExporting}
+          className="flex items-center gap-1.5 px-3 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer select-none disabled:opacity-40"
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
+          <span>{isFr ? "Plus d'actions" : 'More actions'}</span>
+        </button>
+      )}
     </div>
   );
 }

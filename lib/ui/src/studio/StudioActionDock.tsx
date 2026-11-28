@@ -36,7 +36,7 @@ export const StudioActionDock: React.FC<StudioActionDockProps> = ({
           'h-8 px-3.5 rounded-l-lg rounded-r-none text-xs font-semibold flex items-center gap-1.5 transition-transform duration-160 cursor-pointer select-none',
           isPrimaryDisabled
             ? 'bg-zinc-200 dark:bg-zinc-800 text-zinc-400 dark:text-zinc-500 cursor-not-allowed opacity-70'
-            : 'bg-[var(--accent)] text-white hover:opacity-95 active:scale-[0.98]'
+            : 'bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white hover:opacity-95 active:scale-[0.98]'
         )}
       >
         {isProcessing ? (

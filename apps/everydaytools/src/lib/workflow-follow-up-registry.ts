@@ -212,6 +212,18 @@ const ACTION_DEFINITIONS: Record<string, ActionDefinition> = {
     },
     ctaText: { en: 'Watermark', fr: 'Filigraner' },
   },
+  'image-converter': {
+    id: 'image-converter',
+    category: 'image',
+    supportsHandoff: true,
+    slugs: { en: 'convert-image-format', fr: 'convertir-format-image' },
+    title: { en: 'Convert Format', fr: 'Convertir le format' },
+    description: {
+      en: 'Convert image between PNG, JPG, WebP, AVIF, and HEIC instantly.',
+      fr: 'Convertissez entre PNG, JPG, WebP, AVIF et HEIC instantanément.',
+    },
+    ctaText: { en: 'Convert', fr: 'Convertir' },
+  },
 
   // ─── Data & Document Actions ───
   'csv-to-excel': {
@@ -673,6 +685,8 @@ const CATEGORY_CHAINS: Record<FollowUpFormatCategory, string[]> = {
     'image-resize',
     'image-crop',
     'watermark-image',
+    'image-converter',
+    'metadata-cleaner',
     'background-remover',
   ],
   csv: [
@@ -681,6 +695,7 @@ const CATEGORY_CHAINS: Record<FollowUpFormatCategory, string[]> = {
     'diff-checker',
     'word-counter',
     'txt-to-pdf',
+    'ai-text-scrubber',
     'metadata-cleaner',
   ],
   json: [
@@ -688,6 +703,8 @@ const CATEGORY_CHAINS: Record<FollowUpFormatCategory, string[]> = {
     'json-formatter',
     'diff-checker',
     'word-counter',
+    'metadata-cleaner',
+    'txt-to-pdf',
   ],
   docx: [
     'word-to-pdf',
@@ -696,11 +713,16 @@ const CATEGORY_CHAINS: Record<FollowUpFormatCategory, string[]> = {
     'word-to-epub',
     'word-to-html',
     'word-counter',
+    'ai-text-scrubber',
     'metadata-cleaner',
   ],
   xlsx: [
     'excel-to-csv',
     'excel-to-pdf',
+    'csv-to-json',
+    'diff-checker',
+    'word-counter',
+    'txt-to-pdf',
     'metadata-cleaner',
   ],
   md: [
@@ -709,6 +731,7 @@ const CATEGORY_CHAINS: Record<FollowUpFormatCategory, string[]> = {
     'diff-checker',
     'ai-text-scrubber',
     'word-counter',
+    'txt-to-pdf',
     'metadata-cleaner',
   ],
   txt: [
@@ -733,6 +756,7 @@ const CATEGORY_CHAINS: Record<FollowUpFormatCategory, string[]> = {
     'epub-to-pdf',
     'epub-to-word',
     'word-counter',
+    'metadata-cleaner',
   ],
   html: [
     'html-to-pdf',

@@ -229,12 +229,15 @@ export const IMAGE_FORMAT: ConversionFormat = {
   subLabel: 'PNG, JPEG, WebP',
 };
 
+export type BackgroundRemovalMode = 'auto' | 'logo' | 'photo';
+
 export type ItemStatus = 'pending' | 'processing' | 'done' | 'error';
 
 export interface QueueItem {
   id: string;
   file: File;
   status: ItemStatus;
+  mode?: BackgroundRemovalMode;
   previewUrl: string;
   resultUrl?: string;
   resultBlob?: Blob;

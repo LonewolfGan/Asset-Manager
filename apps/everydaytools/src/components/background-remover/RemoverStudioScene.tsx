@@ -1,17 +1,19 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Columns, Eye, Layers, Download } from 'lucide-react';
-import { StudioCommandBar } from '@workspace/ui';
+import { StudioCommandBar, StudioActionDock } from '@workspace/ui';
 import { cn } from '@/lib/utils';
 import { getFileFormatIcon } from '@/lib/file-format-icon';
 import {
   type QueueItem,
   type ViewMode,
   type BackdropType,
+  type BackgroundRemovalMode,
   IMAGE_FORMAT,
 } from '@/lib/background-remover-logic';
 import { RemoverBackdropSelector } from './RemoverBackdropSelector';
 import { RemoverStudioViewport } from './RemoverStudioViewport';
+import { RemoverModeSelector } from './RemoverModeSelector';
 
 interface RemoverStudioSceneProps {
   item: QueueItem;
@@ -20,6 +22,8 @@ interface RemoverStudioSceneProps {
   onFullReset: () => void;
   viewMode: ViewMode;
   onViewModeChange: (mode: ViewMode) => void;
+  removalMode: BackgroundRemovalMode;
+  onRemovalModeChange: (mode: BackgroundRemovalMode) => void;
   backdropType: BackdropType;
   onBackdropTypeChange: (type: BackdropType) => void;
   customColor: string;
@@ -30,6 +34,7 @@ interface RemoverStudioSceneProps {
   stageBackgroundStyle: React.CSSProperties;
   isCompositing: boolean;
   onDownload: () => void;
+  onOpenMoreActions: () => void;
   onRetry: () => void;
   isFr: boolean;
 }
@@ -41,6 +46,8 @@ export function RemoverStudioScene({
   onFullReset,
   viewMode,
   onViewModeChange,
+  removalMode,
+  onRemovalModeChange,
   backdropType,
   onBackdropTypeChange,
   customColor,
@@ -51,6 +58,7 @@ export function RemoverStudioScene({
   stageBackgroundStyle,
   isCompositing,
   onDownload,
+  onOpenMoreActions,
   onRetry,
   isFr,
 }: RemoverStudioSceneProps) {
@@ -146,34 +154,51 @@ export function RemoverStudioScene({
             </button>
           </div>
         }
-        primaryAction={{
-          label: downloadLabel,
-          loadingLabel: isFr ? 'Génération...' : 'Generating...',
-          onClick: onDownload,
-          isDisabled: isCompositing || item.status !== 'done',
-          isLoading: isCompositing,
-          icon: Download,
-        }}
+        actionSlot={
+          <StudioActionDock
+            primaryLabel={downloadLabel}
+            processingLabel={isFr ? 'Génération...' : 'Generating...'}
+            onPrimaryClick={onDownload}
+            isProcessing={isCompositing}
+            disabled={isCompositing || item.status !== 'done'}
+            moreActionsLabel={isFr ? "Plus d'actions" : 'More actions'}
+            onMoreActionsClick={onOpenMoreActions}
+          />
+        }
       />
 
-      {/* 2. Barre d'options de fond dédiée au canvas */}
-      {item.status === 'done' && viewMode !== 'original' && (
-        <div className="w-full flex items-center justify-between py-1 px-1 flex-wrap gap-2">
+      {/* 2. Barre d'options de détourage & fond dédiée au studio */}
+      <div className="w-full flex items-center justify-between py-1 px-1 flex-wrap gap-2.5">
+        <div className="flex items-center gap-2">
           <span className="text-xs font-medium uppercase tracking-wider text-zinc-400 font-mono">
-            {isFr ? 'Arrière-plan' : 'Background'}
+            {isFr ? 'Mode' : 'Mode'}
           </span>
-          <RemoverBackdropSelector
-            backdropType={backdropType}
-            onBackdropTypeChange={onBackdropTypeChange}
-            customColor={customColor}
-            onCustomColorChange={onCustomColorChange}
-            customBgUrl={customBgUrl}
-            customBgInputRef={customBgInputRef}
-            onCustomBgChange={onCustomBgChange}
+          <RemoverModeSelector
+            currentMode={removalMode}
+            onModeChange={onRemovalModeChange}
+            disabled={isProcessing}
             isFr={isFr}
           />
         </div>
-      )}
+
+        {item.status === 'done' && viewMode !== 'original' && (
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-medium uppercase tracking-wider text-zinc-400 font-mono">
+              {isFr ? 'Arrière-plan' : 'Background'}
+            </span>
+            <RemoverBackdropSelector
+              backdropType={backdropType}
+              onBackdropTypeChange={onBackdropTypeChange}
+              customColor={customColor}
+              onCustomColorChange={onCustomColorChange}
+              customBgUrl={customBgUrl}
+              customBgInputRef={customBgInputRef}
+              onCustomBgChange={onCustomBgChange}
+              isFr={isFr}
+            />
+          </div>
+        )}
+      </div>
 
       <RemoverStudioViewport
         item={item}

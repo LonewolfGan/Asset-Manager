@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { trackToolUsed, trackToolError } from '@/lib/analytics';
-import type { QueueItem } from '@/lib/background-remover-logic';
+import type { QueueItem, BackgroundRemovalMode } from '@/lib/background-remover-logic';
 import { cleanErrorMessage } from '@/lib/background-remover-logic';
 import { backgroundRemoverEngine } from '@/engine/engines/background-remover-engine';
 
@@ -8,6 +8,7 @@ export function useBackgroundRemoverQueue(isFr: boolean) {
   const [queue, setQueue] = useState<QueueItem[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
   const [doneCount, setDoneCount] = useState(0);
+  const [removalMode, setRemovalMode] = useState<BackgroundRemovalMode>('auto');
   const cancelledRef = useRef(false);
   const abortControllerRef = useRef<AbortController | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -55,8 +56,10 @@ export function useBackgroundRemoverQueue(isFr: boolean) {
       updateItem(i, { status: 'processing', error: undefined });
 
       try {
+        const itemMode = itemsToProcess[i].mode || removalMode;
         const result = await backgroundRemoverEngine.execute(itemsToProcess[i].file, {
           isFr,
+          mode: itemMode,
           signal: abortController.signal,
         });
 
@@ -82,7 +85,7 @@ export function useBackgroundRemoverQueue(isFr: boolean) {
     }
 
     setIsProcessing(false);
-  }, [isFr, updateItem]);
+  }, [isFr, removalMode, updateItem]);
 
   const handleFiles = useCallback((files: File[]) => {
     const valid = files.filter(
@@ -142,34 +145,63 @@ export function useBackgroundRemoverQueue(isFr: boolean) {
     setIsProcessing(false);
   }, []);
 
-  const retryItem = useCallback(async (index: number) => {
+  const retryItem = useCallback(async (index: number, modeOverride?: BackgroundRemovalMode) => {
     if (index < 0 || index >= queue.length) return;
     cancelledRef.current = false;
     setIsProcessing(true);
-    updateItem(index, { status: 'processing', error: undefined });
+    const targetMode = modeOverride || queue[index].mode || removalMode;
+    updateItem(index, { status: 'processing', mode: targetMode, error: undefined });
 
     try {
-      const result = await backgroundRemoverEngine.execute(queue[index].file, { isFr });
+      const result = await backgroundRemoverEngine.execute(queue[index].file, {
+        isFr,
+        mode: targetMode,
+      });
+      const prevUrl = queue[index]?.resultUrl;
+      if (prevUrl) {
+        URL.revokeObjectURL(prevUrl);
+      }
       const resultUrl = URL.createObjectURL(result.data);
-      updateItem(index, { status: 'done', resultBlob: result.data, resultUrl, error: undefined });
+      updateItem(index, {
+        status: 'done',
+        mode: targetMode,
+        resultBlob: result.data,
+        resultUrl,
+        error: undefined,
+      });
       trackToolUsed('background-remover', 'images');
       setDoneCount((prev) => prev + 1);
     } catch (e) {
       updateItem(index, {
         status: 'error',
+        mode: targetMode,
         error: cleanErrorMessage(e, isFr),
       });
       trackToolError('background-remover', 'general-error');
     }
 
     setIsProcessing(false);
-  }, [isFr, queue, updateItem]);
+  }, [isFr, queue, removalMode, updateItem]);
+
+  const changeMode = useCallback((newMode: BackgroundRemovalMode, targetIndex?: number) => {
+    setRemovalMode(newMode);
+    if (targetIndex !== undefined) {
+      if (queue[targetIndex]) {
+        retryItem(targetIndex, newMode);
+      }
+    } else if (queue.length === 1) {
+      retryItem(0, newMode);
+    }
+  }, [queue, retryItem]);
 
   return {
     queue,
     setQueue,
     isProcessing,
     doneCount,
+    removalMode,
+    setRemovalMode,
+    changeMode,
     handleFiles,
     handleCancel,
     clearQueue,

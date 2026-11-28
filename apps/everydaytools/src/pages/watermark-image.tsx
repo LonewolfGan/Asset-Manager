@@ -127,9 +127,6 @@ export default function WatermarkImage() {
         const filename = res.filename || getWatermarkedFilename(activeFile.name, fmt);
         downloadBlob(res.data, filename);
         setExportedResult({ blob: res.data, filename });
-        setTimeout(() => {
-          setIsNextActionOpen(true);
-        }, 450);
       }
     },
     [activeFile, engine, handleExecute, setOutputFormat, setIsExportMenuOpen]
@@ -213,6 +210,7 @@ export default function WatermarkImage() {
                 onFullReset={handleFullReset}
                 onResetConfig={handleResetConfig}
                 onExportWithFormat={handleExportWithFormat}
+                onOpenMoreActions={() => setIsNextActionOpen(true)}
               />
             )}
           </AnimatePresence>

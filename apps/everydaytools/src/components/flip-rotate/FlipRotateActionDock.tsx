@@ -8,6 +8,7 @@ import {
   Download,
   ChevronDown,
   Loader2,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { ActionTooltip } from '@/components/ui/tooltip';
 import {
@@ -35,6 +36,7 @@ export interface FlipRotateActionDockProps {
   onToggleFlipH: () => void;
   onToggleFlipV: () => void;
   onDownload: () => void;
+  onOpenMoreActions?: () => void;
   onSelectFormat?: (format: OutputFormat) => void;
   isFr: boolean;
 }
@@ -51,6 +53,7 @@ export function FlipRotateActionDock({
   onToggleFlipH,
   onToggleFlipV,
   onDownload,
+  onOpenMoreActions,
   onSelectFormat,
   isFr,
 }: FlipRotateActionDockProps) {
@@ -211,6 +214,20 @@ export function FlipRotateActionDock({
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
+
+      {/* 4. Action Secondaire : Plus d'actions */}
+      {onOpenMoreActions && (
+        <button
+          type="button"
+          onClick={onOpenMoreActions}
+          data-testid="flip-rotate-more-actions-btn"
+          disabled={disabled || isProcessing}
+          className="h-8 px-3 rounded-lg border border-zinc-200/80 dark:border-white/10 bg-white dark:bg-zinc-900 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors flex items-center gap-1.5 cursor-pointer select-none disabled:opacity-40"
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
+          <span>{isFr ? "Plus d'actions" : 'More actions'}</span>
+        </button>
+      )}
     </div>
   );
 }

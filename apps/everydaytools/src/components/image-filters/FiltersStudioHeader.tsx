@@ -17,6 +17,7 @@ export interface FiltersStudioHeaderProps {
   isExporting: boolean;
   onExportWithFormat: (format: OutputFormat) => void;
   onFastExport?: () => void;
+  onOpenMoreActions?: () => void;
   formatOptions: FormatOption[];
   isFr: boolean;
 }
@@ -31,6 +32,7 @@ export function FiltersStudioHeader({
   isExporting,
   onExportWithFormat,
   onFastExport,
+  onOpenMoreActions,
   formatOptions,
   isFr,
 }: FiltersStudioHeaderProps) {
@@ -117,6 +119,7 @@ export function FiltersStudioHeader({
           isExporting={isExporting}
           onExportWithFormat={onExportWithFormat}
           onFastExport={onFastExport}
+          onOpenMoreActions={onOpenMoreActions}
           formatOptions={formatOptions}
           isFr={isFr}
         />

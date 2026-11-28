@@ -11,6 +11,7 @@ import {
 import {
   IMAGE_FORMAT,
   ALLOWED_BACKGROUND_MIMES,
+  getOutputFilename,
 } from '@/lib/background-remover-logic';
 import { useBackgroundRemoverState } from '@/hooks/use-background-remover-state';
 import { RemoverStudioScene } from '@/components/background-remover/RemoverStudioScene';
@@ -104,6 +105,8 @@ export default function BackgroundRemoverPage() {
                 onFullReset={handleFullReset}
                 viewMode={backdrop.viewMode}
                 onViewModeChange={backdrop.setViewMode}
+                removalMode={activeStudioItem.mode || queueState.removalMode}
+                onRemovalModeChange={(newMode) => queueState.changeMode(newMode, isInspecting ? (inspectedIndex ?? 0) : 0)}
                 backdropType={backdrop.backdropType}
                 onBackdropTypeChange={backdrop.setBackdropType}
                 customColor={backdrop.customColor}
@@ -114,6 +117,7 @@ export default function BackgroundRemoverPage() {
                 stageBackgroundStyle={backdrop.stageBackgroundStyle}
                 isCompositing={isCompositing}
                 onDownload={() => handleDownloadItem(activeStudioItem)}
+                onOpenMoreActions={() => setIsNextActionOpen(true)}
                 onRetry={() => queueState.retryItem(inspectedIndex ?? 0)}
                 isFr={isFr}
               />
@@ -143,8 +147,13 @@ export default function BackgroundRemoverPage() {
         toolId="background-remover"
         isOpen={isNextActionOpen}
         onClose={() => setIsNextActionOpen(false)}
-        resultBlob={downloadedResult?.blob}
-        resultFilename={downloadedResult?.filename}
+        resultBlob={downloadedResult?.blob || activeStudioItem?.resultBlob}
+        resultFilename={
+          downloadedResult?.filename ||
+          (activeStudioItem
+            ? getOutputFilename(activeStudioItem.file.name, backdrop.backdropType)
+            : undefined)
+        }
       />
     </ToolPageLayout>
   );
