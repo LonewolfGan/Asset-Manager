@@ -35,6 +35,7 @@ echo ""
 
 # 2. Build and restart containers gracefully
 echo "🔄 [1/4] Building and launching containers in background..."
+docker rm -f everydaytools-api 2>/dev/null || true
 $COMPOSE_CMD -f "$COMPOSE_FILE" up -d --build --remove-orphans
 
 # 3. Wait for API Healthcheck
