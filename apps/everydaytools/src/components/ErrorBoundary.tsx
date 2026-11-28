@@ -1,5 +1,6 @@
 import React, { Component, ErrorInfo, ReactNode } from "react";
 import ServerError from "@/pages/server-error";
+import { captureClientException } from "@/lib/sentry";
 
 interface Props {
   children: ReactNode;
@@ -23,6 +24,9 @@ export class ErrorBoundary extends Component<Props, State> {
     if (process.env.NODE_ENV !== "production") {
       console.error("ErrorBoundary caught an uncaught exception:", error, errorInfo);
     }
+    captureClientException(error, {
+      componentStack: errorInfo.componentStack,
+    });
   }
 
   private handleReset = () => {

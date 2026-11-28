@@ -14,6 +14,12 @@ services:
       - FRONTEND_URL=https://everydaytools.qzz.io
       - PYTHON_SCRIPTS_DIR=/app/python
       - U2NET_HOME=/app/.u2net
+      - SENTRY_DSN=${SENTRY_DSN:-}
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "3"
     ports:
       - "127.0.0.1:3001:3001"
     volumes:

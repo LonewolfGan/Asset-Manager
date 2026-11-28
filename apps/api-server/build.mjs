@@ -71,6 +71,8 @@ async function buildAll() {
       "firebase-admin",
       "@parcel/watcher",
       "@sentry/profiling-node",
+      "@sentry/node",
+      "@sentry/*",
       "@tree-sitter/*",
       "aws-sdk",
       "classic-level",

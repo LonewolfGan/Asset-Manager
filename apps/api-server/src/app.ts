@@ -18,6 +18,8 @@ if (typeof process.loadEnvFile === "function") {
 
 import router from "./routes/index.js";
 import { logger } from "./lib/logger.js";
+import { requestIdMiddleware } from "./middlewares/request-id.js";
+import { captureServerException } from "./lib/sentry.js";
 
 const app: Express = express();
 const trustProxyEnv = process.env["TRUST_PROXY"];
@@ -42,6 +44,9 @@ app.use((_req, res, next) => {
   }
   next();
 });
+
+// Attach correlation ID to req.id and set X-Request-Id response header
+app.use(requestIdMiddleware);
 
 app.use(
   pinoHttp({
@@ -151,6 +156,11 @@ app.use((err: unknown, req: express.Request, res: express.Response, _next: expre
   }
 
   logger.error({ err, url: req.url, method: req.method }, "Unhandled error");
+  captureServerException(err, {
+    requestId: req.id,
+    url: req.url,
+    method: req.method,
+  });
   const isDev = process.env["NODE_ENV"] !== "production";
   const message = isDev
     ? (err instanceof Error ? err.message : "An unexpected server error occurred")
@@ -159,6 +169,7 @@ app.use((err: unknown, req: express.Request, res: express.Response, _next: expre
     error: true,
     code: "INTERNAL_ERROR",
     message,
+    requestId: req.id,
   });
 });
 

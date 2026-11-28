@@ -1,8 +1,25 @@
-import app from "./app";
-import { logger } from "./lib/logger";
-import { warmupRembg, checkGotenbergStatus } from "./warmup";
-import { startTempCleanupSchedule } from "./lib/temp-cleanup";
-import { initConversionQueue } from "./lib/queue";
+import { initServerSentry, captureServerException } from "./lib/sentry.js";
+
+// Top-level Sentry initialization before any modules register handlers
+initServerSentry();
+
+import app from "./app.js";
+import { logger } from "./lib/logger.js";
+import { warmupRembg, checkGotenbergStatus } from "./warmup.js";
+import { startTempCleanupSchedule } from "./lib/temp-cleanup.js";
+import { initConversionQueue } from "./lib/queue.js";
+
+// Global process exception safety nets
+process.on("unhandledRejection", (reason) => {
+  logger.error({ err: reason }, "Unhandled Promise Rejection");
+  captureServerException(reason, { source: "unhandledRejection" });
+});
+
+process.on("uncaughtException", (err) => {
+  logger.fatal({ err }, "Fatal Uncaught Exception — terminating process");
+  captureServerException(err, { source: "uncaughtException" });
+  process.exit(1);
+});
 
 const rawPort = process.env["PORT"];
 
@@ -18,7 +35,7 @@ if (Number.isNaN(port) || port <= 0) {
   throw new Error(`Invalid PORT value: "${rawPort}"`);
 }
 
-app.listen(port, (err) => {
+const server = app.listen(port, (err) => {
   if (err) {
     logger.error({ err }, "Error listening on port");
     process.exit(1);
@@ -38,3 +55,21 @@ app.listen(port, (err) => {
   // Warm up the rembg model in the background so it's cached for first user request.
   warmupRembg();
 });
+
+// Graceful shutdown handling for container stops (SIGTERM / SIGINT)
+function gracefulShutdown(signal: string) {
+  logger.info({ signal }, "Received shutdown signal — draining active connections");
+  server.close(() => {
+    logger.info("HTTP server closed successfully — exiting process");
+    process.exit(0);
+  });
+
+  setTimeout(() => {
+    logger.error("Forced process shutdown after 10s timeout");
+    process.exit(1);
+  }, 10_000).unref();
+}
+
+process.on("SIGTERM", () => gracefulShutdown("SIGTERM"));
+process.on("SIGINT", () => gracefulShutdown("SIGINT"));
+

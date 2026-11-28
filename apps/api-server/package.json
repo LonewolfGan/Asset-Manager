@@ -11,6 +11,7 @@
     "test": "node ./scripts/test-runner.mjs"
   },
   "dependencies": {
+    "@sentry/node": "^11.19.0",
     "@types/pdfkit": "^0.17.6",
     "@workspace/api-zod": "workspace:*",
     "bullmq": "^6.3.9",
