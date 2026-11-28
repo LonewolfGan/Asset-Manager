@@ -39,6 +39,8 @@ export interface StudioResultCardProps {
   onReset: () => void;
   downloadLabel?: string;
   resetLabel?: string;
+  onOpenNextAction?: () => void;
+  nextActionLabel?: string;
   nextActionsSlot?: React.ReactNode;
 }
 
@@ -58,4 +60,16 @@ export interface StudioGeometryResultProps {
   editLabel?: string;
   resetLabel?: string;
   isFr?: boolean;
+}
+
+export interface StudioActionDockProps {
+  primaryLabel?: string;
+  processingLabel?: string;
+  onPrimaryClick: () => void | Promise<void>;
+  isProcessing?: boolean;
+  disabled?: boolean;
+  primaryIcon?: React.ComponentType<{ className?: string }>;
+  moreActionsLabel?: string;
+  onMoreActionsClick?: () => void;
+  className?: string;
 }

@@ -47,7 +47,8 @@ describe('HashAlgorithmPills (TDD RED Phase)', () => {
 
     const activeBtn = container.querySelector('button[data-algorithm="sha-256"]');
     expect(activeBtn).not.toBeNull();
-    expect(activeBtn?.className).toContain('bg-[#FF6B35]');
+    expect(activeBtn?.className).toContain('bg-zinc-900');
+    expect(container.innerHTML).not.toContain('#FF6B35');
   });
 
   it('calls onSelectAlgorithm when clicking an algorithm pill', async () => {

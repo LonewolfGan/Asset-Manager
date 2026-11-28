@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useId } from 'react';
 import { Eye, EyeOff, KeyRound, Copy, Check } from 'lucide-react';
 import type { PasswordSecureFieldProps, PasswordStrength } from './types';
 
@@ -45,6 +45,7 @@ export function generateRandomPassword(length = 16): string {
 }
 
 export const PasswordSecureField: React.FC<PasswordSecureFieldProps> = ({
+  id,
   value,
   onChange,
   label,
@@ -59,6 +60,8 @@ export const PasswordSecureField: React.FC<PasswordSecureFieldProps> = ({
   required = false,
   error,
 }) => {
+  const generatedId = useId();
+  const inputId = id || generatedId;
   const [showPassword, setShowPassword] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -87,10 +90,10 @@ export const PasswordSecureField: React.FC<PasswordSecureFieldProps> = ({
   };
 
   const strengthColor = {
-    weak: 'bg-red-500',
+    weak: 'bg-rose-500',
     fair: 'bg-amber-500',
-    good: 'bg-blue-500',
-    strong: 'bg-emerald-500',
+    good: 'bg-emerald-500',
+    strong: 'bg-emerald-600',
   }[strength.label];
 
   return (
@@ -98,9 +101,17 @@ export const PasswordSecureField: React.FC<PasswordSecureFieldProps> = ({
       {(label || (showStrength && value)) && (
         <div className="flex items-center justify-between text-xs">
           {label ? (
-            <label className="font-medium text-zinc-700 dark:text-zinc-300">
+            <label htmlFor={inputId} className="font-medium text-zinc-700 dark:text-zinc-300">
               {label}
-              {required && <span className="text-[#FF6B35] ml-0.5">*</span>}
+              {required && (
+                <span
+                  data-testid="required-indicator"
+                  className="text-zinc-400 dark:text-zinc-500 font-normal ml-0.5"
+                  aria-hidden="true"
+                >
+                  *
+                </span>
+              )}
             </label>
           ) : (
             <span />
@@ -117,34 +128,52 @@ export const PasswordSecureField: React.FC<PasswordSecureFieldProps> = ({
       )}
 
       <div className="relative flex items-center">
-        <input
-          type={showPassword ? 'text' : 'password'}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder || (isFr ? 'Saisir le mot de passe...' : 'Enter password...')}
-          disabled={disabled}
-          required={required}
-          className={`w-full h-9 pl-3 pr-20 text-xs sm:text-sm bg-white dark:bg-zinc-900 border rounded-lg transition-colors font-mono focus:outline-none focus:border-[#FF6B35] focus:ring-1 focus:ring-[#FF6B35] disabled:opacity-40 disabled:cursor-not-allowed ${
-            error
-              ? 'border-red-500 text-red-900 dark:text-red-300'
-              : 'border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100'
-          }`}
-        />
-
-        <div className="absolute right-1 flex items-center gap-0.5">
-          {allowGenerate && (
+        {allowGenerate && (
+          <div
+            className="absolute inset-y-0 left-2 flex items-center pointer-events-auto"
+            style={{ left: '0.5rem', right: 'auto' }}
+          >
             <button
               type="button"
               disabled={disabled}
               data-testid="generate-password"
               onClick={handleGenerateClick}
               title={isFr ? 'Générer un mot de passe sécurisé' : 'Generate secure password'}
-              className="p-1.5 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 rounded transition-colors focus:outline-none"
+              aria-label={isFr ? 'Générer un mot de passe sécurisé' : 'Generate secure password'}
+              className="p-1.5 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 rounded transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-zinc-400 dark:focus-visible:ring-zinc-600"
             >
               <KeyRound className="w-3.5 h-3.5" />
             </button>
-          )}
+          </div>
+        )}
 
+        <input
+          id={inputId}
+          type={showPassword ? 'text' : 'password'}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder || (isFr ? 'Saisir le mot de passe...' : 'Enter password...')}
+          disabled={disabled}
+          required={required}
+          style={{
+            paddingLeft: allowGenerate ? '2.5rem' : '0.875rem',
+            paddingRight: allowCopy && value ? '4.5rem' : '2.5rem',
+          }}
+          className={`w-full h-10 ${
+            allowGenerate ? 'pl-10' : 'pl-3.5'
+          } ${
+            allowCopy && value ? 'pr-20' : 'pr-10'
+          } text-xs sm:text-sm bg-white dark:bg-zinc-900 border rounded-lg transition-colors font-mono focus:outline-none focus:border-zinc-900 dark:focus:border-zinc-100 focus:ring-1 focus:ring-zinc-900/10 dark:focus:ring-white/10 disabled:opacity-40 disabled:cursor-not-allowed ${
+            error
+              ? 'border-red-500 text-red-900 dark:text-red-300'
+              : 'border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100'
+          }`}
+        />
+
+        <div
+          className="absolute inset-y-0 right-2 flex items-center gap-0.5 pointer-events-auto"
+          style={{ right: '0.5rem', left: 'auto' }}
+        >
           {allowCopy && value && (
             <button
               type="button"
@@ -152,7 +181,8 @@ export const PasswordSecureField: React.FC<PasswordSecureFieldProps> = ({
               data-testid="copy-password"
               onClick={handleCopyClick}
               title={isFr ? 'Copier' : 'Copy'}
-              className="p-1.5 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 rounded transition-colors focus:outline-none"
+              aria-label={isFr ? 'Copier le mot de passe' : 'Copy password'}
+              className="p-1.5 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 rounded transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-zinc-400 dark:focus-visible:ring-zinc-600"
             >
               {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
             </button>
@@ -164,7 +194,8 @@ export const PasswordSecureField: React.FC<PasswordSecureFieldProps> = ({
             data-testid="toggle-visibility"
             onClick={handleToggleVisibility}
             title={showPassword ? (isFr ? 'Masquer' : 'Hide') : isFr ? 'Afficher' : 'Show'}
-            className="p-1.5 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 rounded transition-colors focus:outline-none"
+            aria-label={showPassword ? (isFr ? 'Masquer le mot de passe' : 'Hide password') : isFr ? 'Afficher le mot de passe' : 'Show password'}
+            className="p-1.5 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 rounded transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-zinc-400 dark:focus-visible:ring-zinc-600"
           >
             {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
           </button>

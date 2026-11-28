@@ -181,9 +181,8 @@ describe('OdtToPdf Page Flow & Anti-Slop (TDD)', () => {
     });
 
     expect(container.textContent).toContain('test.pdf');
-    expect(container.textContent).toContain('Télécharger le document PDF');
-    expect(container.textContent).toContain("Ouvrir l'aperçu PDF");
-    expect(container.textContent).toContain('Actions suivantes');
+    expect(container.textContent).toContain('Télécharger');
+    expect(container.textContent).toContain("Plus d'actions");
   });
 
   it('connects NextActionModal with toolId odt-to-pdf', () => {

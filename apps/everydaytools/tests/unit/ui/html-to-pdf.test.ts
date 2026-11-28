@@ -245,9 +245,8 @@ describe('HtmlToPdf Page UI & Workflow Flow (TDD)', () => {
     });
 
     expect(container.textContent).toContain('rapport.pdf');
-    expect(container.textContent).toContain('Télécharger le document PDF');
-    expect(container.textContent).toContain("Ouvrir l'aperçu PDF");
-    expect(container.textContent).toContain('Actions suivantes');
+    expect(container.textContent).toContain('Télécharger');
+    expect(container.textContent).toContain("Plus d'actions");
   });
 
   it('connects NextActionModal with toolId html-to-pdf', () => {

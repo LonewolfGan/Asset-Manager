@@ -69,4 +69,34 @@ describe('PdfCompressResultShowcase integration with StudioResultCard (TDD)', ()
     });
     expect(handleDownload).toHaveBeenCalledTimes(1);
   });
+
+  it('triggers onOpenNextAction when next action button is clicked', async () => {
+    const handleNextAction = vi.fn();
+
+    await act(async () => {
+      root.render(
+        React.createElement(
+          TooltipProvider,
+          null,
+          React.createElement(PdfCompressResultShowcase, {
+            result: mockResult,
+            pdfFormat: mockFormat,
+            isFr: true,
+            onDownload: vi.fn(),
+            onReset: vi.fn(),
+            onOpenNextAction: handleNextAction,
+          })
+        )
+      );
+    });
+
+    const nextBtn = container.querySelector('button[data-testid="studio-result-next-action-btn"]') as HTMLButtonElement;
+    expect(nextBtn).not.toBeNull();
+    expect(nextBtn.textContent).toContain('Actions suivantes');
+
+    act(() => {
+      nextBtn.click();
+    });
+    expect(handleNextAction).toHaveBeenCalledTimes(1);
+  });
 });

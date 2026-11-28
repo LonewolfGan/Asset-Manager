@@ -32,7 +32,7 @@ describe('FlipRotateWorkbench integration with @workspace/ui (TDD)', () => {
       rotation: 0,
       flipH: false,
       flipV: false,
-      outputFormat: 'jpg' as const,
+      outputFormat: 'image/jpeg' as const,
       hasTransform: false,
       isDraggingRotation: false,
       isProcessing: false,
@@ -66,21 +66,21 @@ describe('FlipRotateWorkbench integration with @workspace/ui (TDD)', () => {
     return defaultProps;
   };
 
-  it('renders StudioCommandBar with file metadata and action button', async () => {
+  it('renders FlipRotateStudioHeader with file metadata and action button', async () => {
     await renderWorkbench();
 
     expect(container.textContent).toContain('paysage-photo.jpg');
-    expect(container.textContent).toContain('(1920×1080)');
-    const actionBtn = container.querySelector('button[data-testid="studio-primary-action-btn"]');
+    expect(container.textContent).toContain('1920×1080');
+    const actionBtn = container.querySelector('button[data-testid="flip-rotate-download-btn"]');
     expect(actionBtn).not.toBeNull();
     expect(actionBtn?.textContent).toContain("Télécharger l'image");
   });
 
-  it('triggers onFullReset when the return button is clicked', async () => {
+  it('triggers onFullReset when the back button is clicked', async () => {
     const onFullReset = vi.fn();
     await renderWorkbench({ onFullReset });
 
-    const resetBtn = container.querySelector('button[data-testid="studio-reset-btn"]') as HTMLButtonElement;
+    const resetBtn = container.querySelector('button[data-testid="flip-rotate-back-btn"]') as HTMLButtonElement;
     expect(resetBtn).not.toBeNull();
 
     act(() => {
@@ -94,7 +94,7 @@ describe('FlipRotateWorkbench integration with @workspace/ui (TDD)', () => {
     const onDownload = vi.fn();
     await renderWorkbench({ onDownload });
 
-    const actionBtn = container.querySelector('button[data-testid="studio-primary-action-btn"]') as HTMLButtonElement;
+    const actionBtn = container.querySelector('button[data-testid="flip-rotate-download-btn"]') as HTMLButtonElement;
     expect(actionBtn).not.toBeNull();
 
     act(() => {
@@ -104,17 +104,27 @@ describe('FlipRotateWorkbench integration with @workspace/ui (TDD)', () => {
     expect(onDownload).toHaveBeenCalledTimes(1);
   });
 
-  it('renders FormatPillsSelector and changes output format', async () => {
-    const onFormatChange = vi.fn();
-    await renderWorkbench({ onFormatChange });
+  it('renders rotation and flip controls in action dock and triggers rotation handlers', async () => {
+    const onRotateLeft = vi.fn();
+    const onRotateRight = vi.fn();
+    const onToggleFlipH = vi.fn();
+    await renderWorkbench({ onRotateLeft, onRotateRight, onToggleFlipH });
 
-    const formatBtn = container.querySelector('button[data-format="image/png"]') as HTMLButtonElement;
-    expect(formatBtn).not.toBeNull();
+    const btnLeft = container.querySelector('button[data-testid="flip-rotate-left-btn"]') as HTMLButtonElement;
+    const btnRight = container.querySelector('button[data-testid="flip-rotate-right-btn"]') as HTMLButtonElement;
+    const btnFlipH = container.querySelector('button[data-testid="flip-toggle-h-btn"]') as HTMLButtonElement;
 
-    act(() => {
-      formatBtn.click();
-    });
+    expect(btnLeft).not.toBeNull();
+    expect(btnRight).not.toBeNull();
+    expect(btnFlipH).not.toBeNull();
 
-    expect(onFormatChange).toHaveBeenCalledWith('image/png');
+    act(() => btnLeft.click());
+    expect(onRotateLeft).toHaveBeenCalledTimes(1);
+
+    act(() => btnRight.click());
+    expect(onRotateRight).toHaveBeenCalledTimes(1);
+
+    act(() => btnFlipH.click());
+    expect(onToggleFlipH).toHaveBeenCalledTimes(1);
   });
 });

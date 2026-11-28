@@ -51,6 +51,10 @@ describe('Footer Dot Matrix Wave Animation (TDD RED Phase)', () => {
     expect(wordmark).not.toBeNull();
     expect(wordmark?.textContent).toContain('EVERYDAYTOOLS');
 
+    const containerDiv = wordmark?.parentElement;
+    expect(containerDiv?.className).toContain('hidden');
+    expect(containerDiv?.className).toContain('md:flex');
+
     const style = (wordmark as HTMLElement)?.style;
     expect(style.maskImage || style.webkitMaskImage).toContain('radial-gradient');
   });

@@ -99,4 +99,18 @@ describe('MetadataCleanerWorkbench integration with @workspace/ui (TDD)', () => 
 
     expect(onClean).toHaveBeenCalledTimes(1);
   });
+
+  it('triggers onOpenMoreActions when more actions button is clicked', async () => {
+    const onOpenMoreActions = vi.fn();
+    await renderWorkbench({ onOpenMoreActions });
+
+    const moreBtn = container.querySelector('button[data-testid="studio-more-actions-btn"]') as HTMLButtonElement;
+    expect(moreBtn).not.toBeNull();
+
+    act(() => {
+      moreBtn.click();
+    });
+
+    expect(onOpenMoreActions).toHaveBeenCalledTimes(1);
+  });
 });

@@ -4,7 +4,9 @@ import { createRoot, Root } from 'react-dom/client';
 import { ImageUpscaleWorkbench } from '@/components/image-upscale/ImageUpscaleWorkbench';
 import { TooltipProvider } from '@/components/ui/tooltip';
 
-describe('ImageUpscaleWorkbench integration with @workspace/ui (TDD)', () => {
+(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
+
+describe('ImageUpscaleWorkbench studio integration (TDD)', () => {
   let container: HTMLDivElement;
   let root: Root;
 
@@ -45,8 +47,6 @@ describe('ImageUpscaleWorkbench integration with @workspace/ui (TDD)', () => {
       outputFilename: 'artwork_upscaled.png',
       scale: 2 as const,
       onScaleChange: vi.fn(),
-      sharpen: false,
-      onSharpenChange: vi.fn(),
       isProcessing: false,
       stageImageRef: { current: null },
       isLoupeActive: false,
@@ -75,45 +75,45 @@ describe('ImageUpscaleWorkbench integration with @workspace/ui (TDD)', () => {
     return defaultProps;
   };
 
-  it('renders StudioCommandBar in staging scene with metadata and upscale action button', async () => {
+  it('renders Studio Header and Action Dock in staging scene with metadata and upscale action button', async () => {
     await renderWorkbench();
 
     expect(container.textContent).toContain('artwork.png');
     expect(container.textContent).toContain('1000×800');
-    const actionBtn = container.querySelector('button[data-testid="studio-primary-action-btn"]');
-    expect(actionBtn).not.toBeNull();
-    expect(actionBtn?.textContent).toContain('Agrandir');
+    const ctaBtn = container.querySelector('[data-testid="upscale-primary-cta"]');
+    expect(ctaBtn).not.toBeNull();
+    expect(ctaBtn?.textContent).toContain('Agrandir en 2x');
   });
 
-  it('triggers onFullReset when reset button is clicked in staging', async () => {
+  it('triggers onFullReset when back button is clicked in staging', async () => {
     const onFullReset = vi.fn();
     await renderWorkbench({ onFullReset });
 
-    const resetBtn = container.querySelector('button[data-testid="studio-reset-btn"]') as HTMLButtonElement;
-    expect(resetBtn).not.toBeNull();
+    const backBtn = container.querySelector('[data-testid="upscale-back-btn"]') as HTMLButtonElement;
+    expect(backBtn).not.toBeNull();
 
     act(() => {
-      resetBtn.click();
+      backBtn.click();
     });
 
     expect(onFullReset).toHaveBeenCalledTimes(1);
   });
 
-  it('triggers onUpscale when primary action button is clicked in staging', async () => {
+  it('triggers onUpscale when primary CTA button is clicked in staging', async () => {
     const onUpscale = vi.fn();
     await renderWorkbench({ onUpscale });
 
-    const actionBtn = container.querySelector('button[data-testid="studio-primary-action-btn"]') as HTMLButtonElement;
-    expect(actionBtn).not.toBeNull();
+    const ctaBtn = container.querySelector('[data-testid="upscale-primary-cta"]') as HTMLButtonElement;
+    expect(ctaBtn).not.toBeNull();
 
     act(() => {
-      actionBtn.click();
+      ctaBtn.click();
     });
 
     expect(onUpscale).toHaveBeenCalledTimes(1);
   });
 
-  it('renders StudioCommandBar in result scene with download action button', async () => {
+  it('renders download button and view mode switcher in result scene', async () => {
     const onDownload = vi.fn();
     await renderWorkbench({
       resultUrl: 'data:image/png;base64,result',
@@ -121,12 +121,12 @@ describe('ImageUpscaleWorkbench integration with @workspace/ui (TDD)', () => {
       onDownload,
     });
 
-    const actionBtn = container.querySelector('button[data-testid="studio-primary-action-btn"]') as HTMLButtonElement;
-    expect(actionBtn).not.toBeNull();
-    expect(actionBtn?.textContent).toContain('Télécharger');
+    const downloadBtn = container.querySelector('[data-testid="upscale-download-btn"]') as HTMLButtonElement;
+    expect(downloadBtn).not.toBeNull();
+    expect(downloadBtn?.textContent).toContain('Télécharger');
 
     act(() => {
-      actionBtn.click();
+      downloadBtn.click();
     });
 
     expect(onDownload).toHaveBeenCalledTimes(1);

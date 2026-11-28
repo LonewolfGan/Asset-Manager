@@ -18,3 +18,5 @@ export * from './FormatPillsSelector';
 export * from './FileSizeBadge';
 export * from './MetadataViewerGrid';
 export * from './BatchItemRow';
+export * from './PaneUploadTrigger';
+export * from './PaneActiveFileBadge';

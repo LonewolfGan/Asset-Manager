@@ -125,6 +125,7 @@ export interface PositionPlacementGridProps {
 export type PasswordStrength = 'weak' | 'fair' | 'good' | 'strong';
 
 export interface PasswordSecureFieldProps {
+  id?: string;
   value: string;
   onChange: (val: string) => void;
   label?: string;
@@ -276,6 +277,25 @@ export interface BatchItemRowProps {
   onRemove?: (id: string) => void;
   onRetry?: (id: string) => void;
   onDownload?: (id: string) => void;
+  isFr?: boolean;
+  className?: string;
+}
+
+export interface PaneUploadTriggerProps {
+  onFileSelect: (file: File) => void;
+  accept?: string;
+  label?: string;
+  tooltipLabel?: string;
+  icon?: React.ReactNode;
+  disabled?: boolean;
+  className?: string;
+}
+
+export interface PaneActiveFileBadgeProps {
+  fileName: string;
+  fileSize?: number | string;
+  onRemove: () => void;
+  removeLabel?: string;
   isFr?: boolean;
   className?: string;
 }

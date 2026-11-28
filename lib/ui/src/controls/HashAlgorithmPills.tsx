@@ -23,9 +23,6 @@ export const HashAlgorithmPills: React.FC<HashAlgorithmPillsProps> = ({
       {label && (
         <div className="flex items-center justify-between text-xs">
           <span className="font-medium text-zinc-700 dark:text-zinc-300">{label}</span>
-          <span className="text-[11px] font-mono text-zinc-400 uppercase">
-            {selectedAlgorithm}
-          </span>
         </div>
       )}
 
@@ -46,10 +43,10 @@ export const HashAlgorithmPills: React.FC<HashAlgorithmPillsProps> = ({
               role="radio"
               aria-checked={isActive}
               onClick={() => onSelectAlgorithm(algo.id)}
-              className={`group inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-[#FF6B35]/40 disabled:opacity-40 disabled:pointer-events-none ${
+              className={`group inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-1 focus-visible:ring-zinc-400 dark:focus-visible:ring-zinc-600 disabled:opacity-40 disabled:pointer-events-none cursor-pointer ${
                 isActive
-                  ? 'bg-[#FF6B35] text-white shadow-sm ring-1 ring-[#FF6B35]'
-                  : 'bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border border-zinc-200/80 dark:border-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/60'
+                  ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 font-semibold shadow-xs'
+                  : 'bg-white dark:bg-zinc-900/60 text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-white/10 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/60'
               }`}
             >
               <span>{algo.name}</span>
@@ -57,7 +54,7 @@ export const HashAlgorithmPills: React.FC<HashAlgorithmPillsProps> = ({
                 <span
                   className={`text-[10px] font-mono px-1 py-0.2 rounded transition-colors ${
                     isActive
-                      ? 'bg-black/20 text-white/90'
+                      ? 'bg-white/20 text-white dark:bg-black/10 dark:text-zinc-900'
                       : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-400 dark:text-zinc-500'
                   }`}
                 >

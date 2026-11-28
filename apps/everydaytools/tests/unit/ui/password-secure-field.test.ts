@@ -96,4 +96,97 @@ describe('PasswordSecureField (TDD RED Phase)', () => {
 
     expect(handleGenerate).toHaveBeenCalled();
   });
+
+  it('renders required label with neutral asterisk and without garish color', async () => {
+    await renderComponent({
+      value: '',
+      onChange: vi.fn(),
+      label: 'Mot de passe d\'accès',
+      required: true,
+      isFr: true,
+    });
+
+    // Verify label exists
+    const label = container.querySelector('label');
+    expect(label).not.toBeNull();
+    // Must contain the required asterisk
+    expect(label?.textContent).toContain('*');
+    const asterisk = container.querySelector('[data-testid="required-indicator"]');
+    expect(asterisk).not.toBeNull();
+    // Must have neutral muted color and NOT garish hardcoded orange
+    expect(asterisk?.className).toContain('text-zinc-400');
+    expect(label?.innerHTML).not.toContain('text-[#FF6B35]');
+  });
+
+  it('omits asterisk indicator when required is false or omitted', async () => {
+    await renderComponent({
+      value: '',
+      onChange: vi.fn(),
+      label: 'Mot de passe facultatif',
+      required: false,
+      isFr: true,
+    });
+
+    const asterisk = container.querySelector('[data-testid="required-indicator"]');
+    expect(asterisk).toBeNull();
+  });
+
+  it('associates label with input programmatically via htmlFor and id', async () => {
+    await renderComponent({
+      value: '',
+      onChange: vi.fn(),
+      label: 'Mot de passe d\'accès',
+      id: 'custom-password-id',
+      isFr: true,
+    });
+
+    const label = container.querySelector('label');
+    const input = container.querySelector('input');
+    expect(label?.getAttribute('for')).toBe('custom-password-id');
+    expect(input?.id).toBe('custom-password-id');
+  });
+
+  it('places key/generate button on the left with adequate left padding to avoid overlap', async () => {
+    await renderComponent({
+      value: '',
+      onChange: vi.fn(),
+      allowGenerate: true,
+      isFr: true,
+    });
+
+    const input = container.querySelector('input') as HTMLInputElement;
+    const generateBtn = container.querySelector('button[data-testid="generate-password"]') as HTMLButtonElement;
+    expect(input).not.toBeNull();
+    expect(generateBtn).not.toBeNull();
+
+    // The generate button must be positioned on the left
+    const leftContainer = generateBtn.closest('.left-2, [style*="left: 0.5rem"]');
+    expect(leftContainer).not.toBeNull();
+
+    // Must have adequate left padding (pl-9 or pl-10) to keep placeholder clear of key icon
+    expect(input.className).toMatch(/pl-(9|10)/);
+  });
+
+  it('places toggle-visibility and copy buttons on the right with adequate right padding', async () => {
+    await renderComponent({
+      value: 'currentPassword123',
+      onChange: vi.fn(),
+      allowCopy: true,
+      isFr: true,
+    });
+
+    const input = container.querySelector('input') as HTMLInputElement;
+    const copyBtn = container.querySelector('button[data-testid="copy-password"]') as HTMLButtonElement;
+    const toggleBtn = container.querySelector('button[data-testid="toggle-visibility"]') as HTMLButtonElement;
+    expect(input).not.toBeNull();
+    expect(copyBtn).not.toBeNull();
+    expect(toggleBtn).not.toBeNull();
+
+    // Action buttons must be in the right container
+    const rightContainer = toggleBtn.closest('.right-2, [style*="right: 0.5rem"]');
+    expect(rightContainer).not.toBeNull();
+
+    // Must have adequate right padding (pr-10 or pr-20)
+    expect(input.className).toMatch(/pr-(10|16|20)/);
+  });
 });

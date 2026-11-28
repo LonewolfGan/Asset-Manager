@@ -141,7 +141,8 @@ describe('HtmlToWord Page UI & Workflow Flow (TDD)', () => {
     });
 
     expect(container.textContent).toContain('page.docx');
-    expect(container.textContent).toContain('Next actions');
+    expect(container.textContent).toContain('Download');
+    expect(container.textContent).toContain('More actions');
   });
 
   it('respects anti-slop constraint with zero transition-all in workspace DOM tree', async () => {

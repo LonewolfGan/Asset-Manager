@@ -3,7 +3,6 @@ import React, { act } from 'react';
 import { createRoot, Root } from 'react-dom/client';
 import UnitConverter from '@/pages/unit-converter';
 import { LocaleProvider } from '@/contexts/locale-context';
-
 import { TooltipProvider } from '@/components/ui/tooltip';
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
@@ -12,7 +11,7 @@ vi.mock('@/components/ToolPageLayout', () => ({
   default: ({ children }: any) => React.createElement('div', { 'data-testid': 'tool-layout' }, children),
 }));
 
-describe('UnitConverter Page UI (TDD RED Phase)', () => {
+describe('UnitConverter Page UI', () => {
   let container: HTMLDivElement;
   let root: Root;
 
@@ -35,7 +34,7 @@ describe('UnitConverter Page UI (TDD RED Phase)', () => {
     container.remove();
   });
 
-  it('renders popular preset pills with French label when locale is FR', async () => {
+  it('does not render popular conversions section or preset pills', async () => {
     await act(async () => {
       root.render(
         React.createElement(
@@ -50,7 +49,9 @@ describe('UnitConverter Page UI (TDD RED Phase)', () => {
       );
     });
 
-    // Should display French translation for presets when available
-    expect(container.textContent).toContain('Kilomètres en Miles');
+    // Should NOT display Popular conversions label or preset pills
+    expect(container.textContent).not.toContain('Conversions populaires');
+    expect(container.textContent).not.toContain('Popular conversions');
+    expect(container.textContent).not.toContain('Kilomètres en Miles');
   });
 });

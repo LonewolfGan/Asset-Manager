@@ -198,8 +198,7 @@ describe('MarkdownToPdf Page UI & Workflow Flow (TDD)', () => {
     });
 
     expect(container.textContent).toContain('rapport.pdf');
-    expect(container.textContent).toContain('Télécharger le document PDF');
-    expect(container.textContent).toContain("Ouvrir l'aperçu PDF");
-    expect(container.textContent).toContain('Actions suivantes');
+    expect(container.textContent).toContain('Download');
+    expect(container.textContent).toContain('More actions');
   });
 });

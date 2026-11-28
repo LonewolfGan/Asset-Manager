@@ -90,11 +90,15 @@ describe('PdfCompressWorkbench integration with @workspace/ui (TDD)', () => {
     expect(onCompress).toHaveBeenCalledTimes(1);
   });
 
-  it('renders FileSizeBadge with estimated savings in calibrator cards', async () => {
+  it('renders clean estimated size without green savings badges and without redundant footer telemetry', async () => {
     await renderWorkbench();
 
     const savingsBadges = container.querySelectorAll('[data-testid="savings-badge"]');
-    expect(savingsBadges.length).toBeGreaterThan(0);
+    expect(savingsBadges.length).toBe(0);
+
+    expect(container.textContent).toMatch(/~\d+(\.\d+)?\s*(B|KB|MB|Ko|Mo)/i);
+    expect(container.textContent).not.toContain('Estimation basée sur');
+    expect(container.textContent).not.toContain('Niveau sélectionné');
   });
 });
 

@@ -57,13 +57,17 @@ describe('ImageCompressWorkbench integration with @workspace/ui (TDD)', () => {
     return defaultProps;
   };
 
-  it('renders StudioCommandBar with file metadata and compress action button', async () => {
+  it('renders StudioCommandBar with file metadata and compress action button without duplicate bottom footer', async () => {
     await renderWorkbench();
 
     expect(container.textContent).toContain('paysage.jpg');
     const actionBtn = container.querySelector('button[data-testid="studio-primary-action-btn"]');
     expect(actionBtn).not.toBeNull();
     expect(actionBtn?.textContent).toContain("Compresser l'image");
+
+    // Ensure no duplicate action footer
+    expect(container.textContent).not.toContain('Compression sélectionnée :');
+    expect(container.textContent).not.toContain('Annuler');
   });
 
   it('triggers onReset when reset button is clicked', async () => {

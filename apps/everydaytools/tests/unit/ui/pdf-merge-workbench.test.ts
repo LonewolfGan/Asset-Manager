@@ -96,7 +96,7 @@ describe('PdfMergeWorkbench integration with @workspace/ui (TDD)', () => {
     expect(container.textContent).toContain('2 documents');
     const actionBtn = container.querySelector('button[data-testid="studio-primary-action-btn"]');
     expect(actionBtn).not.toBeNull();
-    expect(actionBtn?.textContent).toContain('Fusionner (2 documents)');
+    expect(actionBtn?.textContent).toContain('Télécharger la fusion (2)');
   });
 
   it('triggers onReset when reset button is clicked', async () => {

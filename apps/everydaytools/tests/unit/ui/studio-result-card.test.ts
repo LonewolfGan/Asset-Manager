@@ -94,4 +94,48 @@ describe('StudioResultCard (TDD)', () => {
     expect(monument).not.toBeNull();
     expect(container.textContent).toContain('-50%');
   });
+
+  it('triggers onOpenNextAction when next action button is clicked in monument variant', async () => {
+    const handleNextAction = vi.fn();
+    await renderComponent({
+      variant: 'monument',
+      fileName: 'document.pdf',
+      fileSize: 500000,
+      onDownload: vi.fn(),
+      onReset: vi.fn(),
+      onOpenNextAction: handleNextAction,
+      nextActionLabel: 'Étapes suivantes',
+    });
+
+    const nextBtn = container.querySelector('button[data-testid="studio-result-next-action-btn"]') as HTMLButtonElement;
+    expect(nextBtn).not.toBeNull();
+    expect(nextBtn.textContent).toContain('Étapes suivantes');
+
+    act(() => {
+      nextBtn.click();
+    });
+
+    expect(handleNextAction).toHaveBeenCalledTimes(1);
+  });
+
+  it('triggers onOpenNextAction when next action button is clicked in card variant', async () => {
+    const handleNextAction = vi.fn();
+    await renderComponent({
+      variant: 'card',
+      fileName: 'document.pdf',
+      fileSize: 500000,
+      onDownload: vi.fn(),
+      onReset: vi.fn(),
+      onOpenNextAction: handleNextAction,
+    });
+
+    const nextBtn = container.querySelector('button[data-testid="studio-result-next-action-btn"]') as HTMLButtonElement;
+    expect(nextBtn).not.toBeNull();
+
+    act(() => {
+      nextBtn.click();
+    });
+
+    expect(handleNextAction).toHaveBeenCalledTimes(1);
+  });
 });

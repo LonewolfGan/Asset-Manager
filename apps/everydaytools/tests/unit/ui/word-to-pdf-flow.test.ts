@@ -152,9 +152,8 @@ describe('WordToPdf UI flow [TDD-Lock ECC]', () => {
     });
 
     expect(container.textContent).toContain('contrat-cadre.pdf');
-    expect(container.textContent).toContain('Télécharger le fichier PDF');
-    expect(container.textContent).toMatch(/Ouvrir l'aperçu PDF/i);
-    expect(container.textContent).toMatch(/Actions suivantes/i);
+    expect(container.textContent).toContain('Télécharger');
+    expect(container.textContent).toContain("Plus d'actions");
   });
 
   it('verifies zero raw non-standard hex and zero transition-all in rendered markup', () => {

@@ -149,7 +149,7 @@ describe('PdfToMarkdown UI Workflow Integration', () => {
 
     expect(fetchSpy).not.toHaveBeenCalled();
     expect(container.textContent).toContain('document.md');
-    expect(container.textContent).toContain('Copy Markdown');
-    expect(container.textContent).toContain('Download .md file');
+    expect(container.textContent).toContain('Download');
+    expect(container.textContent).toContain('More actions');
   });
 });

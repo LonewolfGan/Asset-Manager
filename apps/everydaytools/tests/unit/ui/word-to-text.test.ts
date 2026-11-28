@@ -166,10 +166,8 @@ describe('WordToText UI flow [TDD-Lock ECC]', () => {
 
 
     expect(container.textContent).toContain('rapport-annuel.txt');
-    expect(container.textContent).toContain('Télécharger le fichier texte');
-    expect(container.textContent).toMatch(/Aperçu du texte/i);
-    expect(container.textContent).toMatch(/Copier le texte/i);
-    expect(container.textContent).toMatch(/Actions suivantes/i);
+    expect(container.textContent).toContain('Télécharger');
+    expect(container.textContent).toContain("Plus d'actions");
   });
 
   it('verifies zero raw non-standard hex and zero transition-all in rendered markup', () => {

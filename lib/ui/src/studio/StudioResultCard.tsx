@@ -17,6 +17,8 @@ export const StudioResultCard: React.FC<StudioResultCardProps> = ({
   onReset,
   downloadLabel = 'Télécharger le fichier',
   resetLabel = 'Traiter un autre document',
+  onOpenNextAction,
+  nextActionLabel,
   nextActionsSlot,
 }) => {
   const effectiveGain =
@@ -106,6 +108,18 @@ export const StudioResultCard: React.FC<StudioResultCardProps> = ({
             <RotateCcw size={14} />
             <span>{resetLabel}</span>
           </button>
+
+          {onOpenNextAction && (
+            <button
+              type="button"
+              onClick={onOpenNextAction}
+              data-testid="studio-result-next-action-btn"
+              className="w-full sm:w-auto h-12 px-6 rounded-xl border border-zinc-200 dark:border-zinc-800 text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-black/[0.04] dark:hover:bg-white/[0.06] active:scale-[0.98] transition-[color,background-color,border-color,opacity,box-shadow,transform] flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <ArrowRight size={15} />
+              <span>{nextActionLabel ?? (isFr ? 'Actions suivantes' : 'Next actions')}</span>
+            </button>
+          )}
         </div>
 
         {nextActionsSlot && <div className="w-full pt-4">{nextActionsSlot}</div>}
@@ -175,6 +189,18 @@ export const StudioResultCard: React.FC<StudioResultCardProps> = ({
           <RotateCcw className="w-3.5 h-3.5" />
           <span>{resetLabel}</span>
         </button>
+
+        {onOpenNextAction && (
+          <button
+            type="button"
+            onClick={onOpenNextAction}
+            data-testid="studio-result-next-action-btn"
+            className="w-full sm:w-auto h-10 px-4 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 text-sm font-medium border border-zinc-200/80 dark:border-white/10 flex items-center justify-center gap-2 cursor-pointer transition-colors active:scale-[0.98]"
+          >
+            <ArrowRight className="w-3.5 h-3.5" />
+            <span>{nextActionLabel ?? (isFr ? 'Actions suivantes' : 'Next actions')}</span>
+          </button>
+        )}
       </div>
 
       {/* 4. Slot pour recommandations d'actions suivantes */}

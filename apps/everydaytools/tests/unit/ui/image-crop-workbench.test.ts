@@ -65,25 +65,25 @@ describe('ImageCropWorkbench integration with @workspace/ui (TDD)', () => {
     return defaultProps;
   };
 
-  it('renders StudioCommandBar with file metadata and crop action button', async () => {
+  it('renders CropStudioHeader with file metadata and crop action button', async () => {
     await renderWorkbench();
 
     expect(container.textContent).toContain('photo.png');
     expect(container.textContent).toContain('800×600');
-    const actionBtn = container.querySelector('button[data-testid="studio-primary-action-btn"]');
+    const actionBtn = container.querySelector('button[data-testid="crop-fast-export"]');
     expect(actionBtn).not.toBeNull();
-    expect(actionBtn?.textContent).toContain('Appliquer le recadrage');
+    expect(actionBtn?.textContent).toContain('Télécharger le recadrage');
   });
 
-  it('triggers onFullReset when reset button is clicked', async () => {
+  it('triggers onFullReset when back button is clicked', async () => {
     const onFullReset = vi.fn();
     await renderWorkbench({ onFullReset });
 
-    const resetBtn = container.querySelector('button[data-testid="studio-reset-btn"]') as HTMLButtonElement;
-    expect(resetBtn).not.toBeNull();
+    const backBtn = container.querySelector('button[data-testid="crop-back-btn"]') as HTMLButtonElement;
+    expect(backBtn).not.toBeNull();
 
     act(() => {
-      resetBtn.click();
+      backBtn.click();
     });
 
     expect(onFullReset).toHaveBeenCalledTimes(1);
@@ -93,7 +93,7 @@ describe('ImageCropWorkbench integration with @workspace/ui (TDD)', () => {
     const onProcessCrop = vi.fn();
     await renderWorkbench({ onProcessCrop });
 
-    const actionBtn = container.querySelector('button[data-testid="studio-primary-action-btn"]') as HTMLButtonElement;
+    const actionBtn = container.querySelector('button[data-testid="crop-fast-export"]') as HTMLButtonElement;
     expect(actionBtn).not.toBeNull();
 
     act(() => {
@@ -101,6 +101,26 @@ describe('ImageCropWorkbench integration with @workspace/ui (TDD)', () => {
     });
 
     expect(onProcessCrop).toHaveBeenCalledTimes(1);
+  });
+
+  it('triggers onCenterCrop and onMaximizeCrop from studio header buttons', async () => {
+    const onCenterCrop = vi.fn();
+    const onMaximizeCrop = vi.fn();
+    await renderWorkbench({ onCenterCrop, onMaximizeCrop });
+
+    const centerBtn = container.querySelector('button[data-testid="crop-center-btn"]') as HTMLButtonElement;
+    expect(centerBtn).not.toBeNull();
+    act(() => {
+      centerBtn.click();
+    });
+    expect(onCenterCrop).toHaveBeenCalledTimes(1);
+
+    const maxBtn = container.querySelector('button[data-testid="crop-maximize-btn"]') as HTMLButtonElement;
+    expect(maxBtn).not.toBeNull();
+    act(() => {
+      maxBtn.click();
+    });
+    expect(onMaximizeCrop).toHaveBeenCalledTimes(1);
   });
 
   it('renders CropRatioSelector and handles ratio selection', async () => {

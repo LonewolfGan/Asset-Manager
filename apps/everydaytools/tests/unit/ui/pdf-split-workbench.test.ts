@@ -95,7 +95,7 @@ describe('PdfSplitWorkbench integration with @workspace/ui (TDD)', () => {
     expect(container.textContent).toContain('3 p.');
     const actionBtn = container.querySelector('button[data-testid="studio-primary-action-btn"]');
     expect(actionBtn).not.toBeNull();
-    expect(actionBtn?.textContent).toContain('Extraire la sélection');
+    expect(actionBtn?.textContent).toContain('Télécharger la sélection');
   });
 
   it('triggers onReset when the return button is clicked', async () => {

@@ -144,8 +144,8 @@ describe('WordToEpub Page UI & Workflow Flow (TDD)', () => {
     });
 
     expect(container.textContent).toContain('manuscript.epub');
-    expect(container.textContent).toContain('Preview book content');
-    expect(container.textContent).toContain('Next actions');
+    expect(container.textContent).toContain('Download');
+    expect(container.textContent).toContain('More actions');
   });
 
   it('respects anti-slop constraint with zero transition-all in workspace DOM tree', async () => {

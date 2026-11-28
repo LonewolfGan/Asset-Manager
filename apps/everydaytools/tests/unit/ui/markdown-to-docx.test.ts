@@ -197,7 +197,7 @@ describe('MarkdownToDocx Page UI & Workflow Flow (TDD)', () => {
     });
 
     expect(container.textContent).toContain('rapport.docx');
-    expect(container.textContent).toContain('Télécharger le document Word');
-    expect(container.textContent).toContain('Actions suivantes');
+    expect(container.textContent).toContain('Download');
+    expect(container.textContent).toContain('More actions');
   });
 });
