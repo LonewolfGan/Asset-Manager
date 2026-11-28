@@ -17,6 +17,7 @@ services:
       - SENTRY_DSN=${SENTRY_DSN:-}
       - BETTERSTACK_HEARTBEAT_URL=${BETTERSTACK_HEARTBEAT_URL:-}
       - BETTERSTACK_LOGS_TOKEN=${BETTERSTACK_LOGS_TOKEN:-}
+      - BETTERSTACK_LOGS_ENDPOINT=${BETTERSTACK_LOGS_ENDPOINT:-}
     logging:
       driver: "json-file"
       options:

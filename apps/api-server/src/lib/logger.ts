@@ -31,8 +31,11 @@ function createLogger() {
   // In production, if Better Stack Logs token is set, broadcast to both stdout and Better Stack
   if (logtailToken) {
     try {
+      const endpoint = logtailEndpoint?.trim()
+        ? (logtailEndpoint.startsWith("http") ? logtailEndpoint.trim() : `https://${logtailEndpoint.trim()}`)
+        : undefined;
       logtailClient = new Logtail(logtailToken, {
-        ...(logtailEndpoint ? { endpoint: logtailEndpoint } : {}),
+        ...(endpoint ? { endpoint } : {}),
       });
       const stream = new LogtailStream(logtailClient);
       return pino(
