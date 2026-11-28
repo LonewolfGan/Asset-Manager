@@ -76,10 +76,12 @@ RUN npm install -g pnpm@10
 # - openpyxl: Excel spreadsheet processing
 # - python-docx: Word document manipulation
 # - pytesseract: Python OCR integration wrapper
+# - pymupdf: High-fidelity PDF/EPUB vector rendering, extraction and conversions
 RUN pip3 install --no-cache-dir --break-system-packages \
         "rembg[cpu]>=2.0.77" \
         pdfplumber \
         pypdf \
+        pymupdf \
         Pillow \
         pillow-heif \
         openpyxl \
