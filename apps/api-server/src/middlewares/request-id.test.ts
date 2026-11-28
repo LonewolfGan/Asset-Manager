@@ -58,4 +58,33 @@ describe("Request ID Middleware (TDD)", () => {
     assert.strictEqual(req.id, incomingId);
     assert.strictEqual(headersSent["x-request-id"], incomingId);
   });
+
+  it("replaces invalid or malicious incoming x-request-id with a fresh UUID", () => {
+    const maliciousId = "invalid\r\nHeader-Injection: true; evil='char'";
+    const req = {
+      headers: {
+        "x-request-id": maliciousId,
+      },
+    } as unknown as Request;
+
+    const headersSent: Record<string, string> = {};
+    const res = {
+      setHeader(name: string, value: string) {
+        headersSent[name.toLowerCase()] = value;
+      },
+    } as unknown as Response;
+
+    let nextCalled = false;
+    const next: NextFunction = () => {
+      nextCalled = true;
+    };
+
+    requestIdMiddleware(req, res, next);
+
+    assert.strictEqual(nextCalled, true);
+    assert.notStrictEqual(req.id, maliciousId);
+    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    assert.match(req.id as string, uuidRegex);
+    assert.strictEqual(headersSent["x-request-id"], req.id);
+  });
 });
