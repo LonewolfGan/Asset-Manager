@@ -4,7 +4,7 @@ import { initServerSentry, captureServerException, flushServerSentry } from "./l
 initServerSentry();
 
 import app from "./app.js";
-import { logger } from "./lib/logger.js";
+import { logger, flushLogs } from "./lib/logger.js";
 import { warmupRembg, checkGotenbergStatus } from "./warmup.js";
 import { startTempCleanupSchedule } from "./lib/temp-cleanup.js";
 import { initConversionQueue } from "./lib/queue.js";
@@ -61,7 +61,10 @@ function gracefulShutdown(signal: string) {
   logger.info({ signal }, "Received shutdown signal — draining active connections");
   server.close(async () => {
     logger.info("HTTP server closed successfully — flushing telemetry and exiting");
-    await flushServerSentry(2000);
+    await Promise.allSettled([
+      flushServerSentry(2000),
+      flushLogs(),
+    ]);
     process.exit(0);
   });
 

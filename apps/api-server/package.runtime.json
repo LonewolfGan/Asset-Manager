@@ -10,6 +10,8 @@
     "pdfjs-dist": "^5.7.284",
     "sharp": "^0.34.2",
     "turndown": "^7.2.4",
-    "@sentry/node": "^11.19.0"
+    "@sentry/node": "^11.19.0",
+    "@logtail/node": "^0.6.1",
+    "@logtail/pino": "^0.6.1"
   }
 }

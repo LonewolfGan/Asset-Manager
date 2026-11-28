@@ -3,6 +3,7 @@ import { join } from "path";
 import { tmpdir } from "os";
 import { logger } from "./logger.js";
 import { evictExpiredInMemoryJobs } from "./queue-memory.js";
+import { sendHeartbeat } from "./heartbeat.js";
 
 /** Top-level temporary prefix patterns created directly under /tmp */
 const TOP_LEVEL_PREFIXES = ["lo-work-", "lo-profile-", "rembg-"];
@@ -102,19 +103,29 @@ export async function cleanupTempFiles(maxAgeMs = 15 * 60 * 1000): Promise<{ cle
   return { cleaned, errors };
 }
 
+async function executeScheduledCleanup(): Promise<void> {
+  try {
+    await cleanupTempFiles();
+    // Dispatch heartbeat signal to Better Stack confirming daemon is alive
+    await sendHeartbeat();
+  } catch (err) {
+    logger.warn({ err }, "Scheduled temp cleanup failed");
+  }
+}
+
 /**
  * Start periodic temp cleanup schedule (every 15 minutes by default).
  */
 export function startTempCleanupSchedule(intervalMs = 15 * 60 * 1000): NodeJS.Timeout {
   logger.info({ intervalMinutes: Math.round(intervalMs / 60000) }, "Starting periodic temp cleanup scheduler");
 
-  // Initial cleanup on boot
-  cleanupTempFiles().catch((err) => {
+  // Initial cleanup and heartbeat on boot
+  executeScheduledCleanup().catch((err) => {
     logger.warn({ err }, "Initial temp cleanup failed");
   });
 
   const timer = setInterval(() => {
-    cleanupTempFiles().catch((err) => {
+    executeScheduledCleanup().catch((err) => {
       logger.warn({ err }, "Scheduled temp cleanup failed");
     });
   }, intervalMs);
@@ -126,3 +137,4 @@ export function startTempCleanupSchedule(intervalMs = 15 * 60 * 1000): NodeJS.Ti
 
   return timer;
 }
+
