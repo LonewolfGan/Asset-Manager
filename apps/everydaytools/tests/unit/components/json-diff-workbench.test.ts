@@ -33,9 +33,7 @@ describe('JsonDiff Workbench Components (TDD)', () => {
     isFr: true,
   };
 
-  it('JsonDiffInputWorkbench renders sample button when empty and calls onLoadSample', async () => {
-    const onLoadSample = vi.fn();
-
+  it('JsonDiffInputWorkbench does not render dev sample button when both inputs are empty', async () => {
     await act(async () => {
       root.render(
         React.createElement(
@@ -50,10 +48,8 @@ describe('JsonDiff Workbench Components (TDD)', () => {
               inputRight: '',
               onInputRightChange: vi.fn(),
               editorHeight: 340,
-              onMouseDownResize: vi.fn(),
               onFileUploadA: vi.fn(),
               onFileUploadB: vi.fn(),
-              onLoadSample,
               isFr: true,
             })
           )
@@ -62,14 +58,7 @@ describe('JsonDiff Workbench Components (TDD)', () => {
     });
 
     const sampleBtn = container.querySelector('button[data-sample="load-default"]');
-    expect(sampleBtn).not.toBeNull();
-    expect(sampleBtn?.textContent).toContain('Charger un exemple');
-
-    await act(async () => {
-      sampleBtn?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    });
-
-    expect(onLoadSample).toHaveBeenCalledTimes(1);
+    expect(sampleBtn).toBeNull();
   });
 
   it('JsonDiffResultsWorkbench renders identical banner when isIdentical is true', async () => {
@@ -165,5 +154,158 @@ describe('JsonDiff Workbench Components (TDD)', () => {
     expect(gridRows.length).toBeGreaterThan(0);
     expect(container.textContent).toContain('{"a": 1}');
     expect(container.textContent).toContain('"foo": "bar"');
+  });
+
+  it('JsonDiffInputWorkbench renders StudioCodeEditor and inline repair buttons when canRepair is true', async () => {
+    const onAutoRepairLeft = vi.fn();
+    const onAutoRepairRight = vi.fn();
+
+    await act(async () => {
+      root.render(
+        React.createElement(
+          LocaleContext.Provider,
+          { value: dummyLocale },
+          React.createElement(
+            TooltipProvider,
+            null,
+            React.createElement(JsonDiffInputWorkbench, {
+              inputLeft: '{"a": 1,}',
+              onInputLeftChange: vi.fn(),
+              inputRight: '{"b": 2,}',
+              onInputRightChange: vi.fn(),
+              errorLineLeft: 1,
+              errorLineRight: 1,
+              canRepairLeft: true,
+              canRepairRight: true,
+              onAutoRepairLeft,
+              onAutoRepairRight,
+              onFileUploadA: vi.fn(),
+              onFileUploadB: vi.fn(),
+              isFr: true,
+            })
+          )
+        )
+      );
+    });
+
+    // Zero raw textareas: replaced with StudioCodeEditor
+    const textareas = container.querySelectorAll('textarea');
+    expect(textareas.length).toBe(0);
+
+    // Repair buttons rendered in both panels
+    const repairLeftBtn = container.querySelector(
+      'button[data-testid="json-diff-repair-left-btn"]'
+    ) as HTMLButtonElement | null;
+    const repairRightBtn = container.querySelector(
+      'button[data-testid="json-diff-repair-right-btn"]'
+    ) as HTMLButtonElement | null;
+
+    expect(repairLeftBtn).not.toBeNull();
+    expect(repairRightBtn).not.toBeNull();
+
+    await act(async () => {
+      repairLeftBtn?.click();
+    });
+    expect(onAutoRepairLeft).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      repairRightBtn?.click();
+    });
+    expect(onAutoRepairRight).toHaveBeenCalledTimes(1);
+  });
+
+  it('JsonDiffInputWorkbench hides repair buttons when canRepair is false', async () => {
+    await act(async () => {
+      root.render(
+        React.createElement(
+          LocaleContext.Provider,
+          { value: dummyLocale },
+          React.createElement(
+            TooltipProvider,
+            null,
+            React.createElement(JsonDiffInputWorkbench, {
+              inputLeft: '{"a": 1}',
+              onInputLeftChange: vi.fn(),
+              inputRight: '{"b": 2}',
+              onInputRightChange: vi.fn(),
+              canRepairLeft: false,
+              canRepairRight: false,
+              onFileUploadA: vi.fn(),
+              onFileUploadB: vi.fn(),
+              isFr: true,
+            })
+          )
+        )
+      );
+    });
+
+    const repairLeftBtn = container.querySelector('button[data-testid="json-diff-repair-left-btn"]');
+    const repairRightBtn = container.querySelector('button[data-testid="json-diff-repair-right-btn"]');
+
+    expect(repairLeftBtn).toBeNull();
+    expect(repairRightBtn).toBeNull();
+  });
+
+  it('JsonDiffInputWorkbench renders StudioWrapButton in both input pane headers', async () => {
+    const onToggleWordWrapLeft = vi.fn();
+    const onToggleWordWrapRight = vi.fn();
+
+    await act(async () => {
+      root.render(
+        React.createElement(
+          LocaleContext.Provider,
+          { value: dummyLocale },
+          React.createElement(
+            TooltipProvider,
+            null,
+            React.createElement(JsonDiffInputWorkbench, {
+              inputLeft: '{"a": 1}',
+              onInputLeftChange: vi.fn(),
+              inputRight: '{"b": 2}',
+              onInputRightChange: vi.fn(),
+              wordWrapLeft: true,
+              onToggleWordWrapLeft,
+              wordWrapRight: false,
+              onToggleWordWrapRight,
+              onFileUploadA: vi.fn(),
+              onFileUploadB: vi.fn(),
+              isFr: true,
+            })
+          )
+        )
+      );
+    });
+
+    const wrapLeftBtn = container.querySelector('[data-testid="studio-source-wrap"]');
+    const wrapRightBtn = container.querySelector('[data-testid="studio-output-wrap"]');
+
+    expect(wrapLeftBtn).not.toBeNull();
+    expect(wrapRightBtn).not.toBeNull();
+  });
+
+  it('JsonDiffResultsWorkbench does not render wrap button in comparison result header', async () => {
+    await act(async () => {
+      root.render(
+        React.createElement(
+          LocaleContext.Provider,
+          { value: dummyLocale },
+          React.createElement(
+            TooltipProvider,
+            null,
+            React.createElement(JsonDiffResultsWorkbench, {
+              viewMode: 'split',
+              metrics: { added: 0, removed: 0, modified: 0, total: 0, isIdentical: true },
+              deltas: [],
+              alignedLines: [],
+              unifiedLines: [],
+              isFr: true,
+            })
+          )
+        )
+      );
+    });
+
+    const wrapBtn = container.querySelector('[data-testid="studio-wrap"]') || container.querySelector('button[title*="ligne"]');
+    expect(wrapBtn).toBeNull();
   });
 });

@@ -2,7 +2,6 @@ import React from 'react';
 import { Button } from '@/components/ui/button';
 import { ActionTooltip } from '@/components/ui/tooltip';
 import {
-  Trash2,
   ShieldCheck,
   RotateCcw,
   FileCode,
@@ -37,7 +36,6 @@ export function AiScrubberCommandBar({ workflow, isFr }: AiScrubberCommandBarPro
     handleUndo,
     handleLoadSample,
     hasContent,
-    handleClear,
     handleScrub,
     hasActiveOptions,
   } = workflow;
@@ -65,11 +63,7 @@ export function AiScrubberCommandBar({ workflow, isFr }: AiScrubberCommandBarPro
                   : 'border-zinc-200/80 dark:border-white/10 text-zinc-400 dark:text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800'
               }`}
             >
-              <EyeOff
-                className={`w-3.5 h-3.5 shrink-0 ${
-                  optInvisibles ? 'text-[var(--accent,#f97316)]' : 'text-zinc-400 dark:text-zinc-500'
-                }`}
-              />
+              <EyeOff className="w-3.5 h-3.5 shrink-0" />
               <span>{isFr ? 'Filigranes invisibles' : 'Invisible watermarks'}</span>
             </button>
           </ActionTooltip>
@@ -92,11 +86,7 @@ export function AiScrubberCommandBar({ workflow, isFr }: AiScrubberCommandBarPro
                   : 'border-zinc-200/80 dark:border-white/10 text-zinc-400 dark:text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800'
               }`}
             >
-              <Minus
-                className={`w-3.5 h-3.5 shrink-0 ${
-                  optEmDashes ? 'text-[var(--accent,#f97316)]' : 'text-zinc-400 dark:text-zinc-500'
-                }`}
-              />
+              <Minus className="w-3.5 h-3.5 shrink-0" />
               <span>{isFr ? 'Tirets IA (—)' : 'AI Dashes (—)'}</span>
             </button>
           </ActionTooltip>
@@ -119,11 +109,7 @@ export function AiScrubberCommandBar({ workflow, isFr }: AiScrubberCommandBarPro
                   : 'border-zinc-200/80 dark:border-white/10 text-zinc-400 dark:text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800'
               }`}
             >
-              <Bot
-                className={`w-3.5 h-3.5 shrink-0 ${
-                  optStylistic ? 'text-[var(--accent,#f97316)]' : 'text-zinc-400 dark:text-zinc-500'
-                }`}
-              />
+              <Bot className="w-3.5 h-3.5 shrink-0" />
               <span>{isFr ? 'Clichés IA' : 'AI Clichés'}</span>
             </button>
           </ActionTooltip>
@@ -146,11 +132,7 @@ export function AiScrubberCommandBar({ workflow, isFr }: AiScrubberCommandBarPro
                   : 'border-zinc-200/80 dark:border-white/10 text-zinc-400 dark:text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800'
               }`}
             >
-              <Quote
-                className={`w-3.5 h-3.5 shrink-0 ${
-                  optSymbols ? 'text-[var(--accent,#f97316)]' : 'text-zinc-400 dark:text-zinc-500'
-                }`}
-              />
+              <Quote className="w-3.5 h-3.5 shrink-0" />
               <span>{isFr ? 'Symboles & Puces' : 'Symbols & Quotes'}</span>
             </button>
           </ActionTooltip>
@@ -173,11 +155,7 @@ export function AiScrubberCommandBar({ workflow, isFr }: AiScrubberCommandBarPro
                   : 'border-zinc-200/80 dark:border-white/10 text-zinc-400 dark:text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800'
               }`}
             >
-              <Space
-                className={`w-3.5 h-3.5 shrink-0 ${
-                  optWhitespace ? 'text-[var(--accent,#f97316)]' : 'text-zinc-400 dark:text-zinc-500'
-                }`}
-              />
+              <Space className="w-3.5 h-3.5 shrink-0" />
               <span>{isFr ? 'Espaces' : 'Whitespace'}</span>
             </button>
           </ActionTooltip>
@@ -246,18 +224,6 @@ export function AiScrubberCommandBar({ workflow, isFr }: AiScrubberCommandBarPro
           </button>
         </ActionTooltip>
 
-        {hasContent && (
-          <ActionTooltip label={isFr ? 'Effacer tout le contenu' : 'Clear all'}>
-            <button
-              type="button"
-              onClick={handleClear}
-              className="flex items-center gap-1 h-8 px-2.5 rounded-lg text-xs font-medium text-zinc-500 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors duration-150 cursor-pointer"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-              <span>{isFr ? 'Vider' : 'Clear'}</span>
-            </button>
-          </ActionTooltip>
-        )}
 
         <Button
           variant="primary"

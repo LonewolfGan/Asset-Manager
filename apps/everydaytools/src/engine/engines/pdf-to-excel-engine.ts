@@ -1,5 +1,6 @@
 import type { ToolEngineContract, ToolExecuteOptions, ToolResult } from '../tool-contract';
 import { apiUrl } from '@/lib/apiBase';
+import { formatConvertedFilename } from '@/lib/output-naming';
 
 /**
  * High-fidelity PDF to Excel Engine contract adapter connecting the unified
@@ -25,7 +26,7 @@ export const pdfToExcelEngine: ToolEngineContract<File, ToolExecuteOptions, Blob
     }
 
     const blob = await res.blob();
-    const filename = file.name.replace(/\.pdf$/i, '.xlsx');
+    const filename = formatConvertedFilename(file.name, 'xlsx');
 
     return {
       data: blob,

@@ -7,6 +7,7 @@ import {
   ConversionStaging,
   ConversionConduit,
   ConversionResult,
+  DocumentNextActionModal,
   ReciprocalTitle,
 } from '@/components/conversion';
 import {
@@ -146,9 +147,20 @@ export default function TxtToDocx() {
                 resetBtnLabel={tc.convertAnother ?? (isFr ? 'Convertir un autre document' : 'Convert another document')}
                 onDownload={handleDownload}
                 onReset={handleReset}
+                onOpenNextAction={() => setIsNextActionOpen(true)}
               />
             )}
           </AnimatePresence>
+
+          {/* Post-Conversion Document Continuum Modal */}
+          <DocumentNextActionModal
+            toolId="txt-to-docx"
+            isOpen={isNextActionOpen}
+            onClose={() => setIsNextActionOpen(false)}
+            resultBlob={result?.blob}
+            resultFilename={result?.filename}
+            formatType="docx"
+          />
         </div>
       </ToolWorkspace>
     </ToolPageLayout>

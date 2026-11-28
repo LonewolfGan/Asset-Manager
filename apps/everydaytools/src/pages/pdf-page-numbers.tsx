@@ -6,14 +6,11 @@ import { ToolWorkspace } from '@/components/ToolContent';
 import { useLocale } from '@/hooks/use-locale';
 import {
   ConversionDropzone,
-  ConversionResult,
   NextActionModal,
   type ConversionFormat,
 } from '@/components/conversion';
-import { ProcessingAperture } from '@/components/conversion/ProcessingAperture';
 import {
   BASE_SOURCE_FORMAT,
-  BASE_TARGET_FORMAT,
   formatPageNumberLabel,
   getPositionOptions,
   getFormatOptions,
@@ -37,14 +34,6 @@ export default function PdfPageNumbers() {
     () => ({
       ...BASE_SOURCE_FORMAT,
       subLabel: isFr ? 'Document source' : 'Source document',
-    }),
-    [isFr]
-  );
-
-  const targetFormat: ConversionFormat = useMemo(
-    () => ({
-      ...BASE_TARGET_FORMAT,
-      subLabel: isFr ? 'Document numéroté' : 'Numbered document',
     }),
     [isFr]
   );
@@ -86,16 +75,6 @@ export default function PdfPageNumbers() {
 
   const preview = usePdfPagePreview(inputFile ?? undefined, opts.skipFirst);
 
-  const numberedResult = useMemo(() => {
-    if (!result?.data || !inputFile) return null;
-    return {
-      blob: result.data,
-      filename: result.filename,
-      sizeAfter: result.resultSize ?? result.data.size,
-      sizeBefore: result.originalSize ?? inputFile.size,
-    };
-  }, [result, inputFile]);
-
   const handleReset = useCallback(() => {
     handleWorkflowReset();
     opts.resetOptions();
@@ -134,11 +113,25 @@ export default function PdfPageNumbers() {
     [opts.format, preview.previewPage, opts.startFrom, opts.skipFirst, preview.totalPages, isFr]
   );
 
-  const handleDownload = useCallback(() => {
-    if (!numberedResult) return;
-    downloadBlob(numberedResult.blob, numberedResult.filename);
-    setTimeout(() => setIsNextActionOpen(true), 450);
-  }, [numberedResult]);
+  const handleConvert = useCallback(async () => {
+    if (!inputFile) return;
+    const res = await handleExecute(inputFile);
+    if (res?.data) {
+      downloadBlob(res.data, res.filename || 'numbered.pdf');
+    }
+  }, [inputFile, handleExecute]);
+
+  const handleOpenMoreActions = useCallback(async () => {
+    if (!inputFile) return;
+    if (result?.data) {
+      setIsNextActionOpen(true);
+      return;
+    }
+    const res = await handleExecute(inputFile);
+    if (res?.data) {
+      setIsNextActionOpen(true);
+    }
+  }, [inputFile, result, handleExecute]);
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -195,7 +188,7 @@ export default function PdfPageNumbers() {
           </AnimatePresence>
 
           <AnimatePresence mode="wait">
-            {!inputFile && !numberedResult && !isProcessing && (
+            {!inputFile && !isProcessing && (
               <div className="w-full max-w-5xl mx-auto">
                 <ConversionDropzone
                   sourceFormat={sourceFormat}
@@ -215,7 +208,7 @@ export default function PdfPageNumbers() {
               </div>
             )}
 
-            {inputFile && !numberedResult && !isProcessing && (
+            {inputFile && (
               <PdfPageNumbersWorkbench
                 file={inputFile}
                 sourceFormat={sourceFormat}
@@ -224,7 +217,8 @@ export default function PdfPageNumbers() {
                 isFr={isFr}
                 tc={tc}
                 onReset={handleReset}
-                onConvert={handleExecute}
+                onConvert={handleConvert}
+                onOpenMoreActions={handleOpenMoreActions}
                 position={opts.position}
                 setPosition={opts.setPosition}
                 format={opts.format}
@@ -244,34 +238,6 @@ export default function PdfPageNumbers() {
                 stampLabel={stampLabel}
               />
             )}
-
-            {isProcessing && (
-              <ProcessingAperture
-                formatIcon={sourceFormat.icon}
-                formatColor={sourceFormat.color}
-                formatAlt="PDF"
-                stageLabel={
-                  isFr
-                    ? 'Numérotation vectorielle des pages en cours'
-                    : 'Applying vector page numbers to PDF'
-                }
-                title={formatBytes(inputFile?.size ?? 0)}
-                detail={inputFile?.name}
-              />
-            )}
-
-            {numberedResult && !isProcessing && (
-              <ConversionResult
-                targetFormat={targetFormat}
-                resultFileName={numberedResult.filename}
-                resultFileSize={numberedResult.sizeAfter}
-                downloadBtnLabel={tc.downloadNumbered ?? (isFr ? 'Télécharger le PDF numéroté' : 'Download numbered PDF')}
-                resetBtnLabel={isFr ? 'Numéroter un autre document' : 'Number another document'}
-                onDownload={handleDownload}
-                onReset={handleReset}
-                downloadBtnColor="#FF6B35"
-              />
-            )}
           </AnimatePresence>
         </div>
       </ToolWorkspace>
@@ -280,8 +246,8 @@ export default function PdfPageNumbers() {
         isOpen={isNextActionOpen}
         onClose={() => setIsNextActionOpen(false)}
         toolId="pdf-page-numbers"
-        resultBlob={numberedResult?.blob}
-        resultFilename={numberedResult?.filename}
+        resultBlob={result?.data}
+        resultFilename={result?.filename}
       />
     </ToolPageLayout>
   );

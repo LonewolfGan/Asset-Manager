@@ -6,7 +6,7 @@ export function exportQrPng(canvas: HTMLCanvasElement | null, mode: string): voi
   if (!canvas) return;
 
   const link = document.createElement('a');
-  link.download = `qrcode-${mode}-${Date.now()}.png`;
+  link.download = `qrcode-${mode}.png`;
   link.href = canvas.toDataURL('image/png');
   link.click();
 }
@@ -18,7 +18,7 @@ export function exportQrSvg(options: QrSvgOptions, mode: string): void {
     const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
     const objUrl = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.download = `qrcode-${mode}-${Date.now()}.svg`;
+    link.download = `qrcode-${mode}.svg`;
     link.href = objUrl;
     link.click();
     setTimeout(() => {

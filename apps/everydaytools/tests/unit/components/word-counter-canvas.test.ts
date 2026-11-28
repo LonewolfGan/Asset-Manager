@@ -33,7 +33,7 @@ describe('WordCounterCanvas Component', () => {
     container.remove();
   });
 
-  it('renders textarea and displays sample pills when text is empty', async () => {
+  it('renders textarea and does not render sample pills when text is empty', async () => {
     const handleLoadSample = vi.fn();
     const textareaRef = { current: null };
 
@@ -50,7 +50,6 @@ describe('WordCounterCanvas Component', () => {
           onDragLeave: vi.fn(),
           onDrop: vi.fn(),
           onQuickCopy: vi.fn(),
-          onLoadSample: handleLoadSample,
         })
       );
     });
@@ -59,16 +58,10 @@ describe('WordCounterCanvas Component', () => {
     expect(textarea).not.toBeNull();
     expect(textarea?.placeholder).toContain('Tapez, collez votre texte');
 
-    // Samples buttons should be visible when empty
-    expect(container.textContent).toContain('Exemples rapides');
+    // Dev sample buttons should not be present
+    expect(container.textContent).not.toContain('Exemples rapides');
     const sampleBtn = container.querySelector('button[data-sample="editorial"]') as HTMLButtonElement;
-    expect(sampleBtn).not.toBeNull();
-
-    await act(async () => {
-      sampleBtn.click();
-    });
-
-    expect(handleLoadSample).toHaveBeenCalledWith('editorial');
+    expect(sampleBtn).toBeNull();
 
     // Anti-slop checks
     expect(container.innerHTML).not.toContain('#FF6B35');

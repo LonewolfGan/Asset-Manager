@@ -38,6 +38,9 @@ export default function RegexTester() {
           showPresetsMenu={workflow.showPresetsMenu}
           onShowPresetsMenuChange={workflow.setShowPresetsMenu}
           onApplyPreset={workflow.handleApplyPreset}
+          matches={workflow.matches}
+          replacedText={workflow.replacedText}
+          testString={workflow.testString}
           isValid={workflow.isValid}
           errorMsg={workflow.errorMsg}
           isFr={isFr}

@@ -25,7 +25,7 @@ export default function Privacy() {
   return (
     <>
       <Helmet>
-        <title>{isFr ? 'Politique de confidentialité — EverydayTools Hub' : 'Privacy Policy — EverydayTools Hub'}</title>
+        <title>{isFr ? 'Politique de confidentialité | EverydayTools Hub' : 'Privacy Policy | EverydayTools Hub'}</title>
         <meta name="description" content={isFr ? 'Politique de confidentialité et RGPD EverydayTools Hub.' : 'Privacy Policy for EverydayTools Hub.'} />
         <meta name="robots" content="index, follow" />
         <link rel="canonical" href={`https://everydaytools.qzz.io${isFr ? '/fr/privacy' : '/privacy'}`} />
@@ -41,7 +41,7 @@ export default function Privacy() {
         tocTitle={isFr ? 'Sommaire' : 'On this page'}
         sections={sections}
         contactTitle={isFr ? 'Une question sur la confidentialité de vos données ?' : 'Questions regarding your data privacy?'}
-        contactText={isFr ? 'Pour toute interrogation relative à la protection de vos données :' : 'For questions concerning data protection:'}
+        contactText={isFr ? 'Pour toute interrogation relative à la protection de vos données' : 'For questions concerning data protection'}
         contactEmail={SITE_CONFIG.emails.privacy}
         lang={isFr ? 'fr' : 'en'}
       />

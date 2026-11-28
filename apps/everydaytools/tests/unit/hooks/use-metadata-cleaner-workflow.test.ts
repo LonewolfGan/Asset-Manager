@@ -198,7 +198,7 @@ describe('useMetadataCleanerWorkflow (TDD RED Phase)', () => {
 
     expect(fetchSpy).not.toHaveBeenCalled();
     expect(hook.current.result).not.toBeNull();
-    expect(hook.current.result?.filename).toBe('anonymized_family.png');
+    expect(hook.current.result?.filename).toBe('family-cleaned.png');
     expect(hook.current.result?.blob).toBeInstanceOf(Blob);
     expect(hook.current.isProcessing).toBe(false);
 
@@ -227,7 +227,7 @@ describe('useMetadataCleanerWorkflow (TDD RED Phase)', () => {
 
     expect(fetchSpy).not.toHaveBeenCalled();
     expect(hook.current.result).not.toBeNull();
-    expect(hook.current.result?.filename).toBe('anonymized_report.pdf');
+    expect(hook.current.result?.filename).toBe('report-cleaned.pdf');
     expect(hook.current.result?.blob.type).toBe('application/pdf');
     expect(hook.current.isProcessing).toBe(false);
     hook.unmount();

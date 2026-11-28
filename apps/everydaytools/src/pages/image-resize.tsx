@@ -8,7 +8,6 @@ import { ConversionDropzone, ImageNextActionModal } from '@/components/conversio
 import { IMAGE_FORMAT, getStandardPresets } from '@/lib/image-resize-logic';
 import { useImageResizeWorkflow } from '@/hooks/use-image-resize-workflow';
 import { ImageResizeWorkbench } from '@/components/image-resize/ImageResizeWorkbench';
-import { ImageResizeResultScene } from '@/components/image-resize/ImageResizeResultScene';
 
 export default function ImageResize() {
   const { t, isFr } = useLocale();
@@ -34,6 +33,7 @@ export default function ImageResize() {
     handleDrop,
     handleProcessResize,
     handleDownload,
+    handleOpenMoreActions,
     handleFullReset,
     handleBackToEditor,
   } = useImageResizeWorkflow(isFr);
@@ -114,8 +114,8 @@ export default function ImageResize() {
               </motion.div>
             )}
 
-            {/* SCÈNE 2 : L'ATELIER STUDIO OUVERT */}
-            {file && !result && (
+            {/* SCÈNE 2 : L'ATELIER STUDIO EN PLACE */}
+            {file && (
               <ImageResizeWorkbench
                 key="studio-scene"
                 file={file}
@@ -144,22 +144,7 @@ export default function ImageResize() {
                 isProcessing={isProcessing}
                 onFullReset={handleFullReset}
                 onProcessResize={handleProcessResize}
-                isFr={isFr}
-              />
-            )}
-
-            {/* SCÈNE 3 : SCÈNE DE RÉSULTAT COMPACTE & DIRECTE */}
-            {file && result && !isProcessing && (
-              <ImageResizeResultScene
-                key="result-scene"
-                result={result}
-                resultPreviewUrl={resultPreviewUrl}
-                origW={origW}
-                origH={origH}
-                originalRatioLabel={dimensions.originalRatioLabel}
-                onDownload={handleDownload}
-                onBackToEditor={handleBackToEditor}
-                onFullReset={handleFullReset}
+                onOpenMoreActions={handleOpenMoreActions}
                 isFr={isFr}
               />
             )}

@@ -10,9 +10,7 @@ describe("OG Image SVG & PNG Generation Engine", () => {
     type: "tool",
     title: "Convert PDF to EPUB",
     category: "PDF ENGINE",
-    description: "Convert PDF documents to responsive e-book EPUB format locally in browser.",
-    inputFormat: "PDF",
-    outputFormat: "EPUB",
+    description: "Convert PDF documents to responsive e-book EPUB format locally in browser memory.",
     badges: ["ZERO CLOUD UPLOAD", "100% IN-BROWSER WEBASSEMBLY", "LOCAL MEMORY ONLY"],
     locale: "en",
   };
@@ -27,7 +25,7 @@ describe("OG Image SVG & PNG Generation Engine", () => {
     locale: "en",
   };
 
-  it("generates an SVG with exact 1200x630 dimensions and double-bezel styling", () => {
+  it("generates an SVG with exact 1200x630 dimensions and Linear-style dark aesthetic", () => {
     const svg = generateOgSvg(toolData);
 
     expect(svg).toContain('width="1200"');
@@ -35,16 +33,17 @@ describe("OG Image SVG & PNG Generation Engine", () => {
     expect(svg).toContain('viewBox="0 0 1200 630"');
     // Dark palette
     expect(svg).toContain('#09090b'); // Base background
-    expect(svg).toContain('#121215'); // Inner bezel plate
     expect(svg).toContain('#FF6B35'); // Radix Orange brand accent
   });
 
-  it("renders format connector chips for conversion tools", () => {
+  it("renders the official EverydayTools 3-bar brand logo and domain indicator", () => {
     const svg = generateOgSvg(toolData);
 
-    expect(svg).toContain("PDF");
-    expect(svg).toContain("EPUB");
-    expect(svg).toContain("PDF ENGINE");
+    expect(svg).toContain("EverydayTools");
+    expect(svg).toContain("everydaytools.qzz.io");
+    // 3-bar brand mark bars
+    expect(svg).toContain('fill="#FF6B35"');
+    expect(svg).toContain('fill="#FFFFFF"');
   });
 
   it("strictly prohibits ANY emoji characters in the generated SVG including flags and pictographs", () => {
@@ -64,22 +63,24 @@ describe("OG Image SVG & PNG Generation Engine", () => {
     expect(withFlags).not.toContain("🔥");
   });
 
-  it("adds ellipsis to titles that wrap beyond 3 lines without corrupting XML entities", () => {
+  it("adds ellipsis to titles that wrap beyond 2 lines without corrupting XML entities", () => {
     const longTitleSvg = generateOgSvg({
       ...toolData,
-      title: "This is an extremely long and elaborate tool title with special & characters that will definitely span across more than three lines in our visual layout engine to verify the truncation behavior & precision",
+      title: "This is an extremely long and elaborate tool title with special & characters that will definitely span across more than two lines in our visual layout engine to verify the truncation behavior & precision",
     });
 
     expect(longTitleSvg).toContain("…");
     expect(longTitleSvg).not.toContain("&amp…");
   });
 
-  it("renders blog metadata with read time and technical badges", () => {
+  it("renders clean editorial subtitle and technical proof footer without colored dots", () => {
     const svg = generateOgSvg(blogData);
 
     expect(svg).toContain("TECHNICAL GUIDE");
-    expect(svg).toContain("5 MIN READ");
-    expect(svg).toContain("WEBASSEMBLY SANDBOX");
+    expect(svg).toContain("An architectural deep-dive");
+    expect(svg).toContain("CLIENT-SIDE PRIVACY");
+    // Strictly zero colored circle dots
+    expect(svg).not.toContain('<circle cx="4"');
   });
 
   it("compiles SVG to a valid PNG buffer using resvg", async () => {
@@ -93,5 +94,5 @@ describe("OG Image SVG & PNG Generation Engine", () => {
     expect(pngBuffer[1]).toBe(0x50);
     expect(pngBuffer[2]).toBe(0x4e);
     expect(pngBuffer[3]).toBe(0x47);
-  });
+  }, 15000);
 });

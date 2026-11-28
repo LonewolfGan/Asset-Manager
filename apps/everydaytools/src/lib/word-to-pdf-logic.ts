@@ -1,4 +1,5 @@
 import type { ConversionFormat } from '@/components/conversion/types';
+import { formatConvertedFilename } from './output-naming';
 
 export const MAX_WORD_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
 
@@ -53,9 +54,5 @@ export function validateWordFile(file: File, isFr: boolean): WordValidationResul
 }
 
 export function generatePdfFileName(wordFileName: string): string {
-  if (!wordFileName) return 'document.pdf';
-  if (/\.(docx|doc)$/i.test(wordFileName)) {
-    return wordFileName.replace(/\.(docx|doc)$/i, '.pdf');
-  }
-  return `${wordFileName}.pdf`;
+  return formatConvertedFilename(wordFileName, 'pdf');
 }

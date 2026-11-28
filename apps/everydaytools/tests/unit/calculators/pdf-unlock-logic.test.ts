@@ -44,8 +44,8 @@ describe('pdf-unlock-logic', () => {
   });
 
   it('builds standard unlocked filenames', () => {
-    expect(buildUnlockedPdfFilename('confidential.pdf')).toBe('confidential_unlocked.pdf');
-    expect(buildUnlockedPdfFilename('REPORT.PDF')).toBe('REPORT_unlocked.pdf');
-    expect(buildUnlockedPdfFilename('document')).toBe('document_unlocked.pdf');
+    expect(buildUnlockedPdfFilename('confidential.pdf')).toBe('confidential-unlocked.pdf');
+    expect(buildUnlockedPdfFilename('REPORT.PDF')).toBe('REPORT-unlocked.pdf');
+    expect(buildUnlockedPdfFilename('document')).toBe('document-unlocked.pdf');
   });
 });

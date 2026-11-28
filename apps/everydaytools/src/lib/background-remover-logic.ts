@@ -56,13 +56,14 @@ export type CompositeBackground =
   | { type: 'image'; source: Blob | string }
   | ExportSettings;
 
+import { formatTransformedFilename } from './output-naming';
+
 export function getOutputFilename(originalName: string, mode: BackgroundMode | string): string {
-  const base = originalName.replace(/\.[^/.]+$/, '');
-  if (mode === 'transparent') return `${base}_nobg.png`;
-  if (mode === 'gradient') return `${base}_gradient.png`;
-  if (mode === 'blur') return `${base}_portrait_blur.png`;
-  if (mode === 'image') return `${base}_custom_bg.png`;
-  return `${base}_colored.png`;
+  if (mode === 'transparent') {
+    return formatTransformedFilename(originalName, 'no-bg', { extension: 'png' });
+  }
+  const suffix = mode === 'image' ? 'custom' : mode;
+  return formatTransformedFilename(originalName, 'no-bg', { extension: 'png', suffix });
 }
 
 export function loadImage(src: string): Promise<HTMLImageElement> {

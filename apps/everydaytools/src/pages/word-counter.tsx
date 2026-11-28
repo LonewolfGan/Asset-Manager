@@ -10,7 +10,6 @@ import {
   WordCounterCommandBar,
   WordCounterMetricRibbon,
   WordCounterCanvas,
-  WordCounterDensityBar,
 } from '@/components/word-counter';
 
 export default function WordCounter() {
@@ -47,7 +46,6 @@ export default function WordCounter() {
     handleDragLeave,
     handleDrop,
     handleTransformCase,
-    handleLoadSample,
     handleCopyText,
     handleDownloadTxt,
     handleCopyReport,
@@ -69,17 +67,12 @@ export default function WordCounter() {
             <WordCounterCommandBar
               loadedFile={loadedFile}
               text={text}
-              undoStackLength={undoStack.length}
-              redoStackLength={redoStack.length}
               fileInputRef={fileInputRef}
               isFr={isFr}
               onFileUpload={handleFileUpload}
               onDetachFile={handleDetachFile}
               onTransformCase={handleTransformCase}
-              onUndo={handleUndo}
-              onRedo={handleRedo}
               onClear={handleClear}
-              onCopyText={handleCopyText}
               onDownloadTxt={handleDownloadTxt}
               onCopyReport={handleCopyReport}
               onExportJson={handleExportJson}
@@ -94,28 +87,10 @@ export default function WordCounter() {
               isDraggingOver={isDraggingOver}
               textareaRef={textareaRef}
               isFr={isFr}
-              copiedLabel={t.common.copied}
               onTextChange={handleTextChange}
               onDragOver={handleDragOver}
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
-              onLoadSample={handleLoadSample}
-              onQuickCopy={() => {
-                toast.success(
-                  isFr
-                    ? 'Texte copié dans le presse-papier'
-                    : 'Text copied to clipboard'
-                );
-                trackToolUsed('word-counter', 'copy-text');
-              }}
-            />
-
-            {/* 4. Registre de densité lexicale */}
-            <WordCounterDensityBar
-              topKeywords={stats.topKeywords}
-              lines={stats.lines}
-              avgWordLength={stats.avgWordLength}
-              isFr={isFr}
             />
           </div>
         </div>

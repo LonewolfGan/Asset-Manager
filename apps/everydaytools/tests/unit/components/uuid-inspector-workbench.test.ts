@@ -29,7 +29,7 @@ describe('UuidInspectorWorkbench', () => {
     container.remove();
   });
 
-  it('renders quick sample buttons when empty and handles sample selection', async () => {
+  it('does not render dev sample buttons when empty', async () => {
     const onInputChange = vi.fn();
     const onClearInput = vi.fn();
 
@@ -51,11 +51,7 @@ describe('UuidInspectorWorkbench', () => {
     });
 
     const sampleButtons = container.querySelectorAll('button[data-uuid-sample]');
-    expect(sampleButtons.length).toBeGreaterThanOrEqual(2);
-
-    const firstSampleBtn = sampleButtons[0] as HTMLButtonElement;
-    firstSampleBtn.click();
-    expect(onInputChange).toHaveBeenCalled();
+    expect(sampleButtons.length).toBe(0);
   });
 
   it('renders inspection details when a valid UUID is provided', async () => {

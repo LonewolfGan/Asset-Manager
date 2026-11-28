@@ -1,7 +1,6 @@
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import { CodeWorkspace } from '@/components/ui/code-workspace';
-import { MARKDOWN_SAMPLE_FR, MARKDOWN_SAMPLE_EN } from '@/lib/markdown-to-pdf-logic';
 
 interface MarkdownToPdfPastePaneProps {
   markdownInput: string;
@@ -20,8 +19,6 @@ export function MarkdownToPdfPastePane({
     ? 'Veuillez saisir votre texte ou syntaxe Markdown...'
     : 'Please enter your text or Markdown syntax...';
 
-  const sampleText = isFr ? MARKDOWN_SAMPLE_FR : MARKDOWN_SAMPLE_EN;
-
   return (
     <div className="space-y-4">
       <CodeWorkspace
@@ -31,7 +28,6 @@ export function MarkdownToPdfPastePane({
         format="markdown"
         formatLabel={isFr ? 'Document Markdown' : 'Markdown Document'}
         placeholder={placeholder}
-        sampleText={sampleText}
         onSubmit={onSubmit}
         minHeight="380px"
         maxHeight="520px"

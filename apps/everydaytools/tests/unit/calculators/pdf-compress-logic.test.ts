@@ -67,10 +67,10 @@ describe('pdf-compress-logic', () => {
   });
 
   describe('formatResultFilename', () => {
-    it('appends _compresse in French and _compressed in English before .pdf extension', () => {
-      expect(formatResultFilename('rapport.pdf', true)).toBe('rapport_compresse.pdf');
-      expect(formatResultFilename('contract.PDF', false)).toBe('contract_compressed.pdf');
-      expect(formatResultFilename('document', true)).toBe('document_compresse.pdf');
+    it('appends -compressed with standard dash separator before .pdf extension', () => {
+      expect(formatResultFilename('rapport.pdf', true)).toBe('rapport-compressed.pdf');
+      expect(formatResultFilename('contract.PDF', false)).toBe('contract-compressed.pdf');
+      expect(formatResultFilename('document', true)).toBe('document-compressed.pdf');
     });
   });
 

@@ -1,5 +1,6 @@
 import type { ToolEngineContract, ToolExecuteOptions, ToolResult } from '../tool-contract';
 import { apiUrl } from '@/lib/apiBase';
+import { formatConvertedFilename } from '@/lib/output-naming';
 
 /**
  * High-fidelity PDF to Word Engine contract adapter connecting the unified
@@ -25,7 +26,7 @@ export const pdfToWordEngine: ToolEngineContract<File, ToolExecuteOptions, Blob>
     }
 
     const blob = await res.blob();
-    const filename = file.name.replace(/\.pdf$/i, '.docx');
+    const filename = formatConvertedFilename(file.name, 'docx');
 
     return {
       data: blob,

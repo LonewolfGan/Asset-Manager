@@ -1,6 +1,7 @@
 import { apiUrl } from '@/lib/apiBase';
 import { downloadBlob } from '@/lib/download';
 import type { ConversionFormat } from '@/components/conversion';
+import { formatConvertedFilename } from './output-naming';
 
 export interface EpubConvertResult {
   blob: Blob;
@@ -103,8 +104,7 @@ export async function convertEpub(
   }
 
   const blob = await res.blob();
-  const baseName = file.name.replace(/\.epub$/i, '').trim() || 'document';
-  const filename = `${baseName}.${targetFormat}`;
+  const filename = formatConvertedFilename(file.name, targetFormat);
 
   return {
     blob,

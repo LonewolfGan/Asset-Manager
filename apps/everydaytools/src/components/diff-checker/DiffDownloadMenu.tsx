@@ -11,6 +11,8 @@ interface DiffDownloadMenuProps {
   onDownloadPatch: () => void;
   onDownloadOriginal: () => void;
   onDownloadModified: () => void;
+  disabled?: boolean;
+  variant?: 'dock' | 'default';
   isFr: boolean;
 }
 
@@ -18,14 +20,22 @@ export function DiffDownloadMenu({
   onDownloadPatch,
   onDownloadOriginal,
   onDownloadModified,
+  disabled = false,
+  variant = 'dock',
   isFr,
 }: DiffDownloadMenuProps) {
+  const triggerClass =
+    variant === 'dock'
+      ? 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 h-full px-3 text-xs font-semibold rounded-none bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)] transition-colors active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer outline-none'
+      : 'flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)] transition-colors active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed shadow-xs cursor-pointer outline-none';
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)] transition-colors active:scale-[0.98] shadow-xs cursor-pointer outline-none"
+          disabled={disabled}
+          className={triggerClass}
         >
           <Download className="w-3.5 h-3.5" />
           <span>{isFr ? 'Télécharger' : 'Download'}</span>

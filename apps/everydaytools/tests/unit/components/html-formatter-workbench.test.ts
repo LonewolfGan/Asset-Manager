@@ -9,7 +9,7 @@ import { calculateHtmlMetrics } from '@/lib/html-formatter-logic';
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
-describe('HtmlFormatterWorkbench with CodeWorkspaceSplit', () => {
+describe('HtmlFormatterWorkbench with StudioWorkbenchSplit', () => {
   let container: HTMLDivElement;
   let root: Root;
 
@@ -39,20 +39,14 @@ describe('HtmlFormatterWorkbench with CodeWorkspaceSplit', () => {
       input: '<div>test</div>',
       hasContent: true,
       wordWrap: true,
-      editorHeight: 460,
       isDragOver: false,
       mode: 'format' as const,
-      outputView: 'code' as const,
-      deviceWidth: 'desktop' as const,
       output: '<div>\n  test\n</div>',
-      highlightedOutput: '<span>test</span>',
       metrics: dummyMetrics,
       onInputChange: vi.fn(),
       onFileUpload: vi.fn(),
-      onSetOutputView: vi.fn(),
-      onSetDeviceWidth: vi.fn(),
-      onMouseDownResize: vi.fn(),
       setIsDragOver: vi.fn(),
+      onOpenPreview: vi.fn(),
       ...props,
     };
 
@@ -73,11 +67,29 @@ describe('HtmlFormatterWorkbench with CodeWorkspaceSplit', () => {
     return defaultProps;
   };
 
-  it('renders source and result panes with initial metrics', async () => {
+  it('renders source and result panes inside canonical StudioWorkbenchSplit', async () => {
     await renderWorkbench();
 
-    expect(container.textContent).toContain('Source HTML');
-    expect(container.textContent).toContain('Aperçu direct');
+    // Verify canonical StudioWorkbenchSplit
+    const splitRoot = container.querySelector('[data-testid="studio-workbench-split"]');
+    expect(splitRoot).not.toBeNull();
+
+    // Verify source header has standard title, metrics, upload trigger, and wrap button
+    const sourceHeader = container.querySelector('[data-testid="studio-source-header"]');
+    expect(sourceHeader).not.toBeNull();
+    expect(sourceHeader?.textContent).toContain('Source HTML');
+    expect(sourceHeader?.querySelector('input[type="file"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="studio-source-wrap"]')).not.toBeNull();
+
+    // Verify output header has standard title, metrics, and wrap button
+    const outputHeader = container.querySelector('[data-testid="studio-output-header"]');
+    expect(outputHeader).not.toBeNull();
+    expect(outputHeader?.textContent).toContain('HTML Formaté');
+    expect(container.querySelector('[data-testid="studio-output-wrap"]')).not.toBeNull();
+
+    // Verify zero duplicate manual headers inside panels
+    const allHeaders = container.querySelectorAll('.h-10.px-4.border-b');
+    expect(allHeaders.length).toBe(2);
   });
 
   it('renders drag overlay and file drop handler', async () => {
@@ -88,32 +100,50 @@ describe('HtmlFormatterWorkbench with CodeWorkspaceSplit', () => {
     expect(dragOverlay?.textContent).toContain('Déposez votre fichier .html pour le formater');
   });
 
-  it('calls onMouseDownResize when clicking resize bar', async () => {
-    const onMouseDownResize = vi.fn();
-    await renderWorkbench({ onMouseDownResize });
+  it('renders studio code editors on both panels', async () => {
+    await renderWorkbench();
 
-    const resizeHandle = container.querySelector('.cursor-row-resize') as HTMLDivElement;
-    expect(resizeHandle).not.toBeNull();
-
-    act(() => {
-      resizeHandle.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
-    });
-
-    expect(onMouseDownResize).toHaveBeenCalledTimes(1);
+    const editors = container.querySelectorAll('.cm-editor');
+    expect(editors.length).toBe(2);
   });
 
-  it('renders sample buttons when input is empty and allows loading a sample', async () => {
+  it('does not render dev sample buttons when input is empty', async () => {
     const onInputChange = vi.fn();
     await renderWorkbench({ input: '', hasContent: false, onInputChange });
 
-    expect(container.textContent).toContain('Exemples');
+    expect(container.textContent).not.toContain('Exemples');
     const sampleBtn = container.querySelector('button[data-sample="landingHero"]');
-    expect(sampleBtn).not.toBeNull();
+    expect(sampleBtn).toBeNull();
+  });
 
-    await act(async () => {
-      sampleBtn?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  it('passes errorLine to studio editor and omits anomaly warning badge from header', async () => {
+    await renderWorkbench({
+      input: '<div><p>broken</div>',
+      issues: [{ type: 'unclosed-tag', message: 'Balise <p> non fermée', tag: 'p', line: 1 }],
     });
-    expect(onInputChange).toHaveBeenCalled();
+
+    const sourceHeader = container.querySelector('[data-testid="studio-source-header"]');
+    expect(sourceHeader?.textContent).not.toContain('anomalie');
+    const editor = container.querySelector('[data-testid="studio-code-editor"]');
+    expect(editor?.getAttribute('data-error-line')).toBe('1');
+  });
+
+  it('does not duplicate preview or copy buttons in workbench output header (only wrap is present)', async () => {
+    await renderWorkbench();
+
+    const outputHeader = container.querySelector('[data-testid="studio-output-header"]');
+    expect(outputHeader).not.toBeNull();
+
+    // No duplicate preview trigger in header
+    const previewTrigger = outputHeader?.querySelector('[data-testid="workbench-preview-trigger"]');
+    expect(previewTrigger).toBeNull();
+
+    // No duplicate copy button in header
+    const copyButton = outputHeader?.querySelector('[data-testid="studio-output-copy"]');
+    expect(copyButton).toBeNull();
+
+    // Only wrap button is present
+    expect(container.querySelector('[data-testid="studio-output-wrap"]')).not.toBeNull();
   });
 });
 

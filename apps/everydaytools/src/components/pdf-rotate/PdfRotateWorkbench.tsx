@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { RotateCcw, RotateCw, Download } from 'lucide-react';
-import { StudioCommandBar } from '@workspace/ui';
+import { RotateCcw, RotateCw } from 'lucide-react';
+import { StudioCommandBar, StudioActionDock } from '@workspace/ui';
 import { ActionTooltip } from '@/components/ui/tooltip';
 import { getFileFormatIcon } from '@/lib/file-format-icon';
 import type { ConversionFormat } from '@/components/conversion';
@@ -29,6 +29,7 @@ export interface PdfRotateWorkbenchProps {
   onSelectEvenPages: () => void;
   onToggleSelectPage: (pageNum: number) => void;
   onRotateSinglePage: (pageNum: number, delta: number) => void;
+  onOpenMoreActions?: () => void;
 }
 
 export const PdfRotateWorkbench: React.FC<PdfRotateWorkbenchProps> = ({
@@ -52,6 +53,7 @@ export const PdfRotateWorkbench: React.FC<PdfRotateWorkbenchProps> = ({
   onSelectEvenPages,
   onToggleSelectPage,
   onRotateSinglePage,
+  onOpenMoreActions,
 }) => {
   const tc = t?.pdfRotate ?? {};
   const selectedPagesCount = selectedPages.length;
@@ -139,20 +141,24 @@ export const PdfRotateWorkbench: React.FC<PdfRotateWorkbenchProps> = ({
             </ActionTooltip>
           </div>
         }
-        primaryAction={{
-          label:
-            modifiedPagesCount > 0
-              ? isFr
-                ? `Enregistrer (${modifiedPagesCount} page${modifiedPagesCount > 1 ? 's' : ''})`
-                : `Save (${modifiedPagesCount} page${modifiedPagesCount > 1 ? 's' : ''})`
-              : isFr
-              ? 'Pivoter tout (+90°)'
-              : 'Rotate all (+90°)',
-          loadingLabel: tc.rotating ?? (isFr ? 'Enregistrement...' : 'Saving...'),
-          onClick: onApplyRotation,
-          isLoading: isProcessing,
-          icon: Download,
-        }}
+        actionSlot={
+          <StudioActionDock
+            primaryLabel={
+              modifiedPagesCount > 0
+                ? isFr
+                  ? `Télécharger (${modifiedPagesCount} p.)`
+                  : `Download (${modifiedPagesCount} p.)`
+                : isFr
+                ? 'Pivoter tout (+90°)'
+                : 'Rotate all (+90°)'
+            }
+            processingLabel={tc.rotating ?? (isFr ? 'Enregistrement...' : 'Saving...')}
+            isProcessing={isProcessing}
+            onPrimaryClick={onApplyRotation}
+            moreActionsLabel={isFr ? "Plus d'actions" : 'More actions'}
+            onMoreActionsClick={onOpenMoreActions}
+          />
+        }
       />
 
       {/* 2. Grille de vignettes de pages PDF */}

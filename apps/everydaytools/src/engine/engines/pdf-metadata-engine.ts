@@ -1,6 +1,7 @@
 import type { ToolEngineContract, ToolExecuteOptions, ToolResult } from '../tool-contract';
 import { PDFDocument, PDFName, PDFDict } from 'pdf-lib';
 import { apiUrl } from '@/lib/apiBase';
+import { formatTransformedFilename } from '@/lib/output-naming';
 import type { PdfMetadataForm } from '@/lib/pdf-metadata-logic';
 
 export interface PdfMetadataValues {
@@ -38,8 +39,7 @@ export function createPdfMetadataEngine(
       const mergedOptions = { ...defaultOptions, ...options };
       const mode = mergedOptions.executionMode ?? 'client';
       const meta = mergedOptions.metadata ?? {};
-      const baseName = file.name.replace(/\.[^/.]+$/, '').trim() || 'document';
-      const outputFilename = `${baseName}_metadata.pdf`;
+      const outputFilename = formatTransformedFilename(file.name, 'metadata', { extension: 'pdf' });
 
       const tags =
         meta.tags ??

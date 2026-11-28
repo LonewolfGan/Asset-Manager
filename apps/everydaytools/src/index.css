@@ -66,14 +66,14 @@
   --warning:        #D97706;
 
   /* Hero section (light theme) */
-  --hero-bg:            #f9f9f7;
+  --hero-bg:            var(--bg-base);
   --hero-watermark:     rgba(0,0,0,0.20);
   --hero-title:         #111111;
   --hero-subtitle:      rgba(0,0,0,0.48);
   --hero-tag-bg:        #eeeeec;
   --hero-tag-text:      #444444;
   --hero-tag-hover:     #e4e4e2;
-  --hero-fade-from:     #f9f9f7;
+  --hero-fade-from:     var(--bg-base);
 
   /* Radius */
   --radius:         8px;
@@ -214,14 +214,14 @@
   --warning:        #F59E0B;
 
   /* Hero section (dark theme) */
-  --hero-bg:            #0f0f0f;
+  --hero-bg:            var(--bg-base);
   --hero-watermark:     rgba(255,255,255,0.16);
   --hero-title:         #f4f4f5;
   --hero-subtitle:      rgba(255,255,255,0.45);
   --hero-tag-bg:        rgba(255,255,255,0.08);
   --hero-tag-text:      #a1a1aa;
   --hero-tag-hover:     rgba(255,255,255,0.13);
-  --hero-fade-from:     #0f0f0f;
+  --hero-fade-from:     var(--bg-base);
 
   --radius:         8px;
   --radius-btn:     8px;
@@ -840,5 +840,43 @@ details[open] .faq-chevron {
     rgba(255, 255, 255, 0.18) 100%
   );
 }
+
+/* Brand Logo Asterisk Theme Rules */
+.brand-logo-mark .brand-arm-neutral {
+  fill: var(--text-primary, #18181B);
+}
+[data-theme="dark"] .brand-logo-mark .brand-arm-neutral {
+  fill: #FFFFFF !important;
+}
+
+/* Ko-fi Official Floating Widget & Popup — Anchored to bottom-right without mobile cutoff */
+.floatingchat-container-wrap,
+.floatingchat-container-wrap-mobi {
+  left: auto !important;
+  right: 20px !important;
+  z-index: 40 !important;
+}
+
+.floatingchat-container-wrap-mobi {
+  width: auto !important;
+  max-width: none !important;
+  min-width: 195px !important;
+  height: 52px !important;
+  overflow: visible !important;
+}
+
+.floatingchat-container-mobi {
+  width: 195px !important;
+  height: 100% !important;
+  overflow: visible !important;
+}
+
+.floating-chat-kofi-popup-iframe,
+.floating-chat-kofi-popup-iframe-mobi {
+  left: auto !important;
+  right: 20px !important;
+  max-width: calc(100vw - 32px) !important;
+}
+
 
 

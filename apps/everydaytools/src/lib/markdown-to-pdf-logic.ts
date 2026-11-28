@@ -1,5 +1,6 @@
 import { apiUrl } from '@/lib/apiBase';
 import type { ConversionFormat } from '@/components/conversion';
+import { formatConvertedFilename } from './output-naming';
 
 export type MarkdownToPdfMode = 'upload' | 'paste';
 
@@ -105,7 +106,7 @@ export function buildPdfFilename(
   _isFr = false
 ): string {
   if (mode === 'upload' && file) {
-    return file.name.replace(/\.(md|markdown|txt)$/i, '.pdf');
+    return formatConvertedFilename(file.name, 'pdf');
   }
   return 'document-markdown.pdf';
 }

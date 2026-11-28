@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import Breadcrumb from './Breadcrumb';
-import AdSlot from './AdSlot';
 import { ToolPageSEO } from './ToolPageSEO';
 import { PageTitle, PageSubtitle } from './Typography';
 
@@ -10,7 +9,6 @@ interface ToolPageLayoutProps {
   description?: ReactNode;
   seoSlug?: string;
   actions?: ReactNode;
-  hideAdSlot?: boolean;
   hideRelatedTools?: boolean;
   children: ReactNode;
 }
@@ -25,7 +23,6 @@ export default function ToolPageLayout({
   description,
   seoSlug,
   actions,
-  hideAdSlot = false,
   hideRelatedTools = false,
   children,
 }: ToolPageLayoutProps) {
@@ -63,13 +60,6 @@ export default function ToolPageLayout({
 
         {/* Tool content */}
         {children}
-
-        {/* Ad slot */}
-        {!hideAdSlot && (
-          <div style={{ marginTop: 56, paddingBottom: 96 }}>
-            <AdSlot type="horizontal" />
-          </div>
-        )}
       </div>
 
       {/* SEO sections: how‑it‑works, FAQ */}

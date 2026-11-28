@@ -5,14 +5,7 @@ import { ToolWorkspace } from '@/components/ToolContent';
 import { useLocale } from '@/hooks/use-locale';
 import { ConversionDropzone, type ConversionFormat } from '@/components/conversion';
 import { useFaviconWorkflow } from '@/hooks/use-favicon-workflow';
-import { FaviconTopBar } from '@/components/favicon-generator/FaviconTopBar';
-import { FaviconControlBar } from '@/components/favicon-generator/FaviconControlBar';
-import { FaviconAlerts } from '@/components/favicon-generator/FaviconAlerts';
-import { FaviconBrowserPreview } from '@/components/favicon-generator/FaviconBrowserPreview';
-import { FaviconMobilePreview } from '@/components/favicon-generator/FaviconMobilePreview';
-import { FaviconSearchPreview } from '@/components/favicon-generator/FaviconSearchPreview';
-import { FaviconSizesGrid } from '@/components/favicon-generator/FaviconSizesGrid';
-import { FaviconCodePanel } from '@/components/favicon-generator/FaviconCodePanel';
+import { FaviconStudioWorkbench } from '@/components/favicon-generator/FaviconStudioWorkbench';
 
 const SOURCE_IMAGE_FORMAT: ConversionFormat = {
   name: 'Image',
@@ -56,6 +49,8 @@ export default function FaviconGenerator() {
     handleDownloadSingle,
     handleDownloadCachedZip,
     activeCodeSnippet,
+    htmlSnippet,
+    webmanifestSnippet,
     handleDownloadManifestFile,
   } = useFaviconWorkflow(isFr);
 
@@ -112,68 +107,40 @@ export default function FaviconGenerator() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.98 }}
                 transition={{ duration: 0.25, ease: [0.32, 0.72, 0, 1] }}
-                className="w-full space-y-6"
+                className="w-full"
               >
-                <FaviconTopBar
+                <FaviconStudioWorkbench
                   file={file}
                   dimensions={dimensions}
                   stageView={stageView}
                   onStageViewChange={setStageView}
-                  isModified={isModified}
+                  previewShape={previewShape}
+                  onShapeChange={setPreviewShape}
+                  padding={padding}
+                  onPaddingChange={setPadding}
+                  bgColor={bgColor}
+                  onBgColorChange={setBgColor}
+                  browserTheme={browserTheme}
+                  onBrowserThemeChange={setBrowserTheme}
+                  compositedUrl={compositedUrl}
                   isProcessing={isProcessing}
-                  onFullReset={handleFullReset}
+                  error={error}
+                  result={result}
+                  isModified={isModified}
                   onResetAdjustments={handleResetAdjustments}
+                  onFullReset={handleFullReset}
                   onGenerateZip={handleGenerateZip}
+                  onDownloadSingle={handleDownloadSingle}
+                  onDownloadCachedZip={handleDownloadCachedZip}
+                  activeCodeTab={activeCodeTab}
+                  onTabChange={setActiveCodeTab}
+                  activeCodeSnippet={activeCodeSnippet}
+                  htmlSnippet={htmlSnippet}
+                  webmanifestSnippet={webmanifestSnippet}
+                  handleDownloadManifestFile={handleDownloadManifestFile}
                   isFr={isFr}
                   sourceFormatIcon={SOURCE_IMAGE_FORMAT.icon}
                 />
-
-                <FaviconAlerts
-                  error={error}
-                  result={result}
-                  onRetry={handleGenerateZip}
-                  onDownloadCachedZip={handleDownloadCachedZip}
-                  isFr={isFr}
-                />
-
-                <div className="w-full space-y-4">
-                  <FaviconControlBar
-                    previewShape={previewShape}
-                    onShapeChange={setPreviewShape}
-                    padding={padding}
-                    onPaddingChange={setPadding}
-                    bgColor={bgColor}
-                    onBgColorChange={setBgColor}
-                    stageView={stageView}
-                    browserTheme={browserTheme}
-                    onBrowserThemeChange={setBrowserTheme}
-                    isFr={isFr}
-                  />
-
-                  <div className="w-full min-h-[440px] rounded-2xl bg-zinc-100/60 dark:bg-zinc-900/60 border border-zinc-200/80 dark:border-white/10 p-6 sm:p-10 flex flex-col justify-center items-center shadow-xs">
-                    {stageView === 'browser' && (
-                      <FaviconBrowserPreview compositedUrl={compositedUrl} browserTheme={browserTheme} isFr={isFr} />
-                    )}
-                    {stageView === 'mobile' && (
-                      <FaviconMobilePreview compositedUrl={compositedUrl} isFr={isFr} />
-                    )}
-                    {stageView === 'search' && (
-                      <FaviconSearchPreview compositedUrl={compositedUrl} isFr={isFr} />
-                    )}
-                    {stageView === 'manifest' && (
-                      <FaviconSizesGrid compositedUrl={compositedUrl} onDownloadSingle={handleDownloadSingle} isFr={isFr} />
-                    )}
-                    {stageView === 'code' && (
-                      <FaviconCodePanel
-                        activeCodeTab={activeCodeTab}
-                        onTabChange={setActiveCodeTab}
-                        activeCodeSnippet={activeCodeSnippet}
-                        onDownloadManifestFile={handleDownloadManifestFile}
-                        isFr={isFr}
-                      />
-                    )}
-                  </div>
-                </div>
               </motion.div>
             )}
           </AnimatePresence>

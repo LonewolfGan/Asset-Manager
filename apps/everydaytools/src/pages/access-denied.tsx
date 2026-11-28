@@ -21,7 +21,7 @@ export default function AccessDenied() {
   return (
     <>
       <Helmet>
-        <title>{isFr ? 'Accès refusé (403) — EverydayTools' : 'Access Restricted (403) — EverydayTools'}</title>
+        <title>{isFr ? 'Accès refusé (403) | EverydayTools' : 'Access Restricted (403) | EverydayTools'}</title>
         <meta name="robots" content="noindex, follow" />
       </Helmet>
 

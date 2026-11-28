@@ -5,7 +5,6 @@ import { DocumentNextActionModal } from '@/components/conversion';
 import { useJsonFormatterWorkflow } from '@/hooks/use-json-formatter-workflow';
 import {
   JsonFormatterToolbar,
-  JsonErrorBanner,
   JsonFormatterWorkbench,
 } from '@/components/json-formatter';
 
@@ -23,6 +22,7 @@ export default function JsonFormatter() {
     setRawInput,
     indentSize,
     isMinified,
+    isSorted,
     viewTab,
     setViewTab,
     wordWrap,
@@ -39,16 +39,15 @@ export default function JsonFormatter() {
     isNextActionOpen,
     setIsNextActionOpen,
     downloadResult,
+    canAutoRepair,
     parseResult,
     outputCode,
-    highlightedOutput,
     stats,
     handleUndo,
     handleAutoRepair,
     handleSortKeys,
     handleFormat,
     handleMinify,
-    handleEscapeToggle,
     handleClear,
     handleDownload,
     handleFileUpload,
@@ -62,20 +61,6 @@ export default function JsonFormatter() {
       seoSlug="json-formatter"
     >
       <div className="w-full space-y-4">
-        {/* Scoped Syntax Highlighting Styles */}
-        <style>{`
-          .json-hl .hljs-attr { color: #0284c7; font-weight: 500; }
-          .json-hl .hljs-string { color: #059669; }
-          .json-hl .hljs-number { color: #2563eb; }
-          .json-hl .hljs-literal, .json-hl .hljs-keyword { color: #ea580c; font-weight: 600; }
-          .json-hl .hljs-punctuation { color: #71717a; }
-          .dark .json-hl .hljs-attr { color: #38bdf8; font-weight: 500; }
-          .dark .json-hl .hljs-string { color: #34d399; }
-          .dark .json-hl .hljs-number { color: #60a5fa; }
-          .dark .json-hl .hljs-literal, .dark .json-hl .hljs-keyword { color: #fb923c; font-weight: 600; }
-          .dark .json-hl .hljs-punctuation { color: #a1a1aa; }
-        `}</style>
-
         {/* Barre de commande supérieure épurée */}
         <JsonFormatterToolbar
           viewTab={viewTab}
@@ -87,29 +72,17 @@ export default function JsonFormatter() {
           isArrayRoot={stats.isArrayRoot}
           arrayLength={stats.arrayLength}
           isMinified={isMinified}
+          isSorted={isSorted}
           indentSize={indentSize}
           onFormat={handleFormat}
           onMinify={handleMinify}
           onSortKeys={handleSortKeys}
-          onEscapeToggle={handleEscapeToggle}
-          onFileUpload={handleFileUpload}
-          canUndo={historyStack.length > 0}
-          onUndo={handleUndo}
           canClear={Boolean(rawInput)}
           onClear={handleClear}
           outputCode={outputCode}
           onDownload={handleDownload}
           isFr={isFr}
         />
-
-        {/* Bandeau d'alerte syntaxe chirurgical */}
-        {!parseResult.ok && parseResult.error && (
-          <JsonErrorBanner
-            error={parseResult.error}
-            onAutoRepair={handleAutoRepair}
-            isFr={isFr}
-          />
-        )}
 
         {/* Atelier Studio */}
         <JsonFormatterWorkbench
@@ -125,7 +98,6 @@ export default function JsonFormatter() {
           yamlMode={yamlMode}
           isMinified={isMinified}
           outputCode={outputCode}
-          highlightedOutput={highlightedOutput}
           treeSearch={treeSearch}
           onTreeSearchChange={setTreeSearch}
           treeExpandAll={treeExpandAll}
@@ -144,6 +116,9 @@ export default function JsonFormatter() {
             }
           }}
           isFr={isFr}
+          onFileUpload={handleFileUpload}
+          onAutoRepair={handleAutoRepair}
+          canAutoRepair={canAutoRepair}
         />
 
         {/* Continuum Modal */}

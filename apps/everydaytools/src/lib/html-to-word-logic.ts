@@ -1,6 +1,7 @@
 import { apiUrl } from '@/lib/apiBase';
 import { downloadBlob } from '@/lib/download';
 import type { ConversionFormat } from '@/components/conversion';
+import { formatConvertedFilename } from './output-naming';
 
 export interface HtmlToWordResult {
   blob: Blob;
@@ -34,8 +35,7 @@ export const getTargetFormat = (isFr: boolean): ConversionFormat => ({
 const MAX_HTML_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
 
 export function buildWordFilename(filename: string): string {
-  const base = filename.replace(/\.(html?|htm)$/i, '').trim() || 'document';
-  return `${base}.docx`;
+  return formatConvertedFilename(filename, 'docx');
 }
 
 export function validateHtmlFile(

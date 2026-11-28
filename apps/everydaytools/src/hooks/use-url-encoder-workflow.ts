@@ -24,6 +24,7 @@ export function useUrlEncoderWorkflow(isFr: boolean) {
   const [mode, setMode] = useState<UrlMode>('encode');
   const [encodeMode, setEncodeMode] = useState<UrlEncodeMode>('component');
   const [wordWrap, setWordWrap] = useState<boolean>(true);
+  const [editorHeight, setEditorHeight] = useState<number>(460);
   const [history, setHistory] = useState<string[]>([]);
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const lastHistoryPushRef = useRef<number>(0);
@@ -200,6 +201,8 @@ export function useUrlEncoderWorkflow(isFr: boolean) {
     setEncodeMode,
     wordWrap,
     setWordWrap,
+    editorHeight,
+    setEditorHeight,
     history,
     isDragging,
     setIsDragging,

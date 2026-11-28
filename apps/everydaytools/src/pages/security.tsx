@@ -27,7 +27,7 @@ export default function Security() {
   return (
     <>
       <Helmet>
-        <title>{isFr ? 'Sécurité & Signalement — EverydayTools Hub' : 'Security & Disclosure — EverydayTools Hub'}</title>
+        <title>{isFr ? 'Sécurité & Signalement | EverydayTools Hub' : 'Security & Disclosure | EverydayTools Hub'}</title>
         <meta name="description" content={isFr ? 'Pratiques de sécurité et signalement responsable EverydayTools.' : 'Security practices and responsible disclosure.'} />
         <meta name="robots" content="index, follow" />
         <link rel="canonical" href={`https://everydaytools.qzz.io${isFr ? '/fr/security' : '/security'}`} />
@@ -43,7 +43,7 @@ export default function Security() {
         tocTitle={isFr ? 'Sommaire' : 'On this page'}
         sections={sections}
         contactTitle={isFr ? 'Signalement de vulnérabilité éthique' : 'Ethical Vulnerability Reporting'}
-        contactText={isFr ? 'Pour signaler une anomalie de sécurité :' : 'To report a vulnerability or security bug:'}
+        contactText={isFr ? 'Pour signaler une anomalie de sécurité' : 'To report a vulnerability or security bug'}
         contactEmail={SITE_CONFIG.emails.security}
         lang={isFr ? 'fr' : 'en'}
       />

@@ -48,5 +48,9 @@ describe('BarcodeDataInput', () => {
     expect(html).not.toContain('#FF6B35');
     expect(html).not.toContain('#e85a26');
     expect(html).toContain('var(--accent)');
+
+    // No redundant parenthetical symbology name in label
+    expect(container.textContent).toContain('Données à encoder');
+    expect(container.textContent).not.toContain('Données à encoder (');
   });
 });

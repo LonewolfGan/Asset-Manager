@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { AlertTriangle, ShieldCheck } from 'lucide-react';
-import { StudioCommandBar } from '@workspace/ui';
+import { AlertTriangle } from 'lucide-react';
+import { StudioCommandBar, StudioActionDock } from '@workspace/ui';
 import { getFileFormatIcon } from '@/lib/file-format-icon';
 import type { ConversionFormat } from '@/components/conversion';
 import type { InspectionResult, MetadataTag } from '@/lib/metadata-inspector';
@@ -23,6 +23,7 @@ interface MetadataCleanerWorkbenchProps {
   isFr: boolean;
   onReset: () => void;
   onClean: () => void;
+  onOpenMoreActions?: () => void;
   onFilterChange: (filter: 'all' | 'sensitive') => void;
 }
 
@@ -41,6 +42,7 @@ export const MetadataCleanerWorkbench: React.FC<MetadataCleanerWorkbenchProps> =
   isFr,
   onReset,
   onClean,
+  onOpenMoreActions,
   onFilterChange,
 }) => {
   return (
@@ -60,14 +62,17 @@ export const MetadataCleanerWorkbench: React.FC<MetadataCleanerWorkbenchProps> =
         }}
         onReset={onReset}
         resetLabel={isFr ? 'Changer de fichier' : 'Change file'}
-        primaryAction={{
-          label: isFr ? 'Nettoyer et Télécharger' : 'Clean & Download',
-          loadingLabel: isFr ? 'Nettoyage en cours...' : 'Cleaning...',
-          onClick: onClean,
-          isDisabled: isProcessing,
-          isLoading: isProcessing,
-          icon: ShieldCheck,
-        }}
+        actionSlot={
+          <StudioActionDock
+            primaryLabel={isFr ? 'Nettoyer et Télécharger' : 'Clean & Download'}
+            processingLabel={isFr ? 'Nettoyage en cours...' : 'Cleaning...'}
+            isProcessing={isProcessing}
+            disabled={isProcessing}
+            onPrimaryClick={onClean}
+            moreActionsLabel={isFr ? "Plus d'actions" : 'More actions'}
+            onMoreActionsClick={onOpenMoreActions}
+          />
+        }
       />
 
       {error && (

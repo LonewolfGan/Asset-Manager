@@ -3,7 +3,6 @@ const ONE_YEAR_MS = 365 * 24 * 60 * 60 * 1000;
 
 export interface ConsentChoices {
   analytics: boolean;
-  ads: boolean;
   ts: number;
 }
 
@@ -22,11 +21,10 @@ export function getConsent(): ConsentChoices | null {
   }
 }
 
-export function setConsent(analytics: boolean, ads: boolean): void {
-  const choices: ConsentChoices = { analytics, ads, ts: Date.now() };
+export function setConsent(analytics: boolean = true): void {
+  const choices: ConsentChoices = { analytics, ts: Date.now() };
   localStorage.setItem(STORAGE_KEY, JSON.stringify(choices));
   window.dispatchEvent(new CustomEvent<ConsentChoices>('et:consent', { detail: choices }));
-  if (ads) loadAdSense();
 }
 
 export function hasConsent(): boolean {
@@ -35,20 +33,4 @@ export function hasConsent(): boolean {
 
 export function resetConsent(): void {
   localStorage.removeItem(STORAGE_KEY);
-}
-
-const ADSENSE_CLIENT = (import.meta.env.VITE_ADSENSE_PUBLISHER_ID as string | undefined) ?? '';
-
-export function getAdSenseClient(): string {
-  return ADSENSE_CLIENT;
-}
-
-export function loadAdSense(): void {
-  if (!ADSENSE_CLIENT || document.getElementById('adsense-js')) return;
-  const s = document.createElement('script');
-  s.id = 'adsense-js';
-  s.async = true;
-  s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`;
-  s.setAttribute('crossorigin', 'anonymous');
-  document.head.appendChild(s);
 }

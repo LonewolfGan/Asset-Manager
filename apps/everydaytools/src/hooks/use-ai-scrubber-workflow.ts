@@ -18,6 +18,7 @@ export function useAiScrubberWorkflow(isFr: boolean) {
   const [inputText, setInputText] = useState('');
   const [outputText, setOutputText] = useState('');
   const [undoStack, setUndoStack] = useState<Array<{ input: string; output: string }>>([]);
+  const [activeFile, setActiveFile] = useState<{ name: string; size: number } | null>(null);
 
   // Option toggles
   const [optInvisibles, setOptInvisibles] = useState(true);
@@ -25,6 +26,9 @@ export function useAiScrubberWorkflow(isFr: boolean) {
   const [optStylistic, setOptStylistic] = useState(true);
   const [optSymbols, setOptSymbols] = useState(true);
   const [optWhitespace, setOptWhitespace] = useState(true);
+
+  const [wordWrap, setWordWrap] = useState(true);
+  const [editorHeight, setEditorHeight] = useState(480);
 
   const [isDragging, setIsDragging] = useState(false);
 
@@ -73,6 +77,7 @@ export function useAiScrubberWorkflow(isFr: boolean) {
     setUndoStack((prev) => [...prev, { input: inputText, output: outputText }].slice(-20));
     setInputText('');
     setOutputText('');
+    setActiveFile(null);
     toast.info(isFr ? 'Texte effacé.' : 'Text cleared.');
   }, [inputText, outputText, isFr]);
 
@@ -167,40 +172,64 @@ export function useAiScrubberWorkflow(isFr: boolean) {
   }, [inputText, outputText, isFr]);
 
 
+  // Unified file reader
+  const processFile = useCallback(
+    (file: File) => {
+      setIsDragging(false);
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error(
+          isFr
+            ? 'Fichier trop volumineux (max 5 Mo).'
+            : 'File too large (max 5MB).'
+        );
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const content = event.target?.result;
+        if (typeof content === 'string') {
+          setUndoStack((prev) => [...prev, { input: inputText, output: outputText }].slice(-20));
+          setInputText(content);
+          setOutputText('');
+          setActiveFile({ name: file.name, size: file.size });
+          toast.success(
+            isFr
+              ? `Fichier « ${file.name} » chargé.`
+              : `Loaded file "${file.name}".`
+          );
+        }
+      };
+      reader.readAsText(file);
+    },
+    [inputText, outputText, isFr]
+  );
+
+  const handleFileSelect = useCallback(
+    (file: File) => {
+      processFile(file);
+    },
+    [processFile]
+  );
+
+  const handleRemoveFile = useCallback(() => {
+    setUndoStack((prev) => [...prev, { input: inputText, output: outputText }].slice(-20));
+    setActiveFile(null);
+    setInputText('');
+    setOutputText('');
+    toast.info(isFr ? 'Fichier retiré.' : 'File removed.');
+  }, [inputText, outputText, isFr]);
+
   // Drag & drop file reader
   const handleFileDrop = useCallback(
     (e: React.DragEvent) => {
       e.preventDefault();
       setIsDragging(false);
       if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-        const file = e.dataTransfer.files[0];
-        if (file.size > 5 * 1024 * 1024) {
-          toast.error(
-            isFr
-              ? 'Fichier trop volumineux (max 5 Mo).'
-              : 'File too large (max 5MB).'
-          );
-          return;
-        }
-
-        const reader = new FileReader();
-        reader.onload = (event) => {
-          const content = event.target?.result;
-          if (typeof content === 'string') {
-            setUndoStack((prev) => [...prev, { input: inputText, output: outputText }].slice(-20));
-            setInputText(content);
-            setOutputText('');
-            toast.success(
-              isFr
-                ? `Fichier « ${file.name} » chargé.`
-                : `Loaded file "${file.name}".`
-            );
-          }
-        };
-        reader.readAsText(file);
+        processFile(e.dataTransfer.files[0]);
       }
     },
-    [inputText, outputText, isFr]
+    [processFile]
   );
 
   const hasContent = Boolean(inputText.trim());
@@ -218,6 +247,7 @@ export function useAiScrubberWorkflow(isFr: boolean) {
     outputText,
     setOutputText,
     undoStack,
+    activeFile,
     optInvisibles,
     setOptInvisibles,
     optEmDashes,
@@ -228,6 +258,10 @@ export function useAiScrubberWorkflow(isFr: boolean) {
     setOptSymbols,
     optWhitespace,
     setOptWhitespace,
+    wordWrap,
+    setWordWrap,
+    editorHeight,
+    setEditorHeight,
     isDragging,
     setIsDragging,
     analysis,
@@ -242,6 +276,8 @@ export function useAiScrubberWorkflow(isFr: boolean) {
     handleApplyToInput,
     handleClear,
     handleUndo,
+    handleFileSelect,
+    handleRemoveFile,
     handleFileDrop,
   };
 }

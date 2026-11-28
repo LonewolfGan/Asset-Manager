@@ -25,7 +25,7 @@ describe('AI-SEO Machine-Readable Files & Crawler Directives (TDD)', () => {
     expect(existsSync(fullPath), 'public/llms-full.txt must exist').toBe(true);
 
     const content = readFileSync(fullPath, 'utf-8');
-    expect(content).toContain('# EverydayTools Hub — Full Specification');
+    expect(content).toContain('# EverydayTools Hub - Full Specification');
     expect(content).toContain('WebAssembly');
     expect(content).toContain('Web Workers');
     expect(content).toContain('application/pdf');
@@ -37,7 +37,7 @@ describe('AI-SEO Machine-Readable Files & Crawler Directives (TDD)', () => {
     expect(existsSync(pricingPath), 'public/pricing.md must exist').toBe(true);
 
     const content = readFileSync(pricingPath, 'utf-8');
-    expect(content).toContain('# Pricing — EverydayTools Hub');
+    expect(content).toContain('# Pricing - EverydayTools Hub');
     expect(content).toContain('$0');
     expect(content).toContain('Free Forever');
     expect(content).toContain('Unlimited');

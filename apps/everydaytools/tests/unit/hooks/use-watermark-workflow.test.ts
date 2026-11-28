@@ -208,7 +208,7 @@ describe('useWatermarkWorkflow', () => {
 
     expect(watermarkLogic.renderWatermarkedBlob).toHaveBeenCalledWith(file, hook.current.config, 'png', 0.94);
     expect(hook.current.isExporting).toBe(false);
-    expect(hook.current.exportedResult?.filename).toBe('original_watermarked.png');
+    expect(hook.current.exportedResult?.filename).toBe('original-watermarked.png');
 
     hook.unmount();
   });

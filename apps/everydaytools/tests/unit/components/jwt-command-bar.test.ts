@@ -17,7 +17,7 @@ describe('JwtCommandBar anti-slop design system contract', () => {
     isFr: true,
   };
 
-  it('contains zero arbitrary hex #FF6B35 or #e85a26 and uses var(--accent)', () => {
+  it('contains zero arbitrary hex and no legacy Bearer or Undo clutter', () => {
     const decoded = decodeJwt(SAMPLE_JWTS.activeAdmin);
     const html = renderToString(
       React.createElement(
@@ -29,11 +29,8 @@ describe('JwtCommandBar anti-slop design system contract', () => {
           React.createElement(JwtCommandBar, {
             isFr: true,
             hasToken: true,
+            tokenInput: SAMPLE_JWTS.activeAdmin,
             decoded,
-            historyLength: 1,
-            onCleanToken: vi.fn(),
-            onUndo: vi.fn(),
-            onClear: vi.fn(),
             onDownload: vi.fn(),
             copiedLabel: 'Copié !',
           })
@@ -43,6 +40,42 @@ describe('JwtCommandBar anti-slop design system contract', () => {
 
     expect(html).not.toContain('#FF6B35');
     expect(html).not.toContain('#e85a26');
+    // Zero useless 'Bearer' clean button
+    expect(html).not.toContain("Nettoyer 'Bearer'");
+    expect(html).not.toContain("Clean 'Bearer'");
+    // Zero useless Undo button
+    expect(html).not.toContain('Annuler');
+    expect(html).not.toContain('Undo');
+  });
+
+  it('renders a unified dock with Copy dropdown and orange signature Download dropdown, expanding full width on mobile', () => {
+    const decoded = decodeJwt(SAMPLE_JWTS.activeAdmin);
+    const html = renderToString(
+      React.createElement(
+        LocaleContext.Provider,
+        { value: dummyLocale },
+        React.createElement(
+          TooltipProvider,
+          null,
+          React.createElement(JwtCommandBar, {
+            isFr: true,
+            hasToken: true,
+            tokenInput: SAMPLE_JWTS.activeAdmin,
+            decoded,
+            onDownload: vi.fn(),
+            copiedLabel: 'Copié !',
+          })
+        )
+      )
+    );
+
+    // Dock unifié avec divide-x et adaptation mobile pleine largeur
+    expect(html).toContain('divide-x');
+    expect(html).toContain('w-full sm:w-auto');
+    expect(html).toContain('Copier');
+    expect(html).toContain('Télécharger');
     expect(html).toContain('bg-[var(--accent)]');
+    // Does not contain destructive clear button
+    expect(html).not.toContain('Vider');
   });
 });

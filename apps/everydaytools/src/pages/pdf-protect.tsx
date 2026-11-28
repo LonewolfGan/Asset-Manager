@@ -4,7 +4,7 @@ import { AlertCircle } from 'lucide-react';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
 import { useLocale } from '@/hooks/use-locale';
-import { SOURCE_FORMAT, TARGET_FORMAT } from '@/lib/pdf-protect-logic';
+import { SOURCE_FORMAT } from '@/lib/pdf-protect-logic';
 import { usePdfProtectOptions } from '@/hooks/use-pdf-protect-options';
 import { useToolWorkflow } from '@/engine/use-tool-workflow';
 import { createPdfProtectEngine } from '@/engine/engines/pdf-protect-engine';
@@ -12,10 +12,8 @@ import { downloadBlob } from '@/lib/download';
 import { formatBytes } from '@/lib/utils';
 import {
   ConversionDropzone,
-  ConversionResult,
   NextActionModal,
 } from '@/components/conversion';
-import { ProcessingAperture } from '@/components/conversion/ProcessingAperture';
 import { PdfProtectWorkbench } from '@/components/pdf-protect';
 
 export default function PdfProtect() {
@@ -30,7 +28,7 @@ export default function PdfProtect() {
     isFr,
     strengthLabels: {
       weak: tc.strengthWeak ?? 'Faible',
-      medium: tc.strengthMedium ?? 'Bon',
+      medium: tc.strengthMedium ?? 'Moyen',
       strong: tc.strengthStrong ?? 'Très fort',
     },
   });
@@ -66,16 +64,6 @@ export default function PdfProtect() {
     autoConsumeHandoff: true,
   });
 
-  const protectResult = useMemo(() => {
-    if (!result?.data || !inputFile) return null;
-    return {
-      blob: result.data,
-      filename: result.filename,
-      sizeAfter: result.resultSize ?? result.data.size,
-      sizeBefore: result.originalSize ?? inputFile.size,
-    };
-  }, [result, inputFile]);
-
   const handleReset = useCallback(() => {
     handleWorkflowReset();
     opts.resetOptions();
@@ -90,7 +78,7 @@ export default function PdfProtect() {
     return () => window.removeEventListener('keydown', onKey);
   }, [inputFile, isProcessing, handleReset]);
 
-  const handleConvert = useCallback(() => {
+  const handleConvert = useCallback(async () => {
     if (!opts.userPassword.trim() && !opts.ownerPassword.trim()) {
       opts.setPasswordError(
         tc.errorNoPassword ?? (isFr ? "Veuillez définir un mot de passe d'ouverture." : 'Please enter a password.')
@@ -98,14 +86,23 @@ export default function PdfProtect() {
       passwordInputRef.current?.focus();
       return;
     }
-    handleExecute();
+    const res = await handleExecute();
+    if (res?.data) {
+      downloadBlob(res.data, res.filename || 'protected.pdf');
+    }
   }, [opts, tc, isFr, handleExecute]);
 
-  const handleDownload = useCallback(() => {
-    if (!protectResult) return;
-    downloadBlob(protectResult.blob, protectResult.filename);
-    setTimeout(() => setIsNextActionOpen(true), 450);
-  }, [protectResult]);
+  const handleOpenMoreActions = useCallback(async () => {
+    if (!inputFile) return;
+    if (result?.data) {
+      setIsNextActionOpen(true);
+      return;
+    }
+    const res = await handleExecute();
+    if (res?.data) {
+      setIsNextActionOpen(true);
+    }
+  }, [inputFile, result, handleExecute]);
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -159,7 +156,7 @@ export default function PdfProtect() {
           </AnimatePresence>
 
           <AnimatePresence mode="wait">
-            {!inputFile && !protectResult && !isProcessing && (
+            {!inputFile && !isProcessing && (
               <div className="w-full max-w-5xl mx-auto">
                 <ConversionDropzone
                   sourceFormat={SOURCE_FORMAT}
@@ -180,7 +177,7 @@ export default function PdfProtect() {
               </div>
             )}
 
-            {inputFile && !protectResult && !isProcessing && (
+            {inputFile && (
               <PdfProtectWorkbench
                 file={inputFile}
                 isProcessing={isProcessing}
@@ -198,6 +195,7 @@ export default function PdfProtect() {
                 passwordInputRef={passwordInputRef}
                 onReset={handleReset}
                 onConvert={handleConvert}
+                onOpenMoreActions={handleOpenMoreActions}
                 onUserPasswordChange={opts.setUserPassword}
                 onOwnerPasswordChange={opts.setOwnerPassword}
                 onToggleShowUserPassword={opts.toggleShowUserPassword}
@@ -209,29 +207,6 @@ export default function PdfProtect() {
                 onGeneratePassword={opts.handleGeneratePassword}
               />
             )}
-
-            {isProcessing && (
-              <ProcessingAperture
-                formatIcon={SOURCE_FORMAT.icon}
-                formatColor={SOURCE_FORMAT.color}
-                formatAlt="PDF"
-                stageLabel={isFr ? 'Chiffrement AES-256 en cours' : 'AES-256 Encryption in progress'}
-                title={formatBytes(inputFile?.size ?? 0)}
-                detail={inputFile?.name}
-              />
-            )}
-
-            {protectResult && !isProcessing && (
-              <ConversionResult
-                targetFormat={TARGET_FORMAT}
-                resultFileName={protectResult.filename}
-                resultFileSize={protectResult.sizeAfter}
-                downloadBtnLabel={tc.downloadPdf ?? (isFr ? 'Télécharger le PDF protégé' : 'Download protected PDF')}
-                resetBtnLabel={tc.protectAnother ?? (isFr ? 'Protéger un autre PDF' : 'Protect another PDF')}
-                onDownload={handleDownload}
-                onReset={handleReset}
-              />
-            )}
           </AnimatePresence>
         </div>
       </ToolWorkspace>
@@ -240,8 +215,8 @@ export default function PdfProtect() {
         isOpen={isNextActionOpen}
         onClose={() => setIsNextActionOpen(false)}
         toolId="pdf-protect"
-        resultBlob={protectResult?.blob}
-        resultFilename={protectResult?.filename}
+        resultBlob={result?.data}
+        resultFilename={result?.filename}
       />
     </ToolPageLayout>
   );

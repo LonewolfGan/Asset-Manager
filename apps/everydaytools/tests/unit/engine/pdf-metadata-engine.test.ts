@@ -43,7 +43,7 @@ describe('PdfMetadataEngine (ToolEngineContract TDD)', () => {
 
     expect(result).toBeDefined();
     expect(result.data).toBeInstanceOf(Blob);
-    expect(result.filename).toBe('document_metadata.pdf');
+    expect(result.filename).toBe('document-metadata.pdf');
     expect(result.mimeType).toBe('application/pdf');
     expect(result.originalSize).toBe(file.size);
     expect(result.resultSize).toBe(result.data.size);

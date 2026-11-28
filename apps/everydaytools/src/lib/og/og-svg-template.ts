@@ -14,119 +14,120 @@ function sanitize(str: string): string {
     .trim();
 }
 
-function wrapText(text: string, maxCharsPerLine = 38): string[] {
+function wrapLines(text: string, maxChars = 34): string[] {
   const words = text.split(" ");
   const lines: string[] = [];
-  let currentLine = "";
-
-  for (const word of words) {
-    if ((currentLine + " " + word).trim().length <= maxCharsPerLine) {
-      currentLine = (currentLine + " " + word).trim();
+  let cur = "";
+  for (const w of words) {
+    if ((cur + " " + w).trim().length <= maxChars) {
+      cur = (cur + " " + w).trim();
     } else {
-      if (currentLine) lines.push(currentLine);
-      currentLine = word;
+      if (cur) lines.push(cur);
+      cur = w;
     }
   }
-  if (currentLine) lines.push(currentLine);
-
-  if (lines.length > 3) {
-    const clamped = lines.slice(0, 3);
-    clamped[2] = clamped[2].replace(/[.,:;]?$/, "…");
-    return clamped;
-  }
+  if (cur) lines.push(cur);
   return lines;
 }
 
 export function generateOgSvg(data: OgCardData): string {
   const category = sanitize(data.category.toUpperCase());
-  // Strip emojis, wrap and clamp on raw text, then sanitize each line to prevent entity truncation
-  const rawTitleNoEmoji = data.title.replace(EMOJI_REGEX, "").trim();
-  const titleLines = wrapText(rawTitleNoEmoji, 36).map(sanitize);
-  const badges = data.badges.map(sanitize).slice(0, 3);
-  const inFmt = data.inputFormat ? sanitize(data.inputFormat.toUpperCase()) : null;
-  const outFmt = data.outputFormat ? sanitize(data.outputFormat.toUpperCase()) : null;
+  const rawTitle = data.title.replace(EMOJI_REGEX, "").trim();
+  const rawDesc = (data.description || "").replace(EMOJI_REGEX, "").trim();
 
-  const titleTspans = titleLines
-    .map((line, idx) => `<tspan x="88" dy="${idx === 0 ? 0 : 54}">${line}</tspan>`)
+  // Clamp title to 2 lines max with ellipsis
+  const titleLines = wrapLines(rawTitle, 34);
+  const clampedTitle = titleLines.slice(0, 2);
+  if (titleLines.length > 2) {
+    clampedTitle[1] = clampedTitle[1].replace(/[.,:;]?$/, "…");
+  }
+
+  // Clamp description to 2 lines max with ellipsis
+  const descLines = wrapLines(rawDesc, 68);
+  const clampedDesc = descLines.slice(0, 2);
+  if (descLines.length > 2) {
+    clampedDesc[1] = clampedDesc[1].replace(/[.,:;]?$/, "…");
+  }
+
+  const titleTspans = clampedTitle
+    .map(sanitize)
+    .map((l, i) => `<tspan x="84" dy="${i === 0 ? 0 : 66}">${l}</tspan>`)
     .join("");
 
-  const connectorSvg = inFmt && outFmt
-    ? `
-      <g transform="translate(88, 380)">
-        <rect x="0" y="0" width="110" height="44" rx="8" fill="#18181b" stroke="#27272a" stroke-width="1.5"/>
-        <text x="55" y="28" fill="#FAFAFA" font-family="monospace" font-size="16" font-weight="700" text-anchor="middle">${inFmt}</text>
-        <line x1="120" y1="22" x2="250" y2="22" stroke="#FF6B35" stroke-width="2" stroke-dasharray="6 4"/>
-        <polygon points="252,22 242,16 242,28" fill="#FF6B35"/>
-        <circle cx="185" cy="22" r="4" fill="#FF6B35"/>
-        <rect x="260" y="0" width="110" height="44" rx="8" fill="#1c1917" stroke="#FF6B35" stroke-width="1.5"/>
-        <text x="315" y="28" fill="#FF6B35" font-family="monospace" font-size="16" font-weight="700" text-anchor="middle">${outFmt}</text>
-      </g>`
-    : data.readTimeMinutes
-    ? `
-      <g transform="translate(88, 380)">
-        <rect x="0" y="0" width="160" height="38" rx="8" fill="#18181b" stroke="#27272a" stroke-width="1.5"/>
-        <text x="80" y="24" fill="#A1A1AA" font-family="monospace" font-size="13" font-weight="600" text-anchor="middle">${data.readTimeMinutes} MIN READ</text>
-      </g>`
-    : "";
-
-  const telemetryBadges = badges
-    .map((badge, idx) => {
-      const x = 88 + idx * 340;
-      return `
-        <g transform="translate(${x}, 528)">
-          <circle cx="4" cy="4" r="3" fill="#FF6B35"/>
-          <text x="16" y="8" fill="#A1A1AA" font-family="monospace" font-size="12" font-weight="600" letter-spacing="0.05em">${badge}</text>
-        </g>`;
-    })
+  const descTspans = clampedDesc
+    .map(sanitize)
+    .map((l, i) => `<tspan x="84" dy="${i === 0 ? 0 : 34}">${l}</tspan>`)
     .join("");
+
+  const proofs = data.badges.map(sanitize).slice(0, 4);
+  const proofText = proofs.join("   ·   ");
+  const descY = clampedTitle.length === 1 ? 365 : 435;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <defs>
-    <pattern id="dot-grid" x="0" y="0" width="32" height="32" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1.2" fill="#27272a" fill-opacity="0.6"/>
-    </pattern>
-    <radialGradient id="ambient" cx="85%" cy="15%" r="60%">
-      <stop offset="0%" stop-color="#FF6B35" stop-opacity="0.08"/>
-      <stop offset="100%" stop-color="#09090b" stop-opacity="0"/>
+    <!-- Subtle high-end ambient top lighting -->
+    <radialGradient id="topGlow" cx="50%" cy="0%" r="65%">
+      <stop offset="0%" stop-color="#FF6B35" stop-opacity="0.14"/>
+      <stop offset="50%" stop-color="#09090b" stop-opacity="0"/>
     </radialGradient>
+    <linearGradient id="borderGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF6B35" stop-opacity="0.45"/>
+      <stop offset="30%" stop-color="#27272a" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#18181b" stop-opacity="0.25"/>
+    </linearGradient>
   </defs>
 
-  <!-- Surface 0: Deep OLED Canvas -->
+  <!-- Surface 0: Pure Deep OLED Canvas -->
   <rect width="1200" height="630" fill="#09090b"/>
-  <rect width="1200" height="630" fill="url(#dot-grid)"/>
-  <rect width="1200" height="630" fill="url(#ambient)"/>
+  <rect width="1200" height="630" fill="url(#topGlow)"/>
 
-  <!-- Surface 1: Double-Bezel Inner Machined Plate -->
-  <rect x="44" y="44" width="1112" height="542" rx="24" fill="#121215" stroke="#27272a" stroke-width="1.5"/>
-  <rect x="45.5" y="45.5" width="1109" height="539" rx="22.5" fill="none" stroke="white" stroke-opacity="0.05" stroke-width="1"/>
+  <!-- Surface 1: Precision Machined Plate -->
+  <rect x="40" y="40" width="1120" height="550" rx="20" fill="#0c0c0e" stroke="url(#borderGlow)" stroke-width="1.2"/>
+  <rect x="41" y="41" width="1118" height="548" rx="19" fill="none" stroke="white" stroke-opacity="0.04" stroke-width="1"/>
 
-  <!-- Top Brand Row -->
-  <g transform="translate(88, 96)">
-    <!-- Machined Logo Mark -->
-    <rect x="0" y="0" width="28" height="28" rx="6" fill="#1c1917" stroke="#FF6B35" stroke-width="1.5"/>
-    <circle cx="14" cy="14" r="4" fill="#FF6B35"/>
-    <text x="40" y="20" fill="#FAFAFA" font-family="sans-serif" font-size="17" font-weight="700" letter-spacing="0.1em">EVERYDAYTOOLS</text>
+  <!-- Corner Precision Technical Ticks (L-brackets) -->
+  <path d="M56 68 L56 56 L68 56" fill="none" stroke="#FF6B35" stroke-width="1.5" stroke-opacity="0.9"/>
+  <path d="M1144 68 L1144 56 L1132 56" fill="none" stroke="#27272a" stroke-width="1.5"/>
+  <path d="M56 562 L56 574 L68 574" fill="none" stroke="#27272a" stroke-width="1.5"/>
+  <path d="M1144 562 L1144 574 L1132 574" fill="none" stroke="#27272a" stroke-width="1.5"/>
+
+  <!-- Header: Official EverydayTools Brand Bar -->
+  <g transform="translate(84, 84)">
+    <!-- Exact Official EverydayTools 3-Bar Brand Tile -->
+    <rect width="36" height="36" rx="7" fill="#18181b" stroke="#27272a" stroke-width="1"/>
+    <rect x="8" y="9" width="20" height="4" rx="1.5" fill="#FF6B35"/>
+    <rect x="8" y="16" width="15" height="4" rx="1.5" fill="#FFFFFF"/>
+    <rect x="8" y="23" width="20" height="4" rx="1.5" fill="#FFFFFF"/>
+
+    <!-- Brand Typography -->
+    <text x="48" y="25" fill="#FAFAFA" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, sans-serif" font-size="20" font-weight="600" letter-spacing="-0.02em">EverydayTools</text>
+
+    <!-- Subdued Domain Indicator -->
+    <text x="1032" y="24" fill="#52525b" font-family="monospace" font-size="13" font-weight="500" letter-spacing="0.05em" text-anchor="end">everydaytools.qzz.io</text>
   </g>
 
-  <!-- Category Badge Pill -->
-  <g transform="translate(820, 90)">
-    <rect x="0" y="0" width="250" height="36" rx="10" fill="#18181b" stroke="#27272a" stroke-width="1"/>
-    <text x="125" y="23" fill="#FF6B35" font-family="monospace" font-size="12" font-weight="600" letter-spacing="0.08em" text-anchor="middle">${category}</text>
-  </g>
+  <!-- Hairline Separator under Header -->
+  <line x1="84" y1="140" x2="1116" y2="140" stroke="#1f1f23" stroke-width="1"/>
 
-  <!-- Main Title -->
-  <text x="88" y="220" fill="#FFFFFF" font-family="sans-serif" font-size="46" font-weight="700" letter-spacing="-0.02em">
+  <!-- Category Eyebrow -->
+  <text x="84" y="200" fill="#FF6B35" font-family="monospace" font-size="13" font-weight="600" letter-spacing="0.16em">${category}</text>
+
+  <!-- Massive Bold Swiss H1 Heading -->
+  <text x="84" y="275" fill="#FFFFFF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, sans-serif" font-size="58" font-weight="700" letter-spacing="-0.035em">
     ${titleTspans}
   </text>
 
-  <!-- Connector or Feature Subline -->
-  ${connectorSvg}
+  <!-- Clean Editorial Subtitle -->
+  <text x="84" y="${descY}" fill="#a1a1aa" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, sans-serif" font-size="21" font-weight="400">
+    ${descTspans}
+  </text>
 
-  <!-- Telemetry Separator -->
-  <line x1="88" y1="495" x2="1112" y2="495" stroke="#27272a" stroke-width="1"/>
+  <!-- Bottom Proof Bar -->
+  <line x1="84" y1="495" x2="1116" y2="495" stroke="#1f1f23" stroke-width="1"/>
 
-  <!-- Technical Telemetry Footer Badges -->
-  ${telemetryBadges}
+  <text x="84" y="538" fill="#71717a" font-family="monospace" font-size="13" font-weight="500" letter-spacing="0.08em">
+    ${proofText}
+  </text>
 </svg>`;
 }
 

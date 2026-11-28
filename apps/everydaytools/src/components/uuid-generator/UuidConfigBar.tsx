@@ -30,13 +30,13 @@ export const UuidConfigBar: React.FC<UuidConfigBarProps> = ({
         <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 mr-1">
           {isFr ? 'Version :' : 'Version:'}
         </span>
-        <div className="flex items-center p-0.5 rounded-lg border border-zinc-200/80 dark:border-white/10 bg-zinc-100 dark:bg-zinc-800/80 text-xs">
+        <div className="h-9 flex items-center p-0.5 rounded-lg border border-zinc-200/80 dark:border-white/10 bg-zinc-100 dark:bg-zinc-800/80 text-xs">
           {(['v4', 'v7', 'nil'] as const).map((v) => (
             <button
               key={v}
               type="button"
               onClick={() => onVersionChange(v)}
-              className={`px-3 py-1 rounded transition-colors cursor-pointer ${
+              className={`h-full px-3 rounded transition-colors cursor-pointer flex items-center justify-center ${
                 version === v
                   ? 'bg-white dark:bg-zinc-900 text-zinc-950 dark:text-zinc-100 font-semibold shadow-xs'
                   : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200'
@@ -53,13 +53,13 @@ export const UuidConfigBar: React.FC<UuidConfigBarProps> = ({
         <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 mr-1">
           {isFr ? 'Quantité :' : 'Quantity:'}
         </span>
-        <div className="flex items-center p-0.5 rounded-lg border border-zinc-200/80 dark:border-white/10 bg-zinc-100 dark:bg-zinc-800/80 text-xs">
+        <div className="h-9 flex items-center p-0.5 rounded-lg border border-zinc-200/80 dark:border-white/10 bg-zinc-100 dark:bg-zinc-800/80 text-xs">
           {QUANTITY_PRESETS.map((q) => (
             <button
               key={q}
               type="button"
               onClick={() => onCountChange(q)}
-              className={`px-2.5 py-1 rounded transition-colors cursor-pointer font-mono ${
+              className={`h-full px-2.5 rounded transition-colors cursor-pointer font-mono flex items-center justify-center ${
                 count === q
                   ? 'bg-white dark:bg-zinc-900 text-zinc-950 dark:text-zinc-100 font-semibold shadow-xs'
                   : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200'
@@ -83,7 +83,7 @@ export const UuidConfigBar: React.FC<UuidConfigBarProps> = ({
         <button
           type="button"
           onClick={onGenerate}
-          className="flex items-center justify-center gap-2 h-8 px-3 text-xs font-semibold rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors duration-150 active:scale-[0.98] shadow-xs cursor-pointer"
+          className="flex items-center justify-center gap-2 h-9 px-3.5 text-xs font-semibold rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors duration-150 active:scale-[0.98] shadow-xs cursor-pointer w-full md:w-auto"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
           <span>{isFr ? 'Régénérer' : 'Regenerate'}</span>

@@ -12,6 +12,7 @@ import {
   ConversionStaging,
   ConversionConduit,
   ConversionResult,
+  DocumentNextActionModal,
   ReciprocalTitle,
   type ConversionFormat,
 } from '@/components/conversion';
@@ -39,6 +40,7 @@ export default function PdfToExcel() {
   const targetFormat = getTargetFormat(isFr);
 
   const [isDragging, setIsDragging] = useState(false);
+  const [isNextActionOpen, setIsNextActionOpen] = useState(false);
 
   const {
     inputFile,
@@ -187,9 +189,20 @@ export default function PdfToExcel() {
                 resetBtnLabel={tc?.convertAnother ?? (isFr ? 'Convertir un autre document' : 'Convert another document')}
                 onDownload={handleDownload}
                 onReset={handleReset}
+                onOpenNextAction={() => setIsNextActionOpen(true)}
               />
             )}
           </AnimatePresence>
+
+          {/* Continuum Modal */}
+          <DocumentNextActionModal
+            toolId="pdf-to-excel"
+            isOpen={isNextActionOpen}
+            onClose={() => setIsNextActionOpen(false)}
+            resultBlob={result?.data}
+            resultFilename={result?.filename}
+            formatType="xlsx"
+          />
         </div>
       </ToolWorkspace>
     </ToolPageLayout>

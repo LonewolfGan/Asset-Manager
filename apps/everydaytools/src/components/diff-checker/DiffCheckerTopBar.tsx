@@ -5,40 +5,37 @@ import {
   AlignLeft,
   ChevronUp,
   ChevronDown,
-  Undo2,
-  ArrowLeftRight,
-  Trash2,
 } from 'lucide-react';
 import { ActionTooltip } from '@/components/ui/tooltip';
-import { WrapButton } from '@/components/ui/wrap-button';
 import { CopyButton } from '@/components/ui/copy-button';
+import { useLocale } from '@/hooks/use-locale';
 import { trackToolUsed } from '@/lib/analytics';
 import { type DiffViewMode } from '@/lib/diff-checker-logic';
 import { DiffDownloadMenu } from './DiffDownloadMenu';
 
-interface DiffCheckerTopBarProps {
+export interface DiffCheckerTopBarProps {
   viewMode: DiffViewMode;
   onViewModeChange: (mode: DiffViewMode) => void;
   ignoreWhitespace: boolean;
   onToggleIgnoreWhitespace: () => void;
   ignoreCase: boolean;
   onToggleIgnoreCase: () => void;
-  wordWrap: boolean;
-  onToggleWordWrap: (next: boolean) => void;
   hasDiffs: boolean;
   activeChangeIndex: number;
   totalChanges: number;
   onScrollToChange: (index: number) => void;
-  canUndo: boolean;
-  onUndo: () => void;
   hasContent: boolean;
-  onSwap: () => void;
-  onClear: () => void;
   unifiedPatchText: string;
   onDownloadPatch: () => void;
   onDownloadOriginal: () => void;
   onDownloadModified: () => void;
-  isFr: boolean;
+  isFr?: boolean;
+  wordWrap?: boolean;
+  onToggleWordWrap?: (next: boolean) => void;
+  canUndo?: boolean;
+  onUndo?: () => void;
+  onSwap?: () => void;
+  onClear?: () => void;
 }
 
 export function DiffCheckerTopBar({
@@ -48,40 +45,38 @@ export function DiffCheckerTopBar({
   onToggleIgnoreWhitespace,
   ignoreCase,
   onToggleIgnoreCase,
-  wordWrap,
-  onToggleWordWrap,
   hasDiffs,
   activeChangeIndex,
   totalChanges,
   onScrollToChange,
-  canUndo,
-  onUndo,
   hasContent,
-  onSwap,
-  onClear,
   unifiedPatchText,
   onDownloadPatch,
   onDownloadOriginal,
   onDownloadModified,
-  isFr,
+  isFr: propIsFr,
 }: DiffCheckerTopBarProps) {
+  const { isFr: contextIsFr } = useLocale();
+  const isFr = propIsFr ?? contextIsFr;
+
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-zinc-200 dark:border-white/10">
+    <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-zinc-200/80 dark:border-white/10">
       {/* Groupe 1 : Onglets d'affichage et réglages de comparaison */}
-      <div className="flex items-center gap-1.5 flex-wrap">
-        <div className="flex items-center gap-0.5 p-0.5 rounded-lg border border-zinc-200 dark:border-white/10 bg-zinc-100/70 dark:bg-zinc-800/50">
+      <div className="flex items-center gap-2 flex-wrap">
+        {/* Sélecteur de mode de vue unifié */}
+        <div className="inline-flex items-center h-7 rounded-lg border border-zinc-200/80 dark:border-white/10 bg-zinc-100/70 dark:bg-zinc-900/60 p-0.5 shadow-2xs shrink-0">
           <ActionTooltip label={isFr ? 'Édition directe des deux textes' : 'Direct editing of both texts'} side="bottom">
             <button
               type="button"
               onClick={() => onViewModeChange('edit')}
-              className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-2.5 h-6 text-xs font-medium rounded-md transition-[color,background-color,box-shadow,transform] duration-150 active:scale-[0.98] cursor-pointer ${
                 viewMode === 'edit'
-                  ? 'bg-zinc-200/90 dark:bg-zinc-700 text-zinc-950 dark:text-zinc-100 font-semibold'
+                  ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-100 shadow-2xs font-semibold'
                   : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
               }`}
             >
               <Edit3 className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">{isFr ? 'Édition' : 'Edit'}</span>
+              <span>{isFr ? 'Édition' : 'Edit'}</span>
             </button>
           </ActionTooltip>
 
@@ -89,14 +84,14 @@ export function DiffCheckerTopBar({
             <button
               type="button"
               onClick={() => onViewModeChange('split')}
-              className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-2.5 h-6 text-xs font-medium rounded-md transition-[color,background-color,box-shadow,transform] duration-150 active:scale-[0.98] cursor-pointer ${
                 viewMode === 'split'
-                  ? 'bg-zinc-200/90 dark:bg-zinc-700 text-zinc-950 dark:text-zinc-100 font-semibold'
+                  ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-100 shadow-2xs font-semibold'
                   : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
               }`}
             >
               <Columns2 className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">{isFr ? 'Côte à côte' : 'Side-by-side'}</span>
+              <span>{isFr ? 'Côte à côte' : 'Side-by-side'}</span>
             </button>
           </ActionTooltip>
 
@@ -104,67 +99,57 @@ export function DiffCheckerTopBar({
             <button
               type="button"
               onClick={() => onViewModeChange('unified')}
-              className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-2.5 h-6 text-xs font-medium rounded-md transition-[color,background-color,box-shadow,transform] duration-150 active:scale-[0.98] cursor-pointer ${
                 viewMode === 'unified'
-                  ? 'bg-zinc-200/90 dark:bg-zinc-700 text-zinc-950 dark:text-zinc-100 font-semibold'
+                  ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-100 shadow-2xs font-semibold'
                   : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
               }`}
             >
               <AlignLeft className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">{isFr ? 'Unifié' : 'Unified'}</span>
+              <span>{isFr ? 'Unifié' : 'Unified'}</span>
             </button>
           </ActionTooltip>
         </div>
 
         {/* Bascule Ignorer les Espaces */}
-        <ActionTooltip label={isFr ? "Ignorer les différences d'espaces et d'indentation" : 'Ignore whitespace and indentation differences'} side="bottom">
-          <button
-            type="button"
-            onClick={onToggleIgnoreWhitespace}
-            className={`flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
-              ignoreWhitespace
-                ? 'bg-zinc-200/90 dark:bg-zinc-800 border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 font-semibold'
-                : 'border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
-            }`}
-          >
-            <span>{isFr ? 'Ignorer espaces' : 'Ignore whitespace'}</span>
-          </button>
-        </ActionTooltip>
+        <button
+          type="button"
+          aria-pressed={ignoreWhitespace}
+          onClick={onToggleIgnoreWhitespace}
+          className={`inline-flex items-center gap-1.5 h-7 px-2.5 text-xs font-medium rounded-lg border transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.98] cursor-pointer shadow-2xs shrink-0 ${
+            ignoreWhitespace
+              ? 'bg-zinc-900 text-white border-zinc-900 dark:bg-zinc-100 dark:text-zinc-900 dark:border-zinc-100 font-semibold'
+              : 'border-zinc-200/80 dark:border-white/10 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+          }`}
+        >
+          <span>{isFr ? 'Ignorer espaces' : 'Ignore whitespace'}</span>
+        </button>
 
         {/* Bascule Ignorer la Casse */}
-        <ActionTooltip label={isFr ? 'Ignorer la casse (minuscules et majuscules considérées équivalentes)' : 'Ignore case (case-insensitive comparison)'} side="bottom">
-          <button
-            type="button"
-            onClick={onToggleIgnoreCase}
-            className={`flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
-              ignoreCase
-                ? 'bg-zinc-200/90 dark:bg-zinc-800 border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 font-semibold'
-                : 'border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
-            }`}
-          >
-            <span>{isFr ? 'Ignorer casse' : 'Ignore case'}</span>
-          </button>
-        </ActionTooltip>
-
-        {/* Toggle Retour à la ligne */}
-        <WrapButton
-          wrapped={wordWrap}
-          onToggle={onToggleWordWrap}
-          label="Wrap"
-          size="sm"
-        />
+        <button
+          type="button"
+          aria-pressed={ignoreCase}
+          onClick={onToggleIgnoreCase}
+          className={`inline-flex items-center gap-1.5 h-7 px-2.5 text-xs font-medium rounded-lg border transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.98] cursor-pointer shadow-2xs shrink-0 ${
+            ignoreCase
+              ? 'bg-zinc-900 text-white border-zinc-900 dark:bg-zinc-100 dark:text-zinc-900 dark:border-zinc-100 font-semibold'
+              : 'border-zinc-200/80 dark:border-white/10 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+          }`}
+        >
+          <span>{isFr ? 'Ignorer casse' : 'Ignore case'}</span>
+        </button>
 
         {/* Navigation dans les différences */}
         {viewMode !== 'edit' && hasDiffs && (
-          <div className="flex items-center gap-1 px-2 py-0.5 rounded-lg border border-zinc-200 dark:border-white/10 bg-zinc-50 dark:bg-zinc-900/60 text-xs">
-            <span className="text-[11px] font-mono text-zinc-500 pr-1">
+          <div className="inline-flex items-center gap-1 h-7 px-2 rounded-lg border border-zinc-200/80 dark:border-white/10 bg-zinc-100/70 dark:bg-zinc-900/60 text-xs shadow-2xs shrink-0">
+            <span className="text-[11px] font-mono text-zinc-500 pr-1 select-none">
               Diff {activeChangeIndex + 1}/{totalChanges}
             </span>
             <ActionTooltip label={isFr ? 'Aller à la différence précédente' : 'Go to previous difference'} side="bottom">
               <button
                 type="button"
                 onClick={() => onScrollToChange(activeChangeIndex - 1)}
-                className="p-1 rounded hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400 cursor-pointer"
+                className="p-1 rounded hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400 cursor-pointer transition-colors"
               >
                 <ChevronUp className="w-3 h-3" />
               </button>
@@ -173,7 +158,7 @@ export function DiffCheckerTopBar({
               <button
                 type="button"
                 onClick={() => onScrollToChange(activeChangeIndex + 1)}
-                className="p-1 rounded hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400 cursor-pointer"
+                className="p-1 rounded hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400 cursor-pointer transition-colors"
               >
                 <ChevronDown className="w-3 h-3" />
               </button>
@@ -182,67 +167,30 @@ export function DiffCheckerTopBar({
         )}
       </div>
 
-      {/* Groupe 2 : Actions Sémantiques */}
-      <div className="flex items-center gap-1.5 ml-auto flex-wrap">
-        {canUndo && (
-          <ActionTooltip label={isFr ? 'Annuler (Ctrl+Z)' : 'Undo (Ctrl+Z)'} side="bottom">
-            <button
-              type="button"
-              onClick={onUndo}
-              className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-            >
-              <Undo2 className="w-3.5 h-3.5" />
-              <span>{isFr ? 'Annuler' : 'Undo'}</span>
-            </button>
-          </ActionTooltip>
-        )}
+      {/* Groupe 2 : Dock d'Action Unifié Droit (Copier Patch | Télécharger v) */}
+      <div
+        data-testid="diff-output-action-dock"
+        className="flex sm:inline-flex items-stretch w-full sm:w-auto h-7 rounded-lg border border-zinc-200/80 dark:border-white/10 overflow-hidden shadow-2xs divide-x divide-zinc-200/80 dark:divide-white/10 sm:ml-auto shrink-0"
+      >
+        <CopyButton
+          text={unifiedPatchText}
+          label={isFr ? 'Copier Patch' : 'Copy Patch'}
+          copiedLabel={isFr ? 'Patch copié !' : 'Patch copied!'}
+          variant="custom"
+          size="sm"
+          disabled={!hasContent || !unifiedPatchText}
+          className="flex-1 sm:flex-initial h-full px-2.5 text-xs font-sans font-medium rounded-none bg-white dark:bg-zinc-900/90 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-[color,background-color] duration-150 active:scale-[0.98]"
+          onCopy={() => trackToolUsed('diff-checker', 'copy-patch')}
+        />
 
-        {hasContent && (
-          <ActionTooltip label={isFr ? 'Intervertir le texte original et le texte modifié' : 'Swap original and modified text'} side="bottom">
-            <button
-              type="button"
-              onClick={onSwap}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors active:scale-[0.98] cursor-pointer"
-            >
-              <ArrowLeftRight className="w-3.5 h-3.5" />
-              <span>{isFr ? 'Intervertir' : 'Swap'}</span>
-            </button>
-          </ActionTooltip>
-        )}
-
-        {hasContent && (
-          <CopyButton
-            text={unifiedPatchText}
-            label={isFr ? 'Copier Patch' : 'Copy Patch'}
-            copiedLabel={isFr ? 'Patch copié !' : 'Patch copied!'}
-            variant="default"
-            size="sm"
-            onCopy={() => trackToolUsed('diff-checker', 'copy-patch')}
-          />
-        )}
-
-        {hasContent && (
-          <ActionTooltip label={isFr ? 'Effacer les deux textes' : 'Clear both texts'} side="bottom">
-            <button
-              type="button"
-              onClick={onClear}
-              className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-300 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors cursor-pointer"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-              <span>{isFr ? 'Vider' : 'Clear'}</span>
-            </button>
-          </ActionTooltip>
-        )}
-
-        {/* Menu Déroulant Télécharger */}
-        {hasContent && (
-          <DiffDownloadMenu
-            onDownloadPatch={onDownloadPatch}
-            onDownloadOriginal={onDownloadOriginal}
-            onDownloadModified={onDownloadModified}
-            isFr={isFr}
-          />
-        )}
+        <DiffDownloadMenu
+          onDownloadPatch={onDownloadPatch}
+          onDownloadOriginal={onDownloadOriginal}
+          onDownloadModified={onDownloadModified}
+          disabled={!hasContent}
+          variant="dock"
+          isFr={isFr}
+        />
       </div>
     </div>
   );

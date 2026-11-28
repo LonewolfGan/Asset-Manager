@@ -78,9 +78,9 @@ export function BarcodeInspector({
                 key={w}
                 type="button"
                 onClick={() => onBarWidthChange(w)}
-                className={`py-1 text-xs font-mono rounded-md border transition-colors duration-150 cursor-pointer ${
+                className={`h-8 text-xs font-mono rounded-md border transition-colors duration-150 cursor-pointer select-none active:scale-[0.98] ${
                   barWidth === w
-                    ? 'border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--accent)] font-bold'
+                    ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 font-semibold shadow-2xs border-transparent'
                     : 'border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
                 }`}
               >
@@ -171,9 +171,9 @@ export function BarcodeInspector({
                 <button
                   type="button"
                   onClick={() => onTextPositionChange('bottom')}
-                  className={`flex-1 py-1 text-xs rounded-md border transition-colors duration-150 cursor-pointer ${
+                  className={`flex-1 h-8 text-xs rounded-md border transition-colors duration-150 cursor-pointer select-none active:scale-[0.98] ${
                     textPosition === 'bottom'
-                      ? 'border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--accent)] font-semibold'
+                      ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 font-semibold shadow-2xs border-transparent'
                       : 'border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800'
                   }`}
                 >
@@ -182,9 +182,9 @@ export function BarcodeInspector({
                 <button
                   type="button"
                   onClick={() => onTextPositionChange('top')}
-                  className={`flex-1 py-1 text-xs rounded-md border transition-colors duration-150 cursor-pointer ${
+                  className={`flex-1 h-8 text-xs rounded-md border transition-colors duration-150 cursor-pointer select-none active:scale-[0.98] ${
                     textPosition === 'top'
-                      ? 'border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--accent)] font-semibold'
+                      ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 font-semibold shadow-2xs border-transparent'
                       : 'border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800'
                   }`}
                 >

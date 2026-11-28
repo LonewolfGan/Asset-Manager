@@ -1,4 +1,5 @@
 import type { ConversionFormat } from '@/components/conversion';
+import { formatTransformedFilename } from './output-naming';
 
 export const PDF_UNLOCK_MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
 
@@ -41,10 +42,7 @@ export function validatePdfUnlockFile(
 }
 
 export function buildUnlockedPdfFilename(originalName: string): string {
-  if (/\.pdf$/i.test(originalName)) {
-    return originalName.replace(/\.pdf$/i, '_unlocked.pdf');
-  }
-  return `${originalName}_unlocked.pdf`;
+  return formatTransformedFilename(originalName, 'unlocked', { extension: 'pdf' });
 }
 
 export async function unlockPdfDocument(

@@ -1,5 +1,4 @@
 export * from './JsonDiffToolbar';
-export * from './JsonDiffErrorBanners';
 export * from './JsonDiffInputWorkbench';
 export * from './JsonDiffSplitView';
 export * from './JsonDiffUnifiedView';

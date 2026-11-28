@@ -2,6 +2,15 @@ import { BLOG_POSTS, type BlogPost, type ContentBlock } from "../config/blog-dat
 import { SEO_TOOLS, type Locale } from "../config/tools-seo-data";
 import { sharedCss, buildNav, buildFooter, escHtml, safeJsonLd, BASE_URL } from "./seo-ssr";
 
+export const DEDICATED_BLOG_OG_SLUGS = new Set<string>();
+
+export function getBlogOgImageUrl(locale: Locale, slug: string): string {
+  if (DEDICATED_BLOG_OG_SLUGS.has(slug)) {
+    return `${BASE_URL}/og/blog/${locale}/${slug}.png`;
+  }
+  return `${BASE_URL}/og/home-${locale}.png`;
+}
+
 function renderContentBlocks(blocks: ContentBlock[]): string {
   return blocks
     .map((block) => {
@@ -85,7 +94,7 @@ export function generateBlogPostHtml(slug: string, locale: Locale): string | nul
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="EverydayTools Hub" />
   <meta property="og:locale" content="${ogLocale}" />
-  <meta property="og:image" content="${BASE_URL}/og/blog/${locale}/${post.slug[locale]}.png" />
+  <meta property="og:image" content="${getBlogOgImageUrl(locale, post.slug[locale])}" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="${escHtml(title)}" />
@@ -93,7 +102,7 @@ export function generateBlogPostHtml(slug: string, locale: Locale): string | nul
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${escHtml(title)}" />
   <meta name="twitter:description" content="${escHtml(description)}" />
-  <meta name="twitter:image" content="${BASE_URL}/og/blog/${locale}/${post.slug[locale]}.png" />
+  <meta name="twitter:image" content="${getBlogOgImageUrl(locale, post.slug[locale])}" />
   <meta name="robots" content="index, follow" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <style>${sharedCss()}

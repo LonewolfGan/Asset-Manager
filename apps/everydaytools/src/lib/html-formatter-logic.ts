@@ -142,6 +142,7 @@ export interface HtmlIssue {
   type: 'unclosed-tag' | 'unexpected-close' | 'mismatched-tag';
   message: string;
   tag: string;
+  line?: number;
 }
 
 export function detectHtmlIssues(html: string): HtmlIssue[] {
@@ -149,16 +150,19 @@ export function detectHtmlIssues(html: string): HtmlIssue[] {
   const issues: HtmlIssue[] = [];
 
   const cleanHtml = html
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
+    .replace(/<!--[\s\S]*?-->/g, (m) => '\n'.repeat((m.match(/\n/g) || []).length))
+    .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, (m) =>
+      '\n'.repeat((m.match(/\n/g) || []).length)
+    );
 
   const tagRegex = /<\/?([a-zA-Z0-9:-]+)[^>]*\/?>/g;
-  const stack: string[] = [];
+  const stack: { tag: string; line: number }[] = [];
   let match: RegExpExecArray | null;
 
   while ((match = tagRegex.exec(cleanHtml)) !== null) {
     const fullTag = match[0];
     const tagName = match[1].toLowerCase();
+    const line = cleanHtml.slice(0, match.index).split('\n').length;
 
     if (
       fullTag.startsWith('<!') ||
@@ -175,25 +179,35 @@ export function detectHtmlIssues(html: string): HtmlIssue[] {
           type: 'unexpected-close',
           message: `Balise fermante inattendue </${tagName}> sans balise ouvrante.`,
           tag: tagName,
+          line,
         });
       } else {
-        const lastTag = stack[stack.length - 1];
-        if (lastTag === tagName) {
+        const last = stack[stack.length - 1];
+        if (last.tag === tagName) {
           stack.pop();
         } else {
           issues.push({
             type: 'mismatched-tag',
-            message: `Balise fermante </${tagName}> trouvée alors que <${lastTag}> était attendue.`,
+            message: `Balise fermante </${tagName}> trouvée alors que <${last.tag}> était attendue.`,
             tag: tagName,
+            line,
           });
-          const idx = stack.lastIndexOf(tagName);
+          const idx = stack.map((s) => s.tag).lastIndexOf(tagName);
           if (idx !== -1) {
-            stack.splice(idx);
+            const removed = stack.splice(idx);
+            for (const item of removed.slice(1)) {
+              issues.push({
+                type: 'unclosed-tag',
+                message: `Balise <${item.tag}> non fermée dans le document.`,
+                tag: item.tag,
+                line: item.line,
+              });
+            }
           }
         }
       }
     } else {
-      stack.push(tagName);
+      stack.push({ tag: tagName, line });
     }
   }
 
@@ -201,8 +215,9 @@ export function detectHtmlIssues(html: string): HtmlIssue[] {
     const unclosed = stack.pop()!;
     issues.push({
       type: 'unclosed-tag',
-      message: `Balise <${unclosed}> non fermée dans le document.`,
-      tag: unclosed,
+      message: `Balise <${unclosed.tag}> non fermée dans le document.`,
+      tag: unclosed.tag,
+      line: unclosed.line,
     });
   }
 

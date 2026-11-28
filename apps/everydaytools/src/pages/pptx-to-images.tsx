@@ -159,6 +159,7 @@ export default function PptxToImages() {
                   }
                   onDownload={handleDownloadZip}
                   onReset={handleReset}
+                  onOpenNextAction={() => setIsNextActionOpen(true)}
                 />
 
                 <PptxSlidesGallery

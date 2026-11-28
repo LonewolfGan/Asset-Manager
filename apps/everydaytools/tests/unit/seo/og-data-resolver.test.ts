@@ -10,8 +10,8 @@ describe("OG Data Resolver", () => {
     internalSlug: "pdf-to-epub",
     slugs: { en: "convert-pdf-to-epub", fr: "convertir-pdf-en-epub" },
     title: {
-      en: "PDF to EPUB Converter — Free, Fast, Client-Side",
-      fr: "Convertir PDF en EPUB — Gratuit, Rapide, Sans Serveur",
+      en: "PDF to EPUB Converter - Free, Fast, Client-Side",
+      fr: "Convertir PDF en EPUB - Gratuit, Rapide, Sans Serveur",
     },
     h1: { en: "PDF to EPUB Converter", fr: "Convertisseur PDF en EPUB" },
     description: {

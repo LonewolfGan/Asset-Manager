@@ -48,7 +48,7 @@ export const GROUPS: NavGroupDef[] = [
       [{ href: "/csv-editor" }, { href: "/csv-viewer" }],
       [{ href: "/excel-to-pdf" }, { href: "/excel-to-csv" }],
       [{ href: "/csv-to-excel" }, { href: "/csv-to-json" }],
-      [{ href: "/json-to-csv" }, { href: "/markdown-preview" }],
+      [{ href: "/json-to-csv" }, null],
       [null, null],
       [{ href: "/pptx-to-pdf" }, { href: "/pptx-to-images" }],
       [{ href: "/pdf-to-pptx" }, null],
@@ -93,7 +93,7 @@ export const GROUPS: NavGroupDef[] = [
       [null, null],
       [{ href: "/word-counter" }, { href: "/lorem-ipsum" }],
       [{ href: "/barcode-generator" }, { href: "/color-converter" }],
-      [{ href: "/color-palette" }, null],
+      [{ href: "/color-palette" }, { href: "/markdown-preview" }],
     ],
   },
   {

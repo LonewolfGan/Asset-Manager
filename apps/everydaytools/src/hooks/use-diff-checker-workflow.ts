@@ -23,9 +23,10 @@ export function useDiffCheckerWorkflow(isFr: boolean) {
   // Undo history
   const [history, setHistory] = useState<Array<{ a: string; b: string }>>([]);
 
-  // View mode and word wrap
+  // View mode and word wrap (independent per panel)
   const [viewMode, setViewMode] = useState<DiffViewMode>('edit');
-  const [wordWrap, setWordWrap] = useState<boolean>(true);
+  const [sourceWordWrap, setSourceWordWrap] = useState<boolean>(true);
+  const [outputWordWrap, setOutputWordWrap] = useState<boolean>(true);
 
   // Diff options
   const [ignoreWhitespace, setIgnoreWhitespace] = useState<boolean>(false);
@@ -36,11 +37,8 @@ export function useDiffCheckerWorkflow(isFr: boolean) {
   const changeRefs = useRef<(HTMLDivElement | null)[]>([]);
   const diffScrollContainerRef = useRef<HTMLDivElement>(null);
 
-  // Synchronized editor height
-  const [editorHeight, setEditorHeight] = useState<number>(560);
-  const isDraggingRef = useRef(false);
-  const startYRef = useRef(0);
-  const startHeightRef = useRef(560);
+  // Hauteur standardisée
+  const editorHeight = 540;
 
   // Drag & drop state
   const [isDragOverOriginal, setIsDragOverOriginal] = useState(false);
@@ -96,30 +94,6 @@ export function useDiffCheckerWorkflow(isFr: boolean) {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleUndo, history.length]);
-
-  // Vertical resize handle
-  const handleMouseDownResize = useCallback((e: React.MouseEvent) => {
-    e.preventDefault();
-    isDraggingRef.current = true;
-    startYRef.current = e.clientY;
-    startHeightRef.current = editorHeight;
-
-    const handleMouseMove = (moveEvent: MouseEvent) => {
-      if (!isDraggingRef.current) return;
-      const deltaY = moveEvent.clientY - startYRef.current;
-      const newHeight = Math.max(300, Math.min(1200, startHeightRef.current + deltaY));
-      setEditorHeight(newHeight);
-    };
-
-    const handleMouseUp = () => {
-      isDraggingRef.current = false;
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseup', handleMouseUp);
-    };
-
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('mouseup', handleMouseUp);
-  }, [editorHeight]);
 
   const handleSwap = useCallback(() => {
     setHistory((prev) => [...prev.slice(-25), { a: textA, b: textB }]);
@@ -249,8 +223,15 @@ export function useDiffCheckerWorkflow(isFr: boolean) {
     history,
     viewMode,
     setViewMode,
-    wordWrap,
-    setWordWrap,
+    sourceWordWrap,
+    setSourceWordWrap,
+    outputWordWrap,
+    setOutputWordWrap,
+    wordWrap: sourceWordWrap && outputWordWrap,
+    setWordWrap: (wrap: boolean) => {
+      setSourceWordWrap(wrap);
+      setOutputWordWrap(wrap);
+    },
     ignoreWhitespace,
     setIgnoreWhitespace,
     ignoreCase,
@@ -269,7 +250,6 @@ export function useDiffCheckerWorkflow(isFr: boolean) {
     handleSwap,
     handleClear,
     handleFileUpload,
-    handleMouseDownResize,
     scrollToChange,
     diffResult,
     changedLineIndices,

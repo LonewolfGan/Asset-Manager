@@ -107,19 +107,22 @@ describe('HTML Formatter Logic (Phase RED -> GREEN)', () => {
       expect(detectHtmlIssues(valid)).toEqual([]);
     });
 
-    it('detects unclosed tags', () => {
-      const invalid = '<div><section><p>Unclosed paragraph</section></div>';
+    it('detects unclosed tags and reports exact line', () => {
+      const invalid = '<!-- comment -->\n<div>\n  <p>Unclosed paragraph\n</div>';
       const issues = detectHtmlIssues(invalid);
       expect(issues.length).toBeGreaterThan(0);
-      expect(issues.some((issue) => issue.tag === 'p' || issue.type === 'mismatched-tag')).toBe(true);
+      const unclosed = issues.find((issue) => issue.tag === 'p');
+      expect(unclosed).toBeDefined();
+      expect(unclosed?.line).toBe(3);
     });
 
-    it('detects unexpected closing tags', () => {
-      const invalid = '<div>Text</div></span>';
+    it('detects unexpected closing tags and reports exact line', () => {
+      const invalid = '<div>Text</div>\n</span>';
       const issues = detectHtmlIssues(invalid);
       expect(issues.length).toBe(1);
       expect(issues[0].type).toBe('unexpected-close');
       expect(issues[0].tag).toBe('span');
+      expect(issues[0].line).toBe(2);
     });
   });
 

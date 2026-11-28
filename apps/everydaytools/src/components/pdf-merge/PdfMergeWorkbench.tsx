@@ -1,7 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
-import { StudioCommandBar } from '@workspace/ui';
+import { StudioCommandBar, StudioActionDock } from '@workspace/ui';
 import type { ConversionFormat } from '@/components/conversion';
 import type { StagedFile } from '@/lib/pdf-merge-logic';
 import {
@@ -37,6 +36,7 @@ export interface PdfMergeWorkbenchProps {
   onDragOver: (e: React.DragEvent) => void;
   onDragLeave: (e?: React.DragEvent) => void;
   onDrop: (e: React.DragEvent) => void;
+  onOpenMoreActions?: () => void;
 }
 
 export const PdfMergeWorkbench: React.FC<PdfMergeWorkbenchProps> = ({
@@ -66,13 +66,14 @@ export const PdfMergeWorkbench: React.FC<PdfMergeWorkbenchProps> = ({
   onDragOver,
   onDragLeave,
   onDrop,
+  onOpenMoreActions,
 }) => {
   const filesCount = files.length;
   const canMerge = filesCount >= 2 && !isProcessing;
 
   const mergeActionLabel = filesCount < 2
     ? (isFr ? 'Fusionner (min. 2 docs)' : 'Merge (min. 2 docs)')
-    : (t.pdfMerge?.mergeBtn?.(filesCount) ?? (isFr ? `Fusionner (${filesCount} documents)` : `Merge (${filesCount} files)`));
+    : (isFr ? `Télécharger la fusion (${filesCount})` : `Download merged (${filesCount})`);
 
   const mergingLabel = t.pdfMerge?.mergingLabel ?? (isFr ? 'Fusion en cours...' : 'Merging...');
 
@@ -98,14 +99,17 @@ export const PdfMergeWorkbench: React.FC<PdfMergeWorkbenchProps> = ({
         }}
         onReset={onReset}
         resetLabel={isFr ? 'Recommencer' : 'Reset'}
-        primaryAction={{
-          label: mergeActionLabel,
-          loadingLabel: mergingLabel,
-          onClick: onMerge,
-          isDisabled: !canMerge,
-          isLoading: isProcessing,
-          icon: ArrowRight,
-        }}
+        actionSlot={
+          <StudioActionDock
+            primaryLabel={mergeActionLabel}
+            processingLabel={mergingLabel}
+            isProcessing={isProcessing}
+            disabled={!canMerge}
+            onPrimaryClick={onMerge}
+            moreActionsLabel={isFr ? "Plus d'actions" : 'More actions'}
+            onMoreActionsClick={onOpenMoreActions}
+          />
+        }
       />
 
       <PdfMergeToolbar

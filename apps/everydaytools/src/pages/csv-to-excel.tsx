@@ -198,6 +198,7 @@ export default function CsvToExcel() {
                 }
                 onDownload={handleDownload}
                 onReset={handleReset}
+                onOpenNextAction={() => setIsNextActionOpen(true)}
               />
             )}
           </AnimatePresence>

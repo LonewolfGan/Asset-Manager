@@ -24,7 +24,7 @@ const IMAGE_FORMAT: ConversionFormat = {
   name: 'Image',
   extension: 'jpg',
   icon: '/icons/image.svg',
-  color: '#0066FF',
+  color: '#FF6B35',
   subLabel: 'JPEG, PNG, WebP, AVIF',
 };
 

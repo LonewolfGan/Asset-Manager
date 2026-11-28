@@ -1,5 +1,6 @@
 import { apiUrl } from '@/lib/apiBase';
 import type { ConversionFormat } from '@/components/conversion';
+import { formatConvertedFilename } from './output-naming';
 
 export type HtmlToPdfMode = 'upload' | 'paste';
 
@@ -71,9 +72,7 @@ export function buildPdfFilename(
   isFr = false
 ): string {
   if (mode === 'upload' && file) {
-    const baseName = file.name.replace(/\.(html?|xhtml)$/i, '').trim();
-    const safeBase = baseName || 'document';
-    return `${safeBase}.pdf`;
+    return formatConvertedFilename(file.name, 'pdf');
   }
   return isFr ? 'document-web.pdf' : 'web-document.pdf';
 }

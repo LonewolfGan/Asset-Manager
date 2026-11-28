@@ -49,11 +49,11 @@ describe('image-to-pdf-logic', () => {
 
   it('builds combined PDF filename for single and multiple files', () => {
     const file1 = new File([''], 'my_scan.png');
-    expect(buildCombinedPdfFilename([file1], true)).toBe('my_scan.pdf');
-    expect(buildCombinedPdfFilename([file1], false)).toBe('my_scan.pdf');
+    expect(buildCombinedPdfFilename([file1], true)).toBe('my-scan.pdf');
+    expect(buildCombinedPdfFilename([file1], false)).toBe('my-scan.pdf');
 
     const file2 = new File([''], 'page2.jpg');
-    expect(buildCombinedPdfFilename([file1, file2], true)).toBe('images_combine.pdf');
-    expect(buildCombinedPdfFilename([file1, file2], false)).toBe('combined_images.pdf');
+    expect(buildCombinedPdfFilename([file1, file2], true)).toBe('images-combined.pdf');
+    expect(buildCombinedPdfFilename([file1, file2], false)).toBe('images-combined.pdf');
   });
 });

@@ -72,16 +72,10 @@ export default function BarcodeGenerator() {
           symbologies={symbologies}
           symbologyId={symbologyId}
           onSelectSymbology={handleSelectSymbology}
-          historyLength={history.length}
-          onUndo={handleUndo}
-          canRedo={canRedo}
-          onRedo={handleRedo}
           validation={validation}
           onPrint={handlePrint}
           onCopyPng={handleCopyPng}
           getSvgString={getSvgString}
-          showDownloadMenu={showDownloadMenu}
-          onDownloadMenuChange={setShowDownloadMenu}
           onDownloadPng={handleDownloadPng}
           onDownloadSvg={handleDownloadSvg}
           isFr={isFr}

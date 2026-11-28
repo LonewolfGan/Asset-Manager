@@ -25,7 +25,7 @@ export function FaviconSearchPreview({ compositedUrl, isFr }: FaviconSearchPrevi
       </div>
 
       <p className="text-sm sm:text-base font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer truncate">
-        {isFr ? 'Mon Application — Le site officiel' : 'My Application — Official Website'}
+        {isFr ? 'Mon Application : Le site officiel' : 'My Application: Official Website'}
       </p>
 
       <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">

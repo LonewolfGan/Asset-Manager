@@ -50,7 +50,7 @@ describe('PDF Page Numbers Engine Contract (TDD RED)', () => {
 
     expect(result.data).toBeInstanceOf(Blob);
     expect(result.data.type).toBe('application/pdf');
-    expect(result.filename).toBe('quarterly-report_numbered.pdf');
+    expect(result.filename).toBe('quarterly-report-numbered.pdf');
 
     const meta = result.metadata as unknown as PdfPageNumbersMetadata;
     expect(meta.pageCount).toBe(3);

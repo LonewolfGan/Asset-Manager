@@ -93,7 +93,7 @@ export function getPasswordStrength(
   }
   if (score <= 4) {
     return {
-      label: labels?.medium ?? 'Bon',
+      label: labels?.medium ?? 'Moyen',
       color: 'bg-amber-500',
       width: '66%',
       score,

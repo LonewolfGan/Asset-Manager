@@ -1,5 +1,6 @@
 import { apiUrl } from '@/lib/apiBase';
 import type { ConversionFormat } from '@/components/conversion';
+import { formatTransformedFilename } from './output-naming';
 
 export interface SupportedLanguage {
   code: string;
@@ -72,9 +73,8 @@ export function validatePdfOcrFile(file: File, isFr: boolean): FileValidationRes
   return { isValid: true };
 }
 
-export function buildPdfOcrFilename(fileName: string, isFr = false): string {
-  const baseName = fileName.replace(/\.[^/.]+$/, '') || 'pdf_ocr';
-  return `${baseName}${isFr ? '_texte.txt' : '_text.txt'}`;
+export function buildPdfOcrFilename(fileName: string, _isFr = false): string {
+  return formatTransformedFilename(fileName || 'pdf-ocr', 'ocr', { extension: 'txt' });
 }
 
 export function calculateOcrStats(text: string): { wordCount: number; charCount: number } {

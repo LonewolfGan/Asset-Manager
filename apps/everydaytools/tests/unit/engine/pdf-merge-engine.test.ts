@@ -47,7 +47,7 @@ describe('PDF Merge Engine Contract (TDD RED)', () => {
 
     expect(result.data).toBeInstanceOf(Blob);
     expect(result.data.type).toBe('application/pdf');
-    expect(result.filename).toBe('combined_report.pdf');
+    expect(result.filename).toBe('combined-report.pdf');
     expect((result.metadata as any)?.mergedCount).toBe(2);
     expect((result.metadata as any)?.pageCount).toBe(2);
     expect((result.metadata as any)?.totalSize).toBe(file1.size + file2.size);

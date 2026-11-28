@@ -6,7 +6,7 @@ import { decodeJwt } from '@/lib/jwt-logic';
 import { getJwtByteSize } from '@/lib/jwt-export-logic';
 
 describe('JwtInputPane anti-slop design system contract', () => {
-  it('contains zero arbitrary hex #FF6B35 and uses var(--accent)', () => {
+  it('contains zero arbitrary hex #FF6B35 and zero rogue orange accents', () => {
     const decoded = decodeJwt('');
     const stats = getJwtByteSize('');
     const html = renderToString(
@@ -24,6 +24,6 @@ describe('JwtInputPane anti-slop design system contract', () => {
     );
 
     expect(html).not.toContain('#FF6B35');
-    expect(html).toContain('text-[var(--accent)]');
+    expect(html).not.toContain('text-[var(--accent)]');
   });
 });

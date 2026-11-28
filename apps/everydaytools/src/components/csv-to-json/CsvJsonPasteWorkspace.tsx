@@ -2,11 +2,7 @@ import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import CodeWorkspace from '@/components/ui/code-workspace';
 import type { ConversionFormat } from '@/components/conversion';
-import {
-  type ConversionDirection,
-  SAMPLE_CSV_TEXT,
-  SAMPLE_JSON_TEXT,
-} from '@/lib/csv-json-conversion-logic';
+import type { ConversionDirection } from '@/lib/csv-json-conversion-logic';
 
 interface CsvJsonPasteWorkspaceProps {
   rawText: string;
@@ -45,7 +41,6 @@ export function CsvJsonPasteWorkspace({
             ? 'Veuillez saisir vos données JSON...'
             : 'Please enter your JSON data...'
         }
-        sampleText={isCsv ? SAMPLE_CSV_TEXT : SAMPLE_JSON_TEXT}
         onSubmit={() => {
           if (rawText.trim()) onSubmit();
         }}

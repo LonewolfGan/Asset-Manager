@@ -1,5 +1,6 @@
 import type { ToolEngineContract, ToolExecuteOptions, ToolResult } from '../tool-contract';
 import { apiUrl } from '@/lib/apiBase';
+import { formatConvertedFilename } from '@/lib/output-naming';
 
 /**
  * High-fidelity PDF to PowerPoint (.pptx) Engine contract adapter connecting the
@@ -25,7 +26,7 @@ export const pdfToPptxEngine: ToolEngineContract<File, ToolExecuteOptions, Blob>
     }
 
     const blob = await res.blob();
-    const filename = file.name.replace(/\.pdf$/i, '.pptx');
+    const filename = formatConvertedFilename(file.name, 'pptx');
 
     return {
       data: blob,

@@ -1,5 +1,6 @@
 import { PDFDocument } from 'pdf-lib';
 import type { ConversionFormat } from '@/components/conversion';
+import { formatConvertedFilename } from './output-naming';
 
 export const ALLOWED_IMAGE_EXTENSIONS = [
   'jpg',
@@ -66,11 +67,11 @@ export function validateImageFiles(
   return { valid: true };
 }
 
-export function buildCombinedPdfFilename(files: File[], isFr: boolean): string {
+export function buildCombinedPdfFilename(files: File[], _isFr?: boolean): string {
   if (files.length === 1) {
-    return `${files[0].name.replace(/\.[^/.]+$/, '')}.pdf`;
+    return formatConvertedFilename(files[0].name, 'pdf');
   }
-  return isFr ? 'images_combine.pdf' : 'combined_images.pdf';
+  return 'images-combined.pdf';
 }
 
 export async function normaliseToEmbeddable(

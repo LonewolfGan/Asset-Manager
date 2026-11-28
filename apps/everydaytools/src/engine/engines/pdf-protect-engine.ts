@@ -1,5 +1,6 @@
 import type { ToolEngineContract, ToolExecuteOptions, ToolResult } from '../tool-contract';
 import { apiUrl } from '@/lib/apiBase';
+import { formatTransformedFilename } from '@/lib/output-naming';
 
 export interface PdfProtectExecuteOptions extends ToolExecuteOptions {
   userPassword?: string;
@@ -120,8 +121,7 @@ export function createPdfProtectEngine(
 
       onProgress?.({ percent: 100, stage: 'complete' });
 
-      const rawBase = merged.baseName ?? file.name.replace(/\.pdf$/i, '');
-      const filename = `${rawBase}_protected.pdf`;
+      const filename = formatTransformedFilename(merged.baseName || file.name, 'protected', { extension: 'pdf' });
 
       const encHeader = res.headers.get('x-encryption') ?? 'AES-256';
       const linHeader = res.headers.get('x-linearized');

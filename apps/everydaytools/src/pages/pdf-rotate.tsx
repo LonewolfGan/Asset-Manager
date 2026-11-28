@@ -5,6 +5,7 @@ import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
 import { useLocale } from '@/hooks/use-locale';
 import { consumeHandoffFile } from '@/lib/file-handoff';
+import { downloadBlob } from '@/lib/download';
 import { useFileDrop } from '@/hooks/use-file-drop';
 import { usePdfThumbnails } from '@/hooks/use-pdf-thumbnails';
 import { usePdfRotateOptions } from '@/hooks/use-pdf-rotate-options';
@@ -15,12 +16,7 @@ import {
   NextActionModal,
   type ConversionFormat,
 } from '@/components/conversion';
-import { ProcessingAperture } from '@/components/conversion/ProcessingAperture';
-import {
-  PdfRotateWorkbench,
-  PdfRotateResultView,
-  type RotateResultData,
-} from '@/components/pdf-rotate';
+import { PdfRotateWorkbench } from '@/components/pdf-rotate';
 
 const PDF_FORMAT: ConversionFormat = {
   name: 'PDF',
@@ -112,37 +108,33 @@ export default function PdfRotate() {
 
   const handleApplyRotation = useCallback(async () => {
     if (!file) return;
-    await handleExecute(file);
+    const res = await handleExecute(file);
+    if (res?.data) {
+      downloadBlob(res.data, res.filename || 'rotated.pdf');
+    }
   }, [file, handleExecute]);
+
+  const handleOpenMoreActions = useCallback(async () => {
+    if (!file) return;
+    if (rawResult?.data) {
+      setIsNextActionOpen(true);
+      return;
+    }
+    const res = await handleExecute(file);
+    if (res?.data) {
+      setIsNextActionOpen(true);
+    }
+  }, [file, rawResult, handleExecute]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && file && !isProcessing && !rawResult) {
+      if (e.key === 'Escape' && file && !isProcessing) {
         handleResetAll();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [file, isProcessing, rawResult, handleResetAll]);
-
-  const result: RotateResultData | null = useMemo(() => {
-    if (!rawResult || !file) return null;
-    const engineCount = (rawResult.metadata as Record<string, unknown> | undefined)?.rotatedCount;
-    const count = typeof engineCount === 'number'
-      ? engineCount
-      : options.modifiedPagesCount > 0
-        ? options.modifiedPagesCount
-        : pages.length;
-
-    return {
-      blob: rawResult.data,
-      filename: rawResult.filename,
-      sizeAfter: rawResult.resultSize ?? rawResult.data.size,
-      sizeBefore: file.size,
-      rotatedCount: count,
-      totalPages: pages.length,
-    };
-  }, [file, options.modifiedPagesCount, pages.length, rawResult]);
+  }, [file, isProcessing, handleResetAll]);
 
   return (
     <ToolPageLayout
@@ -183,7 +175,7 @@ export default function PdfRotate() {
           </AnimatePresence>
 
           <AnimatePresence mode="wait">
-            {!file && !result && !isProcessing && (
+            {!file && !rawResult && !isProcessing && (
               <div key="dropzone" className="w-full max-w-5xl mx-auto">
                 <ConversionDropzone
                   sourceFormat={PDF_FORMAT}
@@ -208,7 +200,7 @@ export default function PdfRotate() {
               </div>
             )}
 
-            {file && !result && !isProcessing && (
+            {file && (
               <PdfRotateWorkbench
                 key="workbench"
                 file={file}
@@ -223,6 +215,7 @@ export default function PdfRotate() {
                 t={t}
                 onReset={handleResetAll}
                 onApplyRotation={handleApplyRotation}
+                onOpenMoreActions={handleOpenMoreActions}
                 onRotateSelectedPages={options.rotateSelectedPages}
                 onResetAllRotations={options.resetAllRotations}
                 onSelectAllPages={options.selectAllPages}
@@ -233,38 +226,6 @@ export default function PdfRotate() {
                 onRotateSinglePage={options.rotateSinglePage}
               />
             )}
-
-            {isProcessing && (
-              <div key="processing" className="w-full py-20 flex justify-center">
-                <ProcessingAperture
-                  formatIcon={PDF_FORMAT.icon}
-                  formatColor={PDF_FORMAT.color}
-                  formatAlt="PDF"
-                  stageLabel={isFr ? 'Rotation en cours' : 'Rotating in progress'}
-                  title={
-                    options.modifiedPagesCount > 0
-                      ? isFr
-                        ? `Application de la rotation sur ${options.modifiedPagesCount} page${options.modifiedPagesCount > 1 ? 's' : ''}`
-                        : `Applying rotation to ${options.modifiedPagesCount} page${options.modifiedPagesCount > 1 ? 's' : ''}`
-                      : isFr
-                      ? 'Rotation de toutes les pages (+90°)'
-                      : 'Rotating all pages (+90°)'
-                  }
-                />
-              </div>
-            )}
-
-            {result && !isProcessing && (
-              <PdfRotateResultView
-                key="result"
-                result={result}
-                formatIcon={PDF_FORMAT.icon}
-                isFr={isFr}
-                t={t}
-                onReset={handleResetAll}
-                onOpenNextAction={() => setIsNextActionOpen(true)}
-              />
-            )}
           </AnimatePresence>
         </div>
       </ToolWorkspace>
@@ -273,8 +234,8 @@ export default function PdfRotate() {
         isOpen={isNextActionOpen}
         onClose={() => setIsNextActionOpen(false)}
         toolId="pdf-rotate"
-        resultBlob={result?.blob}
-        resultFilename={result?.filename}
+        resultBlob={rawResult?.data}
+        resultFilename={rawResult?.filename}
       />
     </ToolPageLayout>
   );

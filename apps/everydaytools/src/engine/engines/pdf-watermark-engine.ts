@@ -1,6 +1,7 @@
 import { PDFDocument, rgb, StandardFonts, degrees, type RGB } from 'pdf-lib';
 import { sanitizeWinAnsi } from '@/lib/txt-to-pdf-logic';
 import type { ToolEngineContract, ToolExecuteOptions, ToolResult } from '../tool-contract';
+import { formatTransformedFilename } from '@/lib/output-naming';
 
 export interface PdfWatermarkExecuteOptions extends ToolExecuteOptions {
   text?: string;
@@ -159,8 +160,7 @@ export function createPdfWatermarkEngine(
       const blob = new Blob([pdfBytes as unknown as BlobPart], { type: 'application/pdf' });
       onProgress?.({ percent: 100, stage: 'complete' });
 
-      const baseName = merged.baseName ?? file.name.replace(/\.pdf$/i, '');
-      const filename = `${baseName}_watermarked.pdf`;
+      const filename = formatTransformedFilename(merged.baseName || file.name, 'watermarked', { extension: 'pdf' });
 
       return {
         data: blob,

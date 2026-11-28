@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest';
 import {
   createMarkdownRenderer,
   renderSafeHtml,
-  highlightHtml,
   generateStandaloneHtml,
   MARKDOWN_SAMPLES,
 } from '@/lib/markdown-preview-parser';

@@ -44,31 +44,31 @@ export const ConversionConduit: React.FC<ConversionConduitProps> = ({
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.98 }}
       transition={{ duration: 0.3, ease: [0.32, 0.72, 0, 1] }}
-      className="w-full py-14 sm:py-20 flex flex-col items-center text-center"
+      className="w-full py-8 sm:py-14 md:py-20 flex flex-col items-center text-center"
       role="status"
       aria-live="polite"
     >
       {/* Visual Stage: Perfect Optical Centering between Cards & Conduit */}
-      <div className="w-full max-w-2xl sm:max-w-3xl mx-auto mb-12 px-4">
-        {/* Row 1: Cards and Conduit share strict vertical center & height */}
+      <div className="w-full max-w-2xl sm:max-w-3xl mx-auto mb-8 sm:mb-12 px-3 sm:px-4">
+        {/* Row 1: Cards and Conduit share strict vertical center & height across breakpoints */}
         <div
           data-testid="cards-conduit-row"
-          className="w-full flex items-center justify-between gap-3 sm:gap-6"
+          className="w-full flex items-center justify-between gap-2 sm:gap-4 md:gap-6"
         >
           {/* Left: Source Format Origin Card */}
           <div
-            className="relative w-32 h-32 sm:w-40 sm:h-40 rounded-3xl p-2 sm:p-2.5 shadow-lg flex-shrink-0"
+            className="relative w-20 h-20 sm:w-32 sm:h-32 md:w-40 md:h-40 rounded-2xl sm:rounded-3xl p-1.5 sm:p-2 md:p-2.5 shadow-lg flex-shrink-0"
             style={{
               backgroundColor: `${sourceFormat.color}12`,
               borderColor: `${sourceFormat.color}30`,
               borderWidth: 1.5,
             }}
           >
-            <div className="w-full h-full rounded-2xl bg-white dark:bg-zinc-950 flex flex-col items-center justify-center p-3 sm:p-4 relative overflow-hidden">
+            <div className="w-full h-full rounded-xl sm:rounded-2xl bg-white dark:bg-zinc-950 flex flex-col items-center justify-center p-2 sm:p-3 md:p-4 relative overflow-hidden">
               <img
                 src={sourceFormat.icon}
                 alt={sourceFormat.name}
-                className="relative w-16 h-16 sm:w-20 sm:h-20 object-contain"
+                className="relative w-10 h-10 sm:w-16 sm:h-16 md:w-20 md:h-20 object-contain"
               />
             </div>
           </div>
@@ -76,7 +76,7 @@ export const ConversionConduit: React.FC<ConversionConduitProps> = ({
           {/* Center: Synchronized Multi-Wire Streamline Conduit */}
           <div
             data-testid="flux-streamline"
-            className="flex-1 h-32 sm:h-40 flex items-center justify-center relative min-w-[140px] sm:min-w-[200px] px-2 sm:px-4"
+            className="flex-1 h-20 sm:h-32 md:h-40 flex items-center justify-center relative min-w-[70px] sm:min-w-[140px] md:min-w-[200px] px-1 sm:px-2 md:px-4"
           >
             {/* SVG Multi-Wire Harness */}
             <svg
@@ -193,7 +193,7 @@ export const ConversionConduit: React.FC<ConversionConduitProps> = ({
                 ease: 'easeInOut',
                 times: [0, 0.45, 0.52, 0.62, 1],
               }}
-              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 flex items-center justify-center shadow-md"
+              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 rounded-full bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 flex items-center justify-center shadow-md"
             >
               <motion.div
                 animate={{
@@ -215,7 +215,7 @@ export const ConversionConduit: React.FC<ConversionConduitProps> = ({
                 }}
                 className="flex items-center justify-center"
               >
-                <ArrowRight size={18} strokeWidth={2.2} />
+                <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 md:w-5 md:h-5" strokeWidth={2.2} />
               </motion.div>
             </motion.div>
           </div>
@@ -228,7 +228,7 @@ export const ConversionConduit: React.FC<ConversionConduitProps> = ({
               duration: 2.4,
               ease: 'easeInOut',
             }}
-            className="relative w-32 h-32 sm:w-40 sm:h-40 rounded-3xl p-2 sm:p-2.5 shadow-lg flex-shrink-0"
+            className="relative w-20 h-20 sm:w-32 sm:h-32 md:w-40 md:h-40 rounded-2xl sm:rounded-3xl p-1.5 sm:p-2 md:p-2.5 shadow-lg flex-shrink-0"
             style={{
               backgroundColor: `${targetFormat.color}1A`,
               borderColor: `${targetFormat.color}33`,
@@ -236,11 +236,11 @@ export const ConversionConduit: React.FC<ConversionConduitProps> = ({
               boxShadow: `0 4px 20px ${targetFormat.color}18`,
             }}
           >
-            <div className="w-full h-full rounded-2xl bg-white dark:bg-zinc-950 flex flex-col items-center justify-center p-3 sm:p-4 relative overflow-hidden">
+            <div className="w-full h-full rounded-xl sm:rounded-2xl bg-white dark:bg-zinc-950 flex flex-col items-center justify-center p-2 sm:p-3 md:p-4 relative overflow-hidden">
               <img
                 src={targetFormat.icon}
                 alt={targetFormat.name}
-                className="relative w-16 h-16 sm:w-20 sm:h-20 object-contain"
+                className="relative w-10 h-10 sm:w-16 sm:h-16 md:w-20 md:h-20 object-contain"
               />
             </div>
           </motion.div>
@@ -249,17 +249,17 @@ export const ConversionConduit: React.FC<ConversionConduitProps> = ({
         {/* Row 2: Format Labels Aligned Under Each Card */}
         <div
           data-testid="format-labels-row"
-          className="w-full flex items-center justify-between gap-3 sm:gap-6 mt-3"
+          className="w-full flex items-center justify-between gap-2 sm:gap-4 md:gap-6 mt-2 sm:mt-3"
         >
           <span
-            className="w-32 sm:w-40 text-center text-xs sm:text-sm font-mono font-medium truncate flex-shrink-0"
+            className="w-20 sm:w-32 md:w-40 text-center text-xs sm:text-sm font-mono font-medium truncate flex-shrink-0"
             style={{ color: sourceFormat.color }}
           >
             {sourceFormat.name}
           </span>
           <div className="flex-1" />
           <span
-            className="w-32 sm:w-40 text-center text-xs sm:text-sm font-mono font-medium truncate flex-shrink-0"
+            className="w-20 sm:w-32 md:w-40 text-center text-xs sm:text-sm font-mono font-medium truncate flex-shrink-0"
             style={{ color: targetFormat.color }}
           >
             {targetFormat.name}
@@ -268,18 +268,18 @@ export const ConversionConduit: React.FC<ConversionConduitProps> = ({
       </div>
 
       {/* Direct Status Heading & Active File */}
-      <h3 className="text-2xl sm:text-3xl font-semibold text-zinc-900 dark:text-zinc-100 tracking-tight mb-2">
+      <h3 className="text-xl sm:text-2xl md:text-3xl font-semibold text-zinc-900 dark:text-zinc-100 tracking-tight mb-2 px-2">
         {statusLabel}
       </h3>
       {fileName && (
         fileName.length > 30 ? (
           <ActionTooltip label={fileName} side="top">
-            <p className="text-xs font-mono text-zinc-400 dark:text-zinc-500 max-w-sm truncate cursor-default">
+            <p className="text-xs font-mono text-zinc-400 dark:text-zinc-500 max-w-[85vw] sm:max-w-sm truncate cursor-default">
               {fileName}
             </p>
           </ActionTooltip>
         ) : (
-          <p className="text-xs font-mono text-zinc-400 dark:text-zinc-500 max-w-sm truncate">
+          <p className="text-xs font-mono text-zinc-400 dark:text-zinc-500 max-w-[85vw] sm:max-w-sm truncate">
             {fileName}
           </p>
         )

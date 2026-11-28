@@ -1,5 +1,6 @@
 import { PDFDocument } from 'pdf-lib';
 import JSZip from 'jszip';
+import { formatTransformedFilename } from './output-naming';
 
 export interface Tranche {
   id: string;
@@ -187,8 +188,11 @@ export async function splitPdfFile(
     const bytes = await out.save();
     const fname =
       seg.length === 1
-        ? `${baseName}_p${seg[0] + 1}.pdf`
-        : `${baseName}_p${seg[0] + 1}-${seg[seg.length - 1] + 1}.pdf`;
+        ? formatTransformedFilename(baseName, 'split', { pageRange: seg[0] + 1, extension: 'pdf' })
+        : formatTransformedFilename(baseName, 'split', {
+            pageRange: `${seg[0] + 1}-${seg[seg.length - 1] + 1}`,
+            extension: 'pdf',
+          });
     zip.file(fname, bytes);
   }
 

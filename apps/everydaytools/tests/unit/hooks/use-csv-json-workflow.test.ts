@@ -114,7 +114,7 @@ describe('useCsvJsonWorkflow direction & handoff (TDD)', () => {
     hook.unmount();
   });
 
-  it('triggers isNextActionOpen after handleDownload', async () => {
+  it('keeps isNextActionOpen false on download until explicitly opened', async () => {
     const hook = renderCustomHook(() => useCsvJsonWorkflow(false));
 
     act(() => {
@@ -132,6 +132,11 @@ describe('useCsvJsonWorkflow direction & handoff (TDD)', () => {
     });
 
     await new Promise((resolve) => setTimeout(resolve, 500));
+    expect(hook.current.isNextActionOpen).toBe(false);
+
+    act(() => {
+      hook.current.setIsNextActionOpen(true);
+    });
     expect(hook.current.isNextActionOpen).toBe(true);
     hook.unmount();
   });

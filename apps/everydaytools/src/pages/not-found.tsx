@@ -21,7 +21,7 @@ export default function NotFound() {
   return (
     <>
       <Helmet>
-        <title>{isFr ? 'Page introuvable (404) — EverydayTools' : 'Page Not Found (404) — EverydayTools'}</title>
+        <title>{isFr ? 'Page introuvable (404) | EverydayTools' : 'Page Not Found (404) | EverydayTools'}</title>
         <meta name="robots" content="noindex, follow" />
       </Helmet>
 

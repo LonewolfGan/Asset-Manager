@@ -48,7 +48,7 @@ describe('PDF to PDF/A Engine Contract (TDD RED)', () => {
     expect(calledOptions.method).toBe('POST');
     expect(calledOptions.body).toBeInstanceOf(FormData);
 
-    expect(result.filename).toBe('rapport_pdfa2b.pdf');
+    expect(result.filename).toBe('rapport-pdfa2b.pdf');
     expect(result.resultSize).toBe(mockBlob.size);
     expect(result.originalSize).toBe(testFile.size);
     expect(result.mimeType).toBe('application/pdf');
@@ -77,7 +77,7 @@ describe('PDF to PDF/A Engine Contract (TDD RED)', () => {
 
     expect(capturedFormData).not.toBeNull();
     expect((capturedFormData as any).get('conformance')).toBe('1b');
-    expect(result.filename).toBe('contract_pdfa1b.pdf');
+    expect(result.filename).toBe('contract-pdfa1b.pdf');
   });
 
   it('throws descriptive error on server HTTP error response', async () => {

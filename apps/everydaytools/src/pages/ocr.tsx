@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
@@ -9,6 +9,7 @@ import {
   ConversionStaging,
   ConversionConduit,
   ConversionResult,
+  DocumentNextActionModal,
 } from '@/components/conversion';
 import { OcrLanguageSelector, OcrErrorBanner } from '@/components/ocr';
 import { useOcrWorkflow } from '@/hooks/use-ocr-workflow';
@@ -39,7 +40,9 @@ export default function Ocr() {
     handleDownload,
   } = useOcrWorkflow();
 
-  const title = t.tools['ocr']?.title ?? 'OCR — Image to Text';
+  const [isNextActionOpen, setIsNextActionOpen] = useState(false);
+
+  const title = t.tools['ocr']?.title ?? 'OCR : Image to Text';
   const desc =
     t.tools['ocr']?.description ??
     'Extraire le texte de vos images et scans haute fidélité avec reconnaissance optique OCR.';
@@ -143,6 +146,7 @@ export default function Ocr() {
                 resetBtnLabel={tc.convertAnother ?? (isFr ? 'Scanner une autre image' : 'Scan another image')}
                 onDownload={handleDownload}
                 onReset={handleReset}
+                onOpenNextAction={() => setIsNextActionOpen(true)}
               >
                 <div className="w-full max-w-4xl mx-auto mt-6 text-left">
                   <CodeWorkspace
@@ -159,6 +163,15 @@ export default function Ocr() {
               </ConversionResult>
             )}
           </AnimatePresence>
+
+          <DocumentNextActionModal
+            toolId="ocr"
+            isOpen={isNextActionOpen}
+            onClose={() => setIsNextActionOpen(false)}
+            resultBlob={result ? new Blob([result.text], { type: 'text/plain;charset=utf-8' }) : undefined}
+            resultFilename={result?.filename}
+            formatType="txt"
+          />
         </div>
       </ToolWorkspace>
     </ToolPageLayout>

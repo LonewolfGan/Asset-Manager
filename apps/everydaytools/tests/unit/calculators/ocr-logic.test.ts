@@ -73,9 +73,9 @@ describe('ocr-logic', () => {
 
   describe('buildOcrFilename', () => {
     it('builds localized txt output filename', () => {
-      expect(buildOcrFilename('scan.png', true)).toBe('scan_texte.txt');
-      expect(buildOcrFilename('invoice.jpeg', false)).toBe('invoice_text.txt');
-      expect(buildOcrFilename('', true)).toBe('ocr_extracted_texte.txt');
+      expect(buildOcrFilename('scan.png', true)).toBe('scan-ocr.txt');
+      expect(buildOcrFilename('invoice.jpeg', false)).toBe('invoice-ocr.txt');
+      expect(buildOcrFilename('', true)).toBe('ocr-ocr.txt');
     });
   });
 

@@ -1,12 +1,52 @@
 import { describe, it, expect } from 'vitest';
 import {
   autoRepairJsonString,
+  canRepairJsonString,
   sortObjectKeysRecursively,
   parseJsonError,
 } from '@/lib/json-repair-logic';
 
 describe('JSON Repair and Advanced Parsing Logic', () => {
   describe('autoRepairJsonString', () => {
+    it('repairs empty string key without colon or value like {""}', () => {
+      const input = '{""}';
+      const { repaired, modified } = autoRepairJsonString(input);
+      expect(modified).toBe(true);
+      expect(() => JSON.parse(repaired)).not.toThrow();
+      expect(JSON.parse(repaired)).toEqual({ '': null });
+    });
+
+    it('repairs named keys without colon or value like {"key"} or {"a": 1, "b"}', () => {
+      const input1 = '{"key"}';
+      const res1 = autoRepairJsonString(input1);
+      expect(res1.modified).toBe(true);
+      expect(JSON.parse(res1.repaired)).toEqual({ key: null });
+
+      const input2 = '{"a": 1, "b"}';
+      const res2 = autoRepairJsonString(input2);
+      expect(res2.modified).toBe(true);
+      expect(JSON.parse(res2.repaired)).toEqual({ a: 1, b: null });
+
+      const input3 = '{"a": 1, "b", "c"}';
+      const res3 = autoRepairJsonString(input3);
+      expect(res3.modified).toBe(true);
+      expect(JSON.parse(res3.repaired)).toEqual({ a: 1, b: null, c: null });
+    });
+
+    it('repairs unquoted keys without colons like {key}', () => {
+      const input = '{key}';
+      const { repaired, modified } = autoRepairJsonString(input);
+      expect(modified).toBe(true);
+      expect(JSON.parse(repaired)).toEqual({ key: null });
+    });
+
+    it('repairs Python-like sets {"a", "b"} into valid JSON arrays', () => {
+      const input = '{"alpha", "beta"}';
+      const { repaired, modified } = autoRepairJsonString(input);
+      expect(modified).toBe(true);
+      expect(JSON.parse(repaired)).toEqual(['alpha', 'beta']);
+    });
+
     it('removes single-line and multi-line JS comments', () => {
       const input = `// Commentaire initial\n{\n  /* bloc */ "key": "value" // fin\n}`;
       const { repaired, modified } = autoRepairJsonString(input);
@@ -70,6 +110,50 @@ describe('JSON Repair and Advanced Parsing Logic', () => {
       const { modified, repaired } = autoRepairJsonString(input);
       expect(modified).toBe(false);
       expect(repaired).toBe(input);
+    });
+
+    it('repairs unclosed brackets and braces from truncated streaming inputs', () => {
+      const truncated = '{"user": {"id": 1, "roles": ["admin"';
+      const { repaired, modified } = autoRepairJsonString(truncated);
+      expect(modified).toBe(true);
+      expect(() => JSON.parse(repaired)).not.toThrow();
+      expect(JSON.parse(repaired)).toEqual({ user: { id: 1, roles: ['admin'] } });
+    });
+
+    it('repairs unescaped quotes inside string values', () => {
+      const malformed = '{"quote": "He said "hello" to everyone"}';
+      const { repaired, modified } = autoRepairJsonString(malformed);
+      expect(modified).toBe(true);
+      expect(() => JSON.parse(repaired)).not.toThrow();
+    });
+
+    it('repairs missing commas between properties', () => {
+      const missingComma = '{\n  "first": 1\n  "second": 2\n}';
+      const { repaired, modified } = autoRepairJsonString(missingComma);
+      expect(modified).toBe(true);
+      expect(() => JSON.parse(repaired)).not.toThrow();
+      expect(JSON.parse(repaired)).toEqual({ first: 1, second: 2 });
+    });
+  });
+
+  describe('canRepairJsonString', () => {
+    it('returns true for repairable malformed JSON strings', () => {
+      expect(canRepairJsonString('{""}')).toBe(true);
+      expect(canRepairJsonString('{"key"}')).toBe(true);
+      expect(canRepairJsonString('{"key":}')).toBe(true);
+      expect(canRepairJsonString('{\'single\': \'quote\'}')).toBe(true);
+      expect(canRepairJsonString('{"unclosed": [1, 2')).toBe(true);
+    });
+
+    it('returns false for empty or clean JSON strings', () => {
+      expect(canRepairJsonString('')).toBe(false);
+      expect(canRepairJsonString('   ')).toBe(false);
+      expect(canRepairJsonString('{"clean": true}')).toBe(false);
+      expect(canRepairJsonString('[1, 2, 3]')).toBe(false);
+    });
+
+    it('returns false for unrepairable garbage', () => {
+      expect(canRepairJsonString(':::;;;???')).toBe(false);
     });
   });
 

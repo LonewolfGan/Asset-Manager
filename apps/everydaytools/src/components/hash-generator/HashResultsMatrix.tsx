@@ -99,9 +99,9 @@ export function HashResultsMatrix({
               </span>
             </div>
 
-            {/* Colonne Centrale : Valeur Monospace de l'Empreinte */}
+            {/* Colonne Centrale : Valeur Monospace de l'Empreinte (zéro blink sur frappe texte) */}
             <div className="flex-1 min-w-0">
-              {isCalculating ? (
+              {isCalculating && !displayHash && inputMode === 'file' ? (
                 <div className="h-9 w-full max-w-2xl bg-zinc-100 dark:bg-zinc-800 rounded-lg animate-pulse" />
               ) : displayHash ? (
                 <div

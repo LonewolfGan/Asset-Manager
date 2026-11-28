@@ -5,6 +5,7 @@ import { BLOG_POSTS } from "@/config/blog-data";
 import { getResponsivePostsPerPage, formatBlogDate } from "@/config/blog-helpers";
 import { useLocale } from "@/hooks/use-locale";
 import { PageTitle, PageSubtitle } from "@/components/Typography";
+import { BlogPagination } from "@/components/blog/BlogPagination";
 
 const BASE_URL = "https://everydaytools.qzz.io";
 
@@ -34,8 +35,8 @@ export default function BlogIndex() {
   const postsPerPage = useResponsivePostsPerPage();
 
   const title = lang === "fr"
-    ? "Blog — Guides pratiques | EverydayTools Hub"
-    : "Blog — How-to Guides | EverydayTools Hub";
+    ? "Blog : Guides pratiques | EverydayTools Hub"
+    : "Blog: How-to Guides | EverydayTools Hub";
   const description = lang === "fr"
     ? "Guides pratiques pour convertir des fichiers, traiter des images, et améliorer votre sécurité en ligne. Gratuit, sans inscription."
     : "Practical how-to guides for converting files, processing images, and improving your online security. Free, no account required.";
@@ -169,124 +170,12 @@ export default function BlogIndex() {
         </div>
 
         {/* Pagination */}
-        {totalPages > 1 && (
-          <nav
-            aria-label="Pagination"
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              gap: 8,
-              marginTop: 48,
-            }}
-          >
-            <button
-              type="button"
-              onClick={() => handlePageChange(currentPage - 1)}
-              disabled={currentPage === 1}
-              aria-label={lang === "fr" ? "Page précédente" : "Previous page"}
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 6,
-                padding: "6px 12px",
-                fontSize: 13,
-                fontWeight: 500,
-                color: currentPage === 1 ? "var(--text-tertiary)" : "var(--text-secondary)",
-                background: "transparent",
-                border: "none",
-                cursor: currentPage === 1 ? "not-allowed" : "pointer",
-                opacity: currentPage === 1 ? 0.35 : 1,
-                transition: "color 140ms ease, opacity 140ms ease",
-              }}
-              onMouseEnter={(e) => {
-                if (currentPage !== 1) {
-                  (e.currentTarget as HTMLElement).style.color = "var(--text-primary)";
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (currentPage !== 1) {
-                  (e.currentTarget as HTMLElement).style.color = "var(--text-secondary)";
-                }
-              }}
-            >
-              ← {lang === "fr" ? "Précédent" : "Previous"}
-            </button>
-
-            {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
-              <button
-                key={pageNum}
-                type="button"
-                onClick={() => handlePageChange(pageNum)}
-                aria-current={currentPage === pageNum ? "page" : undefined}
-                aria-label={`Page ${pageNum}`}
-                style={{
-                  width: 36,
-                  height: 36,
-                  borderRadius: "50%",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  padding: 0,
-                  fontSize: 13,
-                  fontWeight: currentPage === pageNum ? 600 : 500,
-                  color: currentPage === pageNum ? "#ffffff" : "var(--text-secondary)",
-                  background: currentPage === pageNum ? "var(--accent)" : "transparent",
-                  border: `1px solid ${currentPage === pageNum ? "var(--accent)" : "var(--border)"}`,
-                  cursor: "pointer",
-                  transition: "border-color 140ms ease, background 140ms ease, color 140ms ease",
-                }}
-                onMouseEnter={(e) => {
-                  if (currentPage !== pageNum) {
-                    (e.currentTarget as HTMLElement).style.borderColor = "var(--accent)";
-                    (e.currentTarget as HTMLElement).style.color = "var(--text-primary)";
-                  }
-                }}
-                onMouseLeave={(e) => {
-                  if (currentPage !== pageNum) {
-                    (e.currentTarget as HTMLElement).style.borderColor = "var(--border)";
-                    (e.currentTarget as HTMLElement).style.color = "var(--text-secondary)";
-                  }
-                }}
-              >
-                {pageNum}
-              </button>
-            ))}
-
-            <button
-              type="button"
-              onClick={() => handlePageChange(currentPage + 1)}
-              disabled={currentPage === totalPages}
-              aria-label={lang === "fr" ? "Page suivante" : "Next page"}
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 6,
-                padding: "6px 12px",
-                fontSize: 13,
-                fontWeight: 500,
-                color: currentPage === totalPages ? "var(--text-tertiary)" : "var(--text-secondary)",
-                background: "transparent",
-                border: "none",
-                cursor: currentPage === totalPages ? "not-allowed" : "pointer",
-                opacity: currentPage === totalPages ? 0.35 : 1,
-                transition: "color 140ms ease, opacity 140ms ease",
-              }}
-              onMouseEnter={(e) => {
-                if (currentPage !== totalPages) {
-                  (e.currentTarget as HTMLElement).style.color = "var(--text-primary)";
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (currentPage !== totalPages) {
-                  (e.currentTarget as HTMLElement).style.color = "var(--text-secondary)";
-                }
-              }}
-            >
-              {lang === "fr" ? "Suivant" : "Next"} →
-            </button>
-          </nav>
-        )}
+        <BlogPagination
+          currentPage={validCurrentPage}
+          totalPages={totalPages}
+          onPageChange={handlePageChange}
+          lang={lang}
+        />
       </div>
     </>
   );

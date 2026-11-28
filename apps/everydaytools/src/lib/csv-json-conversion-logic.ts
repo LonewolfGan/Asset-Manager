@@ -1,16 +1,11 @@
 import Papa from 'papaparse';
 import type { ConversionFormat } from '@/components/conversion';
+import { formatConvertedFilename } from './output-naming';
 
 export type ConversionDirection = 'csv-to-json' | 'json-to-csv';
 export type ConversionInputMode = 'upload' | 'paste';
 
 export const MAX_CSV_JSON_FILE_SIZE = 25 * 1024 * 1024; // 25 MB
-
-export const SAMPLE_CSV_TEXT =
-  'id,nom,email,role,actif\n1,Alice,alice@example.com,Admin,true\n2,Bob,bob@example.com,User,false\n3,Claire,claire@example.com,Manager,true';
-
-export const SAMPLE_JSON_TEXT =
-  '[\n  {\n    "id": 1,\n    "nom": "Alice",\n    "email": "alice@example.com",\n    "role": "Admin"\n  },\n  {\n    "id": 2,\n    "nom": "Bob",\n    "email": "bob@example.com",\n    "role": "User"\n  }\n]';
 
 export function getCsvFormat(isFr: boolean): ConversionFormat {
   return {
@@ -103,12 +98,12 @@ export function resolveConvertedFilename(
   direction: ConversionDirection,
   isFr: boolean
 ): string {
-  const outExt = direction === 'csv-to-json' ? '.json' : '.csv';
+  const targetExt = direction === 'csv-to-json' ? 'json' : 'csv';
   if (inputMode === 'upload' && file) {
-    return file.name.replace(/\.[^.]+$/i, outExt);
+    return formatConvertedFilename(file.name, targetExt);
   }
   const defaultBase = isFr ? 'donnees-converties' : 'converted-data';
-  return `${defaultBase}${outExt}`;
+  return `${defaultBase}.${targetExt}`;
 }
 
 export function parseCsvJsonPreview(

@@ -26,6 +26,7 @@ export function useJwtDecoderWorkflow(isFr: boolean) {
   const [isBase64Secret, setIsBase64Secret] = useState<boolean>(false);
   const [showSecret, setShowSecret] = useState<boolean>(false);
   const [isDragging, setIsDragging] = useState<boolean>(false);
+  const [wordWrap, setWordWrap] = useState<boolean>(true);
 
   // Undo history stack (up to 25 entries)
   const [history, setHistory] = useState<string[]>([]);
@@ -217,5 +218,7 @@ export function useJwtDecoderWorkflow(isFr: boolean) {
     handleClear,
     handleFileUpload,
     handleDownload,
+    wordWrap,
+    setWordWrap,
   };
 }

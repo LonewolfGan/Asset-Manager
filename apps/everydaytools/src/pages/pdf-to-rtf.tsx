@@ -1,3 +1,4 @@
+import React, { useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
@@ -6,6 +7,7 @@ import {
   ConversionStaging,
   ConversionConduit,
   ConversionResult,
+  DocumentNextActionModal,
   ReciprocalTitle,
 } from '@/components/conversion';
 import { usePdfToRtfWorkflow } from '@/hooks/use-pdf-to-rtf-workflow';
@@ -30,6 +32,8 @@ export default function PdfToRtf() {
     handleConvert,
     handleDownload,
   } = usePdfToRtfWorkflow();
+
+  const [isNextActionOpen, setIsNextActionOpen] = useState(false);
 
   const pageTitle = t.tools['pdf-to-rtf']?.title ?? (isFr ? 'PDF en RTF' : 'PDF to RTF');
   const pageDesc =
@@ -116,9 +120,20 @@ export default function PdfToRtf() {
                 }
                 onDownload={handleDownload}
                 onReset={handleReset}
+                onOpenNextAction={() => setIsNextActionOpen(true)}
               />
             )}
           </AnimatePresence>
+
+          {/* Continuum Modal */}
+          <DocumentNextActionModal
+            toolId="pdf-to-rtf"
+            isOpen={isNextActionOpen}
+            onClose={() => setIsNextActionOpen(false)}
+            resultBlob={result?.blob}
+            resultFilename={result?.filename}
+            formatType="rtf"
+          />
         </div>
       </ToolWorkspace>
     </ToolPageLayout>

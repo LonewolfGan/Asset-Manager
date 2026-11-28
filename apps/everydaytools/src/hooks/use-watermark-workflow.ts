@@ -124,25 +124,21 @@ export function useWatermarkWorkflow(isFr: boolean) {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) return;
       if (['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName)) return;
 
-      if (e.code === 'Space' && !e.repeat) {
+      if (e.code === 'Space') {
         e.preventDefault();
-        setIsHoldingOriginal(true);
-      } else if (e.key === 'r' || e.key === 'R') {
-        e.preventDefault();
-        handleResetConfig();
-      } else if (e.key === 'Escape') {
-        e.preventDefault();
-        if (isExportMenuOpen) {
-          setIsExportMenuOpen(false);
-        } else {
-          handleFullReset();
+        if (!e.repeat) {
+          setIsHoldingOriginal(true);
         }
       }
     };
 
     const handleKeyUp = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) return;
+      if (['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName)) return;
+
       if (e.code === 'Space') {
         e.preventDefault();
         setIsHoldingOriginal(false);

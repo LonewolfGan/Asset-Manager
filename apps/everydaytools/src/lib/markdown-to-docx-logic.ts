@@ -1,5 +1,6 @@
 import { apiUrl } from '@/lib/apiBase';
 import type { ConversionFormat } from '@/components/conversion';
+import { formatConvertedFilename } from './output-naming';
 
 export type MarkdownToDocxMode = 'upload' | 'paste';
 
@@ -43,7 +44,7 @@ Ce document présente le plan de déploiement et les livrables attendus.
 - Optimisation des performances et de l'expérience utilisateur
 - Respect strict des standards de sécurité et d'accessibilité
 
-> « La simplicité est la sophistication suprême. » — Léonard de Vinci
+> « La simplicité est la sophistication suprême. » - Léonard de Vinci
 
 ### Tableau Récapitulatif
 | Phase | Livrable | Échéance |
@@ -63,7 +64,7 @@ This document outlines the deployment plan and expected key deliverables.
 - Performance and user experience optimization
 - Strict adherence to accessibility and security standards
 
-> "Simplicity is the ultimate sophistication." — Leonardo da Vinci
+> "Simplicity is the ultimate sophistication." - Leonardo da Vinci
 
 ### Project Schedule
 | Phase | Deliverable | Timeline |
@@ -106,8 +107,7 @@ export function buildDocxFilename(
   file?: File | null
 ): string {
   if (mode === 'upload' && file) {
-    const base = file.name.replace(/\.(md|markdown|txt)$/i, '');
-    return `${base || 'document'}.docx`;
+    return formatConvertedFilename(file.name, 'docx');
   }
   return 'document-markdown.docx';
 }

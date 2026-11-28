@@ -91,7 +91,6 @@ export default function PdfToImage() {
   const handleDownload = useCallback(() => {
     if (result?.data && result.filename) {
       downloadBlob(result.data, result.filename);
-      setTimeout(() => setIsNextActionOpen(true), 450);
     }
   }, [result]);
 
@@ -197,6 +196,7 @@ export default function PdfToImage() {
                 resetBtnLabel={tc.convertAnother ?? (isFr ? 'Convertir un autre document' : 'Convert another document')}
                 onDownload={handleDownload}
                 onReset={handleReset}
+                onOpenNextAction={() => setIsNextActionOpen(true)}
               />
             )}
           </AnimatePresence>

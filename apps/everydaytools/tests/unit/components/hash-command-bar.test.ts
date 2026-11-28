@@ -68,13 +68,24 @@ describe('HashIntegrityCommandBar', () => {
     expect(container.innerHTML).not.toContain('#FF6B35');
     expect(container.innerHTML).not.toContain('#e85a26');
 
+    // Zero Undo button
+    expect(container.textContent).not.toContain('Annuler');
+    expect(container.textContent).not.toContain('Undo');
+
+    // Unified action dock with divide-x
+    expect(container.querySelector('.divide-x')).toBeTruthy();
+
     const exportBtn = container.querySelector('button[aria-haspopup="menu"]') as HTMLButtonElement;
     expect(exportBtn).toBeTruthy();
     expect(exportBtn.className).not.toContain('transition-all');
     expect(exportBtn.className).toContain('transition-colors');
+    expect(exportBtn.textContent).toMatch(/Télécharger|Download/);
 
     const matchBadge = container.querySelector('.bg-emerald-500\\/10');
     expect(matchBadge).toBeTruthy();
     expect(matchBadge?.textContent).toContain('MD5');
+
+    // Strict accident-prevention anti-slop: zero destructive clear button in command bar
+    expect(container.textContent).not.toContain('Vider');
   });
 });

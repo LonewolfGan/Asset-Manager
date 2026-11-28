@@ -114,19 +114,27 @@ export function calculateCssMetrics(input: string, output: string): CssMetrics {
 export interface CssIssue {
   type: 'unclosed-block' | 'unexpected-close' | 'unclosed-comment' | 'unclosed-string';
   message: string;
+  line?: number;
 }
 
 export function detectCssIssues(css: string): CssIssue[] {
   if (!css.trim()) return [];
   const issues: CssIssue[] = [];
 
-  let braceDepth = 0;
+  const braceStack: number[] = [];
   let inComment = false;
+  let commentStartLine = 1;
   let inString = false;
+  let stringStartLine = 1;
   let quoteChar = '';
+  let currentLine = 1;
 
   for (let i = 0; i < css.length; i++) {
     const char = css[i];
+
+    if (char === '\n') {
+      currentLine++;
+    }
 
     if (inComment) {
       if (char === '*' && css[i + 1] === '/') {
@@ -138,6 +146,7 @@ export function detectCssIssues(css: string): CssIssue[] {
 
     if (inString) {
       if (char === '\\') {
+        if (css[i + 1] === '\n') currentLine++;
         i++;
       } else if (char === quoteChar) {
         inString = false;
@@ -147,6 +156,7 @@ export function detectCssIssues(css: string): CssIssue[] {
 
     if (char === '/' && css[i + 1] === '*') {
       inComment = true;
+      commentStartLine = currentLine;
       i++;
       continue;
     }
@@ -154,19 +164,21 @@ export function detectCssIssues(css: string): CssIssue[] {
     if (char === '"' || char === "'") {
       inString = true;
       quoteChar = char;
+      stringStartLine = currentLine;
       continue;
     }
 
     if (char === '{') {
-      braceDepth++;
+      braceStack.push(currentLine);
     } else if (char === '}') {
-      if (braceDepth === 0) {
+      if (braceStack.length === 0) {
         issues.push({
           type: 'unexpected-close',
           message: 'Accolade fermante inattendue "}" sans bloc ouvert correspondant.',
+          line: currentLine,
         });
       } else {
-        braceDepth--;
+        braceStack.pop();
       }
     }
   }
@@ -175,6 +187,7 @@ export function detectCssIssues(css: string): CssIssue[] {
     issues.push({
       type: 'unclosed-comment',
       message: 'Commentaire multi-lignes "/*" non fermé dans la feuille de style.',
+      line: commentStartLine,
     });
   }
 
@@ -182,13 +195,15 @@ export function detectCssIssues(css: string): CssIssue[] {
     issues.push({
       type: 'unclosed-string',
       message: `Chaîne de caractères ${quoteChar} non refermée.`,
+      line: stringStartLine,
     });
   }
 
-  if (braceDepth > 0) {
+  if (braceStack.length > 0) {
     issues.push({
       type: 'unclosed-block',
-      message: `${braceDepth} bloc(s) CSS non fermé(s) (accolade "{" manquante).`,
+      message: `${braceStack.length} bloc(s) CSS non fermé(s) (accolade "{" manquante).`,
+      line: braceStack[braceStack.length - 1],
     });
   }
 

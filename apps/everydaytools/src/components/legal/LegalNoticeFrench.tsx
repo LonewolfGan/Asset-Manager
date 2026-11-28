@@ -63,7 +63,7 @@ export function getLegalNoticeFrenchSections(): LegalSection[] {
             <p>15 boulevard Charles de Gaulle</p>
             <p>92700 Colombes, France</p>
             <p className="text-muted-foreground text-xs pt-1">
-              Téléphone : +33 1 57 60 20 20 — Site web :{" "}
+              Téléphone : +33 1 57 60 20 20 | Site web :{" "}
               <a
                 href="https://www.oracle.com/cloud/"
                 target="_blank"
@@ -151,7 +151,7 @@ export const LegalNoticeFrench: React.FC = () => {
       effectiveDate="7 novembre 2026"
       summaryTitle="En résumé (Obligations LCEN)"
       summaryPoints={[
-        "Éditeur : EverydayTools Hub — Collectif dédié aux outils numériques libres et gratuits.",
+        "Éditeur : EverydayTools Hub, collectif dédié aux outils numériques libres et gratuits.",
         "Hébergeur de l'infrastructure : Oracle Cloud Infrastructure (Oracle France SAS, 92700 Colombes).",
         "Zéro conservation : suppression automatique de tous les fichiers traités sous 15 minutes maximum.",
         "Conformité RGPD intégrale : aucune vente de données, zéro pistage publicitaire tiers.",

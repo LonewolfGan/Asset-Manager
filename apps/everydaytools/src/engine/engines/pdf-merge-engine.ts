@@ -1,5 +1,6 @@
 import { PDFDocument } from 'pdf-lib';
 import type { ToolEngineContract, ToolExecuteOptions, ToolResult } from '../tool-contract';
+import { formatConvertedFilename } from '@/lib/output-naming';
 
 export interface PdfMergeExecuteOptions extends ToolExecuteOptions {
   filename?: string;
@@ -15,7 +16,7 @@ export interface PdfMergeMetadata extends Record<string, unknown> {
 function sanitizeFilename(name: string | undefined, fallback: string): string {
   const trimmed = (name || '').trim();
   if (!trimmed) return fallback;
-  return trimmed.toLowerCase().endsWith('.pdf') ? trimmed : `${trimmed}.pdf`;
+  return formatConvertedFilename(trimmed, 'pdf');
 }
 
 /**
@@ -80,7 +81,7 @@ export const pdfMergeEngine: ToolEngineContract<
 
     onProgress?.({ percent: 100, stage: 'done' });
 
-    const filename = sanitizeFilename(options?.filename, 'merged_document.pdf');
+    const filename = sanitizeFilename(options?.filename, 'document-merged.pdf');
     const blob = new Blob([mergedBytes as unknown as BlobPart], { type: 'application/pdf' });
     const pageCount = mergedDoc.getPageCount();
 

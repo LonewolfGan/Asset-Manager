@@ -25,33 +25,37 @@ export function JsonViewModeSelector({
   isFr,
 }: JsonViewModeSelectorProps) {
   return (
-    <div className="flex items-center gap-1">
+    <div className="inline-flex items-center max-w-full overflow-x-auto no-scrollbar rounded-lg border border-zinc-200/80 dark:border-white/10 bg-zinc-100/70 dark:bg-zinc-900/60 p-0.5 shadow-2xs">
       <button
         onClick={() => {
           onViewTabChange('code');
           if (yamlMode) onToggleYamlMode();
         }}
-        className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
+        aria-pressed={viewTab === 'code' && !yamlMode}
+        className={`flex items-center gap-1.5 h-7 px-2 sm:px-2.5 text-xs font-medium rounded-md shrink-0 transition-[color,background-color,box-shadow,transform] duration-150 active:scale-[0.98] cursor-pointer ${
           viewTab === 'code' && !yamlMode
-            ? 'bg-zinc-200/90 dark:bg-zinc-800 text-zinc-950 dark:text-zinc-100 font-semibold'
-            : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/50'
+            ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-100 font-semibold shadow-2xs'
+            : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-200/40 dark:hover:bg-zinc-700/40'
         }`}
       >
-        <Code2 className="w-3.5 h-3.5" />
-        <span>{isFr ? 'Code JSON' : 'JSON Code'}</span>
+        <Code2 className="w-3.5 h-3.5 shrink-0" />
+        <span className="hidden sm:inline">{isFr ? 'Code JSON' : 'JSON Code'}</span>
+        <span className="sm:hidden">{isFr ? 'Code' : 'Code'}</span>
       </button>
 
       <button
         onClick={() => onViewTabChange('tree')}
         disabled={isActionDisabled}
-        className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer disabled:opacity-40 disabled:pointer-events-none ${
+        aria-pressed={viewTab === 'tree'}
+        className={`flex items-center gap-1.5 h-7 px-2 sm:px-2.5 text-xs font-medium rounded-md shrink-0 transition-[color,background-color,box-shadow,transform] duration-150 active:scale-[0.98] cursor-pointer disabled:opacity-40 disabled:pointer-events-none ${
           viewTab === 'tree'
-            ? 'bg-zinc-200/90 dark:bg-zinc-800 text-zinc-950 dark:text-zinc-100 font-semibold'
-            : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/50'
+            ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-100 font-semibold shadow-2xs'
+            : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-200/40 dark:hover:bg-zinc-700/40'
         }`}
       >
-        <FolderTree className="w-3.5 h-3.5" />
-        <span>{isFr ? 'Arborescence' : 'Tree View'}</span>
+        <FolderTree className="w-3.5 h-3.5 shrink-0" />
+        <span className="hidden sm:inline">{isFr ? 'Arborescence' : 'Tree View'}</span>
+        <span className="sm:hidden">{isFr ? 'Arbre' : 'Tree'}</span>
       </button>
 
       <ActionTooltip
@@ -69,21 +73,25 @@ export function JsonViewModeSelector({
         <button
           onClick={() => onViewTabChange('table')}
           disabled={isActionDisabled || !isArrayRoot}
-          className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer disabled:opacity-40 disabled:pointer-events-none ${
+          aria-pressed={viewTab === 'table'}
+          className={`flex items-center gap-1.5 h-7 px-2 sm:px-2.5 text-xs font-medium rounded-md shrink-0 transition-[color,background-color,box-shadow,transform] duration-150 active:scale-[0.98] cursor-pointer disabled:opacity-40 disabled:pointer-events-none ${
             viewTab === 'table'
-              ? 'bg-zinc-200/90 dark:bg-zinc-800 text-zinc-950 dark:text-zinc-100 font-semibold'
-              : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/50'
+              ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-100 font-semibold shadow-2xs'
+              : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-200/40 dark:hover:bg-zinc-700/40'
           }`}
         >
-          <TableIcon className="w-3.5 h-3.5" />
-          <span>{isFr ? 'Tableau' : 'Table'}</span>
+          <TableIcon className="w-3.5 h-3.5 shrink-0" />
+          <span className="hidden sm:inline">{isFr ? 'Tableau' : 'Table'}</span>
+          <span className="sm:hidden">{isFr ? 'Table' : 'Table'}</span>
           {isArrayRoot && (
-            <span className="text-[10px] px-1 py-0.2 rounded bg-zinc-200 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-300 font-mono">
+            <span className="text-[10px] px-1 py-0.2 rounded bg-zinc-200/80 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-300 font-mono">
               {arrayLength}
             </span>
           )}
         </button>
       </ActionTooltip>
+
+      <div className="h-3.5 w-px bg-zinc-200 dark:bg-zinc-800 mx-0.5 shrink-0" />
 
       <button
         onClick={() => {
@@ -91,14 +99,15 @@ export function JsonViewModeSelector({
           onViewTabChange('code');
         }}
         disabled={isActionDisabled}
-        className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer disabled:opacity-40 disabled:pointer-events-none ${
+        aria-pressed={yamlMode}
+        className={`flex items-center gap-1.5 h-7 px-2 sm:px-2.5 text-xs font-medium rounded-md shrink-0 transition-[color,background-color,box-shadow,transform] duration-150 active:scale-[0.98] cursor-pointer disabled:opacity-40 disabled:pointer-events-none ${
           yamlMode
-            ? 'bg-[var(--accent)] text-white font-semibold'
-            : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/50'
+            ? 'bg-[var(--accent)] text-white font-semibold shadow-2xs'
+            : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-200/40 dark:hover:bg-zinc-700/40'
         }`}
       >
-        <FileCode className="w-3.5 h-3.5" />
-        <span>YAML</span>
+        <FileCode className="w-3.5 h-3.5 shrink-0" />
+        <span className="shrink-0">YAML</span>
       </button>
     </div>
   );

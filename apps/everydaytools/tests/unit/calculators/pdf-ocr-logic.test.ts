@@ -56,9 +56,9 @@ describe('pdf-ocr-logic', () => {
 
   describe('buildPdfOcrFilename', () => {
     it('generates localized text filenames based on original PDF name', () => {
-      expect(buildPdfOcrFilename('rapport_annuel.pdf', true)).toBe('rapport_annuel_texte.txt');
-      expect(buildPdfOcrFilename('annual_report.pdf', false)).toBe('annual_report_text.txt');
-      expect(buildPdfOcrFilename('scan', true)).toBe('scan_texte.txt');
+      expect(buildPdfOcrFilename('rapport_annuel.pdf', true)).toBe('rapport-annuel-ocr.txt');
+      expect(buildPdfOcrFilename('annual_report.pdf', false)).toBe('annual-report-ocr.txt');
+      expect(buildPdfOcrFilename('scan', true)).toBe('scan-ocr.txt');
     });
   });
 

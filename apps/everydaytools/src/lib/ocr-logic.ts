@@ -1,5 +1,6 @@
 import { apiUrl } from '@/lib/apiBase';
 import type { ConversionFormat } from '@/components/conversion';
+import { formatTransformedFilename } from './output-naming';
 
 export interface SupportedLanguage {
   code: string;
@@ -73,9 +74,8 @@ export function validateImageFile(selectedFile: File, isFr = false): FileValidat
   return { isValid: true };
 }
 
-export function buildOcrFilename(originalName: string, isFr = false): string {
-  const baseName = originalName.replace(/\.[^/.]+$/, '') || 'ocr_extracted';
-  return `${baseName}${isFr ? '_texte.txt' : '_text.txt'}`;
+export function buildOcrFilename(originalName: string, _isFr = false): string {
+  return formatTransformedFilename(originalName || 'ocr', 'ocr', { extension: 'txt' });
 }
 
 export function calculateOcrStats(text: string): { wordCount: number; charCount: number } {

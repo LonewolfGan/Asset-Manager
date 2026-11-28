@@ -1,5 +1,6 @@
 import { PDFDocument, degrees } from 'pdf-lib';
 import type { ToolEngineContract, ToolExecuteOptions, ToolResult } from '../tool-contract';
+import { formatTransformedFilename } from '@/lib/output-naming';
 
 export interface PdfRotateExecuteOptions extends ToolExecuteOptions {
   rotationDeg?: number;
@@ -85,8 +86,7 @@ export function createPdfRotateEngine(
 
       onProgress?.({ percent: 100, stage: 'complete' });
 
-      const baseName = mergedOptions.baseName ?? file.name.replace(/\.pdf$/i, '');
-      const filename = `${baseName}_rotated.pdf`;
+      const filename = formatTransformedFilename(mergedOptions.baseName || file.name, 'rotated', { extension: 'pdf' });
       const blob = new Blob([pdfBytes as unknown as BlobPart], { type: 'application/pdf' });
 
       return {

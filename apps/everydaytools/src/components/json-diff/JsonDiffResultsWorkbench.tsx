@@ -1,6 +1,4 @@
 import React from 'react';
-import { toast } from 'sonner';
-import { WrapButton } from '@/components/ui/wrap-button';
 import type {
   DiffViewMode,
   AlignedLine,
@@ -23,8 +21,7 @@ export interface JsonDiffResultsWorkbenchProps {
   deltas: SemanticDelta[];
   alignedLines: AlignedLine[];
   unifiedLines: UnifiedLine[];
-  wordWrap: boolean;
-  onToggleWordWrap: (next: boolean) => void;
+  wordWrap?: boolean;
   isFr: boolean;
 }
 
@@ -34,14 +31,13 @@ export function JsonDiffResultsWorkbench({
   deltas,
   alignedLines,
   unifiedLines,
-  wordWrap,
-  onToggleWordWrap,
+  wordWrap = false,
   isFr,
 }: JsonDiffResultsWorkbenchProps) {
   return (
-    <div className="w-full rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-zinc-950 overflow-hidden">
-      {/* En-tête des résultats */}
-      <div className="h-10 px-4 border-b border-zinc-200 dark:border-white/10 bg-zinc-50/50 dark:bg-zinc-900/30 flex items-center justify-between shrink-0">
+    <div className="w-full rounded-2xl border border-zinc-200/80 dark:border-white/10 bg-white dark:bg-zinc-950 overflow-hidden shadow-xs">
+      {/* En-tête des résultats épuré avec télémétrie des deltas */}
+      <div className="h-10 px-4 border-b border-zinc-200/80 dark:border-white/10 bg-zinc-50/50 dark:bg-zinc-900/30 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-3">
           <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
             {isFr ? 'Résultat de la comparaison' : 'Comparison result'}
@@ -71,26 +67,6 @@ export function JsonDiffResultsWorkbench({
               )}
             </div>
           ) : null}
-        </div>
-
-        <div className="flex items-center">
-          <WrapButton
-            wrapped={wordWrap}
-            onToggle={(next) => {
-              onToggleWordWrap(next);
-              toast.info(
-                next
-                  ? isFr
-                    ? 'Retour à la ligne activé'
-                    : 'Line wrap enabled'
-                  : isFr
-                    ? 'Retour à la ligne désactivé'
-                    : 'Line wrap disabled'
-              );
-            }}
-            label={isFr ? 'Retour à la ligne' : 'Line wrap'}
-            size="sm"
-          />
         </div>
       </div>
 

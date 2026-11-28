@@ -1,9 +1,8 @@
 import React, { useMemo } from 'react';
-import { RotateCw, Volume2, VolumeX, Undo2, Redo2, ShieldCheck, Zap } from 'lucide-react';
+import { RotateCw, Volume2, VolumeX } from 'lucide-react';
 import { CopyButton } from '@/components/ui/copy-button';
 import { ActionTooltip } from '@/components/ui/tooltip';
 import { trackToolUsed } from '@/lib/analytics';
-import { PasswordStrengthDial } from './PasswordStrengthDial';
 import type { PasswordVaultStrength } from '@/lib/password-generator-logic';
 import type { GeneratorMode } from '@/hooks/use-password-generator-workflow';
 
@@ -11,14 +10,14 @@ export interface PasswordHeroStageProps {
   password: string;
   textSizeClass: string;
   strengthInfo: PasswordVaultStrength;
-  entropyBits: number;
-  crackTime: { offlineFast: string; onlineThrottled: string };
+  entropyBits?: number;
+  crackTime?: { offlineFast: string; onlineThrottled: string };
   isSpinning: boolean;
   regenerate: () => void;
-  undo: () => void;
-  redo: () => void;
-  canUndo: boolean;
-  canRedo: boolean;
+  undo?: () => void;
+  redo?: () => void;
+  canUndo?: boolean;
+  canRedo?: boolean;
   mode: GeneratorMode;
   pronounceable: boolean;
   isSpeaking: boolean;
@@ -33,14 +32,8 @@ export function PasswordHeroStage({
   password,
   textSizeClass,
   strengthInfo,
-  entropyBits,
-  crackTime,
   isSpinning,
   regenerate,
-  undo,
-  redo,
-  canUndo,
-  canRedo,
   mode,
   pronounceable,
   isSpeaking,
@@ -79,49 +72,8 @@ export function PasswordHeroStage({
         {renderedCharacters}
       </div>
 
-      {/* Security Metrics Pill */}
-      <div className="flex items-center gap-3 mt-2 text-xs font-mono text-zinc-500 dark:text-zinc-400">
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200/70 dark:border-white/10">
-          <Zap className="w-3.5 h-3.5 text-[var(--accent,#f97316)]" />
-          <span>{entropyBits} bits d'entropie</span>
-        </span>
-        <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200/70 dark:border-white/10">
-          <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-          <span>
-            {isFr ? 'Attaque GPU : ' : 'GPU Attack: '}
-            <strong className="text-zinc-700 dark:text-zinc-200">{crackTime.offlineFast}</strong>
-          </span>
-        </span>
-      </div>
-
-      {/* Inline Action Bar */}
-      <div className="flex flex-wrap items-center justify-center gap-2.5 mt-6 pt-2">
-        <PasswordStrengthDial strengthInfo={strengthInfo} />
-
-        {/* Undo / Redo Actions */}
-        <div className="inline-flex items-center p-1 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200/80 dark:border-white/10">
-          <ActionTooltip label={isFr ? 'Annuler (Ctrl+Z)' : 'Undo (Ctrl+Z)'} side="top">
-            <button
-              type="button"
-              onClick={undo}
-              disabled={!canUndo}
-              className="h-9 w-9 inline-flex items-center justify-center rounded-lg text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white disabled:opacity-40 disabled:pointer-events-none transition-colors duration-150 cursor-pointer"
-            >
-              <Undo2 className="w-4 h-4" />
-            </button>
-          </ActionTooltip>
-          <ActionTooltip label={isFr ? 'Rétablir (Ctrl+Y)' : 'Redo (Ctrl+Y)'} side="top">
-            <button
-              type="button"
-              onClick={redo}
-              disabled={!canRedo}
-              className="h-9 w-9 inline-flex items-center justify-center rounded-lg text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white disabled:opacity-40 disabled:pointer-events-none transition-colors duration-150 cursor-pointer"
-            >
-              <Redo2 className="w-4 h-4" />
-            </button>
-          </ActionTooltip>
-        </div>
-
+      {/* Clean Primary Action Controls */}
+      <div className="flex flex-wrap items-center justify-center gap-2.5 mt-3 pt-1">
         {/* Quick Regenerate Action */}
         <ActionTooltip label={isFr ? 'Régénérer (Espace)' : 'Regenerate (Space)'} side="top">
           <button
@@ -135,9 +87,6 @@ export function PasswordHeroStage({
               }`}
             />
             <span>{regenerateLabel}</span>
-            <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono text-zinc-600 dark:text-zinc-300 bg-zinc-200/70 dark:bg-zinc-700 border border-zinc-300/60 dark:border-white/10 rounded">
-              {isFr ? 'Espace' : 'Space'}
-            </kbd>
           </button>
         </ActionTooltip>
 

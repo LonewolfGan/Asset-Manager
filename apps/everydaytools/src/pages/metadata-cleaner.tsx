@@ -5,16 +5,12 @@ import { ToolWorkspace } from '@/components/ToolContent';
 import { useLocale } from '@/hooks/use-locale';
 import {
   ConversionDropzone,
-  ConversionResult,
   NextActionModal,
   ImageNextActionModal,
 } from '@/components/conversion';
 import { useMetadataCleanerWorkflow } from '@/hooks/use-metadata-cleaner-workflow';
 import { MetadataCleanerWorkbench } from '@/components/metadata-cleaner';
-import {
-  getSourceDropzoneFormat,
-  buildResultMetadataText,
-} from '@/lib/metadata-cleaner-logic';
+import { getSourceDropzoneFormat } from '@/lib/metadata-cleaner-logic';
 
 export default function MetadataCleaner() {
   const { t, locale } = useLocale();
@@ -41,6 +37,7 @@ export default function MetadataCleaner() {
     handleReset,
     handleClean,
     handleDownload,
+    handleOpenMoreActions,
     handleDragOver,
     handleDragLeave,
     handleDrop,
@@ -65,7 +62,7 @@ export default function MetadataCleaner() {
       <ToolWorkspace noGrid={true}>
         <AnimatePresence mode="wait">
           {/* SCÈNE 1 : DROPZONE CANONIQUE (max-w-5xl mx-auto) */}
-          {!file && !result && (
+          {!file && (
             <div key="scene-dropzone" className="w-full max-w-5xl mx-auto">
               <ConversionDropzone
                 sourceFormat={getSourceDropzoneFormat(isFr)}
@@ -91,8 +88,8 @@ export default function MetadataCleaner() {
             </div>
           )}
 
-          {/* SCÈNE 2 : ATELIER SOBRE */}
-          {file && !result && (
+          {/* SCÈNE 2 : ATELIER EN PLACE */}
+          {file && (
             <MetadataCleanerWorkbench
               file={file}
               telemetryDetails={telemetryDetails}
@@ -108,29 +105,9 @@ export default function MetadataCleaner() {
               isFr={isFr}
               onReset={handleReset}
               onClean={handleClean}
+              onOpenMoreActions={handleOpenMoreActions}
               onFilterChange={setActiveFilter}
             />
-          )}
-
-          {/* SCÈNE 3 : TÉLÉCHARGEMENT DIRECT ET SOBRE */}
-          {result && (
-            <div key="scene-result" className="w-full">
-              <ConversionResult
-                targetFormat={targetFormat}
-                resultFileName={result.filename}
-                resultFileSize={result.sizeAfter}
-                resultMetadataText={buildResultMetadataText(
-                  result.sizeBefore,
-                  result.sizeAfter,
-                  isFr
-                )}
-                downloadBtnLabel={isFr ? 'Télécharger le fichier' : 'Download file'}
-                resetBtnLabel={isFr ? 'Nettoyer un autre fichier' : 'Clean another file'}
-                onDownload={handleDownload}
-                onReset={handleReset}
-                downloadBtnColor={targetFormat.color}
-              />
-            </div>
           )}
         </AnimatePresence>
       </ToolWorkspace>

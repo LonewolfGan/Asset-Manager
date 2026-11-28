@@ -54,8 +54,8 @@ describe('pptx-conversion-logic', () => {
   });
 
   it('builds proper slide filenames and zip archive names', () => {
-    expect(buildSlideFilename('pitch_deck', 1, 'png')).toBe('pitch_deck_slide_1.png');
-    expect(buildSlideFilename('pitch_deck', 5, 'webp')).toBe('pitch_deck_slide_5.webp');
-    expect(buildSlideZipFilename('pitch_deck', 'jpg')).toBe('pitch_deck_slides_jpg.zip');
+    expect(buildSlideFilename('pitch_deck', 1, 'png')).toBe('pitch-deck-slide-1.png');
+    expect(buildSlideFilename('pitch_deck', 5, 'webp')).toBe('pitch-deck-slide-5.webp');
+    expect(buildSlideZipFilename('pitch_deck', 'jpg')).toBe('pitch-deck-slides-jpg.zip');
   });
 });

@@ -63,8 +63,8 @@ export const WorkflowCard = React.forwardRef<HTMLDivElement, WorkflowCardProps>(
       >
         <div
           className={cn(
-            'group relative flex flex-col justify-between h-full min-h-[140px] sm:min-h-[215px] w-full overflow-hidden',
-            'rounded-xl sm:rounded-3xl p-3.5 sm:p-6',
+            'group relative flex flex-col justify-between h-full min-h-[150px] sm:min-h-[250px] lg:min-h-[275px] xl:min-h-[285px] w-full overflow-hidden',
+            'rounded-xl sm:rounded-2xl lg:rounded-3xl p-3.5 sm:p-5 md:p-5.5',
             // High-End Adaptive Architectural Surface
             'bg-white dark:bg-[#121216]',
             'hover:bg-white dark:hover:bg-[#16161B]',
@@ -83,13 +83,13 @@ export const WorkflowCard = React.forwardRef<HTMLDivElement, WorkflowCardProps>(
           <motion.div
             variants={graphicAnimation}
             transition={{ type: 'spring', stiffness: 320, damping: 20 }}
-            className="absolute -right-4 -bottom-4 sm:-right-6 sm:-bottom-6 w-24 h-24 sm:w-48 sm:h-48 md:w-52 md:h-52 opacity-80 sm:opacity-90 dark:opacity-75 sm:dark:opacity-80 group-hover:opacity-100 pointer-events-none select-none transition-opacity"
+            className="absolute -right-2 -bottom-2 sm:-right-3 sm:-bottom-3 w-24 h-24 sm:w-44 sm:h-44 md:w-48 md:h-48 opacity-80 sm:opacity-90 dark:opacity-75 sm:dark:opacity-80 group-hover:opacity-100 pointer-events-none select-none transition-opacity"
           >
             {graphic}
           </motion.div>
 
           {/* Card Content Layer */}
-          <div className="relative z-10 flex flex-col h-full justify-between gap-2 sm:gap-3 pointer-events-none">
+          <div className="relative z-10 flex flex-col h-full justify-between gap-2.5 sm:gap-3 pointer-events-none">
             {/* Top: Micro-Tag & High-Contrast Typography */}
             <div className="flex flex-col gap-1 sm:gap-1.5">
               <span
@@ -100,16 +100,16 @@ export const WorkflowCard = React.forwardRef<HTMLDivElement, WorkflowCardProps>(
               >
                 {tag}
               </span>
-              <h4 className="text-xs sm:text-[20px] font-bold tracking-tight text-zinc-900 dark:text-zinc-100 group-hover:text-black dark:group-hover:text-white transition-colors leading-snug line-clamp-1 sm:line-clamp-none">
+              <h4 className="text-xs sm:text-[18px] lg:text-[19px] font-bold tracking-tight text-zinc-900 dark:text-zinc-100 group-hover:text-black dark:group-hover:text-white transition-colors leading-snug line-clamp-1 sm:line-clamp-none">
                 {title}
               </h4>
-              <p className="text-[11px] sm:text-[13px] text-zinc-500 dark:text-zinc-400 leading-relaxed max-w-[250px] sm:max-w-[270px] line-clamp-2 sm:line-clamp-none">
+              <p className="text-[11px] sm:text-[12.5px] text-zinc-500 dark:text-zinc-400 leading-relaxed max-w-[230px] sm:max-w-[260px] line-clamp-2 sm:line-clamp-none">
                 {description}
               </p>
             </div>
 
             {/* Bottom: Nested Button-in-Button CTA Architecture */}
-            <div className="pt-1 sm:pt-2">
+            <div className="pt-1.5 sm:pt-2">
               <span className="inline-flex items-center gap-1.5 sm:gap-2.5 text-[11px] sm:text-[13px] font-semibold text-zinc-900 dark:text-zinc-100 group-hover:text-black dark:group-hover:text-white transition-colors">
                 <span>{ctaText}</span>
                 <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center group-hover:bg-zinc-900 group-hover:text-white dark:group-hover:bg-white dark:group-hover:text-zinc-900 transition-colors shadow-xs">

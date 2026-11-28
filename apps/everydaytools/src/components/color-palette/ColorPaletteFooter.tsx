@@ -44,8 +44,8 @@ export function ColorPaletteFooter({
         )}
       </div>
 
-      <div className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
-        <span className="hidden sm:inline">{isFr ? 'Appuyez sur la touche' : 'Press'}</span>
+      <div className="hidden sm:flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
+        <span>{isFr ? 'Appuyez sur la touche' : 'Press'}</span>
         <kbd className="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-[10px] text-zinc-700 dark:text-zinc-300 font-semibold">
           {isFr ? 'Espace' : 'Space'}
         </kbd>

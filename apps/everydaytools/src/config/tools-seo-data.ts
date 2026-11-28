@@ -26,8 +26,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
     internalSlug: "pdf-to-word",
     slugs: { en: "convert-pdf-to-word", fr: "convertir-pdf-en-word" },
     title: {
-      en: "PDF to Word Converter — Free, Online, No Signup | EverydayTools Hub",
-      fr: "Convertir PDF en Word — Gratuit, En Ligne, Sans Inscription | EverydayTools Hub",
+      en: "PDF to Word Converter - Free, Online, No Signup | EverydayTools Hub",
+      fr: "Convertir PDF en Word - Gratuit, En Ligne, Sans Inscription | EverydayTools Hub",
     },
     h1: { en: "PDF to Word Converter", fr: "Convertisseur PDF en Word" },
     description: {
@@ -42,30 +42,30 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
     howItWorks: {
       en: [
         { name: "Upload your PDF", text: "Click the upload area or drag your PDF file into the drop zone. Files up to 50 MB are supported." },
-        { name: "Convert automatically", text: "EverydayTools Hub extracts all text and structure from your PDF using your browser — nothing is sent to any server." },
+        { name: "Convert automatically", text: "EverydayTools Hub extracts all text and structure from your PDF using your browser. Nothing is sent to a server." },
         { name: "Download your DOCX", text: "Click Convert. Your Word document downloads automatically as a .docx file, ready to edit in Microsoft Word or Google Docs." },
       ],
       fr: [
         { name: "Téléversez votre PDF", text: "Cliquez sur la zone de dépôt ou faites glisser votre fichier PDF. Les fichiers jusqu'à 50 Mo sont acceptés." },
-        { name: "Conversion automatique", text: "EverydayTools Hub extrait tout le texte et la structure de votre PDF dans votre navigateur — rien n'est envoyé à un serveur." },
+        { name: "Conversion automatique", text: "EverydayTools Hub extrait tout le texte et la structure de votre PDF dans votre navigateur. Rien n'est envoyé à un serveur." },
         { name: "Téléchargez le DOCX", text: "Cliquez sur Convertir. Votre document Word se télécharge automatiquement au format .docx, prêt à être modifié." },
       ],
     },
     about: {
-      en: "Convert any PDF into an editable Word document in seconds, directly in your browser. Whether it's a contract, report, or scanned form, EverydayTools extracts the text and structure from your file and delivers a ready-to-edit .docx without sending anything to a server.\n\nThis tool works best on PDFs created digitally — from a word processor, printer driver, or design app. Complex layouts with multi-column text, embedded graphics, or unusual fonts may need a quick tidy-up in Word after conversion, but the text content will be faithfully extracted. No account, no upload, no waiting.",
-      fr: "Convertissez n'importe quel PDF en document Word modifiable en quelques secondes, directement dans votre navigateur. Contrat, rapport ou formulaire — EverydayTools extrait le texte et la structure de votre fichier et génère un .docx prêt à éditer, sans rien envoyer à un serveur.\n\nCet outil fonctionne mieux sur les PDF créés numériquement. Les mises en page complexes (texte multi-colonnes, images intégrées, polices inhabituelles) peuvent nécessiter une légère retouche dans Word après la conversion, mais le contenu textuel sera fidèlement extrait. Sans compte, sans envoi, sans attente."
+      en: "Convert any PDF into an editable Word document in seconds, directly in your browser. Whether it's a contract, report, or scanned form, EverydayTools extracts the text and structure from your file and delivers a ready-to-edit .docx without sending anything to a server.\n\nThis tool works best on PDFs created digitally, from a word processor, printer driver, or design app. Complex layouts with multi-column text, embedded graphics, or unusual fonts may need a quick tidy-up in Word after conversion, but the text content will be faithfully extracted. No account, no upload, no waiting.",
+      fr: "Convertissez n'importe quel PDF en document Word modifiable en quelques secondes, directement dans votre navigateur. Contrat, rapport ou formulaire: EverydayTools extrait le texte et la structure de votre fichier et génère un .docx prêt à éditer, sans rien envoyer à un serveur.\n\nCet outil fonctionne mieux sur les PDF créés numériquement. Les mises en page complexes (texte multi-colonnes, images intégrées, polices inhabituelles) peuvent nécessiter une légère retouche dans Word après la conversion, mais le contenu textuel sera fidèlement extrait. Sans compte, sans envoi, sans attente."
     },
     faqs: {
       en: [
-        { q: "Will the Word document look exactly like the PDF?", a: "Text and basic paragraph structure are preserved accurately. However, complex layouts such as multi-column pages, precise positioning, decorative fonts, or embedded graphics may not transfer perfectly. This is a limitation of the PDF format itself — PDFs store visual positions, not document structure. A manual touch-up in Word is often needed." },
+        { q: "Will the Word document look exactly like the PDF?", a: "Text and basic paragraph structure are preserved accurately. However, complex layouts such as multi-column pages, precise positioning, decorative fonts, or embedded graphics may not transfer perfectly. This is a limitation of the PDF format itself: PDFs store visual positions, not document structure. A manual touch-up in Word is often needed." },
         { q: "Can I convert a password-protected PDF to Word?", a: "If the PDF has an owner password restricting editing but no user password, the conversion will work normally. If the PDF requires a password to open, you will need to unlock it first. Use the Unlock PDF tool on EverydayTools Hub, then convert." },
-        { q: "What file size limit applies?", a: "The PDF to Word Converter accepts files up to 50 MB. Most PDFs are well under this limit. Very large PDFs with hundreds of high-resolution images may exceed the limit — in that case, use the Compress PDF tool to reduce the file size first." },
+        { q: "What file size limit applies?", a: "The PDF to Word Converter accepts files up to 50 MB. Most PDFs are well under this limit. Very large PDFs with hundreds of high-resolution images may exceed the limit, in that case, use the Compress PDF tool to reduce the file size first." },
         { q: "Is PDF to Word Converter free?", a: "Yes. EverydayTools Hub PDF to Word Converter is completely free to use with no usage limits, no account required, and no watermarks on the output. It will remain free forever." },
       ],
       fr: [
         { q: "Comment convertir un PDF en Word gratuitement en ligne ?", a: "Téléversez votre fichier PDF dans le convertisseur PDF en Word d'EverydayTools Hub et cliquez sur Convertir. L'outil s'exécute entièrement dans votre navigateur, extrait le texte de chaque page et génère un fichier DOCX téléchargeable instantanément. Sans compte, sans paiement." },
         { q: "La conversion se fait-elle dans le navigateur ou sur un serveur ?", a: "Toute la conversion a lieu dans votre navigateur en JavaScript. Votre fichier PDF n'est jamais envoyé à un serveur. Vos données restent privées et l'outil fonctionne même hors connexion après le premier chargement de la page." },
-        { q: "Le document Word sera-t-il identique au PDF ?", a: "Le texte et la structure de base des paragraphes sont préservés fidèlement. Les mises en page complexes — colonnes multiples, positionnement précis, polices décoratives, images intégrées — peuvent ne pas être reproduites parfaitement. Une retouche manuelle dans Word est souvent nécessaire." },
+        { q: "Le document Word sera-t-il identique au PDF ?", a: "Le texte et la structure de base des paragraphes sont préservés fidèlement. Les mises en page complexes (colonnes multiples, positionnement précis, polices décoratives, images intégrées) peuvent ne pas être reproduites parfaitement. Une retouche manuelle dans Word est souvent nécessaire." },
         { q: "Puis-je convertir un PDF protégé par mot de passe en Word ?", a: "Si le PDF a un mot de passe propriétaire restreignant la modification mais pas de mot de passe d'ouverture, la conversion fonctionne normalement. Si le PDF nécessite un mot de passe pour s'ouvrir, utilisez d'abord l'outil Déverrouiller PDF d'EverydayTools Hub." },
         { q: "Quelle est la taille maximale des fichiers ?", a: "Le convertisseur accepte les fichiers jusqu'à 50 Mo. La plupart des PDF sont bien en dessous de cette limite. Pour les PDF très volumineux, utilisez d'abord l'outil Compresser PDF." },
         { q: "Le convertisseur PDF en Word est-il gratuit ?", a: "Oui. Le convertisseur PDF en Word d'EverydayTools Hub est entièrement gratuit, sans limite d'utilisation, sans compte requis et sans filigrane sur le résultat. Il restera gratuit indéfiniment." },
@@ -76,13 +76,13 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
     internalSlug: "pdf-to-text",
     slugs: { en: "convert-pdf-to-text", fr: "convertir-pdf-en-texte" },
     title: {
-      en: "PDF to Text Converter — Free, Online, No Signup | EverydayTools Hub",
-      fr: "Convertir PDF en Texte — Gratuit, En Ligne, Sans Inscription | EverydayTools Hub",
+      en: "PDF to Text Converter - Free, Online, No Signup | EverydayTools Hub",
+      fr: "Convertir PDF en Texte - Gratuit, En Ligne, Sans Inscription | EverydayTools Hub",
     },
     h1: { en: "PDF to Text Converter", fr: "Convertisseur PDF en Texte" },
     description: {
-      en: "Extract all text from a PDF file with instant processing. Zero permanent storage, no account needed. Download as plain TXT — free forever.",
-      fr: "Extrayez tout le texte d'un PDF directement avec un traitement instantané. Sans stockage permanent, sans compte. Téléchargez en TXT — gratuit.",
+      en: "Extract all text from a PDF file with instant processing. Zero permanent storage, no account needed. Download as plain TXT, free forever.",
+      fr: "Extrayez tout le texte d'un PDF directement avec un traitement instantané. Sans stockage permanent, sans compte. Téléchargez en TXT, gratuit.",
     },
     keywords: {
       en: ["pdf to text converter", "extract text from pdf", "pdf to txt online free", "convert pdf to text without software", "pdf text extraction", "pdf to plaintext"],
@@ -92,23 +92,23 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
     howItWorks: {
       en: [
         { name: "Upload your PDF", text: "Click the upload area or drag your PDF. Files up to 50 MB are supported." },
-        { name: "Extract text automatically", text: "The tool reads every page in your browser and extracts all text content in reading order — nothing is sent to a server." },
+        { name: "Extract text automatically", text: "The tool reads every page in your browser and extracts all text content in reading order. Nothing is sent to a server." },
         { name: "Download as TXT", text: "Click Convert. A plain .txt file containing all extracted text downloads to your device." },
       ],
       fr: [
         { name: "Téléversez votre PDF", text: "Cliquez sur la zone de dépôt ou faites glisser votre fichier PDF. Jusqu'à 50 Mo." },
-        { name: "Extraction automatique", text: "L'outil lit chaque page dans votre navigateur et extrait tout le contenu textuel dans l'ordre de lecture — rien n'est envoyé à un serveur." },
+        { name: "Extraction automatique", text: "L'outil lit chaque page dans votre navigateur et extrait tout le contenu textuel dans l'ordre de lecture. Rien n'est envoyé à un serveur." },
         { name: "Téléchargez en TXT", text: "Cliquez sur Convertir. Un fichier .txt contenant tout le texte extrait se télécharge sur votre appareil." },
       ],
     },
     about: {
-      en: "Need the text out of a PDF? EverydayTools pulls every word from your file and delivers a clean, plain text file ready to paste, search, edit, or import anywhere. The entire extraction runs in your browser — your file never touches a server.\n\nThis tool works best on PDFs created digitally — from a word processor, design app, or exported report. Pages scanned from paper are stored as images and do not contain a text layer, so nothing can be extracted from them. For scanned pages, use the OCR tool instead.",
-      fr: "Besoin d'extraire le texte d'un PDF ? EverydayTools extrait chaque mot de votre fichier et livre un texte brut propre — prêt à coller, rechercher, modifier ou importer. Tout le traitement s'effectue dans votre navigateur, votre fichier ne quitte jamais votre appareil.\n\nCet outil fonctionne mieux sur les PDF créés numériquement — depuis un traitement de texte, une application de conception ou un rapport exporté. Les pages numérisées sont stockées sous forme d'images et ne contiennent pas de couche de texte extractible. Pour ces cas, utilisez l'outil OCR."
+      en: "Need the text out of a PDF? EverydayTools pulls every word from your file and delivers a clean, plain text file ready to paste, search, edit, or import anywhere. The entire extraction runs in your browser (your file never touches a server.\n\nThis tool works best on PDFs created digitally) from a word processor, design app, or exported report. Pages scanned from paper are stored as images and do not contain a text layer, so nothing can be extracted from them. For scanned pages, use the OCR tool instead.",
+      fr: "Besoin d'extraire le texte d'un PDF ? EverydayTools extrait chaque mot de votre fichier et livre un texte brut propre (prêt à coller, rechercher, modifier ou importer. Tout le traitement s'effectue dans votre navigateur, votre fichier ne quitte jamais votre appareil.\n\nCet outil fonctionne mieux sur les PDF créés numériquement) depuis un traitement de texte, une application de conception ou un rapport exporté. Les pages numérisées sont stockées sous forme d'images et ne contiennent pas de couche de texte extractible. Pour ces cas, utilisez l'outil OCR."
     },
     faqs: {
       en: [
     { q: "Does this tool work with scanned PDFs?", a: "No. Scanned PDFs contain images of pages rather than actual text data. PDF to Text extraction only works on PDFs that were created digitally (for example, exported from Word or generated by a printer driver). For scanned PDFs, you need an OCR tool." },
-    { q: "Is the extracted text in the correct reading order?", a: "For most standard PDFs, yes. Text is extracted from each page in reading order. Complex layouts — such as multi-column documents, footnotes, or side-by-side tables — may have text from different columns interleaved. Manual cleanup may be needed for such documents." },
+    { q: "Is the extracted text in the correct reading order?", a: "For most standard PDFs, yes. Text is extracted from each page in reading order. Complex layouts (such as multi-column documents, footnotes, or side-by-side tables) may have text from different columns interleaved. Manual cleanup may be needed for such documents." },
     { q: "Can I extract text from a specific page range?", a: "The current version extracts text from all pages. To extract from specific pages only, split your PDF first using the Split PDF tool, then run the text extraction on the resulting file." },
     { q: "What happens to my PDF after conversion?", a: "Nothing is stored or transmitted. The entire conversion runs in your browser's memory. Once you close the tab or navigate away, the file data is gone. EverydayTools Hub never sees your documents." },
     { q: "Is PDF to Text Converter free?", a: "Yes. EverydayTools Hub PDF to Text Converter is completely free with no usage limits, no account needed, and no watermarks on the output. It will remain free." },
@@ -127,8 +127,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
     internalSlug: "pdf-to-html",
     slugs: { en: "convert-pdf-to-html", fr: "convertir-pdf-en-html" },
     title: {
-      en: "PDF to HTML Converter — Free, Online, No Signup | EverydayTools Hub",
-      fr: "Convertir PDF en HTML — Gratuit, En Ligne, Sans Inscription | EverydayTools Hub",
+      en: "PDF to HTML Converter - Free, Online, No Signup | EverydayTools Hub",
+      fr: "Convertir PDF en HTML - Gratuit, En Ligne, Sans Inscription | EverydayTools Hub",
     },
     h1: { en: "PDF to HTML Converter", fr: "Convertisseur PDF en HTML" },
     description: {
@@ -153,8 +153,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       ],
     },
     about: {
-      en: "Turn your PDF into HTML you can publish directly on a website or CMS. EverydayTools extracts the text from each page and structures it as clean HTML — no ads, no tracking, and no file uploads to any server.\n\nThe output is a web-ready HTML file with basic structure preserved, optimised for readability rather than pixel-perfect layout replication. Heavily formatted documents, tables, or embedded images may not translate perfectly — a quick review of the HTML before publishing is always a good idea.",
-      fr: "Transformez votre PDF en HTML publiable sur n'importe quel site web ou CMS. EverydayTools extrait le texte de chaque page et le structure en HTML propre — sans publicité, sans suivi, sans envoi de fichier à un serveur.\n\nLe fichier HTML produit préserve la structure de base pour une bonne lisibilité, sans chercher à reproduire le rendu visuel exact du PDF. Les mises en page complexes, les tableaux et les images intégrées peuvent ne pas être reproduits parfaitement — une relecture rapide avant publication est conseillée."
+      en: "Turn your PDF into HTML you can publish directly on a website or CMS. EverydayTools extracts the text from each page and structures it as clean HTML (no ads, no tracking, and no file uploads to any server.\n\nThe output is a web-ready HTML file with basic structure preserved, optimised for readability rather than pixel-perfect layout replication. Heavily formatted documents, tables, or embedded images may not translate perfectly) a quick review of the HTML before publishing is always a good idea.",
+      fr: "Transformez votre PDF en HTML publiable sur n'importe quel site web ou CMS. EverydayTools extrait le texte de chaque page et le structure en HTML propre (sans publicité, sans suivi, sans envoi de fichier à un serveur.\n\nLe fichier HTML produit préserve la structure de base pour une bonne lisibilité, sans chercher à reproduire le rendu visuel exact du PDF. Les mises en page complexes, les tableaux et les images intégrées peuvent ne pas être reproduits parfaitement) une relecture rapide avant publication est conseillée."
     },
     faqs: {
       en: [
@@ -165,7 +165,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
     { q: "Is PDF to HTML Converter free?", a: "Yes. EverydayTools Hub PDF to HTML Converter is completely free, with no account required and no file watermarks. All processing happens in your browser." },
       ],
       fr: [
-        { q: "Comment convertir un PDF en HTML gratuitement en ligne ?", a: "Téléversez votre PDF dans le convertisseur PDF en HTML d'EverydayTools Hub et cliquez sur Convertir. L'outil analyse le PDF, extrait le texte en paragraphes HTML et vous permet de télécharger le fichier HTML — sans compte, sans filigrane." },
+        { q: "Comment convertir un PDF en HTML gratuitement en ligne ?", a: "Téléversez votre PDF dans le convertisseur PDF en HTML d'EverydayTools Hub et cliquez sur Convertir. L'outil analyse le PDF, extrait le texte en paragraphes HTML et vous permet de télécharger le fichier HTML, sans compte, sans filigrane." },
     { q: "Le HTML de sortie reproduit-il la mise en page du PDF ?", a: "Le convertisseur préserve la structure du texte et les paragraphes de base. Il ne reproduit pas les mises en page visuelles complexes, les colonnes ou le positionnement précis. Le résultat est un HTML propre et stylable avec CSS." },
     { q: "Puis-je modifier le HTML après la conversion ?", a: "Oui. Le fichier .html téléchargé est un fichier texte standard que vous pouvez ouvrir dans n'importe quel éditeur de texte et modifier librement. Vous pouvez ajouter des classes CSS, ajuster le balisage ou coller le contenu dans un éditeur CMS." },
     { q: "Les images du PDF sont-elles incluses dans le HTML ?", a: "Non. Le convertisseur extrait uniquement le contenu textuel. Les images intégrées dans les PDF ne sont pas incluses dans la sortie HTML." },
@@ -178,8 +178,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
     internalSlug: "pdf-to-epub",
     slugs: { en: "convert-pdf-to-epub", fr: "convertir-pdf-en-epub" },
     title: {
-      en: "PDF to EPUB Converter — Free, Online, No Signup | EverydayTools Hub",
-      fr: "Convertir PDF en EPUB — Gratuit, En Ligne, Sans Inscription | EverydayTools Hub",
+      en: "PDF to EPUB Converter - Free, Online, No Signup | EverydayTools Hub",
+      fr: "Convertir PDF en EPUB - Gratuit, En Ligne, Sans Inscription | EverydayTools Hub",
     },
     h1: { en: "PDF to EPUB Converter", fr: "Convertisseur PDF en EPUB" },
     description: {
@@ -204,8 +204,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       ],
     },
     about: {
-      en: "Transform any PDF into an EPUB e-book that looks great on any screen — from a phone to a dedicated e-reader. Unlike PDFs, which lock text into fixed pages, EPUB flows naturally to any font size and device width, making it far more comfortable to read. Everything happens in your browser, with no file ever sent to a server.\n\nEPUB 3 is supported by Kobo, Apple Books, Nook, and most reading apps. Kindle users on firmware 5.16.2.1 or later can open EPUB files natively. For older Kindles, a free tool like Calibre converts EPUB to MOBI in seconds.",
-      fr: "Transformez n'importe quel PDF en e-book EPUB qui s'affiche parfaitement sur n'importe quel écran — du téléphone à la liseuse dédiée. Contrairement au PDF, qui fige le texte en pages fixes, l'EPUB s'adapte à n'importe quelle taille de police et largeur d'écran pour une lecture vraiment confortable. Tout se passe dans votre navigateur, aucun fichier n'est envoyé à un serveur.\n\nL'EPUB 3 est pris en charge par Kobo, Apple Books, Nook et la plupart des applications de lecture. Les utilisateurs Kindle avec le firmware 5.16.2.1 ou ultérieur peuvent l'ouvrir nativement. Pour les anciens Kindle, un outil gratuit comme Calibre convertit l'EPUB en MOBI en quelques secondes."
+      en: "Transform any PDF into an EPUB e-book that looks great on any screen, from a phone to a dedicated e-reader. Unlike PDFs, which lock text into fixed pages, EPUB flows naturally to any font size and device width, making it far more comfortable to read. Everything happens in your browser, with no file ever sent to a server.\n\nEPUB 3 is supported by Kobo, Apple Books, Nook, and most reading apps. Kindle users on firmware 5.16.2.1 or later can open EPUB files natively. For older Kindles, a free tool like Calibre converts EPUB to MOBI in seconds.",
+      fr: "Transformez n'importe quel PDF en e-book EPUB qui s'affiche parfaitement sur n'importe quel écran, du téléphone à la liseuse dédiée. Contrairement au PDF, qui fige le texte en pages fixes, l'EPUB s'adapte à n'importe quelle taille de police et largeur d'écran pour une lecture vraiment confortable. Tout se passe dans votre navigateur, aucun fichier n'est envoyé à un serveur.\n\nL'EPUB 3 est pris en charge par Kobo, Apple Books, Nook et la plupart des applications de lecture. Les utilisateurs Kindle avec le firmware 5.16.2.1 ou ultérieur peuvent l'ouvrir nativement. Pour les anciens Kindle, un outil gratuit comme Calibre convertit l'EPUB en MOBI en quelques secondes."
     },
     faqs: {
       en: [
@@ -229,8 +229,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
     internalSlug: "pdf-compress",
     slugs: { en: "compress-pdf", fr: "compresser-pdf" },
     title: {
-      en: "Compress PDF Online Free — No Signup | EverydayTools Hub",
-      fr: "Compresser PDF en Ligne Gratuit — Sans Inscription | EverydayTools Hub",
+      en: "Compress PDF Online Free - No Signup | EverydayTools Hub",
+      fr: "Compresser PDF en Ligne Gratuit - Sans Inscription | EverydayTools Hub",
     },
     h1: { en: "Compress PDF", fr: "Compresser un PDF" },
     description: {
@@ -246,28 +246,28 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       en: [
         { name: "Upload your PDF", text: "Click the upload area or drag your PDF. Files up to 50 MB are supported." },
         { name: "Compress in the browser", text: "The tool processes your PDF in the browser, removing redundant data and optimising the file size." },
-        { name: "Download the compressed PDF", text: "Click Compress. Your smaller PDF downloads instantly — the same content, less space." },
+        { name: "Download the compressed PDF", text: "Click Compress. Your smaller PDF downloads instantly, the same content, less space." },
       ],
       fr: [
         { name: "Téléversez votre PDF", text: "Cliquez sur la zone de dépôt ou faites glisser votre PDF. Jusqu'à 50 Mo acceptés." },
         { name: "Compression dans le navigateur", text: "L'outil retraite votre PDF dans le navigateur, supprimant les données redondantes et optimisant la taille du fichier." },
-        { name: "Téléchargez le PDF compressé", text: "Cliquez sur Compresser. Votre PDF allégé se télécharge instantanément — même contenu, moins d'espace." },
+        { name: "Téléchargez le PDF compressé", text: "Cliquez sur Compresser. Votre PDF allégé se télécharge instantanément, même contenu, moins d'espace." },
       ],
     },
     about: {
-      en: "Shrink a PDF that is too large for email, upload, or storage — without losing visual quality. EverydayTools reduces file size by cleaning up the internal structure of your PDF, entirely in your browser. No cloud service, no account, no size limit beyond 50 MB.\n\nResults depend on what is inside the PDF. Text-heavy documents typically see modest reductions; PDFs with many embedded images can shrink considerably. Compression targets internal redundancy — it does not degrade visible text or image quality.",
-      fr: "Réduisez la taille d'un PDF trop volumineux pour un envoi par e-mail, un téléversement ou un stockage — sans perte de qualité visible. EverydayTools nettoie la structure interne de votre PDF directement dans votre navigateur. Aucun service cloud, aucun compte, aucune limite de taille au-delà de 50 Mo.\n\nLe résultat dépend du contenu du PDF. Les documents essentiellement textuels voient généralement une réduction modeste ; les PDF avec de nombreuses images intégrées peuvent être considérablement allégés. La compression cible les redondances internes — elle ne dégrade pas la qualité du texte ou des images."
+      en: "Shrink a PDF that is too large for email, upload, or storage (without losing visual quality. EverydayTools reduces file size by cleaning up the internal structure of your PDF, entirely in your browser. No cloud service, no account, no size limit beyond 50 MB.\n\nResults depend on what is inside the PDF. Text-heavy documents typically see modest reductions; PDFs with many embedded images can shrink considerably. Compression targets internal redundancy) it does not degrade visible text or image quality.",
+      fr: "Réduisez la taille d'un PDF trop volumineux pour un envoi par e-mail, un téléversement ou un stockage (sans perte de qualité visible. EverydayTools nettoie la structure interne de votre PDF directement dans votre navigateur. Aucun service cloud, aucun compte, aucune limite de taille au-delà de 50 Mo.\n\nLe résultat dépend du contenu du PDF. Les documents essentiellement textuels voient généralement une réduction modeste ; les PDF avec de nombreuses images intégrées peuvent être considérablement allégés. La compression cible les redondances internes) elle ne dégrade pas la qualité du texte ou des images."
     },
     faqs: {
       en: [
-    { q: "How much will my PDF be compressed?", a: "Compression results vary by PDF content. PDFs with many images can be reduced significantly — sometimes by 50% or more. Text-heavy PDFs with clean structure may see smaller reductions (10–30%). PDFs already compressed at creation offer less room for further reduction." },
+    { q: "How much will my PDF be compressed?", a: "Compression results vary by PDF content. PDFs with many images can be reduced significantly, sometimes by 50% or more. Text-heavy PDFs with clean structure may see smaller reductions (10–30%). PDFs already compressed at creation offer less room for further reduction." },
     { q: "Will compression reduce the visual quality of my PDF?", a: "EverydayTools Hub uses structure-level compression, which removes redundant data without degrading text or image quality. The compressed PDF should look identical to the original when printed or displayed." },
     { q: "Can I compress a PDF without losing quality?", a: "Yes. The Compress PDF tool focuses on removing internal redundancies and reprocessing the file structure, not on re-encoding images at lower quality. Visual content is preserved. For even smaller files, desktop tools that reduce image resolution may be more aggressive." },
     { q: "What is the maximum file size I can compress?", a: "The tool accepts PDFs up to 50 MB. Very large PDFs may take a few extra seconds in the browser. If your PDF exceeds the limit, try splitting it into smaller sections first using the Split PDF tool, then compressing each part." },
     { q: "Is Compress PDF free?", a: "Yes. EverydayTools Hub Compress PDF is completely free, no account required, no usage limits, and no watermarks on the output." },
       ],
       fr: [
-        { q: "Comment compresser un PDF gratuitement en ligne ?", a: "Téléversez votre PDF dans l'outil Compresser PDF d'EverydayTools Hub et cliquez sur Compresser. L'outil optimise la structure interne du PDF dans un espace éphémère sécurisé — sans compte, sans filigrane. Le fichier compressé se télécharge en quelques secondes." },
+        { q: "Comment compresser un PDF gratuitement en ligne ?", a: "Téléversez votre PDF dans l'outil Compresser PDF d'EverydayTools Hub et cliquez sur Compresser. L'outil optimise la structure interne du PDF dans un espace éphémère sécurisé, sans compte, sans filigrane. Le fichier compressé se télécharge en quelques secondes." },
     { q: "De combien mon PDF sera-t-il compressé ?", a: "Les résultats varient selon le contenu. Les PDF avec de nombreuses images peuvent être réduits de 50 % ou plus. Les PDF principalement textuels voient des réductions plus modestes (10–30 %). Les PDF déjà compressés à la création offrent moins de marge de compression." },
     { q: "La compression réduit-elle la qualité visuelle de mon PDF ?", a: "EverydayTools Hub utilise une compression structurelle qui supprime les données redondantes sans dégrader la qualité du texte ou des images. Le PDF compressé devrait être visuellement identique à l'original." },
     { q: "Puis-je compresser un PDF sans perte de qualité ?", a: "Oui. L'outil se concentre sur la suppression des redondances internes et le retraitement de la structure du fichier, sans ré-encoder les images à une qualité inférieure. Le contenu visuel est préservé." },
@@ -279,7 +279,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "pdf-merge",
     slugs: { en: "merge-pdf", fr: "fusionner-pdf" },
-    title: { en: "Merge PDF Files Online Free — No Signup | EverydayTools Hub", fr: "Fusionner des PDF en Ligne Gratuit — Sans Inscription | EverydayTools Hub" },
+    title: { en: "Merge PDF Files Online Free - No Signup | EverydayTools Hub", fr: "Fusionner des PDF en Ligne Gratuit - Sans Inscription | EverydayTools Hub" },
     h1: { en: "Merge PDFs", fr: "Fusionner des PDFs" },
     description: { en: "Combine multiple PDF files into one document instantly in your browser. No upload, no account. Free PDF merger online.", fr: "Combinez plusieurs fichiers PDF en un seul document dans votre navigateur. Sans envoi, sans compte. Fusionneur PDF gratuit en ligne." },
     keywords: { en: ["merge pdf online free", "combine pdf files", "pdf merger", "join pdf files", "merge multiple pdfs", "pdf combiner free"], fr: ["fusionner pdf en ligne gratuit", "combiner fichiers pdf", "fusionneur pdf", "assembler pdf", "réunir plusieurs pdf", "pdf merger gratuit"] },
@@ -297,20 +297,20 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       ],
     },
     about: {
-      en: "Combine multiple PDF files into one clean, continuous document — right in your browser, with no file uploads and no account required. Drop your files in the order you want them, then download the merged result.\n\nMerging PDFs is useful for combining invoices, assembling reports from separate chapters, or creating a single PDF portfolio from multiple sources. The tool preserves the content and page structure of each input file exactly. Up to 20 files can be merged in one operation.",
-      fr: "Combinez plusieurs fichiers PDF en un seul document continu — directement dans votre navigateur, sans envoi de fichier et sans compte requis. Déposez vos fichiers dans l'ordre souhaité, puis téléchargez le résultat fusionné.\n\nLa fusion de PDF est utile pour regrouper des factures, assembler des rapports à partir de chapitres séparés, ou créer un portfolio PDF unique à partir de plusieurs sources. L'outil préserve fidèlement le contenu et la structure de pages de chaque fichier. Jusqu'à 20 fichiers peuvent être fusionnés en une seule opération."
+      en: "Combine multiple PDF files into one clean, continuous document, right in your browser, with no file uploads and no account required. Drop your files in the order you want them, then download the merged result.\n\nMerging PDFs is useful for combining invoices, assembling reports from separate chapters, or creating a single PDF portfolio from multiple sources. The tool preserves the content and page structure of each input file exactly. Up to 20 files can be merged in one operation.",
+      fr: "Combinez plusieurs fichiers PDF en un seul document continu, directement dans votre navigateur, sans envoi de fichier et sans compte requis. Déposez vos fichiers dans l'ordre souhaité, puis téléchargez le résultat fusionné.\n\nLa fusion de PDF est utile pour regrouper des factures, assembler des rapports à partir de chapitres séparés, ou créer un portfolio PDF unique à partir de plusieurs sources. L'outil préserve fidèlement le contenu et la structure de pages de chaque fichier. Jusqu'à 20 fichiers peuvent être fusionnés en une seule opération."
     },
     faqs: {
       en: [
-    { q: "How many PDF files can I merge at once?", a: "You can merge up to 20 PDF files in a single operation. If you need to combine more, merge them in batches — merge the first group, download the result, then upload it again with the remaining files." },
+    { q: "How many PDF files can I merge at once?", a: "You can merge up to 20 PDF files in a single operation. If you need to combine more, merge them in batches, merge the first group, download the result, then upload it again with the remaining files." },
     { q: "Can I change the order of pages when merging?", a: "Yes. Before clicking Merge, you can drag the files in the upload list to change their order. The merged PDF will contain the pages in the sequence you specify." },
     { q: "Will the merged PDF be larger than the individual files combined?", a: "The merged PDF will typically be approximately equal in size to the sum of the input files. A small overhead from the merged PDF's internal structure may add a few KB. Use the Compress PDF tool to reduce the size of the merged result." },
     { q: "Can I merge password-protected PDFs?", a: "PDFs protected with a user password (required to open) cannot be merged directly. Use the Unlock PDF tool first to remove the password, then merge. Owner-restricted PDFs may merge without issues." },
     { q: "Is Merge PDF free?", a: "Yes. EverydayTools Hub Merge PDF is completely free, no account required, and no watermarks are added to the output." },
       ],
       fr: [
-        { q: "Comment fusionner des fichiers PDF en ligne gratuitement ?", a: "Téléversez vos fichiers PDF dans l'outil Fusionner PDFs d'EverydayTools Hub, arrangez-les dans l'ordre souhaité et cliquez sur Fusionner. Le PDF combiné se télécharge en quelques secondes — sans envoi serveur, sans compte." },
-    { q: "Combien de fichiers PDF puis-je fusionner à la fois ?", a: "Vous pouvez fusionner jusqu'à 20 fichiers PDF en une seule opération. Pour en combiner davantage, fusionnez par lots — fusionnez le premier groupe, téléchargez le résultat, puis téléversez-le avec les fichiers restants." },
+        { q: "Comment fusionner des fichiers PDF en ligne gratuitement ?", a: "Téléversez vos fichiers PDF dans l'outil Fusionner PDFs d'EverydayTools Hub, arrangez-les dans l'ordre souhaité et cliquez sur Fusionner. Le PDF combiné se télécharge en quelques secondes, sans envoi serveur, sans compte." },
+    { q: "Combien de fichiers PDF puis-je fusionner à la fois ?", a: "Vous pouvez fusionner jusqu'à 20 fichiers PDF en une seule opération. Pour en combiner davantage, fusionnez par lots, fusionnez le premier groupe, téléchargez le résultat, puis téléversez-le avec les fichiers restants." },
     { q: "Puis-je changer l'ordre des pages lors de la fusion ?", a: "Oui. Avant de cliquer sur Fusionner, vous pouvez faire glisser les fichiers dans la liste pour changer leur ordre. Le PDF fusionné contiendra les pages dans la séquence que vous avez spécifiée." },
     { q: "Le PDF fusionné sera-t-il plus grand que les fichiers individuels ?", a: "Le PDF fusionné sera généralement approximativement égal en taille à la somme des fichiers d'entrée. Utilisez l'outil Compresser PDF pour réduire la taille du résultat fusionné." },
     { q: "Puis-je fusionner des PDF protégés par mot de passe ?", a: "Les PDF protégés par un mot de passe d'ouverture ne peuvent pas être fusionnés directement. Utilisez d'abord l'outil Déverrouiller PDF pour supprimer le mot de passe, puis fusionnez." },
@@ -321,7 +321,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "pdf-split",
     slugs: { en: "split-pdf", fr: "diviser-pdf" },
-    title: { en: "Split PDF Online Free — No Signup | EverydayTools Hub", fr: "Diviser un PDF en Ligne Gratuit — Sans Inscription | EverydayTools Hub" },
+    title: { en: "Split PDF Online Free - No Signup | EverydayTools Hub", fr: "Diviser un PDF en Ligne Gratuit - Sans Inscription | EverydayTools Hub" },
     h1: { en: "Split PDF", fr: "Diviser un PDF" },
     description: { en: "Split a PDF into individual pages or custom page ranges. Free, zero permanent storage, no account needed.", fr: "Divisez un PDF en pages individuelles ou en plages personnalisées. Gratuit, zéro stockage permanent, sans compte." },
     keywords: { en: ["split pdf online free", "split pdf into pages", "pdf splitter", "extract pages from pdf", "separate pdf pages", "cut pdf online free"], fr: ["diviser pdf en ligne gratuit", "séparer pages pdf", "diviseur pdf", "extraire pages pdf", "couper pdf en ligne", "fractionner pdf"] },
@@ -339,20 +339,20 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       ],
     },
     about: {
-      en: "Extract specific pages from a PDF or break a large document into individual pages — in seconds, right in your browser. No signup, no server, no wait. Drop your PDF, choose your split point, and download the pieces you need.\n\nThe tool supports splitting by individual pages or custom page ranges. Use it to pull a single chapter from a report, extract a form from a multi-page PDF, or separate a scanned booklet into individual sheets. Output files are packaged in a ZIP for convenient download.",
-      fr: "Extrayez des pages précises d'un PDF ou découpez un document volumineux en pages individuelles — en quelques secondes, directement dans votre navigateur. Sans inscription, sans serveur, sans attente. Déposez votre PDF, choisissez votre découpe, et téléchargez les parties dont vous avez besoin.\n\nL'outil prend en charge la division par pages individuelles ou plages de pages personnalisées. Utilisez-le pour extraire un chapitre d'un rapport, récupérer un formulaire dans un PDF multi-pages, ou séparer un livret numérisé en feuilles individuelles. Les fichiers de sortie sont regroupés dans un ZIP."
+      en: "Extract specific pages from a PDF or break a large document into individual pages, in seconds, right in your browser. No signup, no server, no wait. Drop your PDF, choose your split point, and download the pieces you need.\n\nThe tool supports splitting by individual pages or custom page ranges. Use it to pull a single chapter from a report, extract a form from a multi-page PDF, or separate a scanned booklet into individual sheets. Output files are packaged in a ZIP for convenient download.",
+      fr: "Extrayez des pages précises d'un PDF ou découpez un document volumineux en pages individuelles, en quelques secondes, directement dans votre navigateur. Sans inscription, sans serveur, sans attente. Déposez votre PDF, choisissez votre découpe, et téléchargez les parties dont vous avez besoin.\n\nL'outil prend en charge la division par pages individuelles ou plages de pages personnalisées. Utilisez-le pour extraire un chapitre d'un rapport, récupérer un formulaire dans un PDF multi-pages, ou séparer un livret numérisé en feuilles individuelles. Les fichiers de sortie sont regroupés dans un ZIP."
     },
     faqs: {
       en: [
-    { q: "Can I extract only specific pages from a PDF?", a: "Yes. Enter a custom page range in the range field — for example '1-3, 5, 8-10' — before clicking Split. The tool will extract only those pages into separate PDF files." },
+    { q: "Can I extract only specific pages from a PDF?", a: "Yes. Enter a custom page range in the range field (for example '1-3, 5, 8-10') before clicking Split. The tool will extract only those pages into separate PDF files." },
     { q: "What format are the split files delivered in?", a: "Split files are downloaded as a ZIP archive containing individual .pdf files. You can unzip this with any standard archive utility on Windows, macOS, or Linux." },
     { q: "Is there a page limit for splitting?", a: "The tool accepts PDFs up to 50 MB and can split PDFs with hundreds of pages. Processing time increases with larger files, but all processing happens in your browser." },
     { q: "Can I split a password-protected PDF?", a: "PDFs protected with a user (open) password cannot be processed. Remove the password first using the Unlock PDF tool, then split the unlocked version." },
     { q: "Is Split PDF free?", a: "Yes. EverydayTools Hub Split PDF is completely free, with no account required and no watermarks on the output files." },
       ],
       fr: [
-        { q: "Comment diviser un PDF en pages séparées gratuitement en ligne ?", a: "Téléversez votre PDF dans l'outil Diviser PDF d'EverydayTools Hub, choisissez 'Toutes les pages' et cliquez sur Diviser. Une archive ZIP avec toutes les pages individuelles se télécharge — sans compte, sans envoi serveur." },
-    { q: "Puis-je extraire uniquement des pages spécifiques d'un PDF ?", a: "Oui. Entrez une plage de pages personnalisée dans le champ — par exemple '1-3, 5, 8-10' — avant de cliquer sur Diviser. L'outil extraira uniquement ces pages en fichiers PDF séparés." },
+        { q: "Comment diviser un PDF en pages séparées gratuitement en ligne ?", a: "Téléversez votre PDF dans l'outil Diviser PDF d'EverydayTools Hub, choisissez 'Toutes les pages' et cliquez sur Diviser. Une archive ZIP avec toutes les pages individuelles se télécharge, sans compte, sans envoi serveur." },
+    { q: "Puis-je extraire uniquement des pages spécifiques d'un PDF ?", a: "Oui. Entrez une plage de pages personnalisée dans le champ (par exemple '1-3, 5, 8-10') avant de cliquer sur Diviser. L'outil extraira uniquement ces pages en fichiers PDF séparés." },
     { q: "Dans quel format les fichiers divisés sont-ils livrés ?", a: "Les fichiers divisés sont téléchargés dans une archive ZIP contenant des fichiers .pdf individuels. Vous pouvez décompresser cette archive avec n'importe quel utilitaire standard." },
     { q: "Y a-t-il une limite de pages pour la division ?", a: "L'outil accepte les PDF jusqu'à 50 Mo et peut diviser des PDF de plusieurs centaines de pages. Le temps de traitement augmente avec les fichiers plus volumineux." },
     { q: "Puis-je diviser un PDF protégé par mot de passe ?", a: "Les PDF protégés par un mot de passe d'ouverture ne peuvent pas être traités. Supprimez d'abord le mot de passe avec l'outil Déverrouiller PDF, puis divisez la version déverrouillée." },
@@ -363,7 +363,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "pdf-rotate",
     slugs: { en: "rotate-pdf", fr: "pivoter-pdf" },
-    title: { en: "Rotate PDF Pages Online Free — No Signup | EverydayTools Hub", fr: "Pivoter Pages PDF en Ligne Gratuit — Sans Inscription | EverydayTools Hub" },
+    title: { en: "Rotate PDF Pages Online Free - No Signup | EverydayTools Hub", fr: "Pivoter Pages PDF en Ligne Gratuit - Sans Inscription | EverydayTools Hub" },
     h1: { en: "Rotate PDF Pages", fr: "Pivoter les pages d'un PDF" },
     description: { en: "Rotate PDF pages 90, 180, or 270 degrees in your browser. Free, no upload, no account. Fix upside-down or sideways PDF pages instantly.", fr: "Faites pivoter les pages PDF de 90, 180 ou 270 degrés dans votre navigateur. Gratuit, sans envoi, sans compte." },
     keywords: { en: ["rotate pdf online free", "rotate pdf pages", "pdf rotator", "fix upside down pdf", "turn pdf pages", "rotate pdf 90 degrees"], fr: ["pivoter pdf en ligne gratuit", "faire pivoter pages pdf", "rotation pdf", "redresser pdf", "corriger orientation pdf", "tourner pages pdf"] },
@@ -381,21 +381,21 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       ],
     },
     about: {
-      en: "Fix sideways or upside-down pages in any PDF — instantly, in your browser. Rotate all pages at once, or select specific pages by number. The corrected PDF downloads immediately, with no quality loss and no server involved.\n\nRotation values of 90°, 180°, and 270° are all supported. The adjustment is applied directly to the page orientation metadata, so text remains fully searchable and the file size stays unchanged.",
-      fr: "Corrigez les pages de travers ou à l'envers dans n'importe quel PDF — instantanément, dans votre navigateur. Faites pivoter toutes les pages à la fois, ou sélectionnez des pages spécifiques par numéro. Le PDF corrigé se télécharge immédiatement, sans perte de qualité et sans serveur.\n\nLes valeurs de rotation de 90°, 180° et 270° sont toutes prises en charge. L'ajustement est appliqué directement aux métadonnées d'orientation de la page — le texte reste entièrement sélectionnable et la taille du fichier est inchangée."
+      en: "Fix sideways or upside-down pages in any PDF, instantly, in your browser. Rotate all pages at once, or select specific pages by number. The corrected PDF downloads immediately, with no quality loss and no server involved.\n\nRotation values of 90°, 180°, and 270° are all supported. The adjustment is applied directly to the page orientation metadata, so text remains fully searchable and the file size stays unchanged.",
+      fr: "Corrigez les pages de travers ou à l'envers dans n'importe quel PDF (instantanément, dans votre navigateur. Faites pivoter toutes les pages à la fois, ou sélectionnez des pages spécifiques par numéro. Le PDF corrigé se télécharge immédiatement, sans perte de qualité et sans serveur.\n\nLes valeurs de rotation de 90°, 180° et 270° sont toutes prises en charge. L'ajustement est appliqué directement aux métadonnées d'orientation de la page) le texte reste entièrement sélectionnable et la taille du fichier est inchangée."
     },
     faqs: {
       en: [
     { q: "Can I rotate only specific pages in my PDF?", a: "Yes. You can specify individual page numbers or ranges to rotate only certain pages, leaving the rest unchanged. This is useful when only some pages have incorrect orientation in an otherwise correct document." },
-    { q: "Will rotating a PDF reduce its quality?", a: "No. PDF rotation applies orientation metadata to pages — it does not re-render or re-encode the content. Text remains fully searchable and selectable, and image quality is unchanged." },
+    { q: "Will rotating a PDF reduce its quality?", a: "No. PDF rotation applies orientation metadata to pages, it does not re-render or re-encode the content. Text remains fully searchable and selectable, and image quality is unchanged." },
     { q: "Can I undo the rotation?", a: "The rotation is applied when you download the file. To undo, simply re-upload the rotated PDF and rotate it by the inverse amount (for example, if you rotated 90° clockwise, rotate 270° clockwise to reverse it)." },
-    { q: "Why are my scanned PDF pages sideways?", a: "When scanning on a flatbed scanner, the document sometimes goes through at the wrong angle, resulting in portrait pages being saved as landscape. The Rotate PDF tool is designed to fix exactly this — upload the scanned PDF and rotate the affected pages." },
+    { q: "Why are my scanned PDF pages sideways?", a: "When scanning on a flatbed scanner, the document sometimes goes through at the wrong angle, resulting in portrait pages being saved as landscape. The Rotate PDF tool is designed to fix exactly this, upload the scanned PDF and rotate the affected pages." },
     { q: "Is Rotate PDF free?", a: "Yes. EverydayTools Hub Rotate PDF is completely free, with no account required and no watermarks on the output." },
       ],
       fr: [
         { q: "Comment faire pivoter des pages PDF gratuitement en ligne ?", a: "Téléversez votre PDF dans l'outil Pivoter PDF d'EverydayTools Hub, sélectionnez l'angle de rotation (90°, 180° ou 270°), choisissez toutes les pages ou des pages spécifiques, et cliquez sur Pivoter. Le PDF corrigé se télécharge en quelques secondes." },
     { q: "Puis-je ne faire pivoter que des pages spécifiques ?", a: "Oui. Vous pouvez spécifier des numéros de page individuels ou des plages pour ne faire pivoter que certaines pages, en laissant les autres inchangées." },
-    { q: "La rotation d'un PDF réduit-elle sa qualité ?", a: "Non. La rotation PDF applique des métadonnées d'orientation aux pages — elle ne re-rend pas le contenu. Le texte reste entièrement sélectionnable et la qualité des images est inchangée." },
+    { q: "La rotation d'un PDF réduit-elle sa qualité ?", a: "Non. La rotation PDF applique des métadonnées d'orientation aux pages, elle ne re-rend pas le contenu. Le texte reste entièrement sélectionnable et la qualité des images est inchangée." },
     { q: "Puis-je annuler la rotation ?", a: "La rotation est appliquée lors du téléchargement du fichier. Pour l'annuler, retéléversez le PDF pivoté et faites-le pivoter du montant inverse." },
     { q: "Pourquoi les pages de mon PDF numérisé sont-elles de côté ?", a: "Lors de la numérisation sur un scanner à plat, le document passe parfois sous le mauvais angle. L'outil Pivoter PDF est conçu pour corriger exactement cela." },
     { q: "Pivoter PDF est-il gratuit ?", a: "Oui. L'outil Pivoter PDF d'EverydayTools Hub est entièrement gratuit, sans compte requis et sans filigrane." },
@@ -405,7 +405,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "pdf-unlock",
     slugs: { en: "unlock-pdf", fr: "deverrouiller-pdf" },
-    title: { en: "Unlock PDF Online Free — Remove PDF Password | EverydayTools Hub", fr: "Déverrouiller PDF en Ligne Gratuit — Supprimer Mot de Passe PDF | EverydayTools Hub" },
+    title: { en: "Unlock PDF Online Free - Remove PDF Password | EverydayTools Hub", fr: "Déverrouiller PDF en Ligne Gratuit - Supprimer Mot de Passe PDF | EverydayTools Hub" },
     h1: { en: "Unlock PDF", fr: "Déverrouiller un PDF" },
     description: { en: "Remove owner password restrictions from PDF files in your browser. Free, no upload, no account. Unlock PDFs for editing and copying.", fr: "Supprimez les restrictions de mot de passe propriétaire des PDF dans votre navigateur. Gratuit, sans envoi, sans compte." },
     keywords: { en: ["unlock pdf online free", "remove pdf password", "pdf unlocker", "pdf password remover", "unlock pdf for editing", "remove pdf restrictions"], fr: ["déverrouiller pdf en ligne gratuit", "supprimer mot de passe pdf", "déverrouilleur pdf", "enlever protection pdf", "débloquer pdf", "pdf sans restriction"] },
@@ -423,12 +423,12 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       ],
     },
     about: {
-      en: "Remove the password from a PDF so you can open, print, and copy it freely — without any software to install. EverydayTools handles the unlocking entirely in your browser, so your file never leaves your device.\n\nThis tool works on PDFs where you already know the password. It is designed to remove restrictions on files you legitimately own — such as PDFs you created yourself or received from a trusted sender.",
-      fr: "Supprimez le mot de passe d'un PDF pour l'ouvrir, l'imprimer et le copier librement — sans aucun logiciel à installer. EverydayTools gère le déverrouillage entièrement dans votre navigateur, votre fichier ne quitte jamais votre appareil.\n\nCet outil fonctionne sur les PDF dont vous connaissez déjà le mot de passe. Il est conçu pour lever les restrictions sur des fichiers que vous possédez légitimement — tels que des PDF que vous avez créés vous-même ou reçus d'un expéditeur de confiance."
+      en: "Remove the password from a PDF so you can open, print, and copy it freely (without any software to install. EverydayTools handles the unlocking entirely in your browser, so your file never leaves your device.\n\nThis tool works on PDFs where you already know the password. It is designed to remove restrictions on files you legitimately own) such as PDFs you created yourself or received from a trusted sender.",
+      fr: "Supprimez le mot de passe d'un PDF pour l'ouvrir, l'imprimer et le copier librement (sans aucun logiciel à installer. EverydayTools gère le déverrouillage entièrement dans votre navigateur, votre fichier ne quitte jamais votre appareil.\n\nCet outil fonctionne sur les PDF dont vous connaissez déjà le mot de passe. Il est conçu pour lever les restrictions sur des fichiers que vous possédez légitimement) tels que des PDF que vous avez créés vous-même ou reçus d'un expéditeur de confiance."
     },
     faqs: {
       en: [
-    { q: "What is the difference between a user password and an owner password?", a: "A user password (open password) is required to open and view the PDF — you must know it to access the content. An owner password restricts what viewers can do with an already-opened PDF (editing, copying, printing). The Unlock PDF tool removes owner restrictions only." },
+    { q: "What is the difference between a user password and an owner password?", a: "A user password (open password) is required to open and view the PDF, you must know it to access the content. An owner password restricts what viewers can do with an already-opened PDF (editing, copying, printing). The Unlock PDF tool removes owner restrictions only." },
     { q: "Can this tool bypass a password-protected PDF I can't open?", a: "No. If the PDF requires a password to open (user password), this tool cannot bypass it. You must know the correct password. The tool only removes owner-level restrictions from PDFs that open without a password." },
     { q: "Is it legal to unlock a PDF?", a: "It depends on the context. Unlocking a PDF you own, created yourself, or have explicit permission to modify is generally legal. Bypassing restrictions on copyrighted material you are not authorised to copy may violate copyright law and the PDF creator's terms. Use this tool responsibly." },
     { q: "Will unlocking affect the content of my PDF?", a: "No. Unlocking only removes the access restrictions. The visual content, text, images, and file structure are unchanged." },
@@ -447,7 +447,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "pdf-protect",
     slugs: { en: "protect-pdf", fr: "proteger-pdf" },
-    title: { en: "Protect PDF with Password — Free, Online | EverydayTools Hub", fr: "Protéger PDF par Mot de Passe — Gratuit, En Ligne | EverydayTools Hub" },
+    title: { en: "Protect PDF with Password - Free, Online | EverydayTools Hub", fr: "Protéger PDF par Mot de Passe - Gratuit, En Ligne | EverydayTools Hub" },
     h1: { en: "Protect PDF with Password", fr: "Protéger un PDF par Mot de Passe" },
     description: { en: "Add password protection to a PDF in your browser. No upload, no account, free. Secure your PDF files instantly.", fr: "Ajoutez une protection par mot de passe à un PDF dans votre navigateur. Sans envoi, sans compte, gratuit. Sécurisez vos PDF instantanément." },
     keywords: { en: ["protect pdf with password", "add password to pdf", "pdf password protection", "encrypt pdf online free", "lock pdf online", "secure pdf free"], fr: ["protéger pdf mot de passe", "ajouter mot de passe pdf", "chiffrer pdf en ligne", "sécuriser pdf gratuit", "verrouiller pdf en ligne", "protection pdf"] },
@@ -465,22 +465,22 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       ],
     },
     about: {
-      en: "Add a password to any PDF to control who can open it, print it, or copy its content — directly in your browser, with no file ever sent to a server. Your document and your password stay completely private.\n\nTwo layers of protection are available: an owner password restricts editing and printing, while a user password requires anyone opening the file to enter a passphrase. Use strong, unique passwords for sensitive documents — EverydayTools does not store or recover passwords.",
-      fr: "Ajoutez un mot de passe à n'importe quel PDF pour contrôler qui peut l'ouvrir, l'imprimer ou en copier le contenu — directement dans votre navigateur, sans aucun fichier envoyé à un serveur. Votre document et votre mot de passe restent entièrement privés.\n\nDeux niveaux de protection sont disponibles : un mot de passe propriétaire restreint la modification et l'impression, tandis qu'un mot de passe utilisateur oblige quiconque ouvrant le fichier à saisir une phrase secrète. EverydayTools ne stocke ni ne récupère les mots de passe."
+      en: "Add a password to any PDF to control who can open it, print it, or copy its content (directly in your browser, with no file ever sent to a server. Your document and your password stay completely private.\n\nTwo layers of protection are available: an owner password restricts editing and printing, while a user password requires anyone opening the file to enter a passphrase. Use strong, unique passwords for sensitive documents) EverydayTools does not store or recover passwords.",
+      fr: "Ajoutez un mot de passe à n'importe quel PDF pour contrôler qui peut l'ouvrir, l'imprimer ou en copier le contenu, directement dans votre navigateur, sans aucun fichier envoyé à un serveur. Votre document et votre mot de passe restent entièrement privés.\n\nDeux niveaux de protection sont disponibles : un mot de passe propriétaire restreint la modification et l'impression, tandis qu'un mot de passe utilisateur oblige quiconque ouvrant le fichier à saisir une phrase secrète. EverydayTools ne stocke ni ne récupère les mots de passe."
     },
     faqs: {
       en: [
     { q: "What encryption strength is used?", a: "The tool uses AES-256 encryption, which is the highest encryption level supported by the PDF 2.0 specification and is considered secure for protecting sensitive documents. AES-256 is the same standard used by governments and financial institutions." },
     { q: "Can I open the protected PDF on any device?", a: "Yes. Any standard PDF reader (Adobe Acrobat, Preview on macOS, Foxit, and built-in browser PDF viewers) supports password-protected PDFs with AES-256. You will be prompted to enter the password before the file opens." },
-    { q: "What if I forget the password?", a: "If you forget the password, there is no recovery mechanism through EverydayTools Hub — we never store your password. You would need a dedicated PDF password recovery tool, which typically uses brute-force methods and is not guaranteed to work for strong passwords." },
+    { q: "What if I forget the password?", a: "If you forget the password, there is no recovery mechanism through EverydayTools Hub, we never store your password. You would need a dedicated PDF password recovery tool, which typically uses brute-force methods and is not guaranteed to work for strong passwords." },
     { q: "Does protecting a PDF add visible watermarks or restrictions?", a: "No. The Protect PDF tool adds password-only encryption. It does not add owner restrictions such as editing or printing locks unless you explicitly set them. It also adds no visible watermarks to your document." },
     { q: "Is Protect PDF free?", a: "Yes. EverydayTools Hub Protect PDF is completely free, with no account required and no usage limits." },
       ],
       fr: [
-        { q: "Comment ajouter un mot de passe à un PDF gratuitement en ligne ?", a: "Téléversez votre PDF dans l'outil Protéger PDF d'EverydayTools Hub, entrez le mot de passe souhaité et cliquez sur Protéger. Le PDF chiffré se télécharge immédiatement — sans envoi serveur, sans compte." },
+        { q: "Comment ajouter un mot de passe à un PDF gratuitement en ligne ?", a: "Téléversez votre PDF dans l'outil Protéger PDF d'EverydayTools Hub, entrez le mot de passe souhaité et cliquez sur Protéger. Le PDF chiffré se télécharge immédiatement, sans envoi serveur, sans compte." },
     { q: "Quelle force de chiffrement est utilisée ?", a: "L'outil utilise le chiffrement AES-256, qui est le niveau de chiffrement le plus élevé supporté par la spécification PDF 2.0. AES-256 est la norme utilisée par les gouvernements et les institutions financières." },
     { q: "Puis-je ouvrir le PDF protégé sur n'importe quel appareil ?", a: "Oui. Tout lecteur PDF standard (Adobe Acrobat, Aperçu sur macOS, Foxit, navigateurs web) supporte les PDF protégés par mot de passe avec AES-256. Vous serez invité à saisir le mot de passe avant que le fichier s'ouvre." },
-    { q: "Que se passe-t-il si j'oublie le mot de passe ?", a: "Si vous oubliez le mot de passe, il n'y a pas de mécanisme de récupération via EverydayTools Hub — nous ne stockons jamais votre mot de passe. Il faudrait utiliser un outil de récupération de mot de passe PDF dédié." },
+    { q: "Que se passe-t-il si j'oublie le mot de passe ?", a: "Si vous oubliez le mot de passe, il n'y a pas de mécanisme de récupération via EverydayTools Hub, nous ne stockons jamais votre mot de passe. Il faudrait utiliser un outil de récupération de mot de passe PDF dédié." },
     { q: "La protection d'un PDF ajoute-t-elle des filigranes visibles ?", a: "Non. L'outil Protéger PDF ajoute uniquement un chiffrement par mot de passe. Il n'ajoute pas de filigranes visibles à votre document." },
     { q: "Protéger PDF est-il gratuit ?", a: "Oui. L'outil Protéger PDF d'EverydayTools Hub est entièrement gratuit, sans compte requis et sans limites d'utilisation." },
       ],
@@ -489,7 +489,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "pdf-page-numbers",
     slugs: { en: "add-page-numbers-pdf", fr: "ajouter-numeros-page-pdf" },
-    title: { en: "Add Page Numbers to PDF — Free, Online | EverydayTools Hub", fr: "Ajouter Numéros de Page PDF — Gratuit, En Ligne | EverydayTools Hub" },
+    title: { en: "Add Page Numbers to PDF - Free, Online | EverydayTools Hub", fr: "Ajouter Numéros de Page PDF - Gratuit, En Ligne | EverydayTools Hub" },
     h1: { en: "Add Page Numbers to PDF", fr: "Ajouter des Numéros de Page à un PDF" },
     description: { en: "Add page numbers to every page of your PDF in your browser. Free, no upload, no account. Choose position, font, and starting number.", fr: "Ajoutez des numéros de page à chaque page de votre PDF dans votre navigateur. Gratuit, sans envoi, sans compte." },
     keywords: { en: ["add page numbers to pdf", "pdf page numbering", "number pdf pages online free", "insert page numbers pdf", "pdf header footer numbers", "paginate pdf"], fr: ["ajouter numéros de page pdf", "numérotation pages pdf", "numéroter pdf en ligne gratuit", "insérer numéros page pdf", "paginer pdf", "pagination pdf"] },
@@ -507,8 +507,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       ],
     },
     about: {
-      en: "Add clean, professional page numbers to any PDF — choosing your own position, starting number, and font size. Everything runs in your browser, so your document never leaves your device.\n\nPage numbers are embedded directly into the PDF as text, which means they appear in print and are fully searchable. Choose from bottom center, bottom right, bottom left, or top center placement. Set the starting number to any value — useful when a document begins at page 5 after a cover and table of contents.",
-      fr: "Ajoutez des numéros de page clairs et professionnels à n'importe quel PDF — en choisissant la position, le numéro de départ et la taille de police. Tout s'exécute dans votre navigateur, votre document ne quitte jamais votre appareil.\n\nLes numéros de page sont intégrés directement dans le PDF en tant que texte — ils apparaissent à l'impression et sont entièrement sélectionnables. Choisissez parmi les positions bas centre, bas droite, bas gauche ou haut centre. Définissez le numéro de départ à n'importe quelle valeur — utile lorsqu'un document commence à la page 5 après une couverture et une table des matières."
+      en: "Add clean, professional page numbers to any PDF (choosing your own position, starting number, and font size. Everything runs in your browser, so your document never leaves your device.\n\nPage numbers are embedded directly into the PDF as text, which means they appear in print and are fully searchable. Choose from bottom center, bottom right, bottom left, or top center placement. Set the starting number to any value) useful when a document begins at page 5 after a cover and table of contents.",
+      fr: "Ajoutez des numéros de page clairs et professionnels à n'importe quel PDF (en choisissant la position, le numéro de départ et la taille de police. Tout s'exécute dans votre navigateur, votre document ne quitte jamais votre appareil.\n\nLes numéros de page sont intégrés directement dans le PDF en tant que texte) ils apparaissent à l'impression et sont entièrement sélectionnables. Choisissez parmi les positions bas centre, bas droite, bas gauche ou haut centre. Définissez le numéro de départ à n'importe quelle valeur, utile lorsqu'un document commence à la page 5 après une couverture et une table des matières."
     },
     faqs: {
       en: [
@@ -531,7 +531,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "pdf-watermark",
     slugs: { en: "watermark-pdf", fr: "filigraner-pdf" },
-    title: { en: "Add Watermark to PDF — Free, Online | EverydayTools Hub", fr: "Ajouter Filigrane PDF — Gratuit, En Ligne | EverydayTools Hub" },
+    title: { en: "Add Watermark to PDF - Free, Online | EverydayTools Hub", fr: "Ajouter Filigrane PDF - Gratuit, En Ligne | EverydayTools Hub" },
     h1: { en: "Watermark PDF", fr: "Ajouter un Filigrane à un PDF" },
     description: { en: "Add a custom text watermark to every page of your PDF in your browser. Free, no upload, no account. Mark drafts or confidential documents.", fr: "Ajoutez un filigrane texte personnalisé à chaque page de votre PDF dans votre navigateur. Gratuit, sans envoi, sans compte." },
     keywords: { en: ["add watermark to pdf", "pdf watermark online free", "watermark pdf text", "stamp pdf confidential", "pdf draft watermark", "text watermark pdf"], fr: ["ajouter filigrane pdf", "filigrane pdf en ligne gratuit", "filigrane texte pdf", "tamponnage pdf confidentiel", "pdf brouillon filigrane", "watermark pdf"] },
@@ -549,8 +549,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       ],
     },
     about: {
-      en: "Stamp any text — a company name, CONFIDENTIAL, DRAFT, or a copyright notice — as a watermark across every page of your PDF. Set the opacity, angle, and color to match your needs. Everything happens in your browser, with no server and no account.\n\nThe watermark is applied as a text overlay on each page — clearly visible but not obscuring the content beneath it. Ideal for internal document review, draft distribution, or identifying sensitive materials before sharing.",
-      fr: "Apposez n'importe quel texte — un nom d'entreprise, CONFIDENTIEL, BROUILLON ou une mention de droits d'auteur — en filigrane sur chaque page de votre PDF. Réglez l'opacité, l'angle et la couleur selon vos besoins. Tout se passe dans votre navigateur, sans serveur et sans compte.\n\nLe filigrane est appliqué comme une superposition de texte sur chaque page — clairement visible mais sans masquer le contenu sous-jacent. Idéal pour la révision interne de documents, la distribution de brouillons ou l'identification de documents sensibles avant partage."
+      en: "Stamp any text (a company name, CONFIDENTIAL, DRAFT, or a copyright notice) as a watermark across every page of your PDF. Set the opacity, angle, and color to match your needs. Everything happens in your browser, with no server and no account.\n\nThe watermark is applied as a text overlay on each page, clearly visible but not obscuring the content beneath it. Ideal for internal document review, draft distribution, or identifying sensitive materials before sharing.",
+      fr: "Apposez n'importe quel texte (un nom d'entreprise, CONFIDENTIEL, BROUILLON ou une mention de droits d'auteur) en filigrane sur chaque page de votre PDF. Réglez l'opacité, l'angle et la couleur selon vos besoins. Tout se passe dans votre navigateur, sans serveur et sans compte.\n\nLe filigrane est appliqué comme une superposition de texte sur chaque page, clairement visible mais sans masquer le contenu sous-jacent. Idéal pour la révision interne de documents, la distribution de brouillons ou l'identification de documents sensibles avant partage."
     },
     faqs: {
       en: [
@@ -575,7 +575,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "word-to-text",
     slugs: { en: "convert-word-to-text", fr: "convertir-word-en-texte" },
-    title: { en: "Word to Text Converter — Free, Online | EverydayTools Hub", fr: "Convertir Word en Texte — Gratuit, En Ligne | EverydayTools Hub" },
+    title: { en: "Word to Text Converter - Free, Online | EverydayTools Hub", fr: "Convertir Word en Texte - Gratuit, En Ligne | EverydayTools Hub" },
     h1: { en: "Word to Text Converter", fr: "Convertisseur Word en Texte" },
     description: { en: "Extract plain text from Word (DOCX) files in your browser. Free, no upload, no account. Download as TXT instantly.", fr: "Extrayez le texte brut de fichiers Word (DOCX) dans votre navigateur. Gratuit, sans envoi, sans compte. Téléchargez en TXT instantanément." },
     keywords: { en: ["word to text converter", "extract text from docx", "docx to txt online free", "convert word to plain text", "word to txt", "docx text extraction"], fr: ["convertir word en texte", "extraire texte docx", "word en txt gratuit", "word vers texte brut", "docx to txt", "extraction texte word"] },
@@ -593,13 +593,13 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       ],
     },
     about: {
-      en: "Strip a Word document down to pure, clean text — removing all formatting, styles, and layout in one step. EverydayTools does this directly in your browser, so your DOCX file never touches a server.\n\nUseful for copying content into a CMS, stripping formatting before pasting into another document, or extracting text for analysis. The output is a plain TXT file with the full text content of your document, with line breaks and paragraph structure preserved.",
-      fr: "Réduisez un document Word à du texte pur et propre — en supprimant toute mise en forme, style et mise en page en une seule étape. EverydayTools effectue cette opération directement dans votre navigateur, votre fichier DOCX ne touche jamais un serveur.\n\nUtile pour copier du contenu dans un CMS, nettoyer la mise en forme avant de coller dans un autre document, ou extraire du texte à des fins d'analyse. Le résultat est un fichier TXT brut avec tout le contenu textuel de votre document, sauts de ligne et structure des paragraphes préservés."
+      en: "Strip a Word document down to pure, clean text, removing all formatting, styles, and layout in one step. EverydayTools does this directly in your browser, so your DOCX file never touches a server.\n\nUseful for copying content into a CMS, stripping formatting before pasting into another document, or extracting text for analysis. The output is a plain TXT file with the full text content of your document, with line breaks and paragraph structure preserved.",
+      fr: "Réduisez un document Word à du texte pur et propre, en supprimant toute mise en forme, style et mise en page en une seule étape. EverydayTools effectue cette opération directement dans votre navigateur, votre fichier DOCX ne touche jamais un serveur.\n\nUtile pour copier du contenu dans un CMS, nettoyer la mise en forme avant de coller dans un autre document, ou extraire du texte à des fins d'analyse. Le résultat est un fichier TXT brut avec tout le contenu textuel de votre document, sauts de ligne et structure des paragraphes préservés."
     },
     faqs: {
       en: [
     { q: "Does the converter support .doc files as well as .docx?", a: "The converter supports the modern .docx format (Word 2007 and later). Older .doc files from Word 97–2003 are not supported. To convert a .doc file, open it in Microsoft Word or LibreOffice and save it as .docx first." },
-    { q: "Will the formatting be preserved in the text output?", a: "No. The Word to Text output is plain text with paragraph breaks only. Font styles, bold, italic, tables, images, and page layout are stripped. This is by design — plain text has no concept of formatting." },
+    { q: "Will the formatting be preserved in the text output?", a: "No. The Word to Text output is plain text with paragraph breaks only. Font styles, bold, italic, tables, images, and page layout are stripped. This is by design, plain text has no concept of formatting." },
     { q: "Are images in the Word document included in the output?", a: "No. Images are binary objects embedded in the DOCX and cannot be represented in plain text. Only text content from paragraphs, headings, and text boxes is extracted." },
     { q: "What is the maximum file size?", a: "The converter accepts DOCX files up to 50 MB. Most Word documents are well under this limit unless they contain many embedded images." },
     { q: "Is Word to Text Converter free?", a: "Yes. EverydayTools Hub Word to Text Converter is completely free, with no account required and no usage limits." },
@@ -617,7 +617,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "word-to-html",
     slugs: { en: "convert-word-to-html", fr: "convertir-word-en-html" },
-    title: { en: "Word to HTML Converter — Free, Online | EverydayTools Hub", fr: "Convertir Word en HTML — Gratuit, En Ligne | EverydayTools Hub" },
+    title: { en: "Word to HTML Converter - Free, Online | EverydayTools Hub", fr: "Convertir Word en HTML - Gratuit, En Ligne | EverydayTools Hub" },
     h1: { en: "Word to HTML Converter", fr: "Convertisseur Word en HTML" },
     description: { en: "Convert Word (DOCX) documents to clean HTML markup in your browser. Free, no upload, no account. Ideal for web publishing.", fr: "Convertissez des documents Word (DOCX) en HTML propre dans votre navigateur. Gratuit, sans envoi, sans compte. Idéal pour la publication web." },
     keywords: { en: ["word to html converter", "docx to html online free", "convert word to html", "word document to web page", "docx html conversion", "word to html free"], fr: ["convertir word en html", "docx en html gratuit", "word vers html en ligne", "document word en page web", "word html conversion", "docx to html"] },
@@ -635,8 +635,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       ],
     },
     about: {
-      en: "Convert a Word document into clean HTML you can publish directly on a website or CMS. EverydayTools handles the conversion in your browser — no upload, no account, instant download.\n\nHeadings, paragraphs, bold, italic, and lists all map to proper HTML elements. The result is clean and ready to style with CSS. Review the output before publishing — complex Word formatting, embedded images, or custom styles may not translate perfectly to HTML.",
-      fr: "Convertissez un document Word en HTML propre, publiable directement sur un site web ou un CMS. EverydayTools effectue la conversion dans votre navigateur — sans téléversement, sans compte, téléchargement instantané.\n\nLes titres, paragraphes, gras, italiques et listes sont tous traduits en éléments HTML appropriés. Le résultat est propre et prêt à être stylisé avec du CSS. Vérifiez le résultat avant publication — les mises en forme complexes, images intégrées ou styles Word personnalisés peuvent ne pas se traduire parfaitement en HTML."
+      en: "Convert a Word document into clean HTML you can publish directly on a website or CMS. EverydayTools handles the conversion in your browser (no upload, no account, instant download.\n\nHeadings, paragraphs, bold, italic, and lists all map to proper HTML elements. The result is clean and ready to style with CSS. Review the output before publishing) complex Word formatting, embedded images, or custom styles may not translate perfectly to HTML.",
+      fr: "Convertissez un document Word en HTML propre, publiable directement sur un site web ou un CMS. EverydayTools effectue la conversion dans votre navigateur (sans téléversement, sans compte, téléchargement instantané.\n\nLes titres, paragraphes, gras, italiques et listes sont tous traduits en éléments HTML appropriés. Le résultat est propre et prêt à être stylisé avec du CSS. Vérifiez le résultat avant publication) les mises en forme complexes, images intégrées ou styles Word personnalisés peuvent ne pas se traduire parfaitement en HTML."
     },
     faqs: {
       en: [
@@ -659,7 +659,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "word-to-epub",
     slugs: { en: "convert-word-to-epub", fr: "convertir-word-en-epub" },
-    title: { en: "Word to EPUB Converter — Free, Online | EverydayTools Hub", fr: "Convertir Word en EPUB — Gratuit, En Ligne | EverydayTools Hub" },
+    title: { en: "Word to EPUB Converter - Free, Online | EverydayTools Hub", fr: "Convertir Word en EPUB - Gratuit, En Ligne | EverydayTools Hub" },
     h1: { en: "Word to EPUB Converter", fr: "Convertisseur Word en EPUB" },
     description: { en: "Convert Word (DOCX) documents to EPUB e-book format in your browser. Free, no upload, no account. Read your Word docs on any e-reader.", fr: "Convertissez des documents Word (DOCX) en e-books EPUB dans votre navigateur. Gratuit, sans envoi, sans compte." },
     keywords: { en: ["word to epub converter", "docx to epub online free", "convert word to epub", "word to ebook", "docx epub conversion", "word to kindle"], fr: ["convertir word en epub", "docx en epub gratuit", "word vers epub en ligne", "word en ebook", "docx epub conversion", "word to epub"] },
@@ -677,15 +677,15 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       ],
     },
     about: {
-      en: "Turn a Word document into a reflowable EPUB e-book in seconds. EPUB adapts to any screen size and font preference — unlike fixed PDF pages, it is genuinely comfortable to read on phones, tablets, and dedicated e-readers. Your file never leaves your device.\n\nEPUB 3 output is supported by Kobo, Apple Books, Nook, and most reading apps. Kindle users on firmware 5.16.2.1 or later can open it natively. For older Kindles, a free tool like Calibre converts EPUB to MOBI in seconds.",
-      fr: "Transformez un document Word en e-book EPUB à flux dynamique en quelques secondes. L'EPUB s'adapte à n'importe quelle taille d'écran et préférence de police — contrairement aux pages PDF fixes, il est vraiment confortable à lire sur téléphone, tablette et liseuse. Votre fichier ne quitte jamais votre appareil.\n\nLa sortie EPUB 3 est prise en charge par Kobo, Apple Books, Nook et la plupart des applications de lecture. Les utilisateurs Kindle avec le firmware 5.16.2.1 ou ultérieur peuvent l'ouvrir nativement. Pour les anciens Kindle, un outil gratuit comme Calibre convertit l'EPUB en MOBI en quelques secondes."
+      en: "Turn a Word document into a reflowable EPUB e-book in seconds. EPUB adapts to any screen size and font preference, unlike fixed PDF pages, it is genuinely comfortable to read on phones, tablets, and dedicated e-readers. Your file never leaves your device.\n\nEPUB 3 output is supported by Kobo, Apple Books, Nook, and most reading apps. Kindle users on firmware 5.16.2.1 or later can open it natively. For older Kindles, a free tool like Calibre converts EPUB to MOBI in seconds.",
+      fr: "Transformez un document Word en e-book EPUB à flux dynamique en quelques secondes. L'EPUB s'adapte à n'importe quelle taille d'écran et préférence de police, contrairement aux pages PDF fixes, il est vraiment confortable à lire sur téléphone, tablette et liseuse. Votre fichier ne quitte jamais votre appareil.\n\nLa sortie EPUB 3 est prise en charge par Kobo, Apple Books, Nook et la plupart des applications de lecture. Les utilisateurs Kindle avec le firmware 5.16.2.1 ou ultérieur peuvent l'ouvrir nativement. Pour les anciens Kindle, un outil gratuit comme Calibre convertit l'EPUB en MOBI en quelques secondes."
     },
     faqs: {
       en: [
     { q: "Will the formatting be preserved in the EPUB?", a: "Basic structure such as headings, paragraphs, and bold/italic text is preserved. Complex formatting like custom fonts, page layouts, tables, and embedded images may not transfer fully, as EPUB uses its own reflowable layout system." },
     { q: "Can I read the EPUB on my Kindle?", a: "Kindle devices with firmware 5.16.2.1 or later support EPUB natively. For older Kindles, use the free Calibre app to convert to MOBI format, then side-load to your Kindle via USB." },
     { q: "Does this work with .doc files?", a: "Only the modern .docx format (Word 2007+) is supported. Save old .doc files as .docx in Word or LibreOffice first." },
-    { q: "What is the difference between EPUB and PDF for e-readers?", a: "PDF pages have fixed dimensions and layout — they don't adapt to screen size, which makes them difficult to read on small e-reader screens without zooming and scrolling. EPUB text reflows to fit any screen, making it the preferred format for e-readers." },
+    { q: "What is the difference between EPUB and PDF for e-readers?", a: "PDF pages have fixed dimensions and layout, they don't adapt to screen size, which makes them difficult to read on small e-reader screens without zooming and scrolling. EPUB text reflows to fit any screen, making it the preferred format for e-readers." },
     { q: "Is Word to EPUB Converter free?", a: "Yes. EverydayTools Hub Word to EPUB Converter is completely free, with no account required." },
       ],
       fr: [
@@ -701,7 +701,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "markdown-to-pdf",
     slugs: { en: "convert-markdown-to-pdf", fr: "convertir-markdown-en-pdf" },
-    title: { en: "Markdown to PDF Converter — Free, Online | EverydayTools Hub", fr: "Convertir Markdown en PDF — Gratuit, En Ligne | EverydayTools Hub" },
+    title: { en: "Markdown to PDF Converter - Free, Online | EverydayTools Hub", fr: "Convertir Markdown en PDF - Gratuit, En Ligne | EverydayTools Hub" },
     h1: { en: "Markdown to PDF Converter", fr: "Convertisseur Markdown en PDF" },
     description: { en: "Convert Markdown (.md) files to PDF in your browser. Free, no upload, no account. Render your Markdown as a clean, printable PDF.", fr: "Convertissez des fichiers Markdown (.md) en PDF dans votre navigateur. Gratuit, sans envoi, sans compte." },
     keywords: { en: ["markdown to pdf converter", "md to pdf online free", "convert markdown to pdf", "markdown pdf generator", "render markdown as pdf", "md pdf free"], fr: ["convertir markdown en pdf", "md en pdf gratuit", "markdown vers pdf en ligne", "générateur pdf markdown", "rendre markdown en pdf", "markdown pdf"] },
@@ -743,7 +743,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "markdown-to-docx",
     slugs: { en: "convert-markdown-to-word", fr: "convertir-markdown-en-word" },
-    title: { en: "Markdown to Word Converter — Free, Online | EverydayTools Hub", fr: "Convertir Markdown en Word — Gratuit, En Ligne | EverydayTools Hub" },
+    title: { en: "Markdown to Word Converter - Free, Online | EverydayTools Hub", fr: "Convertir Markdown en Word - Gratuit, En Ligne | EverydayTools Hub" },
     h1: { en: "Markdown to Word Converter", fr: "Convertisseur Markdown en Word" },
     description: { en: "Convert Markdown (.md) to Word (DOCX) in your browser. Free, no upload, no account. Edit your Markdown in Microsoft Word instantly.", fr: "Convertissez du Markdown (.md) en Word (DOCX) dans votre navigateur. Gratuit, sans envoi, sans compte." },
     keywords: { en: ["markdown to word converter", "md to docx online free", "convert markdown to docx", "markdown word document", "md to word free", "markdown docx conversion"], fr: ["convertir markdown en word", "md en docx gratuit", "markdown vers word", "markdown document word", "md to docx", "markdown word gratuit"] },
@@ -761,14 +761,14 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       ],
     },
     about: {
-      en: "Write in Markdown, deliver in Word. This converter turns your Markdown file into a properly formatted DOCX document that colleagues can open, review, and comment on in Microsoft Word or Google Docs. Everything happens in your browser — no upload, no account.\n\nHeadings, bold, italic, lists, and inline code all map correctly to Word styles. The resulting document is clean and ready to use. For PDF output instead, use the Markdown to PDF converter.",
-      fr: "Écrivez en Markdown, livrez en Word. Ce convertisseur transforme votre fichier Markdown en document DOCX correctement formaté que vos collègues peuvent ouvrir, réviser et commenter dans Microsoft Word ou Google Docs. Tout se passe dans votre navigateur — sans téléversement, sans compte.\n\nLes titres, le gras, l'italique, les listes et le code en ligne sont tous convertis en styles Word appropriés. Le document obtenu est propre et prêt à l'emploi. Pour une sortie PDF, utilisez le convertisseur Markdown en PDF."
+      en: "Write in Markdown, deliver in Word. This converter turns your Markdown file into a properly formatted DOCX document that colleagues can open, review, and comment on in Microsoft Word or Google Docs. Everything happens in your browser, no upload, no account.\n\nHeadings, bold, italic, lists, and inline code all map correctly to Word styles. The resulting document is clean and ready to use. For PDF output instead, use the Markdown to PDF converter.",
+      fr: "Écrivez en Markdown, livrez en Word. Ce convertisseur transforme votre fichier Markdown en document DOCX correctement formaté que vos collègues peuvent ouvrir, réviser et commenter dans Microsoft Word ou Google Docs. Tout se passe dans votre navigateur, sans téléversement, sans compte.\n\nLes titres, le gras, l'italique, les listes et le code en ligne sont tous convertis en styles Word appropriés. Le document obtenu est propre et prêt à l'emploi. Pour une sortie PDF, utilisez le convertisseur Markdown en PDF."
     },
     faqs: {
       en: [
     { q: "What Markdown elements are converted to Word styles?", a: "Headings (# through ####) become Word Heading 1–4 styles. Bold becomes strong, italic becomes emphasis, lists become Word bullet or numbered lists, and code blocks become monospace code text. Paragraph breaks are preserved." },
     { q: "Can I edit the resulting Word document?", a: "Yes. The output is a standard .docx file that can be opened and edited in Microsoft Word, Google Docs, LibreOffice Writer, or any DOCX-compatible application." },
-    { q: "Are links and images preserved?", a: "Inline links are converted to Word hyperlinks. Images referenced by URL are not embedded — only the alt text is kept. Images from local file paths are not supported in the browser-based conversion." },
+    { q: "Are links and images preserved?", a: "Inline links are converted to Word hyperlinks. Images referenced by URL are not embedded, only the alt text is kept. Images from local file paths are not supported in the browser-based conversion." },
     { q: "Is there a file size limit?", a: "The tool processes the Markdown source text, which is typically very small. The limit of 50 MB applies, but Markdown files are rarely larger than a few hundred KB." },
     { q: "Is Markdown to Word Converter free?", a: "Yes. EverydayTools Hub Markdown to Word Converter is completely free, with no account required." },
       ],
@@ -776,7 +776,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         { q: "Comment convertir du Markdown en Word gratuitement ?", a: "Téléversez votre fichier .md dans le convertisseur Markdown en Word d'EverydayTools Hub et cliquez sur Convertir. L'outil construit un fichier DOCX à partir de votre Markdown dans votre navigateur." },
     { q: "Quels éléments Markdown sont convertis en styles Word ?", a: "Les titres (# à ####) deviennent des styles Word Titre 1–4. Le gras devient fort, l'italique devient emphase, les listes deviennent des listes Word à puces ou numérotées." },
     { q: "Puis-je modifier le document Word résultant ?", a: "Oui. La sortie est un fichier .docx standard qui peut être ouvert et modifié dans Word, Google Docs ou LibreOffice Writer." },
-    { q: "Les liens et images sont-ils préservés ?", a: "Les liens en ligne sont convertis en hyperliens Word. Les images référencées par URL ne sont pas intégrées — seul le texte alt est conservé." },
+    { q: "Les liens et images sont-ils préservés ?", a: "Les liens en ligne sont convertis en hyperliens Word. Les images référencées par URL ne sont pas intégrées, seul le texte alt est conservé." },
     { q: "Y a-t-il une limite de taille de fichier ?", a: "L'outil traite le texte source Markdown, qui est généralement très petit. La limite de 50 Mo s'applique, mais les fichiers Markdown dépassent rarement quelques centaines de Ko." },
     { q: "Le convertisseur Markdown en Word est-il gratuit ?", a: "Oui. Le convertisseur Markdown en Word d'EverydayTools Hub est entièrement gratuit, sans compte requis." },
       ],
@@ -785,7 +785,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "html-to-pdf",
     slugs: { en: "convert-html-to-pdf", fr: "convertir-html-en-pdf" },
-    title: { en: "HTML to PDF Converter — Free, Online | EverydayTools Hub", fr: "Convertir HTML en PDF — Gratuit, En Ligne | EverydayTools Hub" },
+    title: { en: "HTML to PDF Converter - Free, Online | EverydayTools Hub", fr: "Convertir HTML en PDF - Gratuit, En Ligne | EverydayTools Hub" },
     h1: { en: "HTML to PDF Converter", fr: "Convertisseur HTML en PDF" },
     description: { en: "Convert HTML code or snippets to PDF in your browser. Free, no upload, no account. Export web content as a printable PDF.", fr: "Convertissez du code HTML en PDF dans votre navigateur. Gratuit, sans envoi, sans compte. Exportez du contenu web en PDF imprimable." },
     keywords: { en: ["html to pdf converter", "convert html to pdf online free", "html pdf generator", "save html as pdf", "web page to pdf", "html to pdf free"], fr: ["convertir html en pdf", "html en pdf gratuit", "générateur pdf html", "enregistrer html en pdf", "page web en pdf", "html vers pdf en ligne"] },
@@ -803,8 +803,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       ],
     },
     about: {
-      en: "Turn any HTML code into a downloadable PDF — useful for saving invoices built from templates, archiving web content, creating print versions of pages, or sharing formatted content that does not require a browser to view. The conversion runs in an isolated ephemeral workspace with zero permanent storage.\n\nCSS styles, fonts, and layout are applied before the PDF is generated. Inline styles and embedded CSS work well. External resources like remote images or hosted fonts may not be available during conversion, so self-contained HTML gives the cleanest results.",
-      fr: "Transformez n'importe quel code HTML en PDF téléchargeable — utile pour sauvegarder des factures créées à partir de modèles, archiver du contenu web, créer des versions imprimables de pages, ou partager du contenu formaté sans nécessiter un navigateur. La conversion s'exécute dans un espace de travail éphémère isolé avec zéro stockage permanent.\n\nLes styles CSS, les polices et la mise en page sont appliqués avant la génération du PDF. Les styles inline et le CSS intégré fonctionnent bien. Les ressources externes comme les images distantes ou les polices hébergées peuvent ne pas être disponibles — un HTML autonome donne les meilleurs résultats."
+      en: "Turn any HTML code into a downloadable PDF, useful for saving invoices built from templates, archiving web content, creating print versions of pages, or sharing formatted content that does not require a browser to view. The conversion runs in an isolated ephemeral workspace with zero permanent storage.\n\nCSS styles, fonts, and layout are applied before the PDF is generated. Inline styles and embedded CSS work well. External resources like remote images or hosted fonts may not be available during conversion, so self-contained HTML gives the cleanest results.",
+      fr: "Transformez n'importe quel code HTML en PDF téléchargeable (utile pour sauvegarder des factures créées à partir de modèles, archiver du contenu web, créer des versions imprimables de pages, ou partager du contenu formaté sans nécessiter un navigateur. La conversion s'exécute dans un espace de travail éphémère isolé avec zéro stockage permanent.\n\nLes styles CSS, les polices et la mise en page sont appliqués avant la génération du PDF. Les styles inline et le CSS intégré fonctionnent bien. Les ressources externes comme les images distantes ou les polices hébergées peuvent ne pas être disponibles) un HTML autonome donne les meilleurs résultats."
     },
     faqs: {
       en: [
@@ -827,7 +827,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "txt-to-pdf",
     slugs: { en: "convert-text-to-pdf", fr: "convertir-texte-en-pdf" },
-    title: { en: "Text to PDF Converter — Free, Online | EverydayTools Hub", fr: "Convertir Texte en PDF — Gratuit, En Ligne | EverydayTools Hub" },
+    title: { en: "Text to PDF Converter - Free, Online | EverydayTools Hub", fr: "Convertir Texte en PDF - Gratuit, En Ligne | EverydayTools Hub" },
     h1: { en: "Text to PDF Converter", fr: "Convertisseur Texte en PDF" },
     description: { en: "Convert plain text files (.txt) to PDF in your browser. Free, no upload, no account. Create a clean PDF from any text file instantly.", fr: "Convertissez des fichiers texte brut (.txt) en PDF dans votre navigateur. Gratuit, sans envoi, sans compte." },
     keywords: { en: ["text to pdf converter", "txt to pdf online free", "convert text to pdf", "plain text to pdf", "txt pdf generator", "text file to pdf free"], fr: ["convertir texte en pdf", "txt en pdf gratuit", "texte vers pdf en ligne", "fichier texte en pdf", "txt pdf générateur", "texte brut en pdf"] },
@@ -845,8 +845,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       ],
     },
     about: {
-      en: "Convert a plain text file into a clean, readable PDF — ready to share, print, or archive. EverydayTools handles the layout and formatting automatically, producing a professional-looking document from raw text. Your file never leaves your browser.\n\nEach paragraph and line break in the text file is preserved in the PDF output. The result is a single-column document with clean typography, suitable for reports, notes, logs, or any plain-text content that needs a more formal presentation.",
-      fr: "Convertissez un fichier texte brut en PDF propre et lisible — prêt à partager, imprimer ou archiver. EverydayTools gère automatiquement la mise en page et la typographie, produisant un document professionnel à partir du texte brut. Votre fichier ne quitte jamais votre navigateur.\n\nChaque paragraphe et saut de ligne du fichier texte est préservé dans la sortie PDF. Le résultat est un document à colonne unique avec une typographie soignée, adapté aux rapports, notes, journaux ou tout contenu en texte brut nécessitant une présentation plus formelle."
+      en: "Convert a plain text file into a clean, readable PDF, ready to share, print, or archive. EverydayTools handles the layout and formatting automatically, producing a professional-looking document from raw text. Your file never leaves your browser.\n\nEach paragraph and line break in the text file is preserved in the PDF output. The result is a single-column document with clean typography, suitable for reports, notes, logs, or any plain-text content that needs a more formal presentation.",
+      fr: "Convertissez un fichier texte brut en PDF propre et lisible, prêt à partager, imprimer ou archiver. EverydayTools gère automatiquement la mise en page et la typographie, produisant un document professionnel à partir du texte brut. Votre fichier ne quitte jamais votre navigateur.\n\nChaque paragraphe et saut de ligne du fichier texte est préservé dans la sortie PDF. Le résultat est un document à colonne unique avec une typographie soignée, adapté aux rapports, notes, journaux ou tout contenu en texte brut nécessitant une présentation plus formelle."
     },
     faqs: {
       en: [
@@ -869,7 +869,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "txt-to-docx",
     slugs: { en: "convert-text-to-word", fr: "convertir-texte-en-word" },
-    title: { en: "Text to Word Converter — Free, Online | EverydayTools Hub", fr: "Convertir Texte en Word — Gratuit, En Ligne | EverydayTools Hub" },
+    title: { en: "Text to Word Converter - Free, Online | EverydayTools Hub", fr: "Convertir Texte en Word - Gratuit, En Ligne | EverydayTools Hub" },
     h1: { en: "Text to Word Converter", fr: "Convertisseur Texte en Word" },
     description: { en: "Convert plain text (.txt) to Word (DOCX) in your browser. Free, no upload, no account. Turn any text file into an editable Word document.", fr: "Convertissez du texte brut (.txt) en Word (DOCX) dans votre navigateur. Gratuit, sans envoi, sans compte." },
     keywords: { en: ["text to word converter", "txt to docx online free", "convert text to word", "plain text to docx", "txt word document", "text to word free"], fr: ["convertir texte en word", "txt en docx gratuit", "texte vers word", "texte brut en docx", "txt word document", "texte to word"] },
@@ -887,15 +887,15 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       ],
     },
     about: {
-      en: "Turn a plain text file into an editable Word document in one click — ready to format, style, and distribute. EverydayTools wraps the text content into a proper DOCX structure directly in your browser. No account, no upload, no waiting.\n\nParagraphs and line breaks from the source file are preserved as Word paragraphs. The output DOCX can be opened immediately in Microsoft Word, Google Docs, or LibreOffice for further formatting.",
-      fr: "Transformez un fichier texte brut en document Word modifiable en un clic — prêt à formater, styliser et distribuer. EverydayTools structure le contenu textuel en DOCX directement dans votre navigateur. Sans compte, sans téléversement, sans attente.\n\nLes paragraphes et sauts de ligne du fichier source sont préservés comme paragraphes Word. Le fichier DOCX obtenu peut être ouvert immédiatement dans Microsoft Word, Google Docs ou LibreOffice pour une mise en forme ultérieure."
+      en: "Turn a plain text file into an editable Word document in one click, ready to format, style, and distribute. EverydayTools wraps the text content into a proper DOCX structure directly in your browser. No account, no upload, no waiting.\n\nParagraphs and line breaks from the source file are preserved as Word paragraphs. The output DOCX can be opened immediately in Microsoft Word, Google Docs, or LibreOffice for further formatting.",
+      fr: "Transformez un fichier texte brut en document Word modifiable en un clic, prêt à formater, styliser et distribuer. EverydayTools structure le contenu textuel en DOCX directement dans votre navigateur. Sans compte, sans téléversement, sans attente.\n\nLes paragraphes et sauts de ligne du fichier source sont préservés comme paragraphes Word. Le fichier DOCX obtenu peut être ouvert immédiatement dans Microsoft Word, Google Docs ou LibreOffice pour une mise en forme ultérieure."
     },
     faqs: {
       en: [
     { q: "Will the text structure be preserved?", a: "Yes. Line breaks and paragraph separations are preserved in the DOCX output. Each paragraph in the text file becomes a Word paragraph, maintaining the document's logical structure." },
     { q: "Can I edit the Word document after converting?", a: "Yes. The output is a standard .docx file that can be fully edited in Microsoft Word, Google Docs, LibreOffice Writer, or any DOCX-compatible editor. You can add formatting, styles, headers, and more." },
     { q: "Does the tool support non-English text?", a: "Yes. UTF-8 text is supported, which covers most international characters including French, German, Spanish, and other Latin-based languages." },
-    { q: "Is there a word or character limit?", a: "There is no explicit word limit. The tool accepts files up to 50 MB, which can hold tens of millions of characters — far more than any practical document." },
+    { q: "Is there a word or character limit?", a: "There is no explicit word limit. The tool accepts files up to 50 MB, which can hold tens of millions of characters, far more than any practical document." },
     { q: "Is Text to Word Converter free?", a: "Yes. EverydayTools Hub Text to Word Converter is completely free, with no account required." },
       ],
       fr: [
@@ -913,7 +913,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "image-converter",
     slugs: { en: "convert-image-format", fr: "convertir-format-image" },
-    title: { en: "Image Format Converter — Free, Online | EverydayTools Hub", fr: "Convertisseur de Format Image — Gratuit, En Ligne | EverydayTools Hub" },
+    title: { en: "Image Format Converter - Free, Online | EverydayTools Hub", fr: "Convertisseur de Format Image - Gratuit, En Ligne | EverydayTools Hub" },
     h1: { en: "Image Format Converter", fr: "Convertisseur de Format Image" },
     description: { en: "Convert images between PNG, JPEG, WEBP, AVIF, BMP, GIF, and more in your browser. Free, no upload, batch up to 20 files.", fr: "Convertissez des images entre PNG, JPEG, WEBP, AVIF, BMP, GIF et plus dans votre navigateur. Gratuit, sans envoi, lot de 20 fichiers." },
     keywords: { en: ["image converter online free", "convert image format", "png to jpg converter", "webp to jpg free", "image format changer", "batch image converter"], fr: ["convertisseur image gratuit", "convertir format image", "png en jpg", "webp en jpg gratuit", "changer format image en ligne", "convertisseur image lot"] },
@@ -921,18 +921,18 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
     howItWorks: {
       en: [
         { name: "Upload your images", text: "Click the upload area or drag up to 20 image files. PNG, JPEG, WEBP, AVIF, BMP, GIF, TIFF, and ICO are supported." },
-        { name: "Select the output format", text: "Choose the target format from the dropdown — JPEG, PNG, WEBP, AVIF, BMP, or GIF." },
+        { name: "Select the output format", text: "Choose the target format from the dropdown: JPEG, PNG, WEBP, AVIF, BMP, or GIF." },
         { name: "Download converted images", text: "Click Convert. Your converted images download individually or as a ZIP archive." },
       ],
       fr: [
         { name: "Téléversez vos images", text: "Cliquez sur la zone de dépôt ou faites glisser jusqu'à 20 fichiers images. PNG, JPEG, WEBP, AVIF, BMP, GIF, TIFF et ICO sont supportés." },
-        { name: "Sélectionnez le format de sortie", text: "Choisissez le format cible dans le menu déroulant — JPEG, PNG, WEBP, AVIF, BMP ou GIF." },
+        { name: "Sélectionnez le format de sortie", text: "Choisissez le format cible dans le menu déroulant: JPEG, PNG, WEBP, AVIF, BMP ou GIF." },
         { name: "Téléchargez les images converties", text: "Cliquez sur Convertir. Vos images converties se téléchargent individuellement ou en archive ZIP." },
       ],
     },
     about: {
-      en: "Convert images between any common format — JPEG, PNG, WebP, AVIF, BMP, GIF, TIFF, ICO, SVG — right in your browser. No account needed, zero permanent storage, and batch conversions of up to 20 files at once are supported.\n\nDifferent formats suit different purposes: WebP and AVIF offer the smallest file sizes for web use, PNG preserves transparency, JPEG is universal for photos. Choose your output format, adjust quality if needed, and download all converted files in a single ZIP.",
-      fr: "Convertissez des images entre n'importe quel format courant — JPEG, PNG, WebP, AVIF, BMP, GIF, TIFF, ICO, SVG — directement dans votre navigateur. Aucun compte requis, zéro stockage permanent, et les conversions par lot de jusqu'à 20 fichiers sont prises en charge.\n\nDifférents formats conviennent à différents usages : WebP et AVIF offrent les tailles de fichiers les plus petites pour le web, PNG préserve la transparence, JPEG est universel pour les photos. Choisissez votre format de sortie, ajustez la qualité si nécessaire, et téléchargez tous les fichiers convertis dans un ZIP."
+      en: "Convert images between any common format (JPEG, PNG, WebP, AVIF, BMP, GIF, TIFF, ICO, SVG) right in your browser. No account needed, zero permanent storage, and batch conversions of up to 20 files at once are supported.\n\nDifferent formats suit different purposes: WebP and AVIF offer the smallest file sizes for web use, PNG preserves transparency, JPEG is universal for photos. Choose your output format, adjust quality if needed, and download all converted files in a single ZIP.",
+      fr: "Convertissez des images entre n'importe quel format courant (JPEG, PNG, WebP, AVIF, BMP, GIF, TIFF, ICO, SVG) directement dans votre navigateur. Aucun compte requis, zéro stockage permanent, et les conversions par lot de jusqu'à 20 fichiers sont prises en charge.\n\nDifférents formats conviennent à différents usages : WebP et AVIF offrent les tailles de fichiers les plus petites pour le web, PNG préserve la transparence, JPEG est universel pour les photos. Choisissez votre format de sortie, ajustez la qualité si nécessaire, et téléchargez tous les fichiers convertis dans un ZIP."
     },
     faqs: {
       en: [
@@ -943,7 +943,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
     { q: "Is the Image Converter free?", a: "Yes. EverydayTools Hub Image Converter is completely free, with no account required, no watermarks, and no usage limits." },
       ],
       fr: [
-        { q: "Comment convertir un format d'image gratuitement en ligne ?", a: "Téléversez vos images dans le convertisseur d'images d'EverydayTools Hub, sélectionnez le format de sortie et cliquez sur Convertir. La conversion se fait dans votre navigateur — sans compte, jusqu'à 20 images à la fois." },
+        { q: "Comment convertir un format d'image gratuitement en ligne ?", a: "Téléversez vos images dans le convertisseur d'images d'EverydayTools Hub, sélectionnez le format de sortie et cliquez sur Convertir. La conversion se fait dans votre navigateur, sans compte, jusqu'à 20 images à la fois." },
     { q: "Quels formats d'image sont supportés ?", a: "Formats d'entrée : PNG, JPEG/JPG, WEBP, AVIF, BMP, GIF, TIFF, ICO et SVG. Formats de sortie : JPEG, PNG, WEBP, AVIF, BMP et GIF." },
     { q: "La conversion JPEG en PNG augmentera-t-elle la taille du fichier ?", a: "Oui. JPEG utilise une compression avec perte tandis que PNG est sans perte. La conversion JPEG en PNG produit généralement un fichier plus volumineux." },
     { q: "La conversion JPEG en WEBP réduit-elle la qualité ?", a: "Avec des paramètres de haute qualité, la conversion en WEBP préserve la plupart de la qualité visuelle tout en réduisant significativement la taille du fichier (généralement 25–35 % plus petit que JPEG à qualité équivalente)." },
@@ -955,7 +955,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "heic-to-jpg",
     slugs: { en: "convert-heic-to-jpg", fr: "convertir-heic-en-jpg" },
-    title: { en: "HEIC to JPG Converter — Free, Online | EverydayTools Hub", fr: "Convertir HEIC en JPG — Gratuit, En Ligne | EverydayTools Hub" },
+    title: { en: "HEIC to JPG Converter - Free, Online | EverydayTools Hub", fr: "Convertir HEIC en JPG - Gratuit, En Ligne | EverydayTools Hub" },
     h1: { en: "HEIC to JPG Converter", fr: "Convertisseur HEIC en JPG" },
     description: { en: "Convert iPhone HEIC photos to JPEG or PNG in your browser. Free, no upload, no account. Open iPhone photos on Windows and Android.", fr: "Convertissez des photos HEIC iPhone en JPEG ou PNG dans votre navigateur. Gratuit, sans envoi, sans compte." },
     keywords: { en: ["heic to jpg converter", "convert heic to jpg online free", "heic to jpeg", "iphone heic converter", "open heic on windows", "heic to png free"], fr: ["convertir heic en jpg", "heic en jpeg gratuit", "convertisseur heic en ligne", "ouvrir heic sur windows", "photo iphone heic converter", "heic png gratuit"] },
@@ -973,8 +973,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       ],
     },
     about: {
-      en: "Instantly convert iPhone HEIC photos to standard JPEG or PNG files that open anywhere — on Windows, Android, or any app that doesn't support Apple's HEIC format. The entire conversion runs in your browser, so your photos never leave your device.\n\nHEIC is the format iPhones use by default to save space while maintaining quality. It's not natively supported on Windows or most non-Apple apps, which is why this converter exists. Drag in one photo or a whole batch, choose your output format, and download immediately. Free, no account required.",
-      fr: "Convertissez instantanément vos photos HEIC iPhone en fichiers JPEG ou PNG standard qui s'ouvrent partout — sur Windows, Android ou n'importe quelle application ne prenant pas en charge le format HEIC d'Apple. La conversion s'effectue entièrement dans votre navigateur, vos photos ne quittent jamais votre appareil.\n\nHEIC est le format utilisé par défaut par les iPhone pour économiser de l'espace tout en préservant la qualité. Il n'est pas pris en charge nativement par Windows ni par la plupart des applications non-Apple. Glissez une photo ou un lot entier, choisissez votre format de sortie et téléchargez immédiatement. Gratuit, sans compte."
+      en: "Instantly convert iPhone HEIC photos to standard JPEG or PNG files that open anywhere, on Windows, Android, or any app that doesn't support Apple's HEIC format. The entire conversion runs in your browser, so your photos never leave your device.\n\nHEIC is the format iPhones use by default to save space while maintaining quality. It's not natively supported on Windows or most non-Apple apps, which is why this converter exists. Drag in one photo or a whole batch, choose your output format, and download immediately. Free, no account required.",
+      fr: "Convertissez instantanément vos photos HEIC iPhone en fichiers JPEG ou PNG standard qui s'ouvrent partout, sur Windows, Android ou n'importe quelle application ne prenant pas en charge le format HEIC d'Apple. La conversion s'effectue entièrement dans votre navigateur, vos photos ne quittent jamais votre appareil.\n\nHEIC est le format utilisé par défaut par les iPhone pour économiser de l'espace tout en préservant la qualité. Il n'est pas pris en charge nativement par Windows ni par la plupart des applications non-Apple. Glissez une photo ou un lot entier, choisissez votre format de sortie et téléchargez immédiatement. Gratuit, sans compte."
     },
     faqs: {
       en: [
@@ -997,26 +997,26 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "png-to-webp",
     slugs: { en: "convert-png-to-webp", fr: "convertir-png-en-webp" },
-    title: { en: "PNG to WebP Converter — Free, Online | EverydayTools Hub", fr: "Convertir PNG en WebP — Gratuit, En Ligne | EverydayTools Hub" },
+    title: { en: "PNG to WebP Converter - Free, Online | EverydayTools Hub", fr: "Convertir PNG en WebP - Gratuit, En Ligne | EverydayTools Hub" },
     h1: { en: "PNG to WebP Converter", fr: "Convertisseur PNG en WebP" },
-    description: { en: "Convert PNG images to WebP format instantly in your browser. Smaller files, same quality — free, no upload, no account required.", fr: "Convertissez des images PNG en WebP directement dans votre navigateur. Fichiers plus légers, même qualité — gratuit, sans envoi, sans compte." },
+    description: { en: "Convert PNG images to WebP format instantly in your browser. Smaller files, same quality (free, no upload, no account required.", fr: "Convertissez des images PNG en WebP directement dans votre navigateur. Fichiers plus légers, même qualité) gratuit, sans envoi, sans compte." },
     keywords: { en: ["png to webp converter", "convert png to webp online free", "png webp online", "reduce png file size webp", "png to webp no upload", "webp converter free"], fr: ["convertir png en webp", "png en webp gratuit", "convertisseur png webp en ligne", "png vers webp sans logiciel", "webp converter gratuit", "convertir image png webp"] },
     relatedTools: ["image-converter", "image-compress", "jpg-to-png", "jpg-to-webp", "image-resize"],
     howItWorks: {
       en: [
         { name: "Upload your PNG", text: "Click the upload area or drag your PNG file. Multiple files are supported (up to 20)." },
-        { name: "Convert automatically", text: "EverydayTools converts your PNG to WebP directly in your browser — no data leaves your device." },
+        { name: "Convert automatically", text: "EverydayTools converts your PNG to WebP directly in your browser, no data leaves your device." },
         { name: "Download the WebP file", text: "Click Convert. Your WebP file downloads immediately, typically 25–35% smaller than the original PNG." },
       ],
       fr: [
         { name: "Téléversez votre PNG", text: "Cliquez sur la zone de dépôt ou faites glisser votre fichier PNG. Plusieurs fichiers sont supportés (jusqu'à 20)." },
-        { name: "Conversion automatique", text: "EverydayTools convertit votre PNG en WebP directement dans votre navigateur — aucune donnée ne quitte votre appareil." },
+        { name: "Conversion automatique", text: "EverydayTools convertit votre PNG en WebP directement dans votre navigateur, aucune donnée ne quitte votre appareil." },
         { name: "Téléchargez le fichier WebP", text: "Cliquez sur Convertir. Votre fichier WebP se télécharge immédiatement, généralement 25–35 % plus petit que le PNG original." },
       ],
     },
     about: {
-      en: "Convert PNG images to WebP format instantly in your browser. Smaller files, same quality — free, no upload, no account required. WebP is the modern standard for web performance.\n\nWebP images are significantly smaller than PNGs while maintaining the same visual quality and transparency. This tool handles the conversion entirely on your device. Once converted, you can download your new WebP files individually or together in a ZIP archive.",
-      fr: "Convertissez des images PNG au format WebP instantanément dans votre navigateur. Des fichiers plus petits pour une qualité identique — gratuit, sans envoi, sans compte. Le WebP est le standard moderne pour la performance web.\n\nLes images WebP sont nettement plus légères que les PNG tout en conservant la même qualité visuelle et la transparence. Cet outil gère la conversion entièrement sur votre appareil. Une fois convertis, vous pouvez télécharger vos nouveaux fichiers WebP individuellement ou groupés dans un ZIP."
+      en: "Convert PNG images to WebP format instantly in your browser. Smaller files, same quality, free, no upload, no account required. WebP is the modern standard for web performance.\n\nWebP images are significantly smaller than PNGs while maintaining the same visual quality and transparency. This tool handles the conversion entirely on your device. Once converted, you can download your new WebP files individually or together in a ZIP archive.",
+      fr: "Convertissez des images PNG au format WebP instantanément dans votre navigateur. Des fichiers plus petits pour une qualité identique, gratuit, sans envoi, sans compte. Le WebP est le standard moderne pour la performance web.\n\nLes images WebP sont nettement plus légères que les PNG tout en conservant la même qualité visuelle et la transparence. Cet outil gère la conversion entièrement sur votre appareil. Une fois convertis, vous pouvez télécharger vos nouveaux fichiers WebP individuellement ou groupés dans un ZIP."
     },
     faqs: {
       en: [
@@ -1027,7 +1027,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
     { q: "Is PNG to WebP Converter free?", a: "Yes. EverydayTools Hub PNG to WebP Converter is completely free, with no account required and no watermarks on the output." },
       ],
       fr: [
-        { q: "Comment convertir PNG en WebP gratuitement en ligne ?", a: "Téléversez votre PNG dans le convertisseur PNG en WebP d'EverydayTools Hub et cliquez sur Convertir. Le fichier WebP se télécharge instantanément — sans compte, sans filigrane." },
+        { q: "Comment convertir PNG en WebP gratuitement en ligne ?", a: "Téléversez votre PNG dans le convertisseur PNG en WebP d'EverydayTools Hub et cliquez sur Convertir. Le fichier WebP se télécharge instantanément, sans compte, sans filigrane." },
     { q: "Pourquoi convertir PNG en WebP ?", a: "WebP produit généralement des fichiers 25–35 % plus petits que PNG à la même qualité visuelle. Des images plus légères améliorent la vitesse de chargement des sites web." },
     { q: "WebP est-il meilleur que PNG ?", a: "WebP est généralement plus petit en taille de fichier que PNG pour les photos et images complexes. PNG est préférable pour une compatibilité maximale avec les anciens logiciels. Pour le web, WebP est la recommandation moderne." },
     { q: "La conversion PNG en WebP perd-elle en qualité ?", a: "Par défaut, le convertisseur utilise un encodage WebP de haute qualité, donc la perte de qualité est minimale." },
@@ -1039,37 +1039,37 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "jpg-to-png",
     slugs: { en: "convert-jpg-to-png", fr: "convertir-jpg-en-png" },
-    title: { en: "JPG to PNG Converter — Free, Online | EverydayTools Hub", fr: "Convertir JPG en PNG — Gratuit, En Ligne | EverydayTools Hub" },
+    title: { en: "JPG to PNG Converter - Free, Online | EverydayTools Hub", fr: "Convertir JPG en PNG - Gratuit, En Ligne | EverydayTools Hub" },
     h1: { en: "JPG to PNG Converter", fr: "Convertisseur JPG en PNG" },
-    description: { en: "Convert JPG/JPEG images to PNG format instantly in your browser. Lossless output, transparent background support — free, no upload, no account.", fr: "Convertissez des images JPG/JPEG en PNG directement dans votre navigateur. Sortie sans perte, support de la transparence — gratuit, sans envoi, sans compte." },
+    description: { en: "Convert JPG/JPEG images to PNG format instantly in your browser. Lossless output, transparent background support (free, no upload, no account.", fr: "Convertissez des images JPG/JPEG en PNG directement dans votre navigateur. Sortie sans perte, support de la transparence) gratuit, sans envoi, sans compte." },
     keywords: { en: ["jpg to png converter", "convert jpg to png online free", "jpeg to png", "jpg png no background", "convert jpeg to png free", "jpg to png transparent"], fr: ["convertir jpg en png", "jpeg en png gratuit", "convertisseur jpg png en ligne", "jpg vers png sans logiciel", "jpeg png fond transparent", "convertir photo jpg en png"] },
     relatedTools: ["image-converter", "png-to-webp", "image-compress", "jpg-to-webp", "jpg-to-pdf"],
     howItWorks: {
       en: [
         { name: "Upload your JPG/JPEG", text: "Click the upload area or drag your JPEG file. Batch conversion of up to 20 files is supported." },
-        { name: "Convert automatically", text: "EverydayTools converts your JPEG to PNG directly in your browser — no data leaves your device." },
-        { name: "Download the PNG file", text: "Click Convert. Your PNG file downloads with full quality — no further compression is applied." },
+        { name: "Convert automatically", text: "EverydayTools converts your JPEG to PNG directly in your browser, no data leaves your device." },
+        { name: "Download the PNG file", text: "Click Convert. Your PNG file downloads with full quality, no further compression is applied." },
       ],
       fr: [
         { name: "Téléversez votre JPG/JPEG", text: "Cliquez sur la zone de dépôt ou faites glisser votre fichier JPEG. La conversion par lot jusqu'à 20 fichiers est supportée." },
-        { name: "Conversion automatique", text: "EverydayTools convertit votre JPEG en PNG directement dans votre navigateur — aucune donnée ne quitte votre appareil." },
+        { name: "Conversion automatique", text: "EverydayTools convertit votre JPEG en PNG directement dans votre navigateur, aucune donnée ne quitte votre appareil." },
         { name: "Téléchargez le fichier PNG", text: "Cliquez sur Convertir. Votre fichier PNG se télécharge avec une qualité maximale." },
       ],
     },
     about: {
-      en: "Convert JPG images to PNG format instantly in your browser — free, no upload, no account. PNG is a lossless format, making it ideal for images that need to be edited or overlaid without losing quality.\n\nThe tool processes your images entirely on your device, ensuring your photos stay private. You can convert multiple files at once and download them all in a single ZIP archive. Use this tool when you need a version of your photo that supports transparency or requires higher fidelity for design work.",
-      fr: "Convertissez des images JPG en PNG instantanément dans votre navigateur — gratuit, sans envoi, sans compte. Le PNG est un format sans perte, idéal pour les images qui doivent être modifiées ou superposées sans perte de qualité.\n\nL'outil traite vos images entièrement sur votre appareil, garantissant la confidentialité de vos photos. Vous pouvez convertir plusieurs fichiers à la fois et les télécharger dans un seul ZIP. Utilisez cet outil lorsque vous avez besoin d'une version de votre photo supportant la transparence ou nécessitant une plus grande fidélité pour le design."
+      en: "Convert JPG images to PNG format instantly in your browser, free, no upload, no account. PNG is a lossless format, making it ideal for images that need to be edited or overlaid without losing quality.\n\nThe tool processes your images entirely on your device, ensuring your photos stay private. You can convert multiple files at once and download them all in a single ZIP archive. Use this tool when you need a version of your photo that supports transparency or requires higher fidelity for design work.",
+      fr: "Convertissez des images JPG en PNG instantanément dans votre navigateur, gratuit, sans envoi, sans compte. Le PNG est un format sans perte, idéal pour les images qui doivent être modifiées ou superposées sans perte de qualité.\n\nL'outil traite vos images entièrement sur votre appareil, garantissant la confidentialité de vos photos. Vous pouvez convertir plusieurs fichiers à la fois et les télécharger dans un seul ZIP. Utilisez cet outil lorsque vous avez besoin d'une version de votre photo supportant la transparence ou nécessitant une plus grande fidélité pour le design."
     },
     faqs: {
       en: [
     { q: "Why convert JPG to PNG?", a: "PNG is a lossless format that supports transparency, which JPEG does not. Convert to PNG when you need to preserve every pixel exactly, need a transparent background, or need compatibility with tools that require PNG files." },
-    { q: "Will the PNG file be larger than the original JPG?", a: "Yes. PNG uses lossless compression, so PNG files are typically larger than JPEG files of the same image. This is expected behaviour — the PNG contains more image information." },
+    { q: "Will the PNG file be larger than the original JPG?", a: "Yes. PNG uses lossless compression, so PNG files are typically larger than JPEG files of the same image. This is expected behaviour, the PNG contains more image information." },
     { q: "Does JPG to PNG conversion improve image quality?", a: "No. Converting from JPEG to PNG does not recover quality lost during the original JPEG compression. The PNG output is a lossless copy of whatever quality the JPEG already has." },
     { q: "Can I convert multiple JPG files at once?", a: "Yes. The tool supports batch conversion of up to 20 JPEG files in a single upload." },
     { q: "Is JPG to PNG Converter free?", a: "Yes. EverydayTools Hub JPG to PNG Converter is completely free, with no account required and no watermarks on the output." },
       ],
       fr: [
-        { q: "Comment convertir JPG en PNG gratuitement en ligne ?", a: "Téléversez votre JPEG dans le convertisseur JPG en PNG d'EverydayTools Hub et cliquez sur Convertir. Le fichier PNG se télécharge instantanément — sans compte, sans filigrane." },
+        { q: "Comment convertir JPG en PNG gratuitement en ligne ?", a: "Téléversez votre JPEG dans le convertisseur JPG en PNG d'EverydayTools Hub et cliquez sur Convertir. Le fichier PNG se télécharge instantanément, sans compte, sans filigrane." },
     { q: "Pourquoi convertir JPG en PNG ?", a: "PNG est un format sans perte qui supporte la transparence, ce que JPEG ne fait pas. Convertissez en PNG pour préserver chaque pixel exactement ou pour la compatibilité avec des outils nécessitant des fichiers PNG." },
     { q: "Le fichier PNG sera-t-il plus grand que le JPG original ?", a: "Oui. PNG utilise une compression sans perte, donc les fichiers PNG sont généralement plus grands que les fichiers JPEG de la même image. C'est un comportement attendu." },
     { q: "La conversion JPG en PNG améliore-t-elle la qualité de l'image ?", a: "Non. La conversion de JPEG en PNG ne récupère pas la qualité perdue lors de la compression JPEG originale. La sortie PNG est une copie sans perte de la qualité que le JPEG avait déjà." },
@@ -1081,7 +1081,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "image-compress",
     slugs: { en: "compress-image", fr: "compresser-image" },
-    title: { en: "Compress Image Online Free — No Signup | EverydayTools Hub", fr: "Compresser Image en Ligne Gratuit — Sans Inscription | EverydayTools Hub" },
+    title: { en: "Compress Image Online Free - No Signup | EverydayTools Hub", fr: "Compresser Image en Ligne Gratuit - Sans Inscription | EverydayTools Hub" },
     h1: { en: "Compress Image", fr: "Compresser une Image" },
     description: { en: "Reduce image file size online for free in your browser. Adjust quality with a slider. No upload, no account, supports JPG, PNG, and WEBP.", fr: "Réduisez la taille des images en ligne gratuitement dans votre navigateur. Ajustez la qualité. Sans envoi, sans compte." },
     keywords: { en: ["compress image online free", "reduce image file size", "image compressor", "shrink image online", "jpeg compressor free", "png compressor online"], fr: ["compresser image en ligne gratuit", "réduire taille image", "compresseur image", "alléger image en ligne", "compresseur jpeg gratuit", "compresseur png en ligne"] },
@@ -1123,7 +1123,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "image-resize",
     slugs: { en: "resize-image", fr: "redimensionner-image" },
-    title: { en: "Resize Image Online Free — No Signup | EverydayTools Hub", fr: "Redimensionner Image en Ligne Gratuit — Sans Inscription | EverydayTools Hub" },
+    title: { en: "Resize Image Online Free - No Signup | EverydayTools Hub", fr: "Redimensionner Image en Ligne Gratuit - Sans Inscription | EverydayTools Hub" },
     h1: { en: "Resize Image", fr: "Redimensionner une Image" },
     description: { en: "Resize images by pixel dimensions or percentage in your browser. Free, no upload, no account. Change image size instantly for web or print.", fr: "Redimensionnez des images par dimensions en pixels ou pourcentage dans votre navigateur. Gratuit, sans envoi, sans compte." },
     keywords: { en: ["resize image online free", "change image size", "image resizer", "resize photo online", "scale image online free", "reduce image dimensions"], fr: ["redimensionner image en ligne gratuit", "changer taille image", "outil redimensionnement image", "redimensionner photo en ligne", "mettre à l'échelle image", "réduire dimensions image"] },
@@ -1165,7 +1165,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "image-crop",
     slugs: { en: "crop-image", fr: "recadrer-image" },
-    title: { en: "Crop Image Online Free — No Signup | EverydayTools Hub", fr: "Recadrer Image en Ligne Gratuit — Sans Inscription | EverydayTools Hub" },
+    title: { en: "Crop Image Online Free - No Signup | EverydayTools Hub", fr: "Recadrer Image en Ligne Gratuit - Sans Inscription | EverydayTools Hub" },
     h1: { en: "Crop Image", fr: "Recadrer une Image" },
     description: { en: "Crop images with drag handles and aspect ratio presets in your browser. Free, no upload, no account. Trim, square, or custom-crop any photo.", fr: "Recadrez des images avec des poignées et des préréglages de proportions dans votre navigateur. Gratuit, sans envoi, sans compte." },
     keywords: { en: ["crop image online free", "image cropper", "crop photo online", "trim image online free", "square crop image", "crop image to size"], fr: ["recadrer image en ligne gratuit", "outil recadrage image", "recadrer photo en ligne", "rogner image gratuit", "recadrage carré image", "recadrer image"] },
@@ -1189,7 +1189,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
     faqs: {
       en: [
     { q: "Can I crop to a specific aspect ratio?", a: "Yes. Aspect ratio presets are available for 1:1 (square), 4:3, 16:9 (widescreen), and custom (free crop). Select the preset before dragging the crop handles to lock the proportions." },
-    { q: "Will the image quality change after cropping?", a: "No. Cropping only selects a portion of the existing pixels — it does not re-encode or reduce quality. The cropped area retains full original quality." },
+    { q: "Will the image quality change after cropping?", a: "No. Cropping only selects a portion of the existing pixels, it does not re-encode or reduce quality. The cropped area retains full original quality." },
     { q: "Can I crop to an exact pixel size?", a: "You can set an exact pixel crop by entering precise coordinates or dimensions. For absolute pixel control, use the Resize Image tool after cropping to set the exact output dimensions." },
     { q: "Does cropping change the file format?", a: "No. The output is in the same format as the input image." },
     { q: "Is Crop Image free?", a: "Yes. EverydayTools Hub Crop Image is completely free, with no account required and no watermarks." },
@@ -1197,7 +1197,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       fr: [
         { q: "Comment recadrer une image gratuitement en ligne ?", a: "Téléversez votre image dans l'outil Recadrer Image d'EverydayTools Hub, faites glisser les poignées de recadrage pour sélectionner la zone à conserver, et cliquez sur Recadrer." },
     { q: "Puis-je recadrer selon un format de proportion spécifique ?", a: "Oui. Des préréglages de proportions sont disponibles pour 1:1 (carré), 4:3, 16:9 (grand écran) et personnalisé." },
-    { q: "La qualité de l'image changera-t-elle après le recadrage ?", a: "Non. Le recadrage sélectionne uniquement une partie des pixels existants — il ne ré-encode pas ou ne réduit pas la qualité." },
+    { q: "La qualité de l'image changera-t-elle après le recadrage ?", a: "Non. Le recadrage sélectionne uniquement une partie des pixels existants, il ne ré-encode pas ou ne réduit pas la qualité." },
     { q: "Puis-je recadrer à une taille exacte en pixels ?", a: "Vous pouvez définir un recadrage précis en pixels en entrant des coordonnées ou dimensions précises." },
     { q: "Le recadrage change-t-il le format du fichier ?", a: "Non. La sortie est dans le même format que l'image d'entrée." },
     { q: "Recadrer Image est-il gratuit ?", a: "Oui. L'outil Recadrer Image d'EverydayTools Hub est entièrement gratuit, sans compte requis et sans filigrane." },
@@ -1207,7 +1207,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "image-to-pdf",
     slugs: { en: "convert-image-to-pdf", fr: "convertir-image-en-pdf" },
-    title: { en: "Image to PDF Converter — Free, Online | EverydayTools Hub", fr: "Convertir Image en PDF — Gratuit, En Ligne | EverydayTools Hub" },
+    title: { en: "Image to PDF Converter - Free, Online | EverydayTools Hub", fr: "Convertir Image en PDF - Gratuit, En Ligne | EverydayTools Hub" },
     h1: { en: "Image to PDF Converter", fr: "Convertisseur Image en PDF" },
     description: { en: "Convert one or more images to a single PDF in your browser. Free, no upload, no account. PNG, JPEG, WEBP all supported.", fr: "Convertissez une ou plusieurs images en un seul PDF dans votre navigateur. Gratuit, sans envoi, sans compte." },
     keywords: { en: ["image to pdf converter", "convert image to pdf online free", "jpg to pdf", "png to pdf free", "multiple images to pdf", "photos to pdf"], fr: ["convertir image en pdf", "image en pdf gratuit", "jpg en pdf", "png en pdf gratuit", "plusieurs images en pdf", "photos en pdf en ligne"] },
@@ -1225,15 +1225,15 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       ],
     },
     about: {
-      en: "Convert one or more images into a single, professional PDF document in seconds. Drag and drop your photos, reorder them as needed, and download the result — all without uploading a single file to a server.\n\nThis tool is ideal for creating digital portfolios, assembling scanned documents, or sharing a collection of photos in a universally readable format. The entire process runs in your browser, keeping your images private and secure.",
-      fr: "Convertissez une ou plusieurs images en un seul document PDF professionnel en quelques secondes. Glissez-déposez vos photos, réorganisez-les selon vos besoins et téléchargez le résultat — le tout sans envoyer aucun fichier à un serveur.\n\nCet outil est idéal pour créer des portfolios numériques, assembler des documents numérisés ou partager une collection de photos dans un format universel. Tout le processus s'exécute dans votre navigateur, garantissant la sécurité de vos images."
+      en: "Convert one or more images into a single, professional PDF document in seconds. Drag and drop your photos, reorder them as needed, and download the result, all without uploading a single file to a server.\n\nThis tool is ideal for creating digital portfolios, assembling scanned documents, or sharing a collection of photos in a universally readable format. The entire process runs in your browser, keeping your images private and secure.",
+      fr: "Convertissez une ou plusieurs images en un seul document PDF professionnel en quelques secondes. Glissez-déposez vos photos, réorganisez-les selon vos besoins et téléchargez le résultat, le tout sans envoyer aucun fichier à un serveur.\n\nCet outil est idéal pour créer des portfolios numériques, assembler des documents numérisés ou partager une collection de photos dans un format universel. Tout le processus s'exécute dans votre navigateur, garantissant la sécurité de vos images."
     },
     faqs: {
       en: [
     { q: "Can I put multiple images into one PDF?", a: "Yes. You can upload multiple images at once and they will all be included as separate pages in a single PDF. The page order corresponds to the order of images in the upload list." },
     { q: "What image formats are supported?", a: "PNG, JPEG/JPG, and WEBP images can be converted to PDF. For HEIC photos from iPhone, use the HEIC to JPG converter first, then convert the JPEG to PDF." },
     { q: "Will the image quality be preserved in the PDF?", a: "Yes. Images are embedded in the PDF at their original resolution. No re-encoding or quality reduction is applied during the conversion." },
-    { q: "Can I set the page orientation and size?", a: "The PDF pages are sized to match the image dimensions — portrait images create portrait pages, landscape images create landscape pages. Custom page size selection is not currently supported." },
+    { q: "Can I set the page orientation and size?", a: "The PDF pages are sized to match the image dimensions, portrait images create portrait pages, landscape images create landscape pages. Custom page size selection is not currently supported." },
     { q: "Is Image to PDF Converter free?", a: "Yes. EverydayTools Hub Image to PDF Converter is completely free, with no account required and no watermarks." },
       ],
       fr: [
@@ -1249,7 +1249,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "pdf-to-image",
     slugs: { en: "convert-pdf-to-image", fr: "convertir-pdf-en-image" },
-    title: { en: "PDF to Image Converter — Free, Online | EverydayTools Hub", fr: "Convertir PDF en Image — Gratuit, En Ligne | EverydayTools Hub" },
+    title: { en: "PDF to Image Converter - Free, Online | EverydayTools Hub", fr: "Convertir PDF en Image - Gratuit, En Ligne | EverydayTools Hub" },
     h1: { en: "PDF to Image Converter", fr: "Convertisseur PDF en Image" },
     description: { en: "Export PDF pages as PNG or JPEG images in your browser. Free, no upload, no account. Convert each PDF page to a high-quality image.", fr: "Exportez des pages PDF en images PNG ou JPEG dans votre navigateur. Gratuit, sans envoi, sans compte." },
     keywords: { en: ["pdf to image converter", "convert pdf to png online free", "pdf to jpg free", "pdf page to image", "export pdf as image", "pdf to jpeg converter"], fr: ["convertir pdf en image", "pdf en png gratuit", "pdf en jpg en ligne", "page pdf en image", "exporter pdf en image", "pdf to jpeg"] },
@@ -1272,7 +1272,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
     },
     faqs: {
       en: [
-    { q: "Which is better for PDF to image: PNG or JPEG?", a: "Use PNG for presentations, screenshots, or content with text that must be sharp — it is lossless. Use JPEG for photographic PDFs where smaller file size is a priority. JPEG is typically 60–70% smaller than PNG for the same image." },
+    { q: "Which is better for PDF to image: PNG or JPEG?", a: "Use PNG for presentations, screenshots, or content with text that must be sharp, it is lossless. Use JPEG for photographic PDFs where smaller file size is a priority. JPEG is typically 60–70% smaller than PNG for the same image." },
     { q: "What resolution should I use for converting PDF to image?", a: "For screen display and web use, 96–150 DPI is sufficient. For printing, use 300 DPI. For high-resolution digital archiving, 600 DPI. Higher DPI produces sharper images but much larger files." },
     { q: "Can I convert only specific pages?", a: "The tool currently converts all pages. To convert only specific pages, use the Split PDF tool first to extract those pages, then run the PDF to Image conversion on the resulting file." },
     { q: "What is the maximum PDF size that can be converted?", a: "The tool accepts PDFs up to 50 MB. Processing time increases with the number of pages and the selected resolution. Very large PDFs at high resolution may take a minute or more in the browser." },
@@ -1280,7 +1280,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       ],
       fr: [
         { q: "Comment convertir des pages PDF en images gratuitement en ligne ?", a: "Téléversez votre PDF dans le convertisseur PDF en Image d'EverydayTools Hub, sélectionnez PNG ou JPEG, choisissez une résolution et cliquez sur Convertir. Chaque page se télécharge comme image séparée." },
-    { q: "Qu'est-ce qui est mieux pour PDF en image : PNG ou JPEG ?", a: "Utilisez PNG pour les présentations ou le contenu avec du texte qui doit être net — il est sans perte. Utilisez JPEG pour les PDF photographiques où la taille de fichier plus petite est une priorité." },
+    { q: "Qu'est-ce qui est mieux pour PDF en image : PNG ou JPEG ?", a: "Utilisez PNG pour les présentations ou le contenu avec du texte qui doit être net, il est sans perte. Utilisez JPEG pour les PDF photographiques où la taille de fichier plus petite est une priorité." },
     { q: "Quelle résolution utiliser pour convertir un PDF en image ?", a: "Pour l'affichage sur écran, 96–150 DPI est suffisant. Pour l'impression, utilisez 300 DPI. Pour l'archivage numérique haute résolution, 600 DPI." },
     { q: "Puis-je convertir uniquement des pages spécifiques ?", a: "L'outil convertit actuellement toutes les pages. Pour convertir uniquement des pages spécifiques, utilisez d'abord l'outil Diviser PDF." },
     { q: "Quelle est la taille maximale de PDF pouvant être convertie ?", a: "L'outil accepte les PDF jusqu'à 50 Mo." },
@@ -1291,7 +1291,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "background-remover",
     slugs: { en: "remove-image-background", fr: "supprimer-fond-image" },
-    title: { en: "Remove Image Background Free — AI, Online | EverydayTools Hub", fr: "Supprimer Fond Image Gratuit — IA, En Ligne | EverydayTools Hub" },
+    title: { en: "Remove Image Background Free - AI, Online | EverydayTools Hub", fr: "Supprimer Fond Image Gratuit - IA, En Ligne | EverydayTools Hub" },
     h1: { en: "Background Remover", fr: "Supprimer le Fond d'une Image" },
     description: { en: "Remove image backgrounds using high-precision neural AI. Free, zero storage, no account required. Get a transparent PNG in seconds.", fr: "Supprimez les fonds d'images avec une IA neuronale haute précision. Gratuit, zéro stockage, sans compte. PNG transparent en quelques secondes." },
     keywords: { en: ["remove image background free", "background remover online", "remove background from photo", "transparent background free", "ai background removal", "remove bg free"], fr: ["supprimer fond image gratuit", "supprimer arrière-plan photo", "fond transparent gratuit", "suppression fond ia", "enlever fond image en ligne", "remove background gratuit"] },
@@ -1309,8 +1309,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       ],
     },
     about: {
-      en: "Remove backgrounds from your photos instantly using neural network contour detection. Get a clean cutout with a transparent background, perfect for product photos, profile pictures, or creative projects.\n\nYour images are processed securely in an isolated ephemeral workspace with zero permanent storage. Once the background is removed, download your new PNG file immediately — no account, no subscription, and no hidden fees.",
-      fr: "Supprimez instantanément l'arrière-plan de vos photos grâce à une détection neuronale intelligente des contours. Obtenez un détourage propre avec un fond transparent, parfait pour vos photos de produits ou de profil.\n\nVos images sont traitées dans un espace de travail éphémère sécurisé avec zéro stockage permanent. Une fois l'arrière-plan supprimé, téléchargez votre nouveau fichier PNG immédiatement — sans compte, sans abonnement et sans frais cachés."
+      en: "Remove backgrounds from your photos instantly using neural network contour detection. Get a clean cutout with a transparent background, perfect for product photos, profile pictures, or creative projects.\n\nYour images are processed securely in an isolated ephemeral workspace with zero permanent storage. Once the background is removed, download your new PNG file immediately, no account, no subscription, and no hidden fees.",
+      fr: "Supprimez instantanément l'arrière-plan de vos photos grâce à une détection neuronale intelligente des contours. Obtenez un détourage propre avec un fond transparent, parfait pour vos photos de produits ou de profil.\n\nVos images sont traitées dans un espace de travail éphémère sécurisé avec zéro stockage permanent. Une fois l'arrière-plan supprimé, téléchargez votre nouveau fichier PNG immédiatement, sans compte, sans abonnement et sans frais cachés."
     },
     faqs: {
       en: [
@@ -1335,7 +1335,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "metadata-cleaner",
     slugs: { en: "clean-file-metadata", fr: "nettoyer-metadonnees-fichier" },
-    title: { en: "Metadata Cleaner — Strip EXIF & Document Metadata | EverydayTools Hub", fr: "Nettoyeur de Métadonnées — Supprimer EXIF | EverydayTools Hub" },
+    title: { en: "Metadata Cleaner - Strip EXIF & Document Metadata | EverydayTools Hub", fr: "Nettoyeur de Métadonnées - Supprimer EXIF | EverydayTools Hub" },
     h1: { en: "Metadata Cleaner", fr: "Nettoyeur de Métadonnées" },
     description: { en: "Strip EXIF, XMP, and document metadata from photos and PDFs in your browser. Free, no upload, no account. Remove GPS, camera data, and author info.", fr: "Supprimez les métadonnées EXIF, XMP et de document des photos et PDF dans votre navigateur. Gratuit, sans envoi, sans compte." },
     keywords: { en: ["metadata cleaner", "remove exif data from photo", "strip exif online free", "remove gps from photo", "pdf metadata remover", "clean image metadata free"], fr: ["nettoyeur métadonnées", "supprimer données exif photo", "supprimer exif en ligne gratuit", "enlever gps photo", "supprimer métadonnées pdf", "nettoyer métadonnées image"] },
@@ -1377,7 +1377,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "ai-text-scrubber",
     slugs: { en: "remove-ai-text-watermarks", fr: "supprimer-filigranes-texte-ia" },
-    title: { en: "AI Text Scrubber — Remove AI Detection Patterns | EverydayTools Hub", fr: "Nettoyeur de Texte IA — Supprimer Filigranes IA | EverydayTools Hub" },
+    title: { en: "AI Text Scrubber - Remove AI Detection Patterns | EverydayTools Hub", fr: "Nettoyeur de Texte IA - Supprimer Filigranes IA | EverydayTools Hub" },
     h1: { en: "AI Text Scrubber", fr: "Nettoyeur de Texte IA" },
     description: { en: "Remove invisible characters and AI-detection watermarks from text in your browser. Free, no upload, no account. Clean AI text watermarks.", fr: "Supprimez les caractères invisibles et filigranes de détection IA du texte dans votre navigateur. Gratuit, sans envoi, sans compte." },
     keywords: { en: ["ai text watermark remover", "remove invisible characters from text", "ai detection remover", "clean ai generated text", "unicode zero width character remover", "ai watermark scrubber"], fr: ["supprimer filigrane texte ia", "enlever caractères invisibles texte", "nettoyeur détection ia", "nettoyer texte généré ia", "supprimer caractères zéro largeur", "scrubber texte ia"] },
@@ -1421,7 +1421,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "password-generator",
     slugs: { en: "password-generator", fr: "generateur-mot-de-passe" },
-    title: { en: "Password Generator — Secure, Free, No Signup | EverydayTools Hub", fr: "Générateur de Mot de Passe — Sécurisé, Gratuit | EverydayTools Hub" },
+    title: { en: "Password Generator - Secure, Free, No Signup | EverydayTools Hub", fr: "Générateur de Mot de Passe - Sécurisé, Gratuit | EverydayTools Hub" },
     h1: { en: "Password Generator", fr: "Générateur de Mot de Passe" },
     description: { en: "Generate cryptographically secure passwords with entropy display. Free, no signup. Customise length, symbols, and character sets in your browser.", fr: "Générez des mots de passe cryptographiquement sécurisés avec affichage d'entropie. Gratuit, sans inscription. Personnalisez longueur et caractères." },
     keywords: { en: ["password generator", "secure password generator", "random password generator", "strong password creator", "cryptographic password generator", "free password generator"], fr: ["générateur mot de passe", "générateur mot de passe sécurisé", "créer mot de passe aléatoire", "générateur mot de passe fort", "mot de passe cryptographique", "générateur mot de passe gratuit"] },
@@ -1429,23 +1429,23 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
     howItWorks: {
       en: [
         { name: "Configure your options", text: "Choose the password length (4–128 characters), and toggle character sets: uppercase, lowercase, numbers, and symbols." },
-        { name: "Generate instantly", text: "The generator uses crypto.getRandomValues() — the browser's cryptographically secure random number generator — to produce the password." },
+        { name: "Generate instantly", text: "The generator uses crypto.getRandomValues() (the browser's cryptographically secure random number generator) to produce the password." },
         { name: "Copy and use", text: "Click the copy button to copy the password to your clipboard. The entropy in bits is displayed alongside." },
       ],
       fr: [
         { name: "Configurez vos options", text: "Choisissez la longueur du mot de passe (4–128 caractères) et activez les jeux de caractères : majuscules, minuscules, chiffres et symboles." },
-        { name: "Génération instantanée", text: "Le générateur utilise crypto.getRandomValues() — le générateur de nombres aléatoires cryptographiquement sécurisé du navigateur — pour produire le mot de passe." },
+        { name: "Génération instantanée", text: "Le générateur utilise crypto.getRandomValues() (le générateur de nombres aléatoires cryptographiquement sécurisé du navigateur) pour produire le mot de passe." },
         { name: "Copiez et utilisez", text: "Cliquez sur le bouton de copie pour copier le mot de passe dans votre presse-papiers. L'entropie en bits est affichée à côté." },
       ],
     },
     about: {
-      en: "Create strong, secure, and unique passwords instantly to protect your online accounts. Customize your password length and choose which character types to include — uppercase, lowercase, numbers, and symbols.\n\nThe generation happens entirely in your browser, so your new password is never transmitted over the internet or stored on a server. Use it to generate random strings for API keys, WiFi passwords, or any service that requires high security.",
+      en: "Create strong, secure, and unique passwords instantly to protect your online accounts. Customize your password length and choose which character types to include, uppercase, lowercase, numbers, and symbols.\n\nThe generation happens entirely in your browser, so your new password is never transmitted over the internet or stored on a server. Use it to generate random strings for API keys, WiFi passwords, or any service that requires high security.",
       fr: "Créez instantanément des mots de passe forts, sécurisés et uniques pour protéger vos comptes en ligne. Personnalisez la longueur et choisissez les types de caractères à inclure : majuscules, minuscules, chiffres et symboles.\n\nLa génération se fait entièrement dans votre navigateur : votre nouveau mot de passe n'est jamais transmis sur Internet ni stocké sur un serveur. Utilisez-le pour vos clés API, mots de passe WiFi ou tout service nécessitant une sécurité maximale."
     },
     faqs: {
       en: [
-    { q: "How long should a password be?", a: "A minimum of 16 characters is recommended for general accounts. For high-security accounts (banking, email, password manager master password), use 24 characters or more. The entropy display shows how many bits of randomness the password has — aim for 80+ bits." },
-    { q: "What is password entropy?", a: "Entropy is a measure of how unpredictable a password is, expressed in bits. Each additional bit doubles the number of possible combinations. A 20-character password with uppercase, lowercase, numbers, and symbols has approximately 130 bits of entropy — effectively impossible to brute-force with current technology." },
+    { q: "How long should a password be?", a: "A minimum of 16 characters is recommended for general accounts. For high-security accounts (banking, email, password manager master password), use 24 characters or more. The entropy display shows how many bits of randomness the password has, aim for 80+ bits." },
+    { q: "What is password entropy?", a: "Entropy is a measure of how unpredictable a password is, expressed in bits. Each additional bit doubles the number of possible combinations. A 20-character password with uppercase, lowercase, numbers, and symbols has approximately 130 bits of entropy, effectively impossible to brute-force with current technology." },
     { q: "Is the generated password stored anywhere?", a: "No. The password is generated entirely in your browser's memory using crypto.getRandomValues(). It is never transmitted to any server. EverydayTools Hub has no access to the passwords generated by this tool." },
     { q: "What character sets should I include?", a: "For maximum security, include all four character types: uppercase (A–Z), lowercase (a–z), numbers (0–9), and symbols (!@#$%^&* etc.). If a site disallows certain characters, disable only the specific types that are blocked." },
     { q: "Is the Password Generator free?", a: "Yes. EverydayTools Hub Password Generator is completely free, with no account required and no usage limits." },
@@ -1463,7 +1463,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "unit-converter",
     slugs: { en: "unit-converter", fr: "convertisseur-unites" },
-    title: { en: "Unit Converter — Free, Online, 200+ Units | EverydayTools Hub", fr: "Convertisseur d'Unités — Gratuit, En Ligne, 200+ Unités | EverydayTools Hub" },
+    title: { en: "Unit Converter - Free, Online, 200+ Units | EverydayTools Hub", fr: "Convertisseur d'Unités - Gratuit, En Ligne, 200+ Unités | EverydayTools Hub" },
     h1: { en: "Unit Converter", fr: "Convertisseur d'Unités" },
     description: { en: "Convert between 200+ units across 13 measurement categories in your browser. Free, no account. Length, weight, temperature, volume, and more.", fr: "Convertissez entre 200+ unités dans 13 catégories dans votre navigateur. Gratuit, sans compte. Longueur, poids, température, volume et plus." },
     keywords: { en: ["unit converter online free", "measurement converter", "metric to imperial converter", "length converter", "weight converter online", "temperature converter"], fr: ["convertisseur d'unités en ligne gratuit", "convertisseur de mesures", "convertisseur métrique impérial", "convertisseur de longueur", "convertisseur de poids", "convertisseur de température"] },
@@ -1505,7 +1505,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "currency-converter",
     slugs: { en: "currency-converter", fr: "convertisseur-devises" },
-    title: { en: "Currency Converter — Live Rates, Free | EverydayTools Hub", fr: "Convertisseur de Devises — Taux en Direct, Gratuit | EverydayTools Hub" },
+    title: { en: "Currency Converter - Live Rates, Free | EverydayTools Hub", fr: "Convertisseur de Devises - Taux en Direct, Gratuit | EverydayTools Hub" },
     h1: { en: "Currency Converter", fr: "Convertisseur de Devises" },
     description: { en: "Convert between 170 currencies with live exchange rates in your browser. Free, no account. Rates cached for 1 hour from open.er-api.com.", fr: "Convertissez entre 170 devises avec des taux de change en direct dans votre navigateur. Gratuit, sans compte. Taux mis à jour toutes les heures." },
     keywords: { en: ["currency converter online free", "live exchange rate converter", "real time currency converter", "usd to eur converter", "forex calculator free", "money converter online"], fr: ["convertisseur de devises en ligne gratuit", "convertisseur taux de change", "taux de change en direct", "calculateur forex gratuit", "convertisseur monnaie en ligne", "taux de change temps réel"] },
@@ -1535,7 +1535,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
     { q: "Is the Currency Converter free?", a: "Yes. EverydayTools Hub Currency Converter is completely free, with no account required." },
       ],
       fr: [
-        { q: "Quelle est la précision des taux de change ?", a: "Les taux proviennent d'open.er-api.com, qui fournit des taux médians mis à jour toutes les heures. Les taux médians sont les taux de référence les plus équitables — ils représentent le milieu entre les taux d'achat et de vente." },
+        { q: "Quelle est la précision des taux de change ?", a: "Les taux proviennent d'open.er-api.com, qui fournit des taux médians mis à jour toutes les heures. Les taux médians sont les taux de référence les plus équitables, ils représentent le milieu entre les taux d'achat et de vente." },
     { q: "À quelle fréquence les taux sont-ils mis à jour ?", a: "Les taux sont récupérés depuis l'API et mis en cache dans votre navigateur pendant 1 heure. Après 1 heure, la prochaine demande de conversion récupère des taux frais." },
     { q: "Que se passe-t-il si l'API de taux n'est pas disponible ?", a: "Si la récupération des taux en direct échoue, le convertisseur utilise une table de taux statiques intégrée. Les taux statiques sont approximatifs et peuvent ne pas refléter les taux du marché actuels." },
     { q: "Les taux de change de crypto-monnaies sont-ils supportés ?", a: "Non. Le convertisseur utilise open.er-api.com qui couvre uniquement les devises fiduciaires. Les taux des crypto-monnaies changent chaque seconde et nécessitent des API spécialisées." },
@@ -1551,8 +1551,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       fr: "convertir-avif-en-jpg"
     },
     title: {
-      en: "AVIF to JPG Converter — Free, Online | EverydayTools Hub",
-      fr: "Convertir AVIF en JPG — Gratuit, En Ligne | EverydayTools Hub"
+      en: "AVIF to JPG Converter - Free, Online | EverydayTools Hub",
+      fr: "Convertir AVIF en JPG - Gratuit, En Ligne | EverydayTools Hub"
     },
     h1: {
       en: "AVIF to JPG Converter",
@@ -1599,7 +1599,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           name: "Download the JPG file",
-          text: "Your JPG file downloads immediately — no quality reduction applied beyond the chosen format's own compression."
+          text: "Your JPG file downloads immediately, no quality reduction applied beyond the chosen format's own compression."
         }
       ],
       fr: [
@@ -1613,13 +1613,13 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           name: "Téléchargez le fichier JPG",
-          text: "Votre fichier JPG se télécharge immédiatement — sans réduction de qualité supplémentaire."
+          text: "Votre fichier JPG se télécharge immédiatement, sans réduction de qualité supplémentaire."
         }
       ]
     },
     about: {
-      en: "AVIF is a next-generation format with superior compression — typically 50% smaller than JPEG — but with limited support in older software and non-browser apps.",
-      fr: "AVIF est un format nouvelle génération avec une compression supérieure — environ 50 % plus petit que JPEG — mais avec un support limité dans les anciens logiciels."
+      en: "AVIF is a next-generation format with superior compression (typically 50% smaller than JPEG) but with limited support in older software and non-browser apps.",
+      fr: "AVIF est un format nouvelle génération avec une compression supérieure (environ 50 % plus petit que JPEG) mais avec un support limité dans les anciens logiciels."
     },
     faqs: {
       en: [
@@ -1667,8 +1667,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       fr: "convertir-avif-en-png"
     },
     title: {
-      en: "AVIF to PNG Converter — Free, Online | EverydayTools Hub",
-      fr: "Convertir AVIF en PNG — Gratuit, En Ligne | EverydayTools Hub"
+      en: "AVIF to PNG Converter - Free, Online | EverydayTools Hub",
+      fr: "Convertir AVIF en PNG - Gratuit, En Ligne | EverydayTools Hub"
     },
     h1: {
       en: "AVIF to PNG Converter",
@@ -1715,7 +1715,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           name: "Download the PNG file",
-          text: "Your PNG file downloads immediately — no quality reduction applied beyond the chosen format's own compression."
+          text: "Your PNG file downloads immediately, no quality reduction applied beyond the chosen format's own compression."
         }
       ],
       fr: [
@@ -1729,13 +1729,13 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           name: "Téléchargez le fichier PNG",
-          text: "Votre fichier PNG se télécharge immédiatement — sans réduction de qualité supplémentaire."
+          text: "Votre fichier PNG se télécharge immédiatement, sans réduction de qualité supplémentaire."
         }
       ]
     },
     about: {
-      en: "AVIF is a next-generation format with superior compression — typically 50% smaller than JPEG — but with limited support in older software and non-browser apps.",
-      fr: "AVIF est un format nouvelle génération avec une compression supérieure — environ 50 % plus petit que JPEG — mais avec un support limité dans les anciens logiciels."
+      en: "AVIF is a next-generation format with superior compression (typically 50% smaller than JPEG) but with limited support in older software and non-browser apps.",
+      fr: "AVIF est un format nouvelle génération avec une compression supérieure (environ 50 % plus petit que JPEG) mais avec un support limité dans les anciens logiciels."
     },
     faqs: {
       en: [
@@ -1745,7 +1745,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           q: "Does AVIF to PNG conversion affect quality?",
-          a: "PNG output is lossless — no quality loss. File sizes will be larger than the source AVIF."
+          a: "PNG output is lossless, no quality loss. File sizes will be larger than the source AVIF."
         },
         {
           q: "Can I convert multiple files at once?",
@@ -1763,7 +1763,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           q: "La conversion affecte-t-elle la qualité ?",
-          a: "La sortie PNG est sans perte — aucune perte de qualité. Les fichiers seront plus grands que l'AVIF source."
+          a: "La sortie PNG est sans perte, aucune perte de qualité. Les fichiers seront plus grands que l'AVIF source."
         },
         {
           q: "Puis-je convertir plusieurs fichiers à la fois ?",
@@ -1783,16 +1783,16 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       fr: "convertir-bmp-en-jpg"
     },
     title: {
-      en: "BMP to JPG Converter — Free, Online | EverydayTools Hub",
-      fr: "Convertir BMP en JPG — Gratuit, En Ligne | EverydayTools Hub"
+      en: "BMP to JPG Converter - Free, Online | EverydayTools Hub",
+      fr: "Convertir BMP en JPG - Gratuit, En Ligne | EverydayTools Hub"
     },
     h1: {
       en: "BMP to JPG Converter",
       fr: "Convertisseur BMP en JPG"
     },
     description: {
-      en: "Convert BMP images to JPG format in your browser. Free, no upload, no account required. BMP files are huge — often 10–50× larger than JPEG for the same image. Convert to JPEG for drastically smaller files with minimal visible quality loss.",
-      fr: "Convertissez des images BMP en JPG dans votre navigateur. Gratuit, sans envoi, sans compte. Les fichiers BMP sont énormes — souvent 10 à 50 fois plus grands que JPEG. Convertissez en JPEG pour des fichiers bien plus petits avec une perte de qualité minime."
+      en: "Convert BMP images to JPG format in your browser. Free, no upload, no account required. BMP files are huge, often 10–50× larger than JPEG for the same image. Convert to JPEG for drastically smaller files with minimal visible quality loss.",
+      fr: "Convertissez des images BMP en JPG dans votre navigateur. Gratuit, sans envoi, sans compte. Les fichiers BMP sont énormes, souvent 10 à 50 fois plus grands que JPEG. Convertissez en JPEG pour des fichiers bien plus petits avec une perte de qualité minime."
     },
     keywords: {
       en: [
@@ -1831,7 +1831,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           name: "Download the JPG file",
-          text: "Your JPG file downloads immediately — no quality reduction applied beyond the chosen format's own compression."
+          text: "Your JPG file downloads immediately, no quality reduction applied beyond the chosen format's own compression."
         }
       ],
       fr: [
@@ -1845,7 +1845,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           name: "Téléchargez le fichier JPG",
-          text: "Votre fichier JPG se télécharge immédiatement — sans réduction de qualité supplémentaire."
+          text: "Votre fichier JPG se télécharge immédiatement, sans réduction de qualité supplémentaire."
         }
       ]
     },
@@ -1857,7 +1857,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       en: [
         {
           q: "Why convert BMP to JPG?",
-          a: "BMP files are huge — often 10–50× larger than JPEG for the same image. Convert to JPEG for drastically smaller files with minimal visible quality loss."
+          a: "BMP files are huge, often 10–50× larger than JPEG for the same image. Convert to JPEG for drastically smaller files with minimal visible quality loss."
         },
         {
           q: "Does BMP to JPG conversion affect quality?",
@@ -1875,7 +1875,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       fr: [
         {
           q: "Pourquoi convertir BMP en JPG ?",
-          a: "Les fichiers BMP sont énormes — souvent 10 à 50 fois plus grands que JPEG. Convertissez en JPEG pour des fichiers bien plus petits avec une perte de qualité minime."
+          a: "Les fichiers BMP sont énormes, souvent 10 à 50 fois plus grands que JPEG. Convertissez en JPEG pour des fichiers bien plus petits avec une perte de qualité minime."
         },
         {
           q: "La conversion affecte-t-elle la qualité ?",
@@ -1899,16 +1899,16 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       fr: "convertir-bmp-en-webp"
     },
     title: {
-      en: "BMP to WebP Converter — Free, Online | EverydayTools Hub",
-      fr: "Convertir BMP en WebP — Gratuit, En Ligne | EverydayTools Hub"
+      en: "BMP to WebP Converter - Free, Online | EverydayTools Hub",
+      fr: "Convertir BMP en WebP - Gratuit, En Ligne | EverydayTools Hub"
     },
     h1: {
       en: "BMP to WebP Converter",
       fr: "Convertisseur BMP en WebP"
     },
     description: {
-      en: "Convert BMP images to WebP format in your browser. Free, no upload, no account required. BMP is an uncompressed legacy format. WebP delivers modern compression ratios — typically 90%+ size reduction — ideal for web use.",
-      fr: "Convertissez des images BMP en WebP dans votre navigateur. Gratuit, sans envoi, sans compte. BMP est un format non compressé obsolète. WebP offre une compression moderne — réduction de taille de 90 %+ — idéal pour le web."
+      en: "Convert BMP images to WebP format in your browser. Free, no upload, no account required. BMP is an uncompressed legacy format. WebP delivers modern compression ratios (typically 90%+ size reduction) ideal for web use.",
+      fr: "Convertissez des images BMP en WebP dans votre navigateur. Gratuit, sans envoi, sans compte. BMP est un format non compressé obsolète. WebP offre une compression moderne (réduction de taille de 90 %+) idéal pour le web."
     },
     keywords: {
       en: [
@@ -1947,7 +1947,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           name: "Download the WebP file",
-          text: "Your WebP file downloads immediately — no quality reduction applied beyond the chosen format's own compression."
+          text: "Your WebP file downloads immediately, no quality reduction applied beyond the chosen format's own compression."
         }
       ],
       fr: [
@@ -1961,7 +1961,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           name: "Téléchargez le fichier WebP",
-          text: "Votre fichier WebP se télécharge immédiatement — sans réduction de qualité supplémentaire."
+          text: "Votre fichier WebP se télécharge immédiatement, sans réduction de qualité supplémentaire."
         }
       ]
     },
@@ -1973,7 +1973,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       en: [
         {
           q: "Why convert BMP to WebP?",
-          a: "BMP is an uncompressed legacy format. WebP delivers modern compression ratios — typically 90%+ size reduction — ideal for web use."
+          a: "BMP is an uncompressed legacy format. WebP delivers modern compression ratios (typically 90%+ size reduction) ideal for web use."
         },
         {
           q: "Does BMP to WebP conversion affect quality?",
@@ -1991,7 +1991,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       fr: [
         {
           q: "Pourquoi convertir BMP en WebP ?",
-          a: "BMP est un format non compressé obsolète. WebP offre une compression moderne — réduction de taille de 90 %+ — idéal pour le web."
+          a: "BMP est un format non compressé obsolète. WebP offre une compression moderne (réduction de taille de 90 %+) idéal pour le web."
         },
         {
           q: "La conversion affecte-t-elle la qualité ?",
@@ -2015,8 +2015,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       fr: "convertir-gif-en-png"
     },
     title: {
-      en: "GIF to PNG Converter — Free, Online | EverydayTools Hub",
-      fr: "Convertir GIF en PNG — Gratuit, En Ligne | EverydayTools Hub"
+      en: "GIF to PNG Converter - Free, Online | EverydayTools Hub",
+      fr: "Convertir GIF en PNG - Gratuit, En Ligne | EverydayTools Hub"
     },
     h1: {
       en: "GIF to PNG Converter",
@@ -2063,7 +2063,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           name: "Download the PNG file",
-          text: "Your PNG file downloads immediately — no quality reduction applied beyond the chosen format's own compression."
+          text: "Your PNG file downloads immediately, no quality reduction applied beyond the chosen format's own compression."
         }
       ],
       fr: [
@@ -2077,7 +2077,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           name: "Téléchargez le fichier PNG",
-          text: "Votre fichier PNG se télécharge immédiatement — sans réduction de qualité supplémentaire."
+          text: "Votre fichier PNG se télécharge immédiatement, sans réduction de qualité supplémentaire."
         }
       ]
     },
@@ -2131,16 +2131,16 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       fr: "convertir-gif-en-webp"
     },
     title: {
-      en: "GIF to WebP Converter — Free, Online | EverydayTools Hub",
-      fr: "Convertir GIF en WebP — Gratuit, En Ligne | EverydayTools Hub"
+      en: "GIF to WebP Converter - Free, Online | EverydayTools Hub",
+      fr: "Convertir GIF en WebP - Gratuit, En Ligne | EverydayTools Hub"
     },
     h1: {
       en: "GIF to WebP Converter",
       fr: "Convertisseur GIF en WebP"
     },
     description: {
-      en: "Convert GIF images to WebP format in your browser. Free, no upload, no account required. WebP supports animation just like GIF, but with dramatically better compression — typically 50–80% smaller. Ideal for web use.",
-      fr: "Convertissez des images GIF en WebP dans votre navigateur. Gratuit, sans envoi, sans compte. WebP supporte l'animation comme GIF, mais avec une compression nettement meilleure — typiquement 50 à 80 % plus petite. Idéal pour le web."
+      en: "Convert GIF images to WebP format in your browser. Free, no upload, no account required. WebP supports animation just like GIF, but with dramatically better compression, typically 50–80% smaller. Ideal for web use.",
+      fr: "Convertissez des images GIF en WebP dans votre navigateur. Gratuit, sans envoi, sans compte. WebP supporte l'animation comme GIF, mais avec une compression nettement meilleure, typiquement 50 à 80 % plus petite. Idéal pour le web."
     },
     keywords: {
       en: [
@@ -2179,7 +2179,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           name: "Download the WebP file",
-          text: "Your WebP file downloads immediately — no quality reduction applied beyond the chosen format's own compression."
+          text: "Your WebP file downloads immediately, no quality reduction applied beyond the chosen format's own compression."
         }
       ],
       fr: [
@@ -2193,7 +2193,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           name: "Téléchargez le fichier WebP",
-          text: "Votre fichier WebP se télécharge immédiatement — sans réduction de qualité supplémentaire."
+          text: "Votre fichier WebP se télécharge immédiatement, sans réduction de qualité supplémentaire."
         }
       ]
     },
@@ -2205,7 +2205,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       en: [
         {
           q: "Why convert GIF to WebP?",
-          a: "WebP supports animation just like GIF, but with dramatically better compression — typically 50–80% smaller. Ideal for web use."
+          a: "WebP supports animation just like GIF, but with dramatically better compression, typically 50–80% smaller. Ideal for web use."
         },
         {
           q: "Does GIF to WebP conversion affect quality?",
@@ -2223,7 +2223,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       fr: [
         {
           q: "Pourquoi convertir GIF en WebP ?",
-          a: "WebP supporte l'animation comme GIF, mais avec une compression nettement meilleure — typiquement 50 à 80 % plus petite. Idéal pour le web."
+          a: "WebP supporte l'animation comme GIF, mais avec une compression nettement meilleure, typiquement 50 à 80 % plus petite. Idéal pour le web."
         },
         {
           q: "La conversion affecte-t-elle la qualité ?",
@@ -2247,16 +2247,16 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       fr: "convertir-heic-en-pdf"
     },
     title: {
-      en: "HEIC to PDF Converter — Free, Online | EverydayTools Hub",
-      fr: "Convertir HEIC en PDF — Gratuit, En Ligne | EverydayTools Hub"
+      en: "HEIC to PDF Converter - Free, Online | EverydayTools Hub",
+      fr: "Convertir HEIC en PDF - Gratuit, En Ligne | EverydayTools Hub"
     },
     h1: {
       en: "HEIC to PDF Converter",
       fr: "Convertisseur HEIC en PDF"
     },
     description: {
-      en: "Convert HEIC images to PDF format in your browser. Free, no upload, no account required. Wrap one or more iPhone photos in a PDF for easy sharing, printing, or document archiving — compatible with any device.",
-      fr: "Convertissez des images HEIC en PDF dans votre navigateur. Gratuit, sans envoi, sans compte. Regroupez une ou plusieurs photos iPhone dans un PDF pour un partage, une impression ou un archivage facile — compatible avec tous les appareils."
+      en: "Convert HEIC images to PDF format in your browser. Free, no upload, no account required. Wrap one or more iPhone photos in a PDF for easy sharing, printing, or document archiving, compatible with any device.",
+      fr: "Convertissez des images HEIC en PDF dans votre navigateur. Gratuit, sans envoi, sans compte. Regroupez une ou plusieurs photos iPhone dans un PDF pour un partage, une impression ou un archivage facile, compatible avec tous les appareils."
     },
     keywords: {
       en: [
@@ -2321,7 +2321,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       en: [
         {
           q: "Why convert HEIC to PDF?",
-          a: "Wrap one or more iPhone photos in a PDF for easy sharing, printing, or document archiving — compatible with any device."
+          a: "Wrap one or more iPhone photos in a PDF for easy sharing, printing, or document archiving, compatible with any device."
         },
         {
           q: "Does HEIC to PDF conversion affect quality?",
@@ -2339,7 +2339,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       fr: [
         {
           q: "Pourquoi convertir HEIC en PDF ?",
-          a: "Regroupez une ou plusieurs photos iPhone dans un PDF pour un partage, une impression ou un archivage facile — compatible avec tous les appareils."
+          a: "Regroupez une ou plusieurs photos iPhone dans un PDF pour un partage, une impression ou un archivage facile, compatible avec tous les appareils."
         },
         {
           q: "La conversion affecte-t-elle la qualité ?",
@@ -2363,16 +2363,16 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       fr: "convertir-heic-en-png"
     },
     title: {
-      en: "HEIC to PNG Converter — Free, Online | EverydayTools Hub",
-      fr: "Convertir HEIC en PNG — Gratuit, En Ligne | EverydayTools Hub"
+      en: "HEIC to PNG Converter - Free, Online | EverydayTools Hub",
+      fr: "Convertir HEIC en PNG - Gratuit, En Ligne | EverydayTools Hub"
     },
     h1: {
       en: "HEIC to PNG Converter",
       fr: "Convertisseur HEIC en PNG"
     },
     description: {
-      en: "Convert HEIC images to PNG format in your browser. Free, no upload, no account required. PNG is lossless and supports transparency — ideal for design work, editing, or when you need a pixel-perfect copy of your iPhone photo.",
-      fr: "Convertissez des images HEIC en PNG dans votre navigateur. Gratuit, sans envoi, sans compte. PNG est sans perte et supporte la transparence — idéal pour le design, l'édition ou lorsque vous avez besoin d'une copie exacte de votre photo iPhone."
+      en: "Convert HEIC images to PNG format in your browser. Free, no upload, no account required. PNG is lossless and supports transparency, ideal for design work, editing, or when you need a pixel-perfect copy of your iPhone photo.",
+      fr: "Convertissez des images HEIC en PNG dans votre navigateur. Gratuit, sans envoi, sans compte. PNG est sans perte et supporte la transparence, idéal pour le design, l'édition ou lorsque vous avez besoin d'une copie exacte de votre photo iPhone."
     },
     keywords: {
       en: [
@@ -2411,7 +2411,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           name: "Download the PNG file",
-          text: "Your PNG file downloads immediately — no quality reduction applied beyond the chosen format's own compression."
+          text: "Your PNG file downloads immediately, no quality reduction applied beyond the chosen format's own compression."
         }
       ],
       fr: [
@@ -2425,7 +2425,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           name: "Téléchargez le fichier PNG",
-          text: "Votre fichier PNG se télécharge immédiatement — sans réduction de qualité supplémentaire."
+          text: "Votre fichier PNG se télécharge immédiatement, sans réduction de qualité supplémentaire."
         }
       ]
     },
@@ -2437,7 +2437,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       en: [
         {
           q: "Why convert HEIC to PNG?",
-          a: "PNG is lossless and supports transparency — ideal for design work, editing, or when you need a pixel-perfect copy of your iPhone photo."
+          a: "PNG is lossless and supports transparency, ideal for design work, editing, or when you need a pixel-perfect copy of your iPhone photo."
         },
         {
           q: "Does HEIC to PNG conversion affect quality?",
@@ -2455,7 +2455,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       fr: [
         {
           q: "Pourquoi convertir HEIC en PNG ?",
-          a: "PNG est sans perte et supporte la transparence — idéal pour le design, l'édition ou lorsque vous avez besoin d'une copie exacte de votre photo iPhone."
+          a: "PNG est sans perte et supporte la transparence, idéal pour le design, l'édition ou lorsque vous avez besoin d'une copie exacte de votre photo iPhone."
         },
         {
           q: "La conversion affecte-t-elle la qualité ?",
@@ -2479,16 +2479,16 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       fr: "convertir-heic-en-webp"
     },
     title: {
-      en: "HEIC to WebP Converter — Free, Online | EverydayTools Hub",
-      fr: "Convertir HEIC en WebP — Gratuit, En Ligne | EverydayTools Hub"
+      en: "HEIC to WebP Converter - Free, Online | EverydayTools Hub",
+      fr: "Convertir HEIC en WebP - Gratuit, En Ligne | EverydayTools Hub"
     },
     h1: {
       en: "HEIC to WebP Converter",
       fr: "Convertisseur HEIC en WebP"
     },
     description: {
-      en: "Convert HEIC images to WebP format in your browser. Free, no upload, no account required. Convert iPhone photos to WebP for web-optimized output — small file sizes with great quality, supported by all modern browsers.",
-      fr: "Convertissez des images HEIC en WebP dans votre navigateur. Gratuit, sans envoi, sans compte. Convertissez des photos iPhone en WebP pour une sortie optimisée pour le web — petits fichiers avec excellente qualité."
+      en: "Convert HEIC images to WebP format in your browser. Free, no upload, no account required. Convert iPhone photos to WebP for web-optimized output, small file sizes with great quality, supported by all modern browsers.",
+      fr: "Convertissez des images HEIC en WebP dans votre navigateur. Gratuit, sans envoi, sans compte. Convertissez des photos iPhone en WebP pour une sortie optimisée pour le web, petits fichiers avec excellente qualité."
     },
     keywords: {
       en: [
@@ -2527,7 +2527,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           name: "Download the WebP file",
-          text: "Your WebP file downloads immediately — no quality reduction applied beyond the chosen format's own compression."
+          text: "Your WebP file downloads immediately, no quality reduction applied beyond the chosen format's own compression."
         }
       ],
       fr: [
@@ -2541,7 +2541,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           name: "Téléchargez le fichier WebP",
-          text: "Votre fichier WebP se télécharge immédiatement — sans réduction de qualité supplémentaire."
+          text: "Votre fichier WebP se télécharge immédiatement, sans réduction de qualité supplémentaire."
         }
       ]
     },
@@ -2553,7 +2553,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       en: [
         {
           q: "Why convert HEIC to WebP?",
-          a: "Convert iPhone photos to WebP for web-optimized output — small file sizes with great quality, supported by all modern browsers."
+          a: "Convert iPhone photos to WebP for web-optimized output, small file sizes with great quality, supported by all modern browsers."
         },
         {
           q: "Does HEIC to WebP conversion affect quality?",
@@ -2571,7 +2571,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       fr: [
         {
           q: "Pourquoi convertir HEIC en WebP ?",
-          a: "Convertissez des photos iPhone en WebP pour une sortie optimisée pour le web — petits fichiers avec excellente qualité."
+          a: "Convertissez des photos iPhone en WebP pour une sortie optimisée pour le web, petits fichiers avec excellente qualité."
         },
         {
           q: "La conversion affecte-t-elle la qualité ?",
@@ -2595,16 +2595,16 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       fr: "convertir-jpg-en-avif"
     },
     title: {
-      en: "JPG to AVIF Converter — Free, Online | EverydayTools Hub",
-      fr: "Convertir JPG en AVIF — Gratuit, En Ligne | EverydayTools Hub"
+      en: "JPG to AVIF Converter - Free, Online | EverydayTools Hub",
+      fr: "Convertir JPG en AVIF - Gratuit, En Ligne | EverydayTools Hub"
     },
     h1: {
       en: "JPG to AVIF Converter",
       fr: "Convertisseur JPG en AVIF"
     },
     description: {
-      en: "Convert JPG images to AVIF format in your browser. Free, no upload, no account required. AVIF compresses JPEG images to roughly half the file size at the same visual quality — a significant improvement for web performance.",
-      fr: "Convertissez des images JPG en AVIF dans votre navigateur. Gratuit, sans envoi, sans compte. AVIF compresse les images JPEG à environ la moitié de la taille avec la même qualité visuelle — une amélioration significative pour la performance web."
+      en: "Convert JPG images to AVIF format in your browser. Free, no upload, no account required. AVIF compresses JPEG images to roughly half the file size at the same visual quality, a significant improvement for web performance.",
+      fr: "Convertissez des images JPG en AVIF dans votre navigateur. Gratuit, sans envoi, sans compte. AVIF compresse les images JPEG à environ la moitié de la taille avec la même qualité visuelle, une amélioration significative pour la performance web."
     },
     keywords: {
       en: [
@@ -2643,7 +2643,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           name: "Download the AVIF file",
-          text: "Your AVIF file downloads immediately — no quality reduction applied beyond the chosen format's own compression."
+          text: "Your AVIF file downloads immediately, no quality reduction applied beyond the chosen format's own compression."
         }
       ],
       fr: [
@@ -2657,7 +2657,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           name: "Téléchargez le fichier AVIF",
-          text: "Votre fichier AVIF se télécharge immédiatement — sans réduction de qualité supplémentaire."
+          text: "Votre fichier AVIF se télécharge immédiatement, sans réduction de qualité supplémentaire."
         }
       ]
     },
@@ -2669,7 +2669,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       en: [
         {
           q: "Why convert JPG to AVIF?",
-          a: "AVIF compresses JPEG images to roughly half the file size at the same visual quality — a significant improvement for web performance."
+          a: "AVIF compresses JPEG images to roughly half the file size at the same visual quality, a significant improvement for web performance."
         },
         {
           q: "Does JPG to AVIF conversion affect quality?",
@@ -2687,7 +2687,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       fr: [
         {
           q: "Pourquoi convertir JPG en AVIF ?",
-          a: "AVIF compresse les images JPEG à environ la moitié de la taille avec la même qualité visuelle — une amélioration significative pour la performance web."
+          a: "AVIF compresse les images JPEG à environ la moitié de la taille avec la même qualité visuelle, une amélioration significative pour la performance web."
         },
         {
           q: "La conversion affecte-t-elle la qualité ?",
@@ -2711,8 +2711,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       fr: "convertir-jpg-en-pdf"
     },
     title: {
-      en: "JPG to PDF Converter — Free, Online | EverydayTools Hub",
-      fr: "Convertir JPG en PDF — Gratuit, En Ligne | EverydayTools Hub"
+      en: "JPG to PDF Converter - Free, Online | EverydayTools Hub",
+      fr: "Convertir JPG en PDF - Gratuit, En Ligne | EverydayTools Hub"
     },
     h1: {
       en: "JPG to PDF Converter",
@@ -2827,16 +2827,16 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       fr: "convertir-jpg-en-webp"
     },
     title: {
-      en: "JPG to WebP Converter — Free, Online | EverydayTools Hub",
-      fr: "Convertir JPG en WebP — Gratuit, En Ligne | EverydayTools Hub"
+      en: "JPG to WebP Converter - Free, Online | EverydayTools Hub",
+      fr: "Convertir JPG en WebP - Gratuit, En Ligne | EverydayTools Hub"
     },
     h1: {
       en: "JPG to WebP Converter",
       fr: "Convertisseur JPG en WebP"
     },
     description: {
-      en: "Convert JPG images to WebP format in your browser. Free, no upload, no account required. WebP produces files 25–35% smaller than JPEG at the same visual quality — a direct improvement for web performance with no perceptible difference.",
-      fr: "Convertissez des images JPG en WebP dans votre navigateur. Gratuit, sans envoi, sans compte. WebP produit des fichiers 25 à 35 % plus petits que JPEG à la même qualité visuelle — une amélioration directe pour la performance web."
+      en: "Convert JPG images to WebP format in your browser. Free, no upload, no account required. WebP produces files 25–35% smaller than JPEG at the same visual quality, a direct improvement for web performance with no perceptible difference.",
+      fr: "Convertissez des images JPG en WebP dans votre navigateur. Gratuit, sans envoi, sans compte. WebP produit des fichiers 25 à 35 % plus petits que JPEG à la même qualité visuelle, une amélioration directe pour la performance web."
     },
     keywords: {
       en: [
@@ -2875,7 +2875,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           name: "Download the WebP file",
-          text: "Your WebP file downloads immediately — no quality reduction applied beyond the chosen format's own compression."
+          text: "Your WebP file downloads immediately, no quality reduction applied beyond the chosen format's own compression."
         }
       ],
       fr: [
@@ -2889,7 +2889,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           name: "Téléchargez le fichier WebP",
-          text: "Votre fichier WebP se télécharge immédiatement — sans réduction de qualité supplémentaire."
+          text: "Votre fichier WebP se télécharge immédiatement, sans réduction de qualité supplémentaire."
         }
       ]
     },
@@ -2901,7 +2901,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       en: [
         {
           q: "Why convert JPG to WebP?",
-          a: "WebP produces files 25–35% smaller than JPEG at the same visual quality — a direct improvement for web performance with no perceptible difference."
+          a: "WebP produces files 25–35% smaller than JPEG at the same visual quality, a direct improvement for web performance with no perceptible difference."
         },
         {
           q: "Does JPG to WebP conversion affect quality?",
@@ -2919,7 +2919,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       fr: [
         {
           q: "Pourquoi convertir JPG en WebP ?",
-          a: "WebP produit des fichiers 25 à 35 % plus petits que JPEG à la même qualité visuelle — une amélioration directe pour la performance web."
+          a: "WebP produit des fichiers 25 à 35 % plus petits que JPEG à la même qualité visuelle, une amélioration directe pour la performance web."
         },
         {
           q: "La conversion affecte-t-elle la qualité ?",
@@ -2943,16 +2943,16 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       fr: "convertir-png-en-avif"
     },
     title: {
-      en: "PNG to AVIF Converter — Free, Online | EverydayTools Hub",
-      fr: "Convertir PNG en AVIF — Gratuit, En Ligne | EverydayTools Hub"
+      en: "PNG to AVIF Converter - Free, Online | EverydayTools Hub",
+      fr: "Convertir PNG en AVIF - Gratuit, En Ligne | EverydayTools Hub"
     },
     h1: {
       en: "PNG to AVIF Converter",
       fr: "Convertisseur PNG en AVIF"
     },
     description: {
-      en: "Convert PNG images to AVIF format in your browser. Free, no upload, no account required. PNG files are large due to lossless storage. AVIF can compress the same image to a fraction of the size — typically 60–80% smaller — while preserving strong visual quality.",
-      fr: "Convertissez des images PNG en AVIF dans votre navigateur. Gratuit, sans envoi, sans compte. Les fichiers PNG sont grands en raison du stockage sans perte. AVIF peut comprimer la même image à une fraction de la taille — 60 à 80 % plus petite — tout en préservant une forte qualité."
+      en: "Convert PNG images to AVIF format in your browser. Free, no upload, no account required. PNG files are large due to lossless storage. AVIF can compress the same image to a fraction of the size (typically 60–80% smaller) while preserving strong visual quality.",
+      fr: "Convertissez des images PNG en AVIF dans votre navigateur. Gratuit, sans envoi, sans compte. Les fichiers PNG sont grands en raison du stockage sans perte. AVIF peut comprimer la même image à une fraction de la taille (60 à 80 % plus petite) tout en préservant une forte qualité."
     },
     keywords: {
       en: [
@@ -2991,7 +2991,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           name: "Download the AVIF file",
-          text: "Your AVIF file downloads immediately — no quality reduction applied beyond the chosen format's own compression."
+          text: "Your AVIF file downloads immediately, no quality reduction applied beyond the chosen format's own compression."
         }
       ],
       fr: [
@@ -3005,7 +3005,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           name: "Téléchargez le fichier AVIF",
-          text: "Votre fichier AVIF se télécharge immédiatement — sans réduction de qualité supplémentaire."
+          text: "Votre fichier AVIF se télécharge immédiatement, sans réduction de qualité supplémentaire."
         }
       ]
     },
@@ -3017,7 +3017,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       en: [
         {
           q: "Why convert PNG to AVIF?",
-          a: "PNG files are large due to lossless storage. AVIF can compress the same image to a fraction of the size — typically 60–80% smaller — while preserving strong visual quality."
+          a: "PNG files are large due to lossless storage. AVIF can compress the same image to a fraction of the size (typically 60–80% smaller) while preserving strong visual quality."
         },
         {
           q: "Does PNG to AVIF conversion affect quality?",
@@ -3035,7 +3035,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       fr: [
         {
           q: "Pourquoi convertir PNG en AVIF ?",
-          a: "Les fichiers PNG sont grands en raison du stockage sans perte. AVIF peut comprimer la même image à une fraction de la taille — 60 à 80 % plus petite — tout en préservant une forte qualité."
+          a: "Les fichiers PNG sont grands en raison du stockage sans perte. AVIF peut comprimer la même image à une fraction de la taille (60 à 80 % plus petite) tout en préservant une forte qualité."
         },
         {
           q: "La conversion affecte-t-elle la qualité ?",
@@ -3059,8 +3059,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       fr: "convertir-png-en-jpg"
     },
     title: {
-      en: "PNG to JPG Converter — Free, Online | EverydayTools Hub",
-      fr: "Convertir PNG en JPG — Gratuit, En Ligne | EverydayTools Hub"
+      en: "PNG to JPG Converter - Free, Online | EverydayTools Hub",
+      fr: "Convertir PNG en JPG - Gratuit, En Ligne | EverydayTools Hub"
     },
     h1: {
       en: "PNG to JPG Converter",
@@ -3107,7 +3107,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           name: "Download the JPG file",
-          text: "Your JPG file downloads immediately — no quality reduction applied beyond the chosen format's own compression."
+          text: "Your JPG file downloads immediately, no quality reduction applied beyond the chosen format's own compression."
         }
       ],
       fr: [
@@ -3121,7 +3121,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           name: "Téléchargez le fichier JPG",
-          text: "Votre fichier JPG se télécharge immédiatement — sans réduction de qualité supplémentaire."
+          text: "Votre fichier JPG se télécharge immédiatement, sans réduction de qualité supplémentaire."
         }
       ]
     },
@@ -3137,7 +3137,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           q: "Does PNG to JPG conversion affect quality?",
-          a: "JPEG is lossy — some quality is lost. The tool uses high-quality JPEG encoding so the difference is minimal. Transparent PNG areas are filled with white."
+          a: "JPEG is lossy, some quality is lost. The tool uses high-quality JPEG encoding so the difference is minimal. Transparent PNG areas are filled with white."
         },
         {
           q: "Can I convert multiple files at once?",
@@ -3155,7 +3155,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           q: "La conversion affecte-t-elle la qualité ?",
-          a: "JPEG est avec perte — une certaine qualité est perdue. L'outil utilise un encodage JPEG haute qualité. Les zones transparentes PNG sont remplies de blanc."
+          a: "JPEG est avec perte, une certaine qualité est perdue. L'outil utilise un encodage JPEG haute qualité. Les zones transparentes PNG sont remplies de blanc."
         },
         {
           q: "Puis-je convertir plusieurs fichiers à la fois ?",
@@ -3175,8 +3175,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       fr: "convertir-png-en-pdf"
     },
     title: {
-      en: "PNG to PDF Converter — Free, Online | EverydayTools Hub",
-      fr: "Convertir PNG en PDF — Gratuit, En Ligne | EverydayTools Hub"
+      en: "PNG to PDF Converter - Free, Online | EverydayTools Hub",
+      fr: "Convertir PNG en PDF - Gratuit, En Ligne | EverydayTools Hub"
     },
     h1: {
       en: "PNG to PDF Converter",
@@ -3291,16 +3291,16 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       fr: "convertir-png-en-svg"
     },
     title: {
-      en: "PNG to SVG Converter — Free, Online | EverydayTools Hub",
-      fr: "Convertir PNG en SVG — Gratuit, En Ligne | EverydayTools Hub"
+      en: "PNG to SVG Converter - Free, Online | EverydayTools Hub",
+      fr: "Convertir PNG en SVG - Gratuit, En Ligne | EverydayTools Hub"
     },
     h1: {
       en: "PNG to SVG Converter",
       fr: "Convertisseur PNG en SVG"
     },
     description: {
-      en: "Convert PNG images to SVG format in your browser. Free, no upload, no account required. Convert a PNG image to an SVG vector graphic so it can scale to any size without becoming pixelated — ideal for logos and simple graphics.",
-      fr: "Convertissez des images PNG en SVG dans votre navigateur. Gratuit, sans envoi, sans compte. Convertissez une image PNG en graphique vectoriel SVG pour qu'il s'adapte à n'importe quelle taille sans pixellisation — idéal pour les logos et graphismes simples."
+      en: "Convert PNG images to SVG format in your browser. Free, no upload, no account required. Convert a PNG image to an SVG vector graphic so it can scale to any size without becoming pixelated, ideal for logos and simple graphics.",
+      fr: "Convertissez des images PNG en SVG dans votre navigateur. Gratuit, sans envoi, sans compte. Convertissez une image PNG en graphique vectoriel SVG pour qu'il s'adapte à n'importe quelle taille sans pixellisation, idéal pour les logos et graphismes simples."
     },
     keywords: {
       en: [
@@ -3339,7 +3339,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           name: "Download the SVG file",
-          text: "Your SVG file downloads immediately — no quality reduction applied beyond the chosen format's own compression."
+          text: "Your SVG file downloads immediately, no quality reduction applied beyond the chosen format's own compression."
         }
       ],
       fr: [
@@ -3353,7 +3353,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           name: "Téléchargez le fichier SVG",
-          text: "Votre fichier SVG se télécharge immédiatement — sans réduction de qualité supplémentaire."
+          text: "Votre fichier SVG se télécharge immédiatement, sans réduction de qualité supplémentaire."
         }
       ]
     },
@@ -3365,11 +3365,11 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       en: [
         {
           q: "Why convert PNG to SVG?",
-          a: "Convert a PNG image to an SVG vector graphic so it can scale to any size without becoming pixelated — ideal for logos and simple graphics."
+          a: "Convert a PNG image to an SVG vector graphic so it can scale to any size without becoming pixelated, ideal for logos and simple graphics."
         },
         {
           q: "Does PNG to SVG conversion affect quality?",
-          a: "PNG to SVG conversion works best on simple, flat-color images like logos, icons, and diagrams. Complex photos do not trace well to SVG — they produce very large files with poor results."
+          a: "PNG to SVG conversion works best on simple, flat-color images like logos, icons, and diagrams. Complex photos do not trace well to SVG, they produce very large files with poor results."
         },
         {
           q: "Can I convert multiple files at once?",
@@ -3383,7 +3383,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       fr: [
         {
           q: "Pourquoi convertir PNG en SVG ?",
-          a: "Convertissez une image PNG en graphique vectoriel SVG pour qu'il s'adapte à n'importe quelle taille sans pixellisation — idéal pour les logos et graphismes simples."
+          a: "Convertissez une image PNG en graphique vectoriel SVG pour qu'il s'adapte à n'importe quelle taille sans pixellisation, idéal pour les logos et graphismes simples."
         },
         {
           q: "La conversion affecte-t-elle la qualité ?",
@@ -3407,8 +3407,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       fr: "convertir-svg-en-png"
     },
     title: {
-      en: "SVG to PNG Converter — Free, Online | EverydayTools Hub",
-      fr: "Convertir SVG en PNG — Gratuit, En Ligne | EverydayTools Hub"
+      en: "SVG to PNG Converter - Free, Online | EverydayTools Hub",
+      fr: "Convertir SVG en PNG - Gratuit, En Ligne | EverydayTools Hub"
     },
     h1: {
       en: "SVG to PNG Converter",
@@ -3455,7 +3455,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           name: "Download the PNG file",
-          text: "Your PNG file downloads immediately — no quality reduction applied beyond the chosen format's own compression."
+          text: "Your PNG file downloads immediately, no quality reduction applied beyond the chosen format's own compression."
         }
       ],
       fr: [
@@ -3469,7 +3469,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           name: "Téléchargez le fichier PNG",
-          text: "Votre fichier PNG se télécharge immédiatement — sans réduction de qualité supplémentaire."
+          text: "Votre fichier PNG se télécharge immédiatement, sans réduction de qualité supplémentaire."
         }
       ]
     },
@@ -3485,7 +3485,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           q: "Does SVG to PNG conversion affect quality?",
-          a: "PNG is lossless. The output quality depends on the rendering resolution you choose — higher resolution gives sharper results."
+          a: "PNG is lossless. The output quality depends on the rendering resolution you choose, higher resolution gives sharper results."
         },
         {
           q: "Can I convert multiple files at once?",
@@ -3503,7 +3503,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           q: "La conversion affecte-t-elle la qualité ?",
-          a: "PNG est sans perte. La qualité de sortie dépend de la résolution de rendu choisie — une résolution plus élevée donne des résultats plus nets."
+          a: "PNG est sans perte. La qualité de sortie dépend de la résolution de rendu choisie, une résolution plus élevée donne des résultats plus nets."
         },
         {
           q: "Puis-je convertir plusieurs fichiers à la fois ?",
@@ -3523,16 +3523,16 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       fr: "convertir-tiff-en-jpg"
     },
     title: {
-      en: "TIFF to JPG Converter — Free, Online | EverydayTools Hub",
-      fr: "Convertir TIFF en JPG — Gratuit, En Ligne | EverydayTools Hub"
+      en: "TIFF to JPG Converter - Free, Online | EverydayTools Hub",
+      fr: "Convertir TIFF en JPG - Gratuit, En Ligne | EverydayTools Hub"
     },
     h1: {
       en: "TIFF to JPG Converter",
       fr: "Convertisseur TIFF en JPG"
     },
     description: {
-      en: "Convert TIFF images to JPG format in your browser. Free, no upload, no account required. TIFF files are enormous — a single image can be hundreds of megabytes. Converting to JPEG reduces file sizes by 95%+ for sharing and web use.",
-      fr: "Convertissez des images TIFF en JPG dans votre navigateur. Gratuit, sans envoi, sans compte. Les fichiers TIFF sont énormes — une seule image peut peser des centaines de mégaoctets. La conversion en JPEG réduit la taille de 95 %+ pour le partage."
+      en: "Convert TIFF images to JPG format in your browser. Free, no upload, no account required. TIFF files are enormous, a single image can be hundreds of megabytes. Converting to JPEG reduces file sizes by 95%+ for sharing and web use.",
+      fr: "Convertissez des images TIFF en JPG dans votre navigateur. Gratuit, sans envoi, sans compte. Les fichiers TIFF sont énormes, une seule image peut peser des centaines de mégaoctets. La conversion en JPEG réduit la taille de 95 %+ pour le partage."
     },
     keywords: {
       en: [
@@ -3571,7 +3571,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           name: "Download the JPG file",
-          text: "Your JPG file downloads immediately — no quality reduction applied beyond the chosen format's own compression."
+          text: "Your JPG file downloads immediately, no quality reduction applied beyond the chosen format's own compression."
         }
       ],
       fr: [
@@ -3585,7 +3585,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           name: "Téléchargez le fichier JPG",
-          text: "Votre fichier JPG se télécharge immédiatement — sans réduction de qualité supplémentaire."
+          text: "Votre fichier JPG se télécharge immédiatement, sans réduction de qualité supplémentaire."
         }
       ]
     },
@@ -3597,7 +3597,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       en: [
         {
           q: "Why convert TIFF to JPG?",
-          a: "TIFF files are enormous — a single image can be hundreds of megabytes. Converting to JPEG reduces file sizes by 95%+ for sharing and web use."
+          a: "TIFF files are enormous, a single image can be hundreds of megabytes. Converting to JPEG reduces file sizes by 95%+ for sharing and web use."
         },
         {
           q: "Does TIFF to JPG conversion affect quality?",
@@ -3615,7 +3615,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       fr: [
         {
           q: "Pourquoi convertir TIFF en JPG ?",
-          a: "Les fichiers TIFF sont énormes — une seule image peut peser des centaines de mégaoctets. La conversion en JPEG réduit la taille de 95 %+ pour le partage."
+          a: "Les fichiers TIFF sont énormes, une seule image peut peser des centaines de mégaoctets. La conversion en JPEG réduit la taille de 95 %+ pour le partage."
         },
         {
           q: "La conversion affecte-t-elle la qualité ?",
@@ -3639,16 +3639,16 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       fr: "convertir-tiff-en-png"
     },
     title: {
-      en: "TIFF to PNG Converter — Free, Online | EverydayTools Hub",
-      fr: "Convertir TIFF en PNG — Gratuit, En Ligne | EverydayTools Hub"
+      en: "TIFF to PNG Converter - Free, Online | EverydayTools Hub",
+      fr: "Convertir TIFF en PNG - Gratuit, En Ligne | EverydayTools Hub"
     },
     h1: {
       en: "TIFF to PNG Converter",
       fr: "Convertisseur TIFF en PNG"
     },
     description: {
-      en: "Convert TIFF images to PNG format in your browser. Free, no upload, no account required. PNG preserves lossless quality like TIFF but at a much more manageable file size — typically 30–60% smaller — while retaining transparency support.",
-      fr: "Convertissez des images TIFF en PNG dans votre navigateur. Gratuit, sans envoi, sans compte. PNG préserve la qualité sans perte comme TIFF mais avec une taille de fichier bien plus gérable — 30 à 60 % plus petite — tout en conservant la transparence."
+      en: "Convert TIFF images to PNG format in your browser. Free, no upload, no account required. PNG preserves lossless quality like TIFF but at a much more manageable file size (typically 30–60% smaller) while retaining transparency support.",
+      fr: "Convertissez des images TIFF en PNG dans votre navigateur. Gratuit, sans envoi, sans compte. PNG préserve la qualité sans perte comme TIFF mais avec une taille de fichier bien plus gérable (30 à 60 % plus petite) tout en conservant la transparence."
     },
     keywords: {
       en: [
@@ -3687,7 +3687,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           name: "Download the PNG file",
-          text: "Your PNG file downloads immediately — no quality reduction applied beyond the chosen format's own compression."
+          text: "Your PNG file downloads immediately, no quality reduction applied beyond the chosen format's own compression."
         }
       ],
       fr: [
@@ -3701,7 +3701,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           name: "Téléchargez le fichier PNG",
-          text: "Votre fichier PNG se télécharge immédiatement — sans réduction de qualité supplémentaire."
+          text: "Votre fichier PNG se télécharge immédiatement, sans réduction de qualité supplémentaire."
         }
       ]
     },
@@ -3713,11 +3713,11 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       en: [
         {
           q: "Why convert TIFF to PNG?",
-          a: "PNG preserves lossless quality like TIFF but at a much more manageable file size — typically 30–60% smaller — while retaining transparency support."
+          a: "PNG preserves lossless quality like TIFF but at a much more manageable file size (typically 30–60% smaller) while retaining transparency support."
         },
         {
           q: "Does TIFF to PNG conversion affect quality?",
-          a: "PNG is lossless. No quality is lost in the conversion — the output is a perfect pixel-for-pixel reproduction of the source TIFF."
+          a: "PNG is lossless. No quality is lost in the conversion, the output is a perfect pixel-for-pixel reproduction of the source TIFF."
         },
         {
           q: "Can I convert multiple files at once?",
@@ -3731,11 +3731,11 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       fr: [
         {
           q: "Pourquoi convertir TIFF en PNG ?",
-          a: "PNG préserve la qualité sans perte comme TIFF mais avec une taille de fichier bien plus gérable — 30 à 60 % plus petite — tout en conservant la transparence."
+          a: "PNG préserve la qualité sans perte comme TIFF mais avec une taille de fichier bien plus gérable (30 à 60 % plus petite) tout en conservant la transparence."
         },
         {
           q: "La conversion affecte-t-elle la qualité ?",
-          a: "PNG est sans perte. Aucune qualité n'est perdue dans la conversion — la sortie est une reproduction parfaite pixel par pixel du TIFF source."
+          a: "PNG est sans perte. Aucune qualité n'est perdue dans la conversion, la sortie est une reproduction parfaite pixel par pixel du TIFF source."
         },
         {
           q: "Puis-je convertir plusieurs fichiers à la fois ?",
@@ -3755,16 +3755,16 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       fr: "convertir-tiff-en-webp"
     },
     title: {
-      en: "TIFF to WebP Converter — Free, Online | EverydayTools Hub",
-      fr: "Convertir TIFF en WebP — Gratuit, En Ligne | EverydayTools Hub"
+      en: "TIFF to WebP Converter - Free, Online | EverydayTools Hub",
+      fr: "Convertir TIFF en WebP - Gratuit, En Ligne | EverydayTools Hub"
     },
     h1: {
       en: "TIFF to WebP Converter",
       fr: "Convertisseur TIFF en WebP"
     },
     description: {
-      en: "Convert TIFF images to WebP format in your browser. Free, no upload, no account required. Convert massive TIFF archival files to WebP for web use — typically 90%+ size reduction with excellent visual quality.",
-      fr: "Convertissez des images TIFF en WebP dans votre navigateur. Gratuit, sans envoi, sans compte. Convertissez des fichiers TIFF d'archivage massifs en WebP pour le web — réduction de taille de 90 %+ avec une excellente qualité visuelle."
+      en: "Convert TIFF images to WebP format in your browser. Free, no upload, no account required. Convert massive TIFF archival files to WebP for web use, typically 90%+ size reduction with excellent visual quality.",
+      fr: "Convertissez des images TIFF en WebP dans votre navigateur. Gratuit, sans envoi, sans compte. Convertissez des fichiers TIFF d'archivage massifs en WebP pour le web, réduction de taille de 90 %+ avec une excellente qualité visuelle."
     },
     keywords: {
       en: [
@@ -3803,7 +3803,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           name: "Download the WebP file",
-          text: "Your WebP file downloads immediately — no quality reduction applied beyond the chosen format's own compression."
+          text: "Your WebP file downloads immediately, no quality reduction applied beyond the chosen format's own compression."
         }
       ],
       fr: [
@@ -3817,7 +3817,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           name: "Téléchargez le fichier WebP",
-          text: "Votre fichier WebP se télécharge immédiatement — sans réduction de qualité supplémentaire."
+          text: "Votre fichier WebP se télécharge immédiatement, sans réduction de qualité supplémentaire."
         }
       ]
     },
@@ -3829,7 +3829,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       en: [
         {
           q: "Why convert TIFF to WebP?",
-          a: "Convert massive TIFF archival files to WebP for web use — typically 90%+ size reduction with excellent visual quality."
+          a: "Convert massive TIFF archival files to WebP for web use, typically 90%+ size reduction with excellent visual quality."
         },
         {
           q: "Does TIFF to WebP conversion affect quality?",
@@ -3847,7 +3847,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       fr: [
         {
           q: "Pourquoi convertir TIFF en WebP ?",
-          a: "Convertissez des fichiers TIFF d'archivage massifs en WebP pour le web — réduction de taille de 90 %+ avec une excellente qualité visuelle."
+          a: "Convertissez des fichiers TIFF d'archivage massifs en WebP pour le web, réduction de taille de 90 %+ avec une excellente qualité visuelle."
         },
         {
           q: "La conversion affecte-t-elle la qualité ?",
@@ -3871,16 +3871,16 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       fr: "convertir-webp-en-avif"
     },
     title: {
-      en: "WebP to AVIF Converter — Free, Online | EverydayTools Hub",
-      fr: "Convertir WebP en AVIF — Gratuit, En Ligne | EverydayTools Hub"
+      en: "WebP to AVIF Converter - Free, Online | EverydayTools Hub",
+      fr: "Convertir WebP en AVIF - Gratuit, En Ligne | EverydayTools Hub"
     },
     h1: {
       en: "WebP to AVIF Converter",
       fr: "Convertisseur WebP en AVIF"
     },
     description: {
-      en: "Convert WebP images to AVIF format in your browser. Free, no upload, no account required. AVIF offers even better compression than WebP — typically 20–30% smaller at the same visual quality — and is increasingly supported by browsers.",
-      fr: "Convertissez des images WebP en AVIF dans votre navigateur. Gratuit, sans envoi, sans compte. AVIF offre une compression encore meilleure que WebP — 20 à 30 % plus petite à la même qualité — et est de plus en plus supporté par les navigateurs."
+      en: "Convert WebP images to AVIF format in your browser. Free, no upload, no account required. AVIF offers even better compression than WebP (typically 20–30% smaller at the same visual quality) and is increasingly supported by browsers.",
+      fr: "Convertissez des images WebP en AVIF dans votre navigateur. Gratuit, sans envoi, sans compte. AVIF offre une compression encore meilleure que WebP (20 à 30 % plus petite à la même qualité) et est de plus en plus supporté par les navigateurs."
     },
     keywords: {
       en: [
@@ -3919,7 +3919,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           name: "Download the AVIF file",
-          text: "Your AVIF file downloads immediately — no quality reduction applied beyond the chosen format's own compression."
+          text: "Your AVIF file downloads immediately, no quality reduction applied beyond the chosen format's own compression."
         }
       ],
       fr: [
@@ -3933,7 +3933,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           name: "Téléchargez le fichier AVIF",
-          text: "Votre fichier AVIF se télécharge immédiatement — sans réduction de qualité supplémentaire."
+          text: "Votre fichier AVIF se télécharge immédiatement, sans réduction de qualité supplémentaire."
         }
       ]
     },
@@ -3945,7 +3945,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       en: [
         {
           q: "Why convert WebP to AVIF?",
-          a: "AVIF offers even better compression than WebP — typically 20–30% smaller at the same visual quality — and is increasingly supported by browsers."
+          a: "AVIF offers even better compression than WebP (typically 20–30% smaller at the same visual quality) and is increasingly supported by browsers."
         },
         {
           q: "Does WebP to AVIF conversion affect quality?",
@@ -3963,7 +3963,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       fr: [
         {
           q: "Pourquoi convertir WebP en AVIF ?",
-          a: "AVIF offre une compression encore meilleure que WebP — 20 à 30 % plus petite à la même qualité — et est de plus en plus supporté par les navigateurs."
+          a: "AVIF offre une compression encore meilleure que WebP (20 à 30 % plus petite à la même qualité) et est de plus en plus supporté par les navigateurs."
         },
         {
           q: "La conversion affecte-t-elle la qualité ?",
@@ -3987,8 +3987,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       fr: "convertir-webp-en-jpg"
     },
     title: {
-      en: "WebP to JPG Converter — Free, Online | EverydayTools Hub",
-      fr: "Convertir WebP en JPG — Gratuit, En Ligne | EverydayTools Hub"
+      en: "WebP to JPG Converter - Free, Online | EverydayTools Hub",
+      fr: "Convertir WebP en JPG - Gratuit, En Ligne | EverydayTools Hub"
     },
     h1: {
       en: "WebP to JPG Converter",
@@ -4035,7 +4035,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           name: "Download the JPG file",
-          text: "Your JPG file downloads immediately — no quality reduction applied beyond the chosen format's own compression."
+          text: "Your JPG file downloads immediately, no quality reduction applied beyond the chosen format's own compression."
         }
       ],
       fr: [
@@ -4049,7 +4049,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           name: "Téléchargez le fichier JPG",
-          text: "Votre fichier JPG se télécharge immédiatement — sans réduction de qualité supplémentaire."
+          text: "Votre fichier JPG se télécharge immédiatement, sans réduction de qualité supplémentaire."
         }
       ]
     },
@@ -4103,8 +4103,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       fr: "convertir-webp-en-pdf"
     },
     title: {
-      en: "WebP to PDF Converter — Free, Online | EverydayTools Hub",
-      fr: "Convertir WebP en PDF — Gratuit, En Ligne | EverydayTools Hub"
+      en: "WebP to PDF Converter - Free, Online | EverydayTools Hub",
+      fr: "Convertir WebP en PDF - Gratuit, En Ligne | EverydayTools Hub"
     },
     h1: {
       en: "WebP to PDF Converter",
@@ -4219,8 +4219,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       fr: "convertir-webp-en-png"
     },
     title: {
-      en: "WebP to PNG Converter — Free, Online | EverydayTools Hub",
-      fr: "Convertir WebP en PNG — Gratuit, En Ligne | EverydayTools Hub"
+      en: "WebP to PNG Converter - Free, Online | EverydayTools Hub",
+      fr: "Convertir WebP en PNG - Gratuit, En Ligne | EverydayTools Hub"
     },
     h1: {
       en: "WebP to PNG Converter",
@@ -4267,7 +4267,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           name: "Download the PNG file",
-          text: "Your PNG file downloads immediately — no quality reduction applied beyond the chosen format's own compression."
+          text: "Your PNG file downloads immediately, no quality reduction applied beyond the chosen format's own compression."
         }
       ],
       fr: [
@@ -4281,7 +4281,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
         },
         {
           name: "Téléchargez le fichier PNG",
-          text: "Votre fichier PNG se télécharge immédiatement — sans réduction de qualité supplémentaire."
+          text: "Votre fichier PNG se télécharge immédiatement, sans réduction de qualité supplémentaire."
         }
       ]
     },
@@ -4331,7 +4331,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "base64",
     slugs: { en: "base64-encoder-decoder", fr: "encodeur-decodeur-base64" },
-    title: { en: "Base64 Encoder / Decoder — Free Online Tool | EverydayTools Hub", fr: "Encodeur / Décodeur Base64 — Outil Gratuit En Ligne | EverydayTools Hub" },
+    title: { en: "Base64 Encoder / Decoder - Free Online Tool | EverydayTools Hub", fr: "Encodeur / Décodeur Base64 - Outil Gratuit En Ligne | EverydayTools Hub" },
     h1: { en: "Base64 Encoder / Decoder", fr: "Encodeur / Décodeur Base64" },
     description: { en: "Encode text or files to Base64, or decode Base64 strings back to plain text. Instant results, no server required.", fr: "Encodez du texte ou des fichiers en Base64, ou décodez des chaînes Base64 en texte brut. Résultats instantanés." },
     keywords: {
@@ -4357,13 +4357,13 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
     },
     faqs: {
       en: [
-        { q: "What is Base64 used for?", a: "Base64 encoding is used whenever binary data (images, files, keys) must be transmitted over a medium that only handles text — such as email bodies, JSON payloads, HTML attributes, or configuration files." },
+        { q: "What is Base64 used for?", a: "Base64 encoding is used whenever binary data (images, files, keys) must be transmitted over a medium that only handles text, such as email bodies, JSON payloads, HTML attributes, or configuration files." },
         { q: "Is Base64 a form of encryption?", a: "No. Base64 is encoding, not encryption. It does not provide any security or confidentiality. Anyone with a Base64 string can decode it instantly. For secure storage, use proper encryption." },
-        { q: "Can I encode large files?", a: "Yes, but Base64 expansion is roughly 33% — a 1 MB file becomes about 1.33 MB when encoded. For very large files the encoding may be slow in the browser." },
+        { q: "Can I encode large files?", a: "Yes, but Base64 expansion is roughly 33%, a 1 MB file becomes about 1.33 MB when encoded. For very large files the encoding may be slow in the browser." },
         { q: "Is the Base64 tool free?", a: "Yes. EverydayTools Base64 Encoder / Decoder is completely free with no account required." },
       ],
       fr: [
-        { q: "À quoi sert le Base64 ?", a: "L'encodage Base64 est utilisé lorsque des données binaires doivent être transmises via un canal ne gérant que le texte — comme les corps d'e-mail, les payloads JSON, les attributs HTML ou les fichiers de configuration." },
+        { q: "À quoi sert le Base64 ?", a: "L'encodage Base64 est utilisé lorsque des données binaires doivent être transmises via un canal ne gérant que le texte, comme les corps d'e-mail, les payloads JSON, les attributs HTML ou les fichiers de configuration." },
         { q: "Le Base64 est-il une forme de chiffrement ?", a: "Non. Le Base64 est de l'encodage, pas du chiffrement. Il n'offre aucune sécurité. N'importe qui ayant la chaîne Base64 peut la décoder instantanément. Pour un stockage sécurisé, utilisez un vrai chiffrement." },
         { q: "L'outil Base64 est-il gratuit ?", a: "Oui. L'encodeur/décodeur Base64 d'EverydayTools est entièrement gratuit, sans compte requis." },
       ],
@@ -4372,7 +4372,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "checksum",
     slugs: { en: "file-checksum-calculator", fr: "calculateur-checksum-fichier" },
-    title: { en: "File Checksum Calculator — SHA-256, SHA-512 & More | EverydayTools Hub", fr: "Calculateur Checksum Fichier — SHA-256, SHA-512 | EverydayTools Hub" },
+    title: { en: "File Checksum Calculator - SHA-256, SHA-512 & More | EverydayTools Hub", fr: "Calculateur Checksum Fichier - SHA-256, SHA-512 | EverydayTools Hub" },
     h1: { en: "File Checksum Calculator", fr: "Calculateur de Checksum de Fichier" },
     description: { en: "Verify file integrity with SHA-1, SHA-256, SHA-384, and SHA-512 checksums. Paste the expected hash to confirm your download is authentic.", fr: "Vérifiez l'intégrité d'un fichier avec les checksums SHA-1, SHA-256, SHA-384 et SHA-512. Collez le hash attendu pour confirmer l'authenticité." },
     keywords: {
@@ -4393,18 +4393,18 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       ],
     },
     about: {
-      en: "A checksum (or cryptographic hash) is a fixed-length fingerprint of a file's content. Even a single changed byte produces a completely different hash — making checksums the standard way to verify that a downloaded file has not been corrupted or tampered with. SHA-256 is the most commonly used algorithm today; SHA-1 is legacy but still seen on older software sites.",
-      fr: "Un checksum (ou hash cryptographique) est une empreinte de longueur fixe du contenu d'un fichier. Un seul octet modifié produit un hash entièrement différent — ce qui en fait le moyen standard de vérifier qu'un fichier téléchargé n'a pas été corrompu ou altéré. SHA-256 est l'algorithme le plus courant aujourd'hui ; SHA-1 est obsolète mais encore présent sur d'anciens sites logiciels.",
+      en: "A checksum (or cryptographic hash) is a fixed-length fingerprint of a file's content. Even a single changed byte produces a completely different hash, making checksums the standard way to verify that a downloaded file has not been corrupted or tampered with. SHA-256 is the most commonly used algorithm today; SHA-1 is legacy but still seen on older software sites.",
+      fr: "Un checksum (ou hash cryptographique) est une empreinte de longueur fixe du contenu d'un fichier. Un seul octet modifié produit un hash entièrement différent, ce qui en fait le moyen standard de vérifier qu'un fichier téléchargé n'a pas été corrompu ou altéré. SHA-256 est l'algorithme le plus courant aujourd'hui ; SHA-1 est obsolète mais encore présent sur d'anciens sites logiciels.",
     },
     faqs: {
       en: [
         { q: "Why should I verify a file checksum?", a: "Checksums let you confirm that a downloaded file is exactly what the publisher intended. If a file was corrupted during transfer or replaced by a malicious version, its hash will differ from the one listed on the official download page." },
-        { q: "Which hash algorithm should I use?", a: "SHA-256 is the current standard for file integrity checks. SHA-512 provides stronger guarantees but is rarely required in practice. Avoid SHA-1 for new workflows — it has known weaknesses. MD5 is not supported as it is considered cryptographically broken." },
+        { q: "Which hash algorithm should I use?", a: "SHA-256 is the current standard for file integrity checks. SHA-512 provides stronger guarantees but is rarely required in practice. Avoid SHA-1 for new workflows, it has known weaknesses. MD5 is not supported as it is considered cryptographically broken." },
         { q: "How large a file can I check?", a: "There is no hard size limit. The file is read in chunks so that even multi-gigabyte files can be hashed without memory issues. Larger files will take longer to process." },
       ],
       fr: [
         { q: "Pourquoi vérifier le checksum d'un fichier ?", a: "Les checksums vous permettent de confirmer qu'un fichier téléchargé est exactement celui prévu par l'éditeur. Si un fichier a été corrompu pendant le transfert ou remplacé par une version malveillante, son hash différera de celui indiqué sur la page de téléchargement officielle." },
-        { q: "Quel algorithme de hash utiliser ?", a: "SHA-256 est le standard actuel pour les vérifications d'intégrité. Évitez SHA-1 pour de nouveaux usages — il présente des faiblesses connues. MD5 n'est pas pris en charge car cryptographiquement compromis." },
+        { q: "Quel algorithme de hash utiliser ?", a: "SHA-256 est le standard actuel pour les vérifications d'intégrité. Évitez SHA-1 pour de nouveaux usages, il présente des faiblesses connues. MD5 n'est pas pris en charge car cryptographiquement compromis." },
         { q: "Le calculateur de checksum est-il gratuit ?", a: "Oui. EverydayTools File Checksum Calculator est entièrement gratuit, sans compte requis." },
       ],
     },
@@ -4412,7 +4412,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "csv-to-excel",
     slugs: { en: "convert-csv-to-excel", fr: "convertir-csv-en-excel" },
-    title: { en: "CSV to Excel Converter — Free Online XLSX Tool | EverydayTools Hub", fr: "Convertir CSV en Excel — Outil XLSX Gratuit En Ligne | EverydayTools Hub" },
+    title: { en: "CSV to Excel Converter - Free Online XLSX Tool | EverydayTools Hub", fr: "Convertir CSV en Excel - Outil XLSX Gratuit En Ligne | EverydayTools Hub" },
     h1: { en: "CSV to Excel Converter", fr: "Convertisseur CSV en Excel" },
     description: { en: "Convert CSV files to Excel (.xlsx) spreadsheets instantly. Preserves delimiters, handles quoting, and supports large datasets.", fr: "Convertissez des fichiers CSV en tableurs Excel (.xlsx) instantanément. Préserve les délimiteurs et gère les guillemets." },
     keywords: {
@@ -4433,7 +4433,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       ],
     },
     about: {
-      en: "CSV (Comma-Separated Values) is the most portable tabular format, but it lacks Excel features like multiple sheets, cell formatting, or formulas. Converting to XLSX makes your data easier to analyse, sort, and share — especially with colleagues who rely on Excel.",
+      en: "CSV (Comma-Separated Values) is the most portable tabular format, but it lacks Excel features like multiple sheets, cell formatting, or formulas. Converting to XLSX makes your data easier to analyse, sort, and share, especially with colleagues who rely on Excel.",
       fr: "Le CSV (Comma-Separated Values) est le format tabulaire le plus portable, mais il manque des fonctionnalités Excel comme les feuilles multiples, la mise en forme des cellules ou les formules. La conversion en XLSX facilite l'analyse, le tri et le partage des données.",
     },
     faqs: {
@@ -4452,7 +4452,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "csv-to-json",
     slugs: { en: "convert-csv-to-json", fr: "convertir-csv-en-json" },
-    title: { en: "CSV to JSON Converter — Free Online Tool | EverydayTools Hub", fr: "Convertir CSV en JSON — Outil Gratuit En Ligne | EverydayTools Hub" },
+    title: { en: "CSV to JSON Converter - Free Online Tool | EverydayTools Hub", fr: "Convertir CSV en JSON - Outil Gratuit En Ligne | EverydayTools Hub" },
     h1: { en: "CSV to JSON Converter", fr: "Convertisseur CSV en JSON" },
     description: { en: "Convert CSV to JSON or JSON to CSV instantly. Paste text or upload a file and get a clean, structured result immediately.", fr: "Convertissez du CSV en JSON ou du JSON en CSV instantanément. Collez du texte ou chargez un fichier." },
     keywords: {
@@ -4492,7 +4492,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "json-to-csv",
     slugs: { en: "convert-json-to-csv", fr: "convertir-json-en-csv" },
-    title: { en: "JSON to CSV Converter — Free Online Tool | EverydayTools Hub", fr: "Convertir JSON en CSV — Outil Gratuit En Ligne | EverydayTools Hub" },
+    title: { en: "JSON to CSV Converter - Free Online Tool | EverydayTools Hub", fr: "Convertir JSON en CSV - Outil Gratuit En Ligne | EverydayTools Hub" },
     h1: { en: "JSON to CSV Converter", fr: "Convertisseur JSON en CSV" },
     description: { en: "Convert JSON arrays and objects into clean CSV spreadsheets instantly. Paste JSON or upload a file and export formatted CSV.", fr: "Convertissez des tableaux et objets JSON en feuilles de calcul CSV instantanément. Collez du JSON ou téléversez un fichier." },
     keywords: {
@@ -4534,9 +4534,9 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "csv-viewer",
     slugs: { en: "csv-file-viewer", fr: "visualiseur-fichier-csv" },
-    title: { en: "CSV Viewer — View & Sort CSV Files Online | EverydayTools Hub", fr: "Visualiseur CSV — Afficher et Trier des Fichiers CSV En Ligne | EverydayTools Hub" },
+    title: { en: "CSV Viewer - View & Sort CSV Files Online | EverydayTools Hub", fr: "Visualiseur CSV - Afficher et Trier des Fichiers CSV En Ligne | EverydayTools Hub" },
     h1: { en: "CSV File Viewer", fr: "Visualiseur de Fichier CSV" },
-    description: { en: "View and sort CSV files as a formatted table. Upload a file or paste CSV text — no account, no server upload required.", fr: "Affichez et triez des fichiers CSV sous forme de tableau formaté. Chargez un fichier ou collez du texte CSV." },
+    description: { en: "View and sort CSV files as a formatted table. Upload a file or paste CSV text, no account, no server upload required.", fr: "Affichez et triez des fichiers CSV sous forme de tableau formaté. Chargez un fichier ou collez du texte CSV." },
     keywords: {
       en: ["csv viewer online", "view csv file online", "csv table viewer free", "open csv online", "csv file reader"],
       fr: ["visualiseur csv en ligne", "afficher fichier csv", "lecteur csv gratuit", "ouvrir csv en ligne"],
@@ -4555,7 +4555,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       ],
     },
     about: {
-      en: "CSV files are plain text and can't be directly previewed in most browsers. This viewer renders any CSV as a formatted table, making it easy to spot data issues, check column counts, and scan row values — without opening Excel or a text editor.",
+      en: "CSV files are plain text and can't be directly previewed in most browsers. This viewer renders any CSV as a formatted table, making it easy to spot data issues, check column counts, and scan row values, without opening Excel or a text editor.",
       fr: "Les fichiers CSV sont du texte brut et ne peuvent pas être directement prévisualisés dans la plupart des navigateurs. Ce visualiseur affiche n'importe quel CSV sous forme de tableau formaté, facilitant la détection de problèmes de données et la vérification des colonnes.",
     },
     faqs: {
@@ -4574,9 +4574,9 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "excel-to-csv",
     slugs: { en: "convert-excel-to-csv", fr: "convertir-excel-en-csv" },
-    title: { en: "Excel to CSV Converter — Free Online XLSX to CSV | EverydayTools Hub", fr: "Convertir Excel en CSV — XLSX vers CSV Gratuit En Ligne | EverydayTools Hub" },
+    title: { en: "Excel to CSV Converter - Free Online XLSX to CSV | EverydayTools Hub", fr: "Convertir Excel en CSV - XLSX vers CSV Gratuit En Ligne | EverydayTools Hub" },
     h1: { en: "Excel to CSV Converter", fr: "Convertisseur Excel en CSV" },
-    description: { en: "Convert Excel spreadsheets (.xlsx, .xls) to CSV format instantly. Handles multi-sheet workbooks — choose which sheet to export.", fr: "Convertissez des tableurs Excel (.xlsx, .xls) en format CSV instantanément. Supporte les classeurs multi-feuilles." },
+    description: { en: "Convert Excel spreadsheets (.xlsx.xls) to CSV format instantly. Handles multi-sheet workbooks, choose which sheet to export.", fr: "Convertissez des tableurs Excel (.xlsx.xls) en format CSV instantanément. Supporte les classeurs multi-feuilles." },
     keywords: {
       en: ["excel to csv converter", "convert xlsx to csv online", "xls to csv free", "excel spreadsheet to csv", "export excel as csv"],
       fr: ["convertir excel en csv", "xlsx en csv en ligne gratuit", "xls vers csv", "exporter excel en csv"],
@@ -4595,17 +4595,17 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       ],
     },
     about: {
-      en: "CSV is the universal interchange format for tabular data — readable by every database, programming language, and analytics tool. Exporting an Excel file to CSV strips formulas, formatting, and multiple sheets, leaving clean, portable data that imports anywhere.",
-      fr: "Le CSV est le format d'échange universel pour les données tabulaires — lisible par chaque base de données, langage de programmation et outil d'analyse. L'exportation d'un fichier Excel en CSV supprime les formules, la mise en forme et les feuilles multiples, laissant des données propres et portables.",
+      en: "CSV is the universal interchange format for tabular data, readable by every database, programming language, and analytics tool. Exporting an Excel file to CSV strips formulas, formatting, and multiple sheets, leaving clean, portable data that imports anywhere.",
+      fr: "Le CSV est le format d'échange universel pour les données tabulaires, lisible par chaque base de données, langage de programmation et outil d'analyse. L'exportation d'un fichier Excel en CSV supprime les formules, la mise en forme et les feuilles multiples, laissant des données propres et portables.",
     },
     faqs: {
       en: [
-        { q: "Are Excel formulas included in the CSV?", a: "No. CSV stores only plain values — the computed result of each formula, not the formula itself. If you need to preserve formulas, keep the original .xlsx file." },
+        { q: "Are Excel formulas included in the CSV?", a: "No. CSV stores only plain values, the computed result of each formula, not the formula itself. If you need to preserve formulas, keep the original .xlsx file." },
         { q: "What encoding does the CSV use?", a: "Output is UTF-8, which handles special characters, accents, and non-Latin scripts correctly." },
         { q: "Is Excel to CSV Converter free?", a: "Yes. EverydayTools Excel to CSV Converter is completely free with no account required." },
       ],
       fr: [
-        { q: "Les formules Excel sont-elles incluses dans le CSV ?", a: "Non. Le CSV ne stocke que des valeurs brutes — le résultat calculé de chaque formule, pas la formule elle-même. Si vous avez besoin de conserver les formules, gardez le fichier .xlsx original." },
+        { q: "Les formules Excel sont-elles incluses dans le CSV ?", a: "Non. Le CSV ne stocke que des valeurs brutes, le résultat calculé de chaque formule, pas la formule elle-même. Si vous avez besoin de conserver les formules, gardez le fichier .xlsx original." },
         { q: "Quel encodage utilise le CSV ?", a: "La sortie est en UTF-8, ce qui gère correctement les caractères spéciaux, les accents et les scripts non latins." },
         { q: "Le convertisseur Excel en CSV est-il gratuit ?", a: "Oui. EverydayTools Excel en CSV est entièrement gratuit, sans compte requis." },
       ],
@@ -4614,7 +4614,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "excel-to-pdf",
     slugs: { en: "convert-excel-to-pdf", fr: "convertir-excel-en-pdf" },
-    title: { en: "Excel to PDF Converter — Free Online XLSX to PDF | EverydayTools Hub", fr: "Convertir Excel en PDF — XLSX vers PDF Gratuit En Ligne | EverydayTools Hub" },
+    title: { en: "Excel to PDF Converter - Free Online XLSX to PDF | EverydayTools Hub", fr: "Convertir Excel en PDF - XLSX vers PDF Gratuit En Ligne | EverydayTools Hub" },
     h1: { en: "Excel to PDF Converter", fr: "Convertisseur Excel en PDF" },
     description: { en: "Convert Excel spreadsheets to PDF format. Renders tables and data into a printable, shareable PDF document.", fr: "Convertissez des tableurs Excel en PDF. Transforme tableaux et données en un document PDF imprimable et partageable." },
     keywords: {
@@ -4654,7 +4654,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "favicon-generator",
     slugs: { en: "favicon-generator", fr: "generateur-favicon" },
-    title: { en: "Favicon Generator — Create ICO & PNG Favicons | EverydayTools Hub", fr: "Générateur de Favicon — Créer des Favicons ICO & PNG | EverydayTools Hub" },
+    title: { en: "Favicon Generator - Create ICO & PNG Favicons | EverydayTools Hub", fr: "Générateur de Favicon - Créer des Favicons ICO & PNG | EverydayTools Hub" },
     h1: { en: "Favicon Generator", fr: "Générateur de Favicon" },
     description: { en: "Generate favicons in all standard sizes (16×16 to 512×512) from any PNG, JPG, or SVG image. Download as a ZIP with all formats included.", fr: "Générez des favicons dans toutes les tailles standard (16×16 à 512×512) à partir d'une image PNG, JPG ou SVG. Téléchargez en ZIP." },
     keywords: {
@@ -4664,28 +4664,28 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
     relatedTools: ["image-converter", "image-resize", "image-crop", "png-to-webp", "svg-to-png"],
     howItWorks: {
       en: [
-        { name: "Upload your image", text: "Drop a PNG, JPG, or SVG. Square images produce the best results — the tool crops to a square automatically if needed." },
+        { name: "Upload your image", text: "Drop a PNG, JPG, or SVG. Square images produce the best results, the tool crops to a square automatically if needed." },
         { name: "Choose sizes", text: "All standard favicon sizes are selected by default: 16×16, 32×32, 64×64, 128×128, Apple Touch Icon (180×180), and Android (192×192)." },
         { name: "Download as ZIP", text: "Click Generate. A ZIP archive containing all selected sizes as individual PNG/ICO files downloads to your device." },
       ],
       fr: [
-        { name: "Chargez votre image", text: "Déposez un PNG, JPG ou SVG. Les images carrées donnent les meilleurs résultats — l'outil recadre automatiquement en carré si nécessaire." },
+        { name: "Chargez votre image", text: "Déposez un PNG, JPG ou SVG. Les images carrées donnent les meilleurs résultats, l'outil recadre automatiquement en carré si nécessaire." },
         { name: "Choisissez les tailles", text: "Toutes les tailles de favicon standard sont sélectionnées par défaut : 16×16, 32×32, 64×64, 128×128, Apple Touch Icon (180×180) et Android (192×192)." },
         { name: "Téléchargez en ZIP", text: "Cliquez sur Générer. Une archive ZIP contenant toutes les tailles sélectionnées se télécharge sur votre appareil." },
       ],
     },
     about: {
-      en: "A favicon is the small icon shown in browser tabs, bookmarks, and the address bar. Modern browsers and mobile devices require multiple sizes — 16×16 for tabs, 32×32 for desktop shortcuts, 180×180 for Apple devices, and 192×192 for Android. Starting from a high-resolution square image gives the best results across all sizes.",
-      fr: "Un favicon est la petite icône affichée dans les onglets du navigateur, les favoris et la barre d'adresse. Les navigateurs modernes et les appareils mobiles nécessitent plusieurs tailles — 16×16 pour les onglets, 32×32 pour les raccourcis bureau, 180×180 pour les appareils Apple et 192×192 pour Android.",
+      en: "A favicon is the small icon shown in browser tabs, bookmarks, and the address bar. Modern browsers and mobile devices require multiple sizes, 16×16 for tabs, 32×32 for desktop shortcuts, 180×180 for Apple devices, and 192×192 for Android. Starting from a high-resolution square image gives the best results across all sizes.",
+      fr: "Un favicon est la petite icône affichée dans les onglets du navigateur, les favoris et la barre d'adresse. Les navigateurs modernes et les appareils mobiles nécessitent plusieurs tailles, 16×16 pour les onglets, 32×32 pour les raccourcis bureau, 180×180 pour les appareils Apple et 192×192 pour Android.",
     },
     faqs: {
       en: [
-        { q: "What image size should I start with?", a: "Use at least a 512×512 pixel square image for the best downscaling quality. Simple, high-contrast designs work best at small sizes — thin details and text become illegible at 16×16 pixels." },
+        { q: "What image size should I start with?", a: "Use at least a 512×512 pixel square image for the best downscaling quality. Simple, high-contrast designs work best at small sizes, thin details and text become illegible at 16×16 pixels." },
         { q: "How do I install a favicon on my website?", a: "Place the favicon files at the root of your web server and add <link rel=\"icon\" href=\"/favicon.ico\"> to the <head> of your HTML. For Apple devices, add <link rel=\"apple-touch-icon\" href=\"/apple-touch-icon.png\">." },
         { q: "Is Favicon Generator free?", a: "Yes. EverydayTools Favicon Generator is completely free with no account required." },
       ],
       fr: [
-        { q: "Quelle taille d'image dois-je utiliser ?", a: "Utilisez au moins une image carrée de 512×512 pixels pour la meilleure qualité de réduction. Les designs simples et à fort contraste fonctionnent mieux aux petites tailles — les détails fins et le texte deviennent illisibles à 16×16 pixels." },
+        { q: "Quelle taille d'image dois-je utiliser ?", a: "Utilisez au moins une image carrée de 512×512 pixels pour la meilleure qualité de réduction. Les designs simples et à fort contraste fonctionnent mieux aux petites tailles, les détails fins et le texte deviennent illisibles à 16×16 pixels." },
         { q: "Comment installer un favicon sur mon site web ?", a: "Placez les fichiers favicon à la racine de votre serveur web et ajoutez <link rel=\"icon\" href=\"/favicon.ico\"> dans le <head> de votre HTML. Pour les appareils Apple, ajoutez <link rel=\"apple-touch-icon\" href=\"/apple-touch-icon.png\">." },
         { q: "Le générateur de favicon est-il gratuit ?", a: "Oui. EverydayTools Favicon Generator est entièrement gratuit, sans compte requis." },
       ],
@@ -4694,7 +4694,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "flip-rotate-image",
     slugs: { en: "flip-and-rotate-image", fr: "retourner-pivoter-image" },
-    title: { en: "Flip & Rotate Image — Free Online Tool | EverydayTools Hub", fr: "Retourner et Pivoter une Image — Outil Gratuit En Ligne | EverydayTools Hub" },
+    title: { en: "Flip & Rotate Image - Free Online Tool | EverydayTools Hub", fr: "Retourner et Pivoter une Image - Outil Gratuit En Ligne | EverydayTools Hub" },
     h1: { en: "Flip & Rotate Image", fr: "Retourner et Pivoter une Image" },
     description: { en: "Flip images horizontally or vertically, or rotate by any angle. Supports PNG, JPEG, and WebP. Instant download.", fr: "Retournez des images horizontalement ou verticalement, ou faites pivoter selon n'importe quel angle. PNG, JPEG, WebP." },
     keywords: {
@@ -4715,8 +4715,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       ],
     },
     about: {
-      en: "Flip and rotation are the most basic image orientation corrections. Flipping horizontally mirrors the image left-to-right — useful for fixing selfies or creating reflection effects. Vertical flip mirrors top-to-bottom. Custom rotation lets you straighten a tilted horizon or create artistic compositions.",
-      fr: "Le retournement et la rotation sont les corrections d'orientation d'image les plus basiques. Le retournement horizontal crée un miroir gauche-droite — utile pour corriger des selfies ou créer des effets de réflexion. La rotation personnalisée permet de redresser un horizon incliné.",
+      en: "Flip and rotation are the most basic image orientation corrections. Flipping horizontally mirrors the image left-to-right, useful for fixing selfies or creating reflection effects. Vertical flip mirrors top-to-bottom. Custom rotation lets you straighten a tilted horizon or create artistic compositions.",
+      fr: "Le retournement et la rotation sont les corrections d'orientation d'image les plus basiques. Le retournement horizontal crée un miroir gauche-droite, utile pour corriger des selfies ou créer des effets de réflexion. La rotation personnalisée permet de redresser un horizon incliné.",
     },
     faqs: {
       en: [
@@ -4734,7 +4734,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "html-formatter",
     slugs: { en: "html-formatter-beautifier", fr: "formateur-html-beautifier" },
-    title: { en: "HTML Formatter & Minifier — Free Online Beautifier | EverydayTools Hub", fr: "Formateur & Minificateur HTML — Beautifier Gratuit En Ligne | EverydayTools Hub" },
+    title: { en: "HTML Formatter & Minifier - Free Online Beautifier | EverydayTools Hub", fr: "Formateur & Minificateur HTML - Beautifier Gratuit En Ligne | EverydayTools Hub" },
     h1: { en: "HTML Formatter & Minifier", fr: "Formateur & Minificateur HTML" },
     description: { en: "Beautify or minify HTML code with a single click. Proper indentation, consistent formatting, and configurable indent size.", fr: "Embellissez ou minifiez du code HTML en un clic. Indentation correcte, mise en forme cohérente." },
     keywords: {
@@ -4744,19 +4744,19 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
     relatedTools: ["json-formatter", "html-to-markdown", "html-to-pdf", "url-encoder", "word-to-html"],
     howItWorks: {
       en: [
-        { name: "Paste your HTML", text: "Paste raw or minified HTML into the left editor. Any valid HTML — full pages or fragments — is accepted." },
+        { name: "Paste your HTML", text: "Paste raw or minified HTML into the left editor. Any valid HTML (full pages or fragments) is accepted." },
         { name: "Format or Minify", text: "Click Beautify for readable, properly indented output. Click Minify to collapse all whitespace for production use." },
         { name: "Copy the result", text: "The formatted HTML appears in the right panel. Click Copy to grab it to your clipboard." },
       ],
       fr: [
-        { name: "Collez votre HTML", text: "Collez du HTML brut ou minifié dans l'éditeur de gauche. Tout HTML valide — pages complètes ou fragments — est accepté." },
+        { name: "Collez votre HTML", text: "Collez du HTML brut ou minifié dans l'éditeur de gauche. Tout HTML valide (pages complètes ou fragments) est accepté." },
         { name: "Formatez ou minifiez", text: "Cliquez sur Beautifier pour une sortie lisible et correctement indentée. Cliquez sur Minifier pour supprimer tous les espaces blancs." },
         { name: "Copiez le résultat", text: "Le HTML formaté apparaît dans le panneau de droite. Cliquez sur Copier pour le récupérer." },
       ],
     },
     about: {
-      en: "Well-formatted HTML is easier to read, debug, and maintain. Minified HTML removes all unnecessary whitespace to reduce file size — useful for production deployments where every byte counts. This formatter handles both directions and supports configurable indent sizes (2 or 4 spaces, or tabs).",
-      fr: "Un HTML bien formaté est plus facile à lire, déboguer et maintenir. Le HTML minifié supprime tous les espaces inutiles pour réduire la taille du fichier — utile pour les déploiements en production. Ce formateur gère les deux directions.",
+      en: "Well-formatted HTML is easier to read, debug, and maintain. Minified HTML removes all unnecessary whitespace to reduce file size, useful for production deployments where every byte counts. This formatter handles both directions and supports configurable indent sizes (2 or 4 spaces, or tabs).",
+      fr: "Un HTML bien formaté est plus facile à lire, déboguer et maintenir. Le HTML minifié supprime tous les espaces inutiles pour réduire la taille du fichier, utile pour les déploiements en production. Ce formateur gère les deux directions.",
     },
     faqs: {
       en: [
@@ -4774,7 +4774,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "html-to-markdown",
     slugs: { en: "convert-html-to-markdown", fr: "convertir-html-en-markdown" },
-    title: { en: "HTML to Markdown Converter — Free Online Tool | EverydayTools Hub", fr: "Convertir HTML en Markdown — Outil Gratuit En Ligne | EverydayTools Hub" },
+    title: { en: "HTML to Markdown Converter - Free Online Tool | EverydayTools Hub", fr: "Convertir HTML en Markdown - Outil Gratuit En Ligne | EverydayTools Hub" },
     h1: { en: "HTML to Markdown Converter", fr: "Convertisseur HTML en Markdown" },
     description: { en: "Convert HTML markup to clean Markdown syntax. Handles headings, links, lists, bold, italic, code blocks, and tables.", fr: "Convertissez du HTML en syntaxe Markdown propre. Gère les titres, liens, listes, gras, italique, blocs de code et tableaux." },
     keywords: {
@@ -4795,8 +4795,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       ],
     },
     about: {
-      en: "Markdown is the preferred format for documentation, README files, blog posts, and notes — it's readable as plain text and renders beautifully in GitHub, Notion, Obsidian, and most modern CMSs. This converter strips HTML tags and translates them to their Markdown equivalents, giving you clean, portable text.",
-      fr: "Markdown est le format préféré pour la documentation, les fichiers README, les articles de blog et les notes — il est lisible en texte brut et s'affiche magnifiquement dans GitHub, Notion, Obsidian et la plupart des CMS modernes. Ce convertisseur transforme les balises HTML en leur équivalent Markdown.",
+      en: "Markdown is the preferred format for documentation, README files, blog posts, and notes, it's readable as plain text and renders beautifully in GitHub, Notion, Obsidian, and most modern CMSs. This converter strips HTML tags and translates them to their Markdown equivalents, giving you clean, portable text.",
+      fr: "Markdown est le format préféré pour la documentation, les fichiers README, les articles de blog et les notes, il est lisible en texte brut et s'affiche magnifiquement dans GitHub, Notion, Obsidian et la plupart des CMS modernes. Ce convertisseur transforme les balises HTML en leur équivalent Markdown.",
     },
     faqs: {
       en: [
@@ -4814,7 +4814,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "json-formatter",
     slugs: { en: "json-formatter-validator", fr: "formateur-validateur-json" },
-    title: { en: "JSON Formatter & Validator — Free Online Beautifier | EverydayTools Hub", fr: "Formateur & Validateur JSON — Beautifier Gratuit En Ligne | EverydayTools Hub" },
+    title: { en: "JSON Formatter & Validator - Free Online Beautifier | EverydayTools Hub", fr: "Formateur & Validateur JSON - Beautifier Gratuit En Ligne | EverydayTools Hub" },
     h1: { en: "JSON Formatter & Validator", fr: "Formateur & Validateur JSON" },
     description: { en: "Format, validate, and minify JSON. Highlights syntax errors, pretty-prints with configurable indentation, and minifies for production.", fr: "Formatez, validez et minifiez du JSON. Met en évidence les erreurs de syntaxe et pretty-print avec indentation configurable." },
     keywords: {
@@ -4854,7 +4854,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "lorem-ipsum",
     slugs: { en: "lorem-ipsum-generator", fr: "generateur-lorem-ipsum" },
-    title: { en: "Lorem Ipsum Generator — Free Placeholder Text | EverydayTools Hub", fr: "Générateur Lorem Ipsum — Texte de Remplacement Gratuit | EverydayTools Hub" },
+    title: { en: "Lorem Ipsum Generator - Free Placeholder Text | EverydayTools Hub", fr: "Générateur Lorem Ipsum - Texte de Remplacement Gratuit | EverydayTools Hub" },
     h1: { en: "Lorem Ipsum Generator", fr: "Générateur Lorem Ipsum" },
     description: { en: "Generate Lorem Ipsum placeholder text by word, sentence, or paragraph count. Copy instantly for use in designs, mockups, and prototypes.", fr: "Générez du texte Lorem Ipsum par nombre de mots, phrases ou paragraphes. Copiez instantanément pour maquettes et prototypes." },
     keywords: {
@@ -4881,7 +4881,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
     faqs: {
       en: [
         { q: "Where does Lorem Ipsum text come from?", a: "It derives from sections 1.10.32 and 1.10.33 of 'de Finibus Bonorum et Malorum' by Cicero, written in 45 BC. The text was scrambled in the 1500s to make it unreadable for design proofing purposes." },
-        { q: "Is the generated text always the same?", a: "The standard Lorem Ipsum passage is deterministic. For variation, many generators use random word selection from a Lorem Ipsum word list — this tool offers both." },
+        { q: "Is the generated text always the same?", a: "The standard Lorem Ipsum passage is deterministic. For variation, many generators use random word selection from a Lorem Ipsum word list, this tool offers both." },
         { q: "Is Lorem Ipsum Generator free?", a: "Yes. EverydayTools Lorem Ipsum Generator is completely free with no account required." },
       ],
       fr: [
@@ -4894,8 +4894,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "ocr",
     slugs: { en: "ocr-image-to-text", fr: "ocr-image-en-texte" },
-    title: { en: "OCR — Extract Text from Images Free Online | EverydayTools Hub", fr: "OCR — Extraire le Texte des Images Gratuit En Ligne | EverydayTools Hub" },
-    h1: { en: "OCR — Image to Text", fr: "OCR — Image en Texte" },
+    title: { en: "OCR - Extract Text from Images Free Online | EverydayTools Hub", fr: "OCR - Extraire le Texte des Images Gratuit En Ligne | EverydayTools Hub" },
+    h1: { en: "OCR (Image to Text", fr: "OCR) Image en Texte" },
     description: { en: "Extract text from scanned images, photos, and screenshots using Tesseract OCR. Supports 40+ languages. Download as TXT.", fr: "Extrayez du texte d'images numérisées, photos et captures d'écran avec Tesseract OCR. Supporte 40+ langues. Téléchargez en TXT." },
     keywords: {
       en: ["ocr online free", "extract text from image", "image to text converter", "tesseract ocr online", "scan text from photo", "ocr jpg png"],
@@ -4915,8 +4915,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       ],
     },
     about: {
-      en: "OCR (Optical Character Recognition) converts images of text into machine-readable characters. This tool uses Tesseract.js — a port of Google's Tesseract engine — to recognise text in over 40 languages directly in your browser. Best results come from high-resolution images with good contrast between text and background.",
-      fr: "L'OCR (Reconnaissance Optique de Caractères) convertit les images de texte en caractères lisibles par machine. Cet outil utilise Tesseract.js — un portage du moteur Tesseract de Google — pour reconnaître le texte dans plus de 40 langues directement dans votre navigateur.",
+      en: "OCR (Optical Character Recognition) converts images of text into machine-readable characters. This tool uses Tesseract.js (a port of Google's Tesseract engine) to recognise text in over 40 languages directly in your browser. Best results come from high-resolution images with good contrast between text and background.",
+      fr: "L'OCR (Reconnaissance Optique de Caractères) convertit les images de texte en caractères lisibles par machine. Cet outil utilise Tesseract.js (un portage du moteur Tesseract de Google) pour reconnaître le texte dans plus de 40 langues directement dans votre navigateur.",
     },
     faqs: {
       en: [
@@ -4934,7 +4934,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "pdf-to-excel",
     slugs: { en: "convert-pdf-to-excel", fr: "convertir-pdf-en-excel" },
-    title: { en: "PDF to Excel Converter — Extract Tables Free Online | EverydayTools Hub", fr: "Convertir PDF en Excel — Extraire Tableaux Gratuit En Ligne | EverydayTools Hub" },
+    title: { en: "PDF to Excel Converter - Extract Tables Free Online | EverydayTools Hub", fr: "Convertir PDF en Excel - Extraire Tableaux Gratuit En Ligne | EverydayTools Hub" },
     h1: { en: "PDF to Excel Converter", fr: "Convertisseur PDF en Excel" },
     description: { en: "Extract tables from PDF files into an Excel spreadsheet (.xlsx). Detects table structure and maps data to rows and columns.", fr: "Extrayez des tableaux de fichiers PDF dans un tableur Excel (.xlsx). Détecte la structure des tableaux et mappe les données." },
     keywords: {
@@ -4974,9 +4974,9 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "pdf-to-pptx",
     slugs: { en: "convert-pdf-to-powerpoint", fr: "convertir-pdf-en-powerpoint" },
-    title: { en: "PDF to PowerPoint Converter — Free Online Tool | EverydayTools Hub", fr: "Convertir PDF en PowerPoint — Outil Gratuit En Ligne | EverydayTools Hub" },
+    title: { en: "PDF to PowerPoint Converter - Free Online Tool | EverydayTools Hub", fr: "Convertir PDF en PowerPoint - Outil Gratuit En Ligne | EverydayTools Hub" },
     h1: { en: "PDF to PowerPoint Converter", fr: "Convertisseur PDF en PowerPoint" },
-    description: { en: "Convert each PDF page into a PowerPoint slide (.pptx). Each page becomes an image slide — great for presentations and repurposing content.", fr: "Convertissez chaque page PDF en une diapositive PowerPoint (.pptx). Chaque page devient une diapositive image." },
+    description: { en: "Convert each PDF page into a PowerPoint slide (.pptx). Each page becomes an image slide, great for presentations and repurposing content.", fr: "Convertissez chaque page PDF en une diapositive PowerPoint (.pptx). Chaque page devient une diapositive image." },
     keywords: {
       en: ["pdf to powerpoint converter", "convert pdf to pptx online", "pdf to slides free", "pdf page to powerpoint slide"],
       fr: ["convertir pdf en powerpoint", "pdf en pptx gratuit", "pdf en diapositives", "convertir page pdf en slide"],
@@ -4995,7 +4995,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       ],
     },
     about: {
-      en: "Converting PDF pages to PowerPoint slides is a common workflow for repurposing reports, brochures, or academic papers as presentations. Since PDF pages are rendered as images per slide, the visual appearance is preserved exactly — though the text becomes part of an image and won't be editable in PowerPoint.",
+      en: "Converting PDF pages to PowerPoint slides is a common workflow for repurposing reports, brochures, or academic papers as presentations. Since PDF pages are rendered as images per slide, the visual appearance is preserved exactly, though the text becomes part of an image and won't be editable in PowerPoint.",
       fr: "Convertir des pages PDF en diapositives PowerPoint est un flux de travail courant pour réutiliser des rapports, brochures ou documents académiques en présentations. Les pages PDF étant rendues comme images par diapositive, l'apparence visuelle est préservée exactement.",
     },
     faqs: {
@@ -5014,7 +5014,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "pptx-to-images",
     slugs: { en: "convert-powerpoint-to-images", fr: "convertir-powerpoint-en-images" },
-    title: { en: "PowerPoint to Images — Export Slides as PNG | EverydayTools Hub", fr: "PowerPoint en Images — Exporter les Diapositives en PNG | EverydayTools Hub" },
+    title: { en: "PowerPoint to Images - Export Slides as PNG | EverydayTools Hub", fr: "PowerPoint en Images - Exporter les Diapositives en PNG | EverydayTools Hub" },
     h1: { en: "PowerPoint to Images", fr: "PowerPoint en Images" },
     description: { en: "Export each PowerPoint slide as a PNG image and download all images as a ZIP archive. No PowerPoint required.", fr: "Exportez chaque diapositive PowerPoint en PNG et téléchargez toutes les images en ZIP. Sans PowerPoint requis." },
     keywords: {
@@ -5040,12 +5040,12 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
     },
     faqs: {
       en: [
-        { q: "Are animations and transitions included?", a: "No. Animations and slide transitions are static — each slide is captured as a single frame showing the fully-built slide state." },
+        { q: "Are animations and transitions included?", a: "No. Animations and slide transitions are static, each slide is captured as a single frame showing the fully-built slide state." },
         { q: "What resolution are the exported images?", a: "Images are exported at 96–150 DPI by default, which is sufficient for web use. Slides are rendered at the native 16:9 aspect ratio." },
         { q: "Is PowerPoint to Images free?", a: "Yes. EverydayTools PowerPoint to Images is completely free with no account required." },
       ],
       fr: [
-        { q: "Les animations et transitions sont-elles incluses ?", a: "Non. Les animations et transitions de diapositives sont statiques — chaque diapositive est capturée comme une seule image montrant l'état final." },
+        { q: "Les animations et transitions sont-elles incluses ?", a: "Non. Les animations et transitions de diapositives sont statiques, chaque diapositive est capturée comme une seule image montrant l'état final." },
         { q: "Quelle résolution ont les images exportées ?", a: "Les images sont exportées à 96–150 DPI par défaut, ce qui est suffisant pour une utilisation web. Les diapositives sont rendues au format natif 16:9." },
         { q: "PowerPoint en Images est-il gratuit ?", a: "Oui. EverydayTools PowerPoint en Images est entièrement gratuit, sans compte requis." },
       ],
@@ -5054,9 +5054,9 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "pptx-to-pdf",
     slugs: { en: "convert-powerpoint-to-pdf", fr: "convertir-powerpoint-en-pdf" },
-    title: { en: "PowerPoint to PDF Converter — Free Online PPTX to PDF | EverydayTools Hub", fr: "Convertir PowerPoint en PDF — PPTX vers PDF Gratuit En Ligne | EverydayTools Hub" },
+    title: { en: "PowerPoint to PDF Converter - Free Online PPTX to PDF | EverydayTools Hub", fr: "Convertir PowerPoint en PDF - PPTX vers PDF Gratuit En Ligne | EverydayTools Hub" },
     h1: { en: "PowerPoint to PDF Converter", fr: "Convertisseur PowerPoint en PDF" },
-    description: { en: "Convert PowerPoint presentations (.pptx) to PDF. Each slide becomes a PDF page — shareable, printable, and viewable without PowerPoint.", fr: "Convertissez des présentations PowerPoint (.pptx) en PDF. Chaque diapositive devient une page PDF — partageable et imprimable." },
+    description: { en: "Convert PowerPoint presentations (.pptx) to PDF. Each slide becomes a PDF page (shareable, printable, and viewable without PowerPoint.", fr: "Convertissez des présentations PowerPoint (.pptx) en PDF. Chaque diapositive devient une page PDF) partageable et imprimable." },
     keywords: {
       en: ["powerpoint to pdf", "convert pptx to pdf online", "pptx pdf free", "presentation to pdf", "slides to pdf converter"],
       fr: ["powerpoint en pdf", "convertir pptx en pdf gratuit", "présentation en pdf", "diapositives en pdf"],
@@ -5075,17 +5075,17 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       ],
     },
     about: {
-      en: "PDF is the universal presentation format — readable on any device without PowerPoint, preserving layout regardless of fonts or OS. Sharing presentations as PDFs prevents accidental edits, ensures consistent rendering, and keeps file sizes manageable.",
-      fr: "Le PDF est le format de présentation universel — lisible sur n'importe quel appareil sans PowerPoint, préservant la mise en page indépendamment des polices ou du système d'exploitation. Partager des présentations en PDF prévient les modifications accidentelles.",
+      en: "PDF is the universal presentation format, readable on any device without PowerPoint, preserving layout regardless of fonts or OS. Sharing presentations as PDFs prevents accidental edits, ensures consistent rendering, and keeps file sizes manageable.",
+      fr: "Le PDF est le format de présentation universel, lisible sur n'importe quel appareil sans PowerPoint, préservant la mise en page indépendamment des polices ou du système d'exploitation. Partager des présentations en PDF prévient les modifications accidentelles.",
     },
     faqs: {
       en: [
-        { q: "Will animations and videos be in the PDF?", a: "No. PDFs are static — each slide is rendered as a single page showing the fully-built state. Animations, embedded videos, and sound are removed." },
+        { q: "Will animations and videos be in the PDF?", a: "No. PDFs are static, each slide is rendered as a single page showing the fully-built state. Animations, embedded videos, and sound are removed." },
         { q: "Can I convert only specific slides?", a: "Currently the converter exports all slides. To export a subset, use the Reorder PDF Pages tool after conversion to remove unwanted pages." },
         { q: "Is PowerPoint to PDF Converter free?", a: "Yes. EverydayTools PowerPoint to PDF Converter is completely free with no account required." },
       ],
       fr: [
-        { q: "Les animations et vidéos seront-elles dans le PDF ?", a: "Non. Les PDF sont statiques — chaque diapositive est rendue comme une seule page. Les animations, vidéos intégrées et sons sont supprimés." },
+        { q: "Les animations et vidéos seront-elles dans le PDF ?", a: "Non. Les PDF sont statiques, chaque diapositive est rendue comme une seule page. Les animations, vidéos intégrées et sons sont supprimés." },
         { q: "Puis-je convertir uniquement certaines diapositives ?", a: "Actuellement, le convertisseur exporte toutes les diapositives. Pour exporter un sous-ensemble, utilisez l'outil Réorganiser les pages PDF après la conversion." },
         { q: "Le convertisseur PowerPoint en PDF est-il gratuit ?", a: "Oui. EverydayTools PowerPoint en PDF est entièrement gratuit, sans compte requis." },
       ],
@@ -5094,9 +5094,9 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "qr-code-generator",
     slugs: { en: "qr-code-generator", fr: "generateur-qr-code" },
-    title: { en: "QR Code Generator — Free, No Signup | EverydayTools Hub", fr: "Générateur de QR Code — Gratuit, Sans Inscription | EverydayTools Hub" },
+    title: { en: "QR Code Generator - Free, No Signup | EverydayTools Hub", fr: "Générateur de QR Code - Gratuit, Sans Inscription | EverydayTools Hub" },
     h1: { en: "QR Code Generator", fr: "Générateur de QR Code" },
-    description: { en: "Generate QR codes for URLs, text, Wi-Fi credentials, or contact cards (vCard). Download as PNG or SVG — free, no account.", fr: "Générez des QR codes pour URL, texte, Wi-Fi ou cartes de contact (vCard). Téléchargez en PNG ou SVG." },
+    description: { en: "Generate QR codes for URLs, text, Wi-Fi credentials, or contact cards (vCard). Download as PNG or SVG, free, no account.", fr: "Générez des QR codes pour URL, texte, Wi-Fi ou cartes de contact (vCard). Téléchargez en PNG ou SVG." },
     keywords: {
       en: ["qr code generator free", "create qr code online", "wifi qr code generator", "url to qr code", "vcard qr code", "qr code download"],
       fr: ["générateur qr code gratuit", "créer qr code en ligne", "qr code wifi", "url en qr code", "qr code téléchargement"],
@@ -5121,12 +5121,12 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
     faqs: {
       en: [
         { q: "What is the maximum amount of data a QR code can hold?", a: "QR codes can hold up to about 3,000 alphanumeric characters. Longer data produces denser, harder-to-scan codes. For URLs, keep links short using a URL shortener for best scannability." },
-        { q: "Can QR codes expire?", a: "QR codes themselves do not expire — they are just encoded data. If a QR code points to a URL, it will stop working if the URL becomes unavailable." },
+        { q: "Can QR codes expire?", a: "QR codes themselves do not expire, they are just encoded data. If a QR code points to a URL, it will stop working if the URL becomes unavailable." },
         { q: "Is QR Code Generator free?", a: "Yes. EverydayTools QR Code Generator is completely free with no account required." },
       ],
       fr: [
         { q: "Quelle est la quantité maximale de données qu'un QR code peut contenir ?", a: "Les QR codes peuvent contenir jusqu'à environ 3 000 caractères alphanumériques. Les données plus longues produisent des codes plus denses, plus difficiles à scanner. Pour les URL, gardez les liens courts." },
-        { q: "Les QR codes expirent-ils ?", a: "Les QR codes eux-mêmes n'expirent pas — ce sont juste des données encodées. Si un QR code pointe vers une URL, il cessera de fonctionner si l'URL devient indisponible." },
+        { q: "Les QR codes expirent-ils ?", a: "Les QR codes eux-mêmes n'expirent pas, ce sont juste des données encodées. Si un QR code pointe vers une URL, il cessera de fonctionner si l'URL devient indisponible." },
         { q: "Le générateur de QR code est-il gratuit ?", a: "Oui. EverydayTools QR Code Generator est entièrement gratuit, sans compte requis." },
       ],
     },
@@ -5134,7 +5134,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "reorder-pdf",
     slugs: { en: "reorder-pdf-pages", fr: "reorganiser-pages-pdf" },
-    title: { en: "Reorder PDF Pages — Drag & Drop Page Manager | EverydayTools Hub", fr: "Réorganiser les Pages PDF — Gestionnaire par Glisser-Déposer | EverydayTools Hub" },
+    title: { en: "Reorder PDF Pages - Drag & Drop Page Manager | EverydayTools Hub", fr: "Réorganiser les Pages PDF - Gestionnaire par Glisser-Déposer | EverydayTools Hub" },
     h1: { en: "Reorder PDF Pages", fr: "Réorganiser les Pages PDF" },
     description: { en: "Drag and drop to reorder, delete, and rearrange pages in a PDF. Preview thumbnails for every page. Download the reorganised PDF.", fr: "Glissez-déposez pour réorganiser, supprimer et déplacer les pages d'un PDF. Aperçu miniature de chaque page." },
     keywords: {
@@ -5155,8 +5155,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       ],
     },
     about: {
-      en: "PDF page management is one of the most common document tasks — removing a blank page, moving an appendix to the front, or reversing the scan order of a batch of documents. This tool lets you see every page and drag them into exactly the order you need.",
-      fr: "La gestion des pages PDF est l'une des tâches documentaires les plus courantes — supprimer une page blanche, déplacer une annexe en tête, ou inverser l'ordre de numérisation d'un lot de documents.",
+      en: "PDF page management is one of the most common document tasks, removing a blank page, moving an appendix to the front, or reversing the scan order of a batch of documents. This tool lets you see every page and drag them into exactly the order you need.",
+      fr: "La gestion des pages PDF est l'une des tâches documentaires les plus courantes, supprimer une page blanche, déplacer une annexe en tête, ou inverser l'ordre de numérisation d'un lot de documents.",
     },
     faqs: {
       en: [
@@ -5174,7 +5174,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "url-encoder",
     slugs: { en: "url-encoder-decoder", fr: "encodeur-decodeur-url" },
-    title: { en: "URL Encoder / Decoder — Free Online Tool | EverydayTools Hub", fr: "Encodeur / Décodeur URL — Outil Gratuit En Ligne | EverydayTools Hub" },
+    title: { en: "URL Encoder / Decoder - Free Online Tool | EverydayTools Hub", fr: "Encodeur / Décodeur URL - Outil Gratuit En Ligne | EverydayTools Hub" },
     h1: { en: "URL Encoder / Decoder", fr: "Encodeur / Décodeur URL" },
     description: { en: "Encode or decode URL components instantly. Converts special characters to percent-encoding (%20, %2F, etc.) and back.", fr: "Encodez ou décodez des composants URL instantanément. Convertit les caractères spéciaux en encodage pourcent (%20, etc.)." },
     keywords: {
@@ -5195,8 +5195,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       ],
     },
     about: {
-      en: "URLs can only contain a limited set of characters. Special characters — spaces, accents, slashes, ampersands — must be percent-encoded when used in query strings or path segments. URL encoding is essential when building API requests, constructing query parameters, or debugging web traffic.",
-      fr: "Les URL ne peuvent contenir qu'un ensemble limité de caractères. Les caractères spéciaux — espaces, accents, barres obliques, esperluettes — doivent être encodés en pourcentage lorsqu'ils sont utilisés dans des chaînes de requête ou des segments de chemin.",
+      en: "URLs can only contain a limited set of characters. Special characters (spaces, accents, slashes, ampersands) must be percent-encoded when used in query strings or path segments. URL encoding is essential when building API requests, constructing query parameters, or debugging web traffic.",
+      fr: "Les URL ne peuvent contenir qu'un ensemble limité de caractères. Les caractères spéciaux (espaces, accents, barres obliques, esperluettes) doivent être encodés en pourcentage lorsqu'ils sont utilisés dans des chaînes de requête ou des segments de chemin.",
     },
     faqs: {
       en: [
@@ -5214,7 +5214,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "watermark-image",
     slugs: { en: "add-watermark-to-image", fr: "ajouter-filigrane-image" },
-    title: { en: "Add Watermark to Image — Free Online Tool | EverydayTools Hub", fr: "Ajouter un Filigrane à une Image — Outil Gratuit En Ligne | EverydayTools Hub" },
+    title: { en: "Add Watermark to Image - Free Online Tool | EverydayTools Hub", fr: "Ajouter un Filigrane à une Image - Outil Gratuit En Ligne | EverydayTools Hub" },
     h1: { en: "Add Watermark to Image", fr: "Ajouter un Filigrane à une Image" },
     description: { en: "Add text watermarks to images with custom position, opacity, font size, and color. Supports PNG, JPEG, and WebP.", fr: "Ajoutez des filigranes texte à des images avec position, opacité, taille de police et couleur personnalisées. PNG, JPEG, WebP." },
     keywords: {
@@ -5254,7 +5254,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "word-counter",
     slugs: { en: "word-character-counter", fr: "compteur-mots-caracteres" },
-    title: { en: "Word & Character Counter — Free Online Tool | EverydayTools Hub", fr: "Compteur de Mots et Caractères — Outil Gratuit En Ligne | EverydayTools Hub" },
+    title: { en: "Word & Character Counter - Free Online Tool | EverydayTools Hub", fr: "Compteur de Mots et Caractères - Outil Gratuit En Ligne | EverydayTools Hub" },
     h1: { en: "Word & Character Counter", fr: "Compteur de Mots et Caractères" },
     description: { en: "Count words, characters (with/without spaces), sentences, paragraphs, and estimated reading time. Paste any text to analyze instantly.", fr: "Comptez mots, caractères (avec/sans espaces), phrases, paragraphes et temps de lecture estimé. Collez n'importe quel texte." },
     keywords: {
@@ -5294,7 +5294,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "word-to-markdown",
     slugs: { en: "convert-word-to-markdown", fr: "convertir-word-en-markdown" },
-    title: { en: "Word to Markdown Converter — Free DOCX to MD | EverydayTools Hub", fr: "Convertir Word en Markdown — DOCX vers MD Gratuit | EverydayTools Hub" },
+    title: { en: "Word to Markdown Converter - Free DOCX to MD | EverydayTools Hub", fr: "Convertir Word en Markdown - DOCX vers MD Gratuit | EverydayTools Hub" },
     h1: { en: "Word to Markdown Converter", fr: "Convertisseur Word en Markdown" },
     description: { en: "Convert DOCX files to clean Markdown. Preserves headings, lists, bold, italic, links, and tables. Ready for GitHub, Notion, or any Markdown editor.", fr: "Convertissez des fichiers DOCX en Markdown propre. Préserve titres, listes, gras, italique, liens et tableaux." },
     keywords: {
@@ -5315,7 +5315,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       ],
     },
     about: {
-      en: "Markdown has become the default writing format for documentation, GitHub READMEs, Notion pages, and static site generators. Converting Word documents to Markdown strips proprietary formatting while preserving the document's structure and meaning — making it easy to publish Word content anywhere Markdown is accepted.",
+      en: "Markdown has become the default writing format for documentation, GitHub READMEs, Notion pages, and static site generators. Converting Word documents to Markdown strips proprietary formatting while preserving the document's structure and meaning, making it easy to publish Word content anywhere Markdown is accepted.",
       fr: "Markdown est devenu le format d'écriture par défaut pour la documentation, les README GitHub, les pages Notion et les générateurs de sites statiques. Convertir des documents Word en Markdown supprime la mise en forme propriétaire tout en préservant la structure et le sens du document.",
     },
     faqs: {
@@ -5334,7 +5334,7 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
   {
     internalSlug: "word-to-pdf",
     slugs: { en: "convert-word-to-pdf", fr: "convertir-word-en-pdf" },
-    title: { en: "Word to PDF Converter — Free DOCX to PDF Online | EverydayTools Hub", fr: "Convertir Word en PDF — DOCX vers PDF Gratuit En Ligne | EverydayTools Hub" },
+    title: { en: "Word to PDF Converter - Free DOCX to PDF Online | EverydayTools Hub", fr: "Convertir Word en PDF - DOCX vers PDF Gratuit En Ligne | EverydayTools Hub" },
     h1: { en: "Word to PDF Converter", fr: "Convertisseur Word en PDF" },
     description: { en: "Convert Word documents (.docx, .doc) to PDF. Preserves text, headings, lists, and basic formatting. No signup, zero permanent storage.", fr: "Convertissez des documents Word (.docx, .doc) en PDF. Préserve texte, titres, listes et mise en forme de base. Sans inscription, zéro stockage permanent." },
     keywords: {
@@ -5355,8 +5355,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       ],
     },
     about: {
-      en: "PDF is the standard for sharing documents that should look the same on every device — preserving layout, fonts, and formatting regardless of what software the recipient has. Converting a Word document to PDF locks in the appearance and prevents unintentional edits.",
-      fr: "Le PDF est le standard pour partager des documents qui doivent avoir le même aspect sur chaque appareil — préservant la mise en page, les polices et la mise en forme indépendamment du logiciel du destinataire. Convertir un document Word en PDF fixe l'apparence et prévient les modifications non intentionnelles.",
+      en: "PDF is the standard for sharing documents that should look the same on every device, preserving layout, fonts, and formatting regardless of what software the recipient has. Converting a Word document to PDF locks in the appearance and prevents unintentional edits.",
+      fr: "Le PDF est le standard pour partager des documents qui doivent avoir le même aspect sur chaque appareil, préservant la mise en page, les polices et la mise en forme indépendamment du logiciel du destinataire. Convertir un document Word en PDF fixe l'apparence et prévient les modifications non intentionnelles.",
     },
     faqs: {
       en: [
@@ -5378,8 +5378,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       "fr": "reparer-pdf"
     },
     "title": {
-      "en": "Repair PDF — Fix Broken & Corrupted PDF Online Free | EverydayTools Hub",
-      "fr": "Réparer PDF — Réparer Fichier PDF Corrompu Gratuit | EverydayTools Hub"
+      "en": "Repair PDF - Fix Broken & Corrupted PDF Online Free | EverydayTools Hub",
+      "fr": "Réparer PDF - Réparer Fichier PDF Corrompu Gratuit | EverydayTools Hub"
     },
     "h1": {
       "en": "Repair PDF",
@@ -5485,8 +5485,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       "fr": "modifier-metadonnees-pdf"
     },
     "title": {
-      "en": "Edit PDF Metadata Online — View & Modify PDF Properties | EverydayTools Hub",
-      "fr": "Modifier Métadonnées PDF — Voir et Éditer Propriétés PDF | EverydayTools Hub"
+      "en": "Edit PDF Metadata Online - View & Modify PDF Properties | EverydayTools Hub",
+      "fr": "Modifier Métadonnées PDF - Voir et Éditer Propriétés PDF | EverydayTools Hub"
     },
     "h1": {
       "en": "Edit PDF Metadata",
@@ -5591,12 +5591,12 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       "fr": "pdf-ocr"
     },
     "title": {
-      "en": "PDF OCR — Recognize & Extract Text from Scanned PDF | EverydayTools Hub",
-      "fr": "PDF OCR — Reconnaissance de Texte sur PDF Numérisé | EverydayTools Hub"
+      "en": "PDF OCR - Recognize & Extract Text from Scanned PDF | EverydayTools Hub",
+      "fr": "PDF OCR - Reconnaissance de Texte sur PDF Numérisé | EverydayTools Hub"
     },
     "h1": {
       "en": "PDF OCR Text Recognition",
-      "fr": "OCR PDF — Reconnaissance de texte"
+      "fr": "OCR PDF: Reconnaissance de texte"
     },
     "description": {
       "en": "Extract editable text from scanned PDFs and document images with browser-based optical character recognition (OCR). High accuracy and privacy.",
@@ -5697,8 +5697,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       "fr": "convertir-pdf-en-markdown"
     },
     "title": {
-      "en": "PDF to Markdown Converter — Free Online MD Extraction | EverydayTools Hub",
-      "fr": "Convertir PDF en Markdown — Extraction MD En Ligne Gratuite | EverydayTools Hub"
+      "en": "PDF to Markdown Converter - Free Online MD Extraction | EverydayTools Hub",
+      "fr": "Convertir PDF en Markdown - Extraction MD En Ligne Gratuite | EverydayTools Hub"
     },
     "h1": {
       "en": "PDF to Markdown Converter",
@@ -5802,8 +5802,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       "fr": "convertir-pdf-en-pdfa"
     },
     "title": {
-      "en": "PDF to PDF/A Converter — ISO Standard Archival PDF | EverydayTools Hub",
-      "fr": "Convertir PDF en PDF/A — Format d'Archivage ISO | EverydayTools Hub"
+      "en": "PDF to PDF/A Converter - ISO Standard Archival PDF | EverydayTools Hub",
+      "fr": "Convertir PDF en PDF/A - Format d'Archivage ISO | EverydayTools Hub"
     },
     "h1": {
       "en": "PDF to PDF/A Converter",
@@ -5908,8 +5908,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       "fr": "convertir-odt-en-pdf"
     },
     "title": {
-      "en": "ODT to PDF Converter — Free OpenDocument to PDF | EverydayTools Hub",
-      "fr": "Convertir ODT en PDF — OpenDocument vers PDF Gratuit | EverydayTools Hub"
+      "en": "ODT to PDF Converter - Free OpenDocument to PDF | EverydayTools Hub",
+      "fr": "Convertir ODT en PDF - OpenDocument vers PDF Gratuit | EverydayTools Hub"
     },
     "h1": {
       "en": "ODT to PDF Converter",
@@ -6014,8 +6014,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       "fr": "convertir-rtf-en-pdf"
     },
     "title": {
-      "en": "RTF to PDF Converter — Free Rich Text to PDF Online | EverydayTools Hub",
-      "fr": "Convertir RTF en PDF — Format Texte Enrichi vers PDF | EverydayTools Hub"
+      "en": "RTF to PDF Converter - Free Rich Text to PDF Online | EverydayTools Hub",
+      "fr": "Convertir RTF en PDF - Format Texte Enrichi vers PDF | EverydayTools Hub"
     },
     "h1": {
       "en": "RTF to PDF Converter",
@@ -6118,8 +6118,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       "fr": "editeur-csv-en-ligne"
     },
     "title": {
-      "en": "Online CSV Editor — Interactive Spreadsheet & Table Tool | EverydayTools Hub",
-      "fr": "Éditeur CSV en Ligne — Tableau Interactif et Tableur | EverydayTools Hub"
+      "en": "Online CSV Editor - Interactive Spreadsheet & Table Tool | EverydayTools Hub",
+      "fr": "Éditeur CSV en Ligne - Tableau Interactif et Tableur | EverydayTools Hub"
     },
     "h1": {
       "en": "Online CSV Editor",
@@ -6224,8 +6224,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       "fr": "agrandir-image"
     },
     "title": {
-      "en": "Image Upscaler — Enlarge Images 2x & 4x Online Free | EverydayTools Hub",
-      "fr": "Agrandir Image — Augmenter Résolution 2x et 4x Gratuit | EverydayTools Hub"
+      "en": "Image Upscaler - Enlarge Images 2x & 4x Online Free | EverydayTools Hub",
+      "fr": "Agrandir Image - Augmenter Résolution 2x et 4x Gratuit | EverydayTools Hub"
     },
     "h1": {
       "en": "Image Upscaler",
@@ -6330,8 +6330,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       "fr": "filtres-image"
     },
     "title": {
-      "en": "Image Filters & Effects — Edit Photos Online Free | EverydayTools Hub",
-      "fr": "Filtres Image et Effets Photo — Édition en Ligne Gratuite | EverydayTools Hub"
+      "en": "Image Filters & Effects - Edit Photos Online Free | EverydayTools Hub",
+      "fr": "Filtres Image et Effets Photo - Édition en Ligne Gratuite | EverydayTools Hub"
     },
     "h1": {
       "en": "Image Filters & Effects",
@@ -6436,8 +6436,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       "fr": "generateur-code-barres"
     },
     "title": {
-      "en": "Barcode Generator — Create Free Vector Barcodes (CODE128, EAN, UPC) | EverydayTools Hub",
-      "fr": "Générateur de Code-Barres Gratuit — CODE128, EAN-13, UPC | EverydayTools Hub"
+      "en": "Barcode Generator - Create Free Vector Barcodes (CODE128, EAN, UPC) | EverydayTools Hub",
+      "fr": "Générateur de Code-Barres Gratuit - CODE128, EAN-13, UPC | EverydayTools Hub"
     },
     "h1": {
       "en": "Barcode Generator",
@@ -6542,8 +6542,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       "fr": "formateur-css"
     },
     "title": {
-      "en": "CSS Formatter & Minifier — Beautify Stylesheets Online | EverydayTools Hub",
-      "fr": "Formateur et Minificateur CSS — Nettoyer et Compresser CSS | EverydayTools Hub"
+      "en": "CSS Formatter & Minifier - Beautify Stylesheets Online | EverydayTools Hub",
+      "fr": "Formateur et Minificateur CSS - Nettoyer et Compresser CSS | EverydayTools Hub"
     },
     "h1": {
       "en": "CSS Formatter & Minifier",
@@ -6648,8 +6648,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       "fr": "formateur-javascript"
     },
     "title": {
-      "en": "JavaScript & TypeScript Beautifier — Format JS Online Free | EverydayTools Hub",
-      "fr": "Formateur JavaScript et TypeScript — Embellisseur JS Gratuit | EverydayTools Hub"
+      "en": "JavaScript & TypeScript Beautifier - Format JS Online Free | EverydayTools Hub",
+      "fr": "Formateur JavaScript et TypeScript - Embellisseur JS Gratuit | EverydayTools Hub"
     },
     "h1": {
       "en": "JavaScript & TypeScript Beautifier",
@@ -6754,8 +6754,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       "fr": "comparateur-json"
     },
     "title": {
-      "en": "JSON Diff — Compare JSON Payloads Side-by-Side | EverydayTools Hub",
-      "fr": "Comparateur JSON Diff — Comparer Deux Objets JSON en Ligne | EverydayTools Hub"
+      "en": "JSON Diff - Compare JSON Payloads Side-by-Side | EverydayTools Hub",
+      "fr": "Comparateur JSON Diff - Comparer Deux Objets JSON en Ligne | EverydayTools Hub"
     },
     "h1": {
       "en": "JSON Diff Tool",
@@ -6860,8 +6860,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       "fr": "comparateur-de-texte"
     },
     "title": {
-      "en": "Text Diff Checker — Compare Text & Code Differences Online | EverydayTools Hub",
-      "fr": "Comparateur de Texte Diff — Trouver les Différences en Ligne | EverydayTools Hub"
+      "en": "Text Diff Checker - Compare Text & Code Differences Online | EverydayTools Hub",
+      "fr": "Comparateur de Texte Diff - Trouver les Différences en Ligne | EverydayTools Hub"
     },
     "h1": {
       "en": "Text Diff Checker",
@@ -6966,8 +6966,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       "fr": "testeur-regex"
     },
     "title": {
-      "en": "Regex Tester & Debugger — Real-Time Regular Expressions | EverydayTools Hub",
-      "fr": "Testeur Regex en Ligne — Expressions Régulières en Temps Réel | EverydayTools Hub"
+      "en": "Regex Tester & Debugger - Real-Time Regular Expressions | EverydayTools Hub",
+      "fr": "Testeur Regex en Ligne - Expressions Régulières en Temps Réel | EverydayTools Hub"
     },
     "h1": {
       "en": "Regex Tester & Debugger",
@@ -7072,8 +7072,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       "fr": "decodeur-jwt"
     },
     "title": {
-      "en": "JWT Decoder — Inspect JSON Web Tokens Online Securely | EverydayTools Hub",
-      "fr": "Décodeur JWT — Décoder et Inspecter Tokens JWT en Ligne | EverydayTools Hub"
+      "en": "JWT Decoder - Inspect JSON Web Tokens Online Securely | EverydayTools Hub",
+      "fr": "Décodeur JWT - Décoder et Inspecter Tokens JWT en Ligne | EverydayTools Hub"
     },
     "h1": {
       "en": "JWT Token Decoder",
@@ -7178,8 +7178,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       "fr": "generateur-de-hash"
     },
     "title": {
-      "en": "Hash Generator — SHA-256, SHA-512, SHA-384, SHA-1 Online | EverydayTools Hub",
-      "fr": "Générateur de Hash — SHA-256, SHA-512, SHA-1 en Ligne | EverydayTools Hub"
+      "en": "Hash Generator - SHA-256, SHA-512, SHA-384, SHA-1 Online | EverydayTools Hub",
+      "fr": "Générateur de Hash - SHA-256, SHA-512, SHA-1 en Ligne | EverydayTools Hub"
     },
     "h1": {
       "en": "Cryptographic Hash Generator",
@@ -7284,8 +7284,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       "fr": "generateur-uuid"
     },
     "title": {
-      "en": "UUID Generator — Generate Bulk RFC 4122 v4 UUIDs Online | EverydayTools Hub",
-      "fr": "Générateur UUID — Générer des Identifiants UUID v4 en Ligne | EverydayTools Hub"
+      "en": "UUID Generator - Generate Bulk RFC 4122 v4 UUIDs Online | EverydayTools Hub",
+      "fr": "Générateur UUID - Générer des Identifiants UUID v4 en Ligne | EverydayTools Hub"
     },
     "h1": {
       "en": "UUID Generator (RFC 4122 v4)",
@@ -7390,8 +7390,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       "fr": "convertisseur-de-couleur"
     },
     "title": {
-      "en": "Color Converter — HEX, RGB, HSL, CMYK Online Tool | EverydayTools Hub",
-      "fr": "Convertisseur de Couleur — HEX, RVB, HSL, CMJN en Ligne | EverydayTools Hub"
+      "en": "Color Converter - HEX, RGB, HSL, CMYK Online Tool | EverydayTools Hub",
+      "fr": "Convertisseur de Couleur - HEX, RVB, HSL, CMJN en Ligne | EverydayTools Hub"
     },
     "h1": {
       "en": "Color Code Converter",
@@ -7495,8 +7495,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       "fr": "generateur-palette-couleur"
     },
     "title": {
-      "en": "Color Palette Generator — Harmonic Color Schemes Online | EverydayTools Hub",
-      "fr": "Générateur de Palette de Couleurs — Harmonies et Nuances | EverydayTools Hub"
+      "en": "Color Palette Generator - Harmonic Color Schemes Online | EverydayTools Hub",
+      "fr": "Générateur de Palette de Couleurs - Harmonies et Nuances | EverydayTools Hub"
     },
     "h1": {
       "en": "Color Palette Generator",
@@ -7600,8 +7600,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       "fr": "test-debit-internet"
     },
     "title": {
-      "en": "Internet Speed Test — Check Download Speed & Latency Ping | EverydayTools Hub",
-      "fr": "Test de Débit Internet — Mesurer Vitesse et Ping en Ligne | EverydayTools Hub"
+      "en": "Internet Speed Test - Check Download Speed & Latency Ping | EverydayTools Hub",
+      "fr": "Test de Débit Internet - Mesurer Vitesse et Ping en Ligne | EverydayTools Hub"
     },
     "h1": {
       "en": "Internet Speed & Ping Test",
@@ -7704,8 +7704,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       "fr": "editeur-markdown-en-ligne"
     },
     "title": {
-      "en": "Markdown Live Editor — Real-Time Split Screen Preview & Export | EverydayTools Hub",
-      "fr": "Éditeur Markdown en Ligne — Prévisualisation en Direct et Export | EverydayTools Hub"
+      "en": "Markdown Live Editor - Real-Time Split Screen Preview & Export | EverydayTools Hub",
+      "fr": "Éditeur Markdown en Ligne - Prévisualisation en Direct et Export | EverydayTools Hub"
     },
     "h1": {
       "en": "Markdown Live Editor & Preview",
@@ -7810,8 +7810,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       "fr": "convertir-html-en-word"
     },
     "title": {
-      "en": "HTML to Word Converter — Convert HTML to DOCX Free | EverydayTools Hub",
-      "fr": "Convertir HTML en Word — Convertisseur HTML vers DOCX Gratuit | EverydayTools Hub"
+      "en": "HTML to Word Converter - Convert HTML to DOCX Free | EverydayTools Hub",
+      "fr": "Convertir HTML en Word - Convertisseur HTML vers DOCX Gratuit | EverydayTools Hub"
     },
     "h1": {
       "en": "HTML to Word Converter",
@@ -7924,8 +7924,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       "fr": "convertir-epub-en-word"
     },
     "title": {
-      "en": "EPUB to Word Converter — Convert EPUB to DOCX Free | EverydayTools Hub",
-      "fr": "Convertir EPUB en Word — Convertisseur EPUB vers DOCX Gratuit | EverydayTools Hub"
+      "en": "EPUB to Word Converter - Convert EPUB to DOCX Free | EverydayTools Hub",
+      "fr": "Convertir EPUB en Word - Convertisseur EPUB vers DOCX Gratuit | EverydayTools Hub"
     },
     "h1": {
       "en": "EPUB to Word Converter",
@@ -8038,8 +8038,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       "fr": "convertir-epub-en-pdf"
     },
     "title": {
-      "en": "EPUB to PDF Converter — Convert EPUB to PDF Free | EverydayTools Hub",
-      "fr": "Convertir EPUB en PDF — Convertisseur EPUB vers PDF Gratuit | EverydayTools Hub"
+      "en": "EPUB to PDF Converter - Convert EPUB to PDF Free | EverydayTools Hub",
+      "fr": "Convertir EPUB en PDF - Convertisseur EPUB vers PDF Gratuit | EverydayTools Hub"
     },
     "h1": {
       "en": "EPUB to PDF Converter",
@@ -8152,8 +8152,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       "fr": "convertir-pdf-en-odt"
     },
     "title": {
-      "en": "PDF to ODT Converter — Convert PDF to OpenDocument Free | EverydayTools Hub",
-      "fr": "Convertir PDF en ODT — Convertisseur PDF vers OpenDocument Gratuit | EverydayTools Hub"
+      "en": "PDF to ODT Converter - Convert PDF to OpenDocument Free | EverydayTools Hub",
+      "fr": "Convertir PDF en ODT - Convertisseur PDF vers OpenDocument Gratuit | EverydayTools Hub"
     },
     "h1": {
       "en": "PDF to ODT Converter",
@@ -8266,8 +8266,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       "fr": "convertir-pdf-en-rtf"
     },
     "title": {
-      "en": "PDF to RTF Converter — Convert PDF to Rich Text Free | EverydayTools Hub",
-      "fr": "Convertir PDF en RTF — Convertisseur PDF vers Texte Enrichi Gratuit | EverydayTools Hub"
+      "en": "PDF to RTF Converter - Convert PDF to Rich Text Free | EverydayTools Hub",
+      "fr": "Convertir PDF en RTF - Convertisseur PDF vers Texte Enrichi Gratuit | EverydayTools Hub"
     },
     "h1": {
       "en": "PDF to RTF Converter",
@@ -8380,8 +8380,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       "fr": "convertir-png-en-gif"
     },
     "title": {
-      "en": "PNG to GIF Converter — Convert PNG to GIF Online Free | EverydayTools Hub",
-      "fr": "Convertir PNG en GIF — Convertisseur PNG vers GIF Gratuit | EverydayTools Hub"
+      "en": "PNG to GIF Converter - Convert PNG to GIF Online Free | EverydayTools Hub",
+      "fr": "Convertir PNG en GIF - Convertisseur PNG vers GIF Gratuit | EverydayTools Hub"
     },
     "h1": {
       "en": "PNG to GIF Converter",
@@ -8494,8 +8494,8 @@ export const SEO_TOOLS: ToolSeoEntry[] = [
       "fr": "convertir-webp-en-gif"
     },
     "title": {
-      "en": "WebP to GIF Converter — Convert WebP to GIF Online Free | EverydayTools Hub",
-      "fr": "Convertir WebP en GIF — Convertisseur WebP vers GIF Gratuit | EverydayTools Hub"
+      "en": "WebP to GIF Converter - Convert WebP to GIF Online Free | EverydayTools Hub",
+      "fr": "Convertir WebP en GIF - Convertisseur WebP vers GIF Gratuit | EverydayTools Hub"
     },
     "h1": {
       "en": "WebP to GIF Converter",

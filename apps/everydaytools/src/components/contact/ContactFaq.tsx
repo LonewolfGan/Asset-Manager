@@ -35,7 +35,7 @@ export function ContactFaq() {
         {
           id: "batch-processing",
           q: "Puis-je traiter ou convertir plusieurs fichiers simultanément ?",
-          a: "Oui, les outils conçus pour des flux multi-fichiers — comme la fusion de PDF ou la conversion groupée d'images — acceptent l'importation simultanée par glisser-déposer de plusieurs documents en une seule étape.",
+          a: "Oui, les outils conçus pour des flux multi-fichiers (comme la fusion de PDF ou la conversion groupée d'images) acceptent l'importation simultanée par glisser-déposer de plusieurs documents en une seule étape.",
         },
         {
           id: "support-delay",
@@ -77,7 +77,7 @@ export function ContactFaq() {
         {
           id: "batch-processing",
           q: "Can I process or convert multiple files simultaneously?",
-          a: "Yes, tools designed for multi-file operations—such as PDF merging or batch image conversion—readily accept multiple files dropped into the upload area in a single action.",
+          a: "Yes, tools designed for multi-file operations (such as PDF merging or batch image conversion) readily accept multiple files dropped into the upload area in a single action.",
         },
         {
           id: "support-delay",

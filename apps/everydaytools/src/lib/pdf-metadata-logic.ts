@@ -1,6 +1,7 @@
 import { PDFDocument, PDFName, PDFDict } from 'pdf-lib';
 import type { ConversionFormat } from '@/components/conversion';
 import { downloadBlob } from '@/lib/download';
+import { formatTransformedFilename } from './output-naming';
 
 export const SOURCE_FORMAT: ConversionFormat = {
   name: 'PDF',
@@ -211,11 +212,9 @@ export async function savePdfMetadata(
     type: 'application/pdf',
   });
 
-  const baseName = originalFilename.replace(/\.[^/.]+$/, '');
-
   return {
     blob,
-    filename: `${baseName}_metadata.pdf`,
+    filename: formatTransformedFilename(originalFilename, 'metadata', { extension: 'pdf' }),
     sizeAfter: blob.size,
     sizeBefore: originalSize,
   };

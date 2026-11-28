@@ -1,4 +1,5 @@
 import { FONT_OPTIONS, getFontCssString } from './watermark-fonts';
+import { formatTransformedFilename } from './output-naming';
 
 export type NinePointPosition =
   | 'top-left'
@@ -256,11 +257,10 @@ export async function renderWatermarkedBlob(
 }
 
 export function getWatermarkedFilename(originalName: string, format: OutputFormat): string {
-  const baseName = originalName.replace(/\.[^.]+$/, '');
   const extMap: Record<OutputFormat, string> = {
     png: 'png',
     jpeg: 'jpg',
     webp: 'webp',
   };
-  return `${baseName}_watermarked.${extMap[format] || 'png'}`;
+  return formatTransformedFilename(originalName, 'watermarked', { extension: extMap[format] || 'png' });
 }

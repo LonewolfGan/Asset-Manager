@@ -11,9 +11,9 @@ import {
   DataPreviewTableLite,
   EncodingSelector,
 } from '@workspace/ui/controls';
+import { useToast } from '@/hooks/use-toast';
 import type { CsvJsonWorkflow } from '@/hooks/use-csv-json-workflow';
 import { CsvJsonPasteWorkspace } from './CsvJsonPasteWorkspace';
-import { CsvJsonResultActions } from './CsvJsonResultActions';
 
 interface CsvJsonFlowProps {
   workflow: CsvJsonWorkflow;
@@ -49,6 +49,18 @@ export function CsvJsonFlow({ workflow, isFr }: CsvJsonFlowProps) {
     handleConvert,
     handleDownload,
   } = workflow;
+  const { toast } = useToast();
+
+  const handleCopyResult = () => {
+    if (!result?.textOutput) return;
+    navigator.clipboard.writeText(result.textOutput);
+    toast({
+      title: isFr ? 'Copié !' : 'Copied!',
+      description: isFr
+        ? `${targetFormat.name} copié dans le presse-papiers.`
+        : `${targetFormat.name} copied to clipboard.`,
+    });
+  };
 
   return (
     <AnimatePresence mode="wait">
@@ -175,14 +187,10 @@ export function CsvJsonFlow({ workflow, isFr }: CsvJsonFlowProps) {
           resetBtnLabel={isFr ? "Convertir d'autres données" : 'Convert more data'}
           onDownload={handleDownload}
           onReset={handleReset}
-          extraActions={
-            <CsvJsonResultActions
-              onOpenPreview={() => setPreviewOpen(true)}
-              textOutput={result.textOutput}
-              targetFormatName={targetFormat.name}
-              isFr={isFr}
-            />
-          }
+          onPreview={() => setPreviewOpen(true)}
+          previewLabel={`${isFr ? 'Aperçu' : 'Preview'} ${targetFormat.name}`}
+          onCopy={handleCopyResult}
+          copyLabel={isFr ? `Copier le ${targetFormat.name}` : `Copy ${targetFormat.name}`}
         />
       )}
     </AnimatePresence>

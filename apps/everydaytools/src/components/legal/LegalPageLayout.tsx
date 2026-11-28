@@ -37,6 +37,7 @@ export function LegalPageLayout({
   contactEmail,
   lang,
 }: LegalPageLayoutProps) {
+  const sanitizedContactText = contactText ? contactText.replace(/\s*:\s*$/, "") : "";
   return (
     <div className="w-full min-h-[calc(100vh-140px)] bg-transparent text-foreground py-12 sm:py-20">
       {/* Resend-inspired reading container: max-w-4xl centered without any breadcrumbs */}
@@ -57,6 +58,8 @@ export function LegalPageLayout({
           <MagicCard
             data-testid="legal-summary-card"
             className="rounded-2xl sm:rounded-3xl border border-border/70 bg-surface/50 shadow-sm"
+            gradientFrom="#ee4f27"
+            gradientTo="#fb923c"
             gradientColor="#262626"
           >
             <CardHeader className="p-6 sm:p-8 pb-3 sm:pb-4">
@@ -108,6 +111,8 @@ export function LegalPageLayout({
         <MagicCard
           data-testid="legal-inquiry-card"
           className="rounded-2xl sm:rounded-3xl border border-border/70 bg-surface/40 p-6 sm:p-8 shadow-sm"
+          gradientFrom="#ee4f27"
+          gradientTo="#fb923c"
           gradientColor="#262626"
         >
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 w-full">
@@ -120,7 +125,7 @@ export function LegalPageLayout({
                   {contactTitle}
                 </CardTitle>
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  {contactText}
+                  {sanitizedContactText}
                 </p>
               </div>
             </div>
@@ -129,6 +134,9 @@ export function LegalPageLayout({
               <a href={`mailto:${contactEmail}`} className="inline-flex">
                 <InteractiveHoverButton
                   className="h-11 px-5 text-xs sm:text-sm font-mono"
+                  fillClassName="bg-[var(--accent)]"
+                  hoverBorderClassName="hover:border-[var(--accent)]"
+                  hoverTextClassName="text-white font-medium"
                   icon={<ArrowUpRight className="size-4 shrink-0" />}
                 >
                   {contactEmail}

@@ -40,9 +40,9 @@ describe('pdf-to-pdfa-logic', () => {
   });
 
   it('transforms pdf filenames to append conformance suffix', () => {
-    expect(buildPdfaFilename('contract.pdf', '2b')).toBe('contract_pdfa2b.pdf');
-    expect(buildPdfaFilename('ARCHIVE.PDF', '1b')).toBe('ARCHIVE_pdfa1b.pdf');
-    expect(buildPdfaFilename('invoice.pdf', '3b')).toBe('invoice_pdfa3b.pdf');
+    expect(buildPdfaFilename('contract.pdf', '2b')).toBe('contract-pdfa2b.pdf');
+    expect(buildPdfaFilename('ARCHIVE.PDF', '1b')).toBe('ARCHIVE-pdfa1b.pdf');
+    expect(buildPdfaFilename('invoice.pdf', '3b')).toBe('invoice-pdfa3b.pdf');
   });
 
   it('validates supported pdf files correctly', () => {

@@ -1,3 +1,4 @@
+import React from 'react';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { useLocale } from '@/hooks/use-locale';
 import { useJwtDecoderWorkflow } from '@/hooks/use-jwt-decoder-workflow';
@@ -24,15 +25,11 @@ export default function JwtDecoder() {
     setShowSecret,
     isDragging,
     setIsDragging,
-    history,
     verificationResult,
     decoded,
     hasToken,
     stats,
     handleUpdateToken,
-    handleUndo,
-    handleCleanToken,
-    handleClear,
     handleFileUpload,
     handleDownload,
   } = useJwtDecoderWorkflow(isFr);
@@ -49,16 +46,13 @@ export default function JwtDecoder() {
         <JwtCommandBar
           isFr={isFr}
           hasToken={hasToken}
+          tokenInput={tokenInput}
           decoded={decoded}
-          historyLength={history.length}
-          onCleanToken={handleCleanToken}
-          onUndo={handleUndo}
-          onClear={handleClear}
           onDownload={handleDownload}
           copiedLabel={t.common.copied}
         />
 
-        {/* L'Atelier principal : Deux volets architecturaux ouverts */}
+        {/* L'Atelier principal : Deux volets architecturaux épurés */}
         <JwtWorkbench
           isFr={isFr}
           tokenInput={tokenInput}
@@ -69,7 +63,6 @@ export default function JwtDecoder() {
           setIsDragging={setIsDragging}
           onUpdateToken={handleUpdateToken}
           onFileUpload={handleFileUpload}
-          copiedLabel={t.common.copied}
           verificationResult={verificationResult}
           secretKey={secretKey}
           setSecretKey={setSecretKey}

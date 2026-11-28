@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect } from 'react';
 import { trackToolUsed, trackToolError } from '@/lib/analytics';
 import { apiUrl } from '@/lib/apiBase';
 import { consumeHandoffFile } from '@/lib/file-handoff';
+import { downloadBlob } from '@/lib/download';
 import {
   getPdfRepairSourceFormat,
   getPdfRepairTargetFormat,
@@ -123,19 +124,25 @@ export function usePdfRepairWorkflow(isFr: boolean, errorMessageFallback?: strin
 
       const repairedFilename = buildRepairedPdfFilename(file.name);
 
-      setResult({
+      downloadBlob(repairedBlob, repairedFilename);
+
+      const res = {
         blob: repairedBlob,
         filename: repairedFilename,
         sizeAfter: repairedBlob.size,
         sizeBefore: file.size,
         recoveredPages: pageCount,
-      });
+      };
+
+      setResult(res);
       setIsProcessing(false);
+      return res;
     } catch (e) {
       trackToolError('pdf-repair', 'general-error');
       const msg = e instanceof Error ? e.message : errorMessageFallback;
       setError(msg === 'true' ? errorMessageFallback ?? null : msg ?? null);
       setIsProcessing(false);
+      return null;
     }
   }, [file, isProcessing, errorMessageFallback]);
 

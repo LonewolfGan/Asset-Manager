@@ -1,3 +1,4 @@
+import React, { useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
@@ -6,6 +7,7 @@ import {
   ConversionStaging,
   ConversionConduit,
   ConversionResult,
+  DocumentNextActionModal,
   ReciprocalTitle,
 } from '@/components/conversion';
 import { usePdfToOdtWorkflow } from '@/hooks/use-pdf-to-odt-workflow';
@@ -30,6 +32,8 @@ export default function PdfToOdt() {
     handleConvert,
     handleDownload,
   } = usePdfToOdtWorkflow();
+
+  const [isNextActionOpen, setIsNextActionOpen] = useState(false);
 
   const pageTitle = t.tools['pdf-to-odt']?.title ?? (isFr ? 'PDF en ODT' : 'PDF to ODT');
   const pageDesc =
@@ -116,9 +120,20 @@ export default function PdfToOdt() {
                 }
                 onDownload={handleDownload}
                 onReset={handleReset}
+                onOpenNextAction={() => setIsNextActionOpen(true)}
               />
             )}
           </AnimatePresence>
+
+          {/* Continuum Modal */}
+          <DocumentNextActionModal
+            toolId="pdf-to-odt"
+            isOpen={isNextActionOpen}
+            onClose={() => setIsNextActionOpen(false)}
+            resultBlob={result?.blob}
+            resultFilename={result?.filename}
+            formatType="odt"
+          />
         </div>
       </ToolWorkspace>
     </ToolPageLayout>

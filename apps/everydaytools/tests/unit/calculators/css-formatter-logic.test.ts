@@ -131,24 +131,30 @@ describe('css-formatter-logic (TDD Phase RED)', () => {
       expect(detectCssIssues(valid)).toEqual([]);
     });
 
-    it('detects unclosed curly braces', () => {
-      const invalid = '.card { padding: 16px;';
+    it('detects unclosed curly braces and reports exact line', () => {
+      const invalid = '/* line 1 */\n.card {\n  padding: 16px;';
       const issues = detectCssIssues(invalid);
       expect(issues.length).toBeGreaterThan(0);
-      expect(issues.some((i) => i.type === 'unclosed-block')).toBe(true);
+      const unclosed = issues.find((i) => i.type === 'unclosed-block');
+      expect(unclosed).toBeDefined();
+      expect(unclosed?.line).toBe(2);
     });
 
-    it('detects unexpected closing braces', () => {
-      const invalid = '.card { padding: 16px; } }';
+    it('detects unexpected closing braces and reports exact line', () => {
+      const invalid = '.card { padding: 16px; }\n}';
       const issues = detectCssIssues(invalid);
       expect(issues.length).toBeGreaterThan(0);
-      expect(issues.some((i) => i.type === 'unexpected-close')).toBe(true);
+      const unexpected = issues.find((i) => i.type === 'unexpected-close');
+      expect(unexpected).toBeDefined();
+      expect(unexpected?.line).toBe(2);
     });
 
-    it('detects unclosed comments', () => {
+    it('detects unclosed comments and reports exact line', () => {
       const invalid = '/* unclosed comment\n.card { color: red; }';
       const issues = detectCssIssues(invalid);
-      expect(issues.some((i) => i.type === 'unclosed-comment')).toBe(true);
+      const commentIssue = issues.find((i) => i.type === 'unclosed-comment');
+      expect(commentIssue).toBeDefined();
+      expect(commentIssue?.line).toBe(1);
     });
   });
 

@@ -1,5 +1,6 @@
 import { apiUrl } from './apiBase';
 import type { ConversionFormat } from '@/components/conversion';
+import { formatTransformedFilename } from './output-naming';
 
 export interface PageThumb {
   pageNumber: number; // 1-based original page index
@@ -104,10 +105,10 @@ export function isOrderModified(
 }
 
 /**
- * Generate output filename with _reordered.pdf suffix
+ * Generate output filename with -reordered.pdf suffix
  */
 export function buildReorderedPdfFilename(originalName: string): string {
-  return originalName.replace(/\.[^/.]+$/, '') + '_reordered.pdf';
+  return formatTransformedFilename(originalName, 'reordered', { extension: 'pdf' });
 }
 
 /**

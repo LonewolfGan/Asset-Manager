@@ -16,10 +16,13 @@ export function useFiltersKeyboard({
 }: FiltersKeyboardOptions): void {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) return;
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       if (e.code === 'Space') {
         e.preventDefault();
-        setIsHoldingOriginal(true);
+        if (!e.repeat) {
+          setIsHoldingOriginal(true);
+        }
       }
       if (e.key === 'Escape' && isExportMenuOpen) {
         setIsExportMenuOpen(false);
@@ -27,7 +30,10 @@ export function useFiltersKeyboard({
     };
 
     const handleKeyUp = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) return;
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       if (e.code === 'Space') {
+        e.preventDefault();
         setIsHoldingOriginal(false);
       }
     };

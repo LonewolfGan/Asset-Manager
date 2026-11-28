@@ -43,7 +43,7 @@ export default function PdfOcr() {
     handleDownload,
   } = usePdfOcrWorkflow();
 
-  const title = t.tools['pdf-ocr']?.title ?? 'PDF OCR — Scanned Document to Text';
+  const title = t.tools['pdf-ocr']?.title ?? 'PDF OCR : Scanned Document to Text';
   const desc =
     t.tools['pdf-ocr']?.description ??
     'Extraire le texte éditable de vos documents PDF scannés grâce à la reconnaissance optique de caractères (OCR).';
@@ -145,6 +145,7 @@ export default function PdfOcr() {
                 resetBtnLabel={tc.convertAnother ?? (isFr ? 'Scanner un autre PDF' : 'Scan another PDF')}
                 onDownload={handleDownload}
                 onReset={handleReset}
+                onOpenNextAction={() => setIsNextActionOpen(true)}
               >
                 {/* Surface d'inspection et copie directe du texte extrait */}
                 <div className="w-full max-w-4xl mx-auto mt-8 text-left">

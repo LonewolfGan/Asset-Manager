@@ -1,4 +1,5 @@
 import { apiUrl } from '@/lib/apiBase';
+import { formatTransformedFilename } from '@/lib/output-naming';
 import type { CropRect } from '../lib/image-crop-logic';
 
 export interface CropResult {
@@ -34,6 +35,7 @@ export async function cropImageOnServer(
 
   const blob = await res.blob();
   const objectUrl = URL.createObjectURL(blob);
+  const outputFilename = formatTransformedFilename(file.name, 'cropped');
 
   return new Promise<CropResult>((resolve) => {
     const testImg = new Image();
@@ -42,7 +44,7 @@ export async function cropImageOnServer(
     testImg.onload = () => {
       const result: CropResult = {
         blob,
-        filename: file.name.replace(/\.(png|jpe?g|webp|avif)$/i, '_cropped.$1'),
+        filename: outputFilename,
         sizeBefore: file.size,
         sizeAfter: blob.size,
         finalW: testImg.naturalWidth || crop.w,
@@ -55,7 +57,7 @@ export async function cropImageOnServer(
     testImg.onerror = () => {
       const result: CropResult = {
         blob,
-        filename: file.name.replace(/\.(png|jpe?g|webp|avif)$/i, '_cropped.$1'),
+        filename: outputFilename,
         sizeBefore: file.size,
         sizeAfter: blob.size,
         finalW: crop.w,

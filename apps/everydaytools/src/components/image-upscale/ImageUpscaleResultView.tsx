@@ -22,12 +22,12 @@ export function ImageUpscaleResultView({
   isFr,
 }: ImageUpscaleResultViewProps) {
   return (
-    <div className="w-full rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-[#f8f9fa] dark:bg-[#101012] p-6 min-h-[480px] sm:min-h-[560px] lg:min-h-[620px] flex items-center justify-center overflow-hidden">
+    <div className="w-full rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-950/50 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:16px_16px] dark:bg-[radial-gradient(#27272a_1px,transparent_1px)] p-4 sm:p-8 min-h-[460px] sm:min-h-[540px] lg:min-h-[600px] flex items-center justify-center overflow-hidden">
       {/* Mode A : Curseur Split-Screen Draggable avec CompareReveal */}
       {viewMode === 'split' && previewUrl && resultUrl && (
         <div className="w-full flex items-center justify-center">
           <CompareReveal
-            className="w-full aspect-[16/10] min-h-[520px] sm:min-h-[600px] max-h-[720px] rounded-xl shadow-lg border border-black/10 dark:border-white/10"
+            className="w-full aspect-[16/10] min-h-[460px] sm:min-h-[540px] max-h-[700px] rounded-xl shadow-lg border border-black/10 dark:border-white/10"
             before={{ src: previewUrl, alt: isFr ? 'Avant' : 'Before' }}
             after={{
               src: resultUrl,
@@ -48,7 +48,7 @@ export function ImageUpscaleResultView({
       {viewMode === 'side-by-side' && (
         <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-2 text-center">
-            <div className="text-sm font-semibold text-zinc-600 dark:text-zinc-400">
+            <div className="text-xs font-semibold text-zinc-600 dark:text-zinc-400">
               {isFr ? 'Original' : 'Original'} ({origDims?.w} × {origDims?.h} px)
             </div>
             <div className="rounded-xl overflow-hidden border border-black/10 dark:border-white/10 bg-black/5 dark:bg-black/40 aspect-[4/3] flex items-center justify-center p-3">
@@ -63,7 +63,7 @@ export function ImageUpscaleResultView({
           </div>
 
           <div className="space-y-2 text-center">
-            <div className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+            <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
               {isFr ? `Agrandie ${scale}x` : `Upscaled ${scale}x`} ({targetDims.targetW} × {targetDims.targetH} px)
             </div>
             <div className="rounded-xl overflow-hidden border border-black/10 dark:border-white/10 bg-black/5 dark:bg-black/40 aspect-[4/3] flex items-center justify-center p-3">
@@ -86,7 +86,7 @@ export function ImageUpscaleResultView({
             <img
               src={resultUrl}
               alt={isFr ? 'Résultat Final' : 'Final Result'}
-              className="max-h-[600px] sm:max-h-[680px] w-auto max-w-full object-contain rounded-lg drop-shadow-sm select-none"
+              className="max-h-[560px] sm:max-h-[640px] w-auto max-w-full object-contain rounded-xl shadow-xs select-none"
             />
           )}
         </div>

@@ -1,4 +1,5 @@
 import { apiUrl } from "@/lib/apiBase";
+import { formatConvertedFilename } from "@/lib/output-naming";
 
 export interface AsyncConversionParams {
   taskType: "word-to-pdf" | "excel-to-pdf" | "pptx-to-pdf" | "document-convert";
@@ -76,8 +77,7 @@ export async function runAsyncDocumentConversion({
       }
 
       const blob = await syncRes.blob();
-      const outputExt = targetFormat.replace(/^\./, "");
-      const outputFilename = file.name.replace(/\.[a-zA-Z0-9]+$/, `.${outputExt}`);
+      const outputFilename = formatConvertedFilename(file.name, targetFormat);
 
       return {
         blob,

@@ -77,7 +77,7 @@ describe('PDF to Image Engine Contract (TDD RED)', () => {
       dpi: 300,
     });
 
-    expect(result.filename).toBe('presentation_images.zip');
+    expect(result.filename).toBe('presentation-images.zip');
     expect(result.mimeType).toBe('application/zip');
     expect(result.data).toBe(mockBlob);
   });

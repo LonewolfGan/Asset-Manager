@@ -194,7 +194,7 @@ describe('useImageBatchConvert — webp-to-gif Workflow (#100)', () => {
 
     expect(downloadModule.downloadBlob).toHaveBeenCalledWith(
       mockBlob,
-      'cool_cat.gif'
+      'cool-cat.gif'
     );
     unmount();
   });

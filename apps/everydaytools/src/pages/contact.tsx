@@ -10,8 +10,8 @@ export default function Contact() {
   const { isFr } = useLocale();
 
   const pageTitle = isFr
-    ? "Contact & Assistance — EverydayTools Hub"
-    : "Contact & Support — EverydayTools Hub";
+    ? "Contact & Assistance | EverydayTools Hub"
+    : "Contact & Support | EverydayTools Hub";
 
   const pageDescription = isFr
     ? "Contactez l'équipe EverydayTools : support, signalement d'anomalies, questions de confidentialité et partenariats. Réponse sous 24h ouvrées."

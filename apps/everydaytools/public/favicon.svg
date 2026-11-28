@@ -1,6 +1,24 @@
-<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="64" height="64" rx="11" fill="#EDEDEE"/>
-  <rect x="14" y="15" width="36" height="7" rx="2" fill="#FF6B35"/>
-  <rect x="14" y="28" width="28" height="7" rx="2" fill="#1A1916"/>
-  <rect x="14" y="41" width="36" height="7" rx="2" fill="#1A1916"/>
+<svg width="64" height="64" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .arm-base { fill: #18181B; }
+    @media (prefers-color-scheme: dark) {
+      .arm-base { fill: #FFFFFF; }
+    }
+  </style>
+  <!-- 5 Neutral arms (Dark / Light adaptive in browser tabs) -->
+  <g class="arm-base">
+    <!-- Vertical Spoke (90° / 270°) -->
+    <rect x="40" y="6" width="20" height="88" />
+    <!-- Diagonal Spoke (150° / 330°) -->
+    <rect x="40" y="6" width="20" height="88" transform="rotate(-60 50 50)" />
+    <!-- Bottom-Left Spoke (210°) -->
+    <rect x="40" y="50" width="20" height="44" transform="rotate(60 50 50)" />
+  </g>
+  <!-- Signature Accent Orange Spoke (Top-Right 30°) -->
+  <g>
+    <!-- Main Orange Bar -->
+    <rect x="40" y="6" width="20" height="44" transform="rotate(60 50 50)" fill="#FF6B35" />
+    <!-- Physical relief facet -->
+    <polygon points="50,50 40,50 40,40" transform="rotate(60 50 50)" fill="#C8481A" />
+  </g>
 </svg>

@@ -7,9 +7,9 @@ import {
 
 describe('watermark-render', () => {
   it('generates correct filenames for different output formats', () => {
-    expect(getWatermarkedFilename('photo.png', 'jpeg')).toBe('photo_watermarked.jpg');
-    expect(getWatermarkedFilename('document.photo.jpg', 'png')).toBe('document.photo_watermarked.png');
-    expect(getWatermarkedFilename('artwork.webp', 'webp')).toBe('artwork_watermarked.webp');
+    expect(getWatermarkedFilename('photo.png', 'jpeg')).toBe('photo-watermarked.jpg');
+    expect(getWatermarkedFilename('document.photo.jpg', 'png')).toBe('document.photo-watermarked.png');
+    expect(getWatermarkedFilename('artwork.webp', 'webp')).toBe('artwork-watermarked.webp');
   });
 
   it('computes css font string according to font catalog', () => {

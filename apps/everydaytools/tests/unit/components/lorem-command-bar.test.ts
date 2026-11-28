@@ -37,15 +37,12 @@ describe('LoremCommandBar Component', () => {
     count: 3,
     flavor: 'classic' as const,
     format: 'plain' as const,
-    startWithClassic: true,
     isRefreshing: false,
     fullText: 'Lorem ipsum dolor sit amet...',
     onUnitSelect: vi.fn(),
     onCountChange: vi.fn(),
-    onCountSet: vi.fn(),
     onFlavorChange: vi.fn(),
     onFormatChange: vi.fn(),
-    onToggleStartWithClassic: vi.fn(),
     onRegenerate: vi.fn(),
     onDownload: vi.fn(),
     isFr: true,
@@ -93,5 +90,42 @@ describe('LoremCommandBar Component', () => {
 
     expect(container.textContent).toContain('Régénérer');
     expect(container.textContent).toContain('Copier tout');
+  });
+
+  it('renders standard unified action dock [ Copier tout | Télécharger ] and has ZERO AI-slop models or orange glow', async () => {
+    await act(async () => {
+      root.render(
+        React.createElement(
+          TooltipProvider,
+          null,
+          React.createElement(LoremCommandBar, defaultProps)
+        )
+      );
+    });
+
+    // Zero AI sparkles / models gadget
+    expect(container.textContent).not.toContain('Modèles');
+    expect(container.textContent).not.toContain('Presets');
+
+    // Zero redundant preset pills 1 2 3 5 8
+    const buttons = Array.from(container.querySelectorAll('button'));
+    const numberPreset = buttons.find((b) => b.textContent?.trim() === '8');
+    expect(numberPreset).toBeUndefined();
+
+    // Standard Unified Action Dock with divide-x
+    const dock = container.querySelector('.divide-x');
+    expect(dock).toBeTruthy();
+    expect(dock?.textContent).toContain('Copier tout');
+
+    const downloadBtn = dock?.querySelector('button[aria-haspopup="menu"]') as HTMLButtonElement;
+    expect(downloadBtn).toBeTruthy();
+    expect(downloadBtn.textContent).toContain('Télécharger');
+    expect(downloadBtn.textContent).not.toContain('.txt');
+    expect(downloadBtn.className).toContain('bg-[var(--accent)]');
+    expect(downloadBtn.className).toContain('text-white');
+
+    // Zero classic toggle button (pure simplicity)
+    const classicBtn = buttons.find((b) => b.textContent?.includes('Lorem ipsum'));
+    expect(classicBtn).toBeUndefined();
   });
 });

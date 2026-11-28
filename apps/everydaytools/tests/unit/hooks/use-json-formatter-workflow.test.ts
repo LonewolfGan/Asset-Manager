@@ -63,6 +63,8 @@ describe('useJsonFormatterWorkflow Hook & Security (TDD)', () => {
     });
     expect(hookResult.isMinified).toBe(true);
     expect(hookResult.outputCode).not.toContain('\n');
+    // rawInput in source panel remains untouched
+    expect(hookResult.rawInput).toBe(JSON_SAMPLES.userProfile);
 
     // Format with 4 spaces
     await act(async () => {
@@ -71,12 +73,17 @@ describe('useJsonFormatterWorkflow Hook & Security (TDD)', () => {
     expect(hookResult.isMinified).toBe(false);
     expect(hookResult.indentSize).toBe(4);
     expect(hookResult.outputCode).toContain('    "id": "usr_9981"');
+    // rawInput in source panel remains untouched
+    expect(hookResult.rawInput).toBe(JSON_SAMPLES.userProfile);
 
     // Sort keys
     await act(async () => {
       hookResult.handleSortKeys();
     });
     expect(hookResult.parseResult.ok).toBe(true);
+    expect(hookResult.isSorted).toBe(true);
+    // rawInput in source panel remains untouched
+    expect(hookResult.rawInput).toBe(JSON_SAMPLES.userProfile);
 
     // Clear
     await act(async () => {

@@ -2,8 +2,9 @@ import React, { useState, useCallback, useEffect } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
-import { Eye, AlertCircle } from 'lucide-react';
+import { AlertCircle, Eye } from 'lucide-react';
 import { CopyButton } from '@/components/ui/copy-button';
+import { useToast } from '@/hooks/use-toast';
 import { useLocale } from '@/hooks/use-locale';
 import { downloadBlob } from '@/lib/download';
 import { useToolWorkflow } from '@/engine/use-tool-workflow';
@@ -37,6 +38,7 @@ const getTargetFormat = (isFr: boolean): ConversionFormat => ({
 
 export default function PdfToText() {
   const { t, isFr } = useLocale();
+  const { toast } = useToast();
   const tc = (t as any).pdfToText ?? {};
   const sourceFormat = getSourceFormat(isFr);
   const targetFormat = getTargetFormat(isFr);
@@ -81,6 +83,32 @@ export default function PdfToText() {
     setExtractedText('');
   }, [baseReset]);
 
+  const handleCopyText = useCallback(async () => {
+    if (!extractedText) return;
+    try {
+      if (navigator?.clipboard?.writeText) {
+        await navigator.clipboard.writeText(extractedText);
+      } else {
+        const textArea = document.createElement('textarea');
+        textArea.value = extractedText;
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+      }
+      toast({
+        title: isFr ? 'Texte copié !' : 'Text copied!',
+        description: isFr ? 'Le texte extrait est dans votre presse-papiers.' : 'Extracted text copied to clipboard.',
+      });
+    } catch {
+      toast({
+        title: isFr ? 'Erreur de copie' : 'Copy error',
+        description: isFr ? 'Impossible de copier automatiquement dans le presse-papiers.' : 'Unable to copy to clipboard.',
+        variant: 'destructive',
+      });
+    }
+  }, [extractedText, isFr, toast]);
+
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -107,9 +135,6 @@ export default function PdfToText() {
   const handleDownload = useCallback(() => {
     if (result?.data) {
       downloadBlob(result.data, result.filename ?? 'document.txt');
-      setTimeout(() => {
-        setIsNextActionOpen(true);
-      }, 450);
     }
   }, [result]);
 
@@ -204,26 +229,11 @@ export default function PdfToText() {
                 resetBtnLabel={tc?.convertAnother ?? (isFr ? 'Convertir un autre PDF' : 'Convert another PDF')}
                 onDownload={handleDownload}
                 onReset={handleReset}
-                extraActions={
-                  <>
-                    <CopyButton
-                      text={extractedText}
-                      label={tc?.copyText ?? (isFr ? 'Copier le texte' : 'Copy text')}
-                      copiedLabel={tc?.copiedText ?? (isFr ? 'Copié !' : 'Copied!')}
-                      variant="pill"
-                      className="h-12 px-6 text-sm font-sans"
-                    />
-
-                    <button
-                      type="button"
-                      onClick={() => setIsPreviewOpen(true)}
-                      className="h-12 px-6 rounded-full border border-neutral-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-neutral-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-medium text-base active:scale-[0.98] transition-[color,background-color,border-color,opacity,box-shadow,transform] flex items-center gap-2.5 shadow-sm cursor-pointer"
-                    >
-                      <Eye size={16} strokeWidth={2.2} />
-                      <span>{tc?.previewText ?? (isFr ? "Voir l'aperçu" : 'Preview text')}</span>
-                    </button>
-                  </>
-                }
+                onOpenNextAction={() => setIsNextActionOpen(true)}
+                onPreview={() => setIsPreviewOpen(true)}
+                previewLabel={tc?.previewText ?? (isFr ? "Voir l'aperçu" : 'Preview text')}
+                onCopy={handleCopyText}
+                copyLabel={tc?.copyText ?? (isFr ? 'Copier le texte' : 'Copy text')}
               />
             )}
           </AnimatePresence>

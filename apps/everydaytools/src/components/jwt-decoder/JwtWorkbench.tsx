@@ -1,4 +1,5 @@
 import React from 'react';
+import { StudioWorkbenchSplit } from '@workspace/ui/workspace';
 import { DecodedJwt } from '@/lib/jwt-logic';
 import { JwtTokenStats } from '@/lib/jwt-export-logic';
 import { VerificationState } from '@/hooks/use-jwt-decoder-workflow';
@@ -17,7 +18,7 @@ interface JwtWorkbenchProps {
   setIsDragging: (dragging: boolean) => void;
   onUpdateToken: (val: string) => void;
   onFileUpload: (file: File) => void;
-  copiedLabel: string;
+  copiedLabel?: string;
   verificationResult: VerificationState;
   secretKey: string;
   setSecretKey: (secret: string) => void;
@@ -25,6 +26,10 @@ interface JwtWorkbenchProps {
   setShowSecret: (show: boolean) => void;
   isBase64Secret: boolean;
   setIsBase64Secret: (base64: boolean) => void;
+  wordWrap?: boolean;
+  setWordWrap?: (wrap: boolean) => void;
+  editorHeight?: number;
+  onHeightChange?: (h: number) => void;
 }
 
 export const JwtWorkbench: React.FC<JwtWorkbenchProps> = ({
@@ -37,7 +42,6 @@ export const JwtWorkbench: React.FC<JwtWorkbenchProps> = ({
   setIsDragging,
   onUpdateToken,
   onFileUpload,
-  copiedLabel,
   verificationResult,
   secretKey,
   setSecretKey,
@@ -46,47 +50,73 @@ export const JwtWorkbench: React.FC<JwtWorkbenchProps> = ({
   isBase64Secret,
   setIsBase64Secret,
 }) => {
+  const sourceMetrics = hasToken
+    ? `${stats.chars} ${isFr ? 'car.' : 'chars'} · ${stats.bytes} ${isFr ? 'octets' : 'bytes'}`
+    : undefined;
+
+  const outputMetrics = hasToken
+    ? decoded.valid
+      ? isFr ? 'Structure valide' : 'Valid structure'
+      : isFr ? 'Invalide' : 'Invalid'
+    : undefined;
+
   return (
-    <div className="w-full rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 overflow-hidden grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-zinc-200 dark:divide-zinc-800">
-      {/* Volet gauche : Jeton encodé (saisie, import, drag&drop) */}
-      <JwtInputPane
-        isFr={isFr}
-        tokenInput={tokenInput}
-        hasToken={hasToken}
-        decoded={decoded}
-        stats={stats}
-        isDragging={isDragging}
-        setIsDragging={setIsDragging}
-        onUpdateToken={onUpdateToken}
-        onFileUpload={onFileUpload}
-      />
-
-      {/* Volet droit : En-tête, Payload & Signature */}
-      <div className="flex flex-col divide-y divide-zinc-200 dark:divide-zinc-800 min-h-[580px]">
-        <JwtHeaderPane
+    <StudioWorkbenchSplit
+      sourceTitle={isFr ? 'Jeton Encodé' : 'Encoded Token'}
+      sourceMetrics={sourceMetrics}
+      sourceMobileLabel={isFr ? 'Jeton encodé' : 'Encoded token'}
+      outputMobileLabel={isFr ? 'Jeton décodé' : 'Decoded token'}
+      sourceUpload={{
+        onFileSelect: onFileUpload,
+        accept: '.jwt,.txt',
+        label: isFr ? 'Importer .jwt' : 'Import .jwt',
+      }}
+      sourceWrap={undefined}
+      outputTitle={isFr ? 'Jeton Décodé' : 'Decoded Token'}
+      outputMetrics={outputMetrics}
+      outputWrap={undefined}
+      outputCopy={undefined}
+      height={540}
+      mobileLayout="tabs"
+      isDragOver={isDragging}
+      dragMessage={isFr ? 'Déposez votre jeton JWT ici' : 'Drop your JWT token here'}
+      onDragOver={() => setIsDragging(true)}
+      onDragLeave={() => setIsDragging(false)}
+      onDropFile={onFileUpload}
+      isFr={isFr}
+      className="w-full"
+      sourceContent={
+        <JwtInputPane
           isFr={isFr}
+          tokenInput={tokenInput}
+          hasToken={hasToken}
           decoded={decoded}
-          copiedLabel={copiedLabel}
+          stats={stats}
+          wordWrap={true}
+          isDragging={isDragging}
+          setIsDragging={setIsDragging}
+          onUpdateToken={onUpdateToken}
+          onFileUpload={onFileUpload}
+          hideHeader={true}
         />
-
-        <JwtPayloadPane
-          isFr={isFr}
-          decoded={decoded}
-          copiedLabel={copiedLabel}
-        />
-
-        <JwtSignaturePane
-          isFr={isFr}
-          algorithm={decoded.algorithm}
-          verificationResult={verificationResult}
-          secretKey={secretKey}
-          setSecretKey={setSecretKey}
-          showSecret={showSecret}
-          setShowSecret={setShowSecret}
-          isBase64Secret={isBase64Secret}
-          setIsBase64Secret={setIsBase64Secret}
-        />
-      </div>
-    </div>
+      }
+      outputContent={
+        <div className="flex flex-col divide-y divide-zinc-200/80 dark:divide-white/10">
+          <JwtHeaderPane isFr={isFr} decoded={decoded} />
+          <JwtPayloadPane isFr={isFr} decoded={decoded} />
+          <JwtSignaturePane
+            isFr={isFr}
+            algorithm={decoded.algorithm}
+            verificationResult={verificationResult}
+            secretKey={secretKey}
+            setSecretKey={setSecretKey}
+            showSecret={showSecret}
+            setShowSecret={setShowSecret}
+            isBase64Secret={isBase64Secret}
+            setIsBase64Secret={setIsBase64Secret}
+          />
+        </div>
+      }
+    />
   );
 };

@@ -27,6 +27,17 @@ export type Translations = {
     clearSearch: string;
     recentlyUsed: string;
     pinned: string;
+    trust: {
+      heading: string;
+      subheading: string;
+      items: Array<{
+        title: string;
+        description: string;
+      }>;
+      ctaHeading: string;
+      ctaSubheading: string;
+      ctaButton: string;
+    };
   };
   tools: Record<string, { title: string; description: string }>;
   ui: {
@@ -1421,7 +1432,7 @@ const EN: Translations = {
   },
   home: {
     title: "EverydayTools",
-    subtitle: "Your browser, upgraded. 86+ free tools for everyday tasks. Convert PDFs, edit images, format code, and crunch numbers with complete privacy and zero sign-ups.",
+    subtitle: "Your browser, upgraded. A complete suite of free, private, and sign-up-free utilities to convert documents, optimize media, and streamline everyday tasks.",
     allTools: "All Tools",
     allToolsSubtitle: (n: number) => `Browse all ${n} free tools for documents, images, and daily productivity. Fast, private, and no signup needed.`,
     categories: {
@@ -1457,6 +1468,39 @@ const EN: Translations = {
     clearSearch: "Clear search",
     recentlyUsed: "Recently used",
     pinned: "Pinned",
+    trust: {
+      heading: "Privacy by Design & Architecture",
+      subheading: "EverydayTools is engineered around in-browser execution, ephemeral sandboxes, and strict data sovereignty.",
+      items: [
+        {
+          title: "In-Browser Execution",
+          description: "Documents are processed directly in your browser through WebAssembly with zero network upload.",
+        },
+        {
+          title: "Ephemeral Sandboxes",
+          description: "Complex conversions execute inside memory-constrained temporary workspaces with strict isolation.",
+        },
+        {
+          title: "Zero Tracking",
+          description: "Zero user profiling, zero commercial cookies, and uncompromising adherence to privacy.",
+        },
+        {
+          title: "15-Minute Eviction",
+          description: "Automated scheduled cleanups permanently purge all server temporary workspaces every 15 minutes.",
+        },
+        {
+          title: "No Account Required",
+          description: "Zero forced signups, zero credit cards, and instant access to all tools from day one.",
+        },
+        {
+          title: "Open Standards",
+          description: "Pure standard formats (PDF, DOCX, WebP, SVG) without proprietary vendor lock-in.",
+        },
+      ],
+      ctaHeading: "Missing a tool or a specific format?",
+      ctaSubheading: "Share your suggestions or report an everyday workflow need. We continuously expand the suite based on real feedback.",
+      ctaButton: "Get in touch",
+    },
   },
   tools: {
     "pdf-to-word": { title: "PDF to Word", description: "Turns a PDF into a DOCX file you can edit in Word. Works well on text-based PDFs. Scanned or image-heavy files produce simpler output." },
@@ -1477,7 +1521,7 @@ const EN: Translations = {
     "markdown-to-pdf": { title: "Markdown to PDF", description: "Renders a Markdown file as a PDF. Headings, lists, tables, and code blocks all come through correctly. Perfect for turning documentation, notes, or README files into a shareable format." },
     "markdown-to-docx": { title: "Markdown to Word", description: "Converts a Markdown file to a Word document. Good for when you write in Markdown but need to send a .docx. Formatting carries over cleanly, so collaborators see the structure you intended." },
     "html-to-pdf": { title: "HTML to PDF", description: "Converts HTML to a PDF. Paste your markup, check the preview, and download. Great for archiving web pages or generating printable reports from HTML." },
-    "txt-to-pdf": { title: "Text to PDF", description: "Converts a plain text file to PDF with proper margins and line wrapping. Content is wrapped automatically for a clean, readable layout. No special formatting needed — just upload your .txt and download the result." },
+    "txt-to-pdf": { title: "Text to PDF", description: "Converts a plain text file to PDF with proper margins and line wrapping. Content is wrapped automatically for a clean, readable layout. No special formatting needed: just upload your .txt and download the result." },
     "txt-to-docx": { title: "Text to Word", description: "Converts a .txt file to a Word document. For when someone needs .docx and you only have plain text. Saves you the hassle of manually formatting plain text inside Word." },
     "image-converter": { title: "Image Converter", description: "Converts images between PNG, JPEG, WebP, AVIF, BMP, GIF, TIFF, ICO, and SVG. Handles batches of up to 20 files. All processing happens in your browser, so nothing gets uploaded to a server." },
     "heic-to-jpg": { title: "HEIC to JPG", description: "Converts iPhone HEIC photos to JPEG. HEIC is standard on Apple devices but most apps and websites still won't open it. Convert your photos once and share them anywhere without compatibility worries." },
@@ -1493,7 +1537,7 @@ const EN: Translations = {
     "unit-converter": { title: "Unit Converter", description: "Converts between 200 units across 13 categories including length, weight, temperature, area, volume, and speed. Results update as you type. Pin your most-used conversions for quick access anytime you come back." },
     "currency-converter": { title: "Currency Converter", description: "Live exchange rates for 170 currencies, updated every hour. Falls back to cached rates if the API is unavailable. Track recent conversions and use quick shortcuts for the pairs you check most often." },
     "qr-code-generator": { title: "QR Code Generator", description: "Creates QR codes from URLs, plain text, Wi-Fi credentials, or contact cards. Download as PNG or SVG. Perfect for sharing links, connecting guests to Wi-Fi, or adding digital business cards." },
-    "document-converter": { title: "Document Converter", description: "Converts PDFs, Word documents, and text files between formats. Processing runs in the browser. No files are uploaded anywhere — your documents stay on your machine the whole time." },
+    "document-converter": { title: "Document Converter", description: "Converts PDFs, Word documents, and text files between formats. Processing runs in the browser. No files are uploaded anywhere: your documents stay on your machine the whole time." },
     "pdf-to-excel": { title: "PDF to Excel", description: "Extracts tables from a PDF and puts them into an Excel spreadsheet. Works well on structured data. Scanned PDFs produce messier results." },
     "reorder-pdf": { title: "Reorder PDF Pages", description: "Drag PDF pages into a new order and remove any you do not want, then download the result. Reorganize entire documents in seconds without installing any software. Perfect for fixing the page order of scanned files or rearranging presentation slides." },
     "ocr": { title: "OCR: Image to Text", description: "Reads text from images and scanned documents using Tesseract.js. The recognition runs in the browser with no server involved. Supports multiple languages and works well on clear, high-contrast text." },
@@ -1502,7 +1546,7 @@ const EN: Translations = {
     "html-to-markdown": { title: "HTML to Markdown", description: "Converts HTML into Markdown. Strips the tags and produces readable plain-text Markdown. Ideal for migrating content from a CMS or website to a Markdown-based platform." },
     "excel-to-pdf": { title: "Excel to PDF", description: "Converts an Excel spreadsheet to PDF in the browser. Each sheet becomes a page in the output. Charts, tables, and formatting are all preserved in the exported PDF." },
     "excel-to-csv": { title: "Excel to CSV", description: "Exports Excel sheets as CSV files. Each sheet becomes one CSV file. CSV is the universal format for moving data between spreadsheets, databases, and analytics tools." },
-    "csv-to-excel": { title: "CSV to Excel", description: "Converts a CSV file to an Excel workbook. Column types are auto-detected where the data is clear. No import wizard needed — just upload the CSV and download a proper .xlsx file." },
+    "csv-to-excel": { title: "CSV to Excel", description: "Converts a CSV file to an Excel workbook. Column types are auto-detected where the data is clear. No import wizard needed: just upload the CSV and download a proper .xlsx file." },
     "csv-to-json": { title: "CSV to JSON", description: "Convert CSV spreadsheets into clean JSON objects or arrays in your browser. Column headers become JSON keys." },
     "json-to-csv": { title: "JSON to CSV", description: "Convert JSON data structures and arrays into CSV spreadsheet format in your browser." },
     "csv-viewer": { title: "CSV Viewer", description: "Opens a CSV and displays it as a sortable table in the browser. No spreadsheet software required. Click column headers to sort data and inspect values in a clean, readable layout." },
@@ -1544,7 +1588,7 @@ const EN: Translations = {
     "base64": { title: "Base64 Encoder / Decoder", description: "Encodes text or files to Base64, or decodes Base64 back to readable text. Common in email attachments, data URIs, and API authentication. Works with both text input and file uploads for maximum flexibility." },
     "url-encoder": { title: "URL Encoder / Decoder", description: "Encodes and decodes URL components in real time. Useful for query strings that contain special characters. Results update as you type, so there is no waiting around." },
     "word-counter": { title: "Word & Character Counter", description: "Counts words, characters, sentences, and paragraphs as you type. Gives a reading time estimate based on average reading pace. Perfect for hitting word count targets or keeping your content concise." },
-    "lorem-ipsum": { title: "Lorem Ipsum Generator", description: "Generates placeholder text for designs and prototypes. Set how many paragraphs, sentences, or words you want. Classic Lorem Ipsum included — just pick the amount you need and copy it." },
+    "lorem-ipsum": { title: "Lorem Ipsum Generator", description: "Generates placeholder text for designs and prototypes. Set how many paragraphs, sentences, or words you want. Classic Lorem Ipsum included: just pick the amount you need and copy it." },
     "image-upscale": { title: "Image Upscaler", description: "Enlarges images by 2x or 4x with sharp detail preservation and unsharp masking." },
     "image-filters": { title: "Image Filters & Effects", description: "Applies grayscale, sepia, invert, blur, brightness, contrast, and hue effects in real time." },
     "pdf-to-pdfa": { title: "PDF to PDF/A", description: "Converts PDF documents into ISO-standardized PDF/A-2b format for guaranteed long-term preservation." },
@@ -1584,7 +1628,7 @@ const EN: Translations = {
     darkMode: "Dark mode",
     loading: "Loading…",
     fileExceedsSize: (fn, maxMb) => `${fn} exceeds the ${maxMb} MB limit.`,
-    formatNotAccepted: (fn) => `${fn} — format not accepted.`,
+    formatNotAccepted: (fn) => `${fn} : format not accepted.`,
     uploadAriaLabel: (label, formats, maxMb) => `${label}. Drag and drop or press Enter to browse. Accepts ${formats}, up to ${maxMb} MB.`,
     defaultUploadAriaLabel: (formats, maxMb) => `Upload file. Drag and drop or press Enter to browse. Accepts ${formats}, up to ${maxMb} MB.`,
     note: "Note:",
@@ -1603,7 +1647,7 @@ const EN: Translations = {
     columns: { pdf: "PDF Tools", images: "Image Tools", utilities: "Utilities" },
   },
   cookie: {
-    message: "We respect your privacy — our analytics are completely anonymous with zero cookies, zero third-party ads, and zero personal tracking. Your files are",
+    message: "We respect your privacy. Our analytics are completely anonymous with zero cookies, zero third-party ads, and zero personal tracking. Your files are",
     neverUploaded: "never uploaded or permanently stored",
     privacyPolicy: "Privacy policy",
     essentialOnly: "Essential only",
@@ -1765,13 +1809,13 @@ const EN: Translations = {
     downloadBtn: (filename) => `Download ${filename}`,
     note: "All text layers, vector outlines, and PDF bookmarks are preserved while heavy embedded images and streams are compressed.",
     extremeTitle: "Extreme Compression",
-    extremeDesc: "Less quality, high compression — ideal for email attachments",
+    extremeDesc: "Less quality, high compression: ideal for email attachments",
     extremeBadge: "Smallest file",
     recommendedTitle: "Recommended Compression",
-    recommendedDesc: "Great quality, high compression — best for sharing and storage",
+    recommendedDesc: "Great quality, high compression: best for sharing and storage",
     recommendedBadge: "Best balance",
     lowTitle: "Low Compression",
-    lowDesc: "Highest visual quality, moderate compression — best for printing",
+    lowDesc: "Highest visual quality, moderate compression: best for printing",
     lowBadge: "Print & Archive",
     changeFile: "Change file",
     anotherFile: "Compress another PDF",
@@ -3016,7 +3060,7 @@ const FR: Translations = {
   },
   home: {
     title: "EverydayTools",
-    subtitle: "Votre boîte à outils du quotidien. Plus de 86 outils gratuits et confidentiels pour convertir vos documents, optimiser vos images et calculer rapidement, sans inscription.",
+    subtitle: "Votre boîte à outils du quotidien. Une suite complète d'utilitaires gratuits, confidentiels et sans inscription pour convertir vos documents, optimiser vos médias et simplifier vos tâches.",
     allTools: "Tous les outils",
     allToolsSubtitle: (n: number) => `Découvrez l'ensemble de nos ${n} outils gratuits pour documents, images et productivité. Rapide, confidentiel et sans compte.`,
     categories: {
@@ -3052,6 +3096,39 @@ const FR: Translations = {
     clearSearch: "Effacer la recherche",
     recentlyUsed: "Récemment utilisés",
     pinned: "Épinglés",
+    trust: {
+      heading: "L'architecture conçue pour votre confidentialité",
+      subheading: "EverydayTools est pensé autour du traitement local, de bacs à sable étanches et d'une souveraineté totale de vos données.",
+      items: [
+        {
+          title: "Traitement local prioritaire",
+          description: "Vos documents sont traités directement dans votre navigateur via WebAssembly, sans transiter sur le réseau.",
+        },
+        {
+          title: "Bacs à sable isolés",
+          description: "Les opérations avancées s'exécutent dans des environnements temporaires étanches et dédiés.",
+        },
+        {
+          title: "Confidentialité absolue",
+          description: "Zéro profilage, zéro cookie publicitaire et respect strict de votre vie privée et de vos fichiers.",
+        },
+        {
+          title: "Purge sous 15 minutes",
+          description: "Éviction mécanique et suppression définitive de tout fichier temporaire sur nos serveurs.",
+        },
+        {
+          title: "Zéro compte requis",
+          description: "Aucun formulaire, aucune inscription forcée, accès libre et immédiat à tous les outils.",
+        },
+        {
+          title: "Standards ouverts",
+          description: "Formats universels (PDF, DOCX, WebP, SVG) garantis sans aucun verrouillage propriétaire.",
+        },
+      ],
+      ctaHeading: "Un outil ou un format spécifique manque à votre quotidien ?",
+      ctaSubheading: "Partagez vos suggestions ou signalez un besoin particulier. La plateforme évolue en continu grâce à vos retours.",
+      ctaButton: "Écrivez-nous",
+    },
   },
   tools: {
     "pdf-to-word": { title: "PDF en Word", description: "Transformez vos PDF en documents Word modifiables. Idéal pour réutiliser vos anciens rapports ou extraire du contenu sans tout retaper. Tables, titres et paragraphes sont conservés pour un résultat prêt à l'emploi." },
@@ -3073,7 +3150,7 @@ const FR: Translations = {
     "markdown-to-docx": { title: "Markdown en Word", description: "Convertissez du Markdown en un vrai document Word. Le formatage est préservé, les titres et listes restent intacts. Parfait pour les collaborateurs qui travaillent avec Word plutôt qu'en Markdown." },
     "html-to-pdf": { title: "HTML en PDF", description: "Transformez n'importe quelle page HTML ou extrait de code en PDF téléchargeable en quelques secondes. Utile pour archiver des pages web ou générer des rapports imprimables. Collez votre code HTML, vérifiez l'aperçu et téléchargez." },
     "txt-to-pdf": { title: "Texte en PDF", description: "Convertissez du texte brut en un document PDF propre avec de vraies marges et un retour à la ligne automatique. Idéal pour partager des notes, du code ou des logs dans un format lisible. Aucune mise en forme spéciale requise." },
-    "txt-to-docx": { title: "Texte en Word", description: "Convertissez vos fichiers texte en documents Word que vous pouvez ouvrir, modifier et formater. Plus besoin de copier-coller dans Word — le résultat est directement un vrai DOCX. Gain de temps pour les conversions simples." },
+    "txt-to-docx": { title: "Texte en Word", description: "Convertissez vos fichiers texte en documents Word que vous pouvez ouvrir, modifier et formater. Plus besoin de copier-coller dans Word : le résultat est directement un vrai DOCX. Gain de temps pour les conversions simples." },
     "image-converter": { title: "Convertisseur d'Image", description: "Convertissez n'importe quelle image en PNG, JPEG, WebP, AVIF et plus. Traitement par lot jusqu'à 20 fichiers, tout dans votre navigateur. Rien n'est téléchargé sur un serveur, vos images restent sur votre machine." },
     "heic-to-jpg": { title: "HEIC en JPG", description: "Ouvrez les photos HEIC de votre iPhone sur n'importe quel appareil en les convertissant en JPEG standard. HEIC est le format par défaut des appareils Apple mais souvent incompatible ailleurs. Convertissez vos photos une fois et partagez-les sans souci de compatibilité." },
     "image-compress": { title: "Compresser l'Image", description: "Compressez vos images sans sacrifier la qualité. Prêtes pour le web en quelques secondes, sans perte visible. Le curseur de qualité vous permet de trouver le bon équilibre entre taille et netteté." },
@@ -3139,7 +3216,7 @@ const FR: Translations = {
     "base64": { title: "Base64 Encoder / Décoder", description: "Encodez ou décodez du texte et des fichiers en Base64 en temps réel. Pratique pour les data URIs et les payloads d'API. Fonctionne aussi bien avec la saisie texte qu'avec le téléchargement de fichiers." },
     "url-encoder": { title: "URL Encoder / Décoder", description: "Encodez et décodez les composants d'URL à la volée. Fini les chaînes de requête mal formées avec des caractères spéciaux. Les résultats se mettent à jour en temps réel pendant la saisie." },
     "word-counter": { title: "Compteur de Mots", description: "Comptez les mots, caractères, phrases et estimez le temps de lecture. Idéal pour vérifier les limites de mots dans vos textes. Utile pour les rédacteurs, étudiants et toute personne qui doit respecter un nombre de mots précis." },
-    "lorem-ipsum": { title: "Générateur Lorem Ipsum", description: "Générez du texte de remplissage pour vos maquettes et prototypes dans la quantité désirée. Choisissez entre paragraphes, phrases ou mots individuels. Le Lorem Ipsum classique est inclus — sélectionnez la quantité et copiez le résultat." },
+    "lorem-ipsum": { title: "Générateur Lorem Ipsum", description: "Générez du texte de remplissage pour vos maquettes et prototypes dans la quantité désirée. Choisissez entre paragraphes, phrases ou mots individuels. Le Lorem Ipsum classique est inclus : sélectionnez la quantité et copiez le résultat." },
     "image-upscale": { title: "Agrandir l'Image (Upscale)", description: "Agrandissez vos images en 2x ou 4x avec préservation des détails et netteté renforcée." },
     "image-filters": { title: "Filtres & Effets d'Image", description: "Appliquez des filtres créatifs, niveaux de gris, sépia, flou, contraste et saturation en temps réel." },
     "pdf-to-pdfa": { title: "PDF en PDF/A", description: "Convertissez vos documents PDF au standard ISO PDF/A-2b pour un archivage pérenne garanti." },
@@ -3179,7 +3256,7 @@ const FR: Translations = {
     darkMode: "Mode sombre",
     loading: "Chargement…",
     fileExceedsSize: (fn, maxMb) => `${fn} dépasse la limite de ${maxMb} Mo.`,
-    formatNotAccepted: (fn) => `${fn} — format non pris en charge.`,
+    formatNotAccepted: (fn) => `${fn} : format non pris en charge.`,
     uploadAriaLabel: (label, formats, maxMb) => `${label}. Glissez-déposez ou appuyez sur Entrée pour parcourir. Accepte ${formats}, jusqu'à ${maxMb} Mo.`,
     defaultUploadAriaLabel: (formats, maxMb) => `Envoyer un fichier. Glissez-déposez ou appuyez sur Entrée pour parcourir. Accepte ${formats}, jusqu'à ${maxMb} Mo.`,
     note: "Remarque :",
@@ -3198,7 +3275,7 @@ const FR: Translations = {
     columns: { pdf: "Outils PDF", images: "Outils Image", utilities: "Utilitaires" },
   },
   cookie: {
-    message: "Nous respectons votre vie privée — nos mesures d'audience sont totalement anonymes, sans aucun cookie, sans publicité tierce et sans pistage personnel. Vos fichiers ne sont",
+    message: "Nous respectons votre vie privée. Nos mesures d'audience sont totalement anonymes, sans aucun cookie, sans publicité tierce et sans pistage personnel. Vos fichiers ne sont",
     neverUploaded: "jamais conservés ni archivés",
     privacyPolicy: "Politique de confidentialité",
     essentialOnly: "Essentiel seulement",
@@ -3360,13 +3437,13 @@ const FR: Translations = {
     downloadBtn: (filename) => `Télécharger ${filename}`,
     note: "Le texte reste net et sélectionnable, les polices et signets sont préservés tout en allégeant considérablement le fichier.",
     extremeTitle: "Compression Extrême",
-    extremeDesc: "Moins de qualité, haute compression — idéal pour pièces jointes e-mails",
+    extremeDesc: "Moins de qualité, haute compression : idéal pour pièces jointes e-mails",
     extremeBadge: "Fichier minimal",
     recommendedTitle: "Compression Recommandée",
-    recommendedDesc: "Bonne qualité, bonne compression — le meilleur choix pour le web et le partage",
+    recommendedDesc: "Bonne qualité, bonne compression : le meilleur choix pour le web et le partage",
     recommendedBadge: "Meilleur équilibre",
     lowTitle: "Faible Compression",
-    lowDesc: "Haute qualité, moins de compression — idéal pour l'impression haute définition",
+    lowDesc: "Haute qualité, moins de compression : idéal pour l'impression haute définition",
     lowBadge: "Impression & Archive",
     changeFile: "Changer de fichier",
     anotherFile: "Compresser un autre PDF",

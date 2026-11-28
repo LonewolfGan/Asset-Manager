@@ -1,6 +1,7 @@
 import mammoth from 'mammoth';
 import type { ConversionFormat } from '@/components/conversion';
 import { downloadBlob } from '@/lib/download';
+import { formatConvertedFilename } from './output-naming';
 
 export interface WordToEpubResult {
   blob: Blob;
@@ -71,8 +72,7 @@ export function validateWordFile(selectedFile: File, isFr = false): FileValidati
 }
 
 export function buildEpubFilename(originalName: string): string {
-  const baseTitle = originalName.replace(/\.(docx?|doc)$/i, '').trim();
-  return `${baseTitle || 'document'}.epub`;
+  return formatConvertedFilename(originalName, 'epub');
 }
 
 export async function convertWordToEpub(file: File, isFr = false): Promise<WordToEpubResult> {

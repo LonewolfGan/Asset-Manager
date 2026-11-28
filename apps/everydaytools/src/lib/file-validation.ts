@@ -18,7 +18,7 @@ export function isFileSizeValid(file: File, maxSizeBytes: number): boolean {
   return file.size <= maxSizeBytes;
 }
 
-/** Full validation — checks empty, size, and MIME type */
+/** Full validation: checks empty, size, and MIME type */
 export function validateFile(file: File, opts: ValidationOptions): ValidationResult {
   if (file.size === 0) return { valid: false, error: 'File is empty' };
   if (!isFileSizeValid(file, opts.maxSize)) {

@@ -19,6 +19,10 @@ export default function DiffChecker() {
     history,
     viewMode,
     setViewMode,
+    sourceWordWrap,
+    setSourceWordWrap,
+    outputWordWrap,
+    setOutputWordWrap,
     wordWrap,
     setWordWrap,
     ignoreWhitespace,
@@ -39,7 +43,6 @@ export default function DiffChecker() {
     handleSwap,
     handleClear,
     handleFileUpload,
-    handleMouseDownResize,
     scrollToChange,
     diffResult,
     changedLineIndices,
@@ -47,10 +50,17 @@ export default function DiffChecker() {
     handleDownloadPatch,
     handleDownloadOriginal,
     handleDownloadModified,
-    loadSample,
     hasContent,
     hasDiffs,
   } = useDiffCheckerWorkflow(isFr);
+
+  const activeLineIndex = changedLineIndices[activeChangeIndex] ?? -1;
+  const handleSelectLine = (lineIdx: number) => {
+    const changeIdx = changedLineIndices.indexOf(lineIdx);
+    if (changeIdx !== -1) {
+      scrollToChange(changeIdx);
+    }
+  };
 
   return (
     <ToolPageLayout
@@ -74,11 +84,7 @@ export default function DiffChecker() {
           activeChangeIndex={activeChangeIndex}
           totalChanges={changedLineIndices.length}
           onScrollToChange={scrollToChange}
-          canUndo={history.length > 0}
-          onUndo={handleUndo}
           hasContent={hasContent}
-          onSwap={handleSwap}
-          onClear={handleClear}
           unifiedPatchText={unifiedPatchText}
           onDownloadPatch={handleDownloadPatch}
           onDownloadOriginal={handleDownloadOriginal}
@@ -101,18 +107,22 @@ export default function DiffChecker() {
           onUpdateModified={handleUpdateModified}
           onFileUpload={handleFileUpload}
           onSwap={handleSwap}
-          onLoadSample={loadSample}
           hasContent={hasContent}
-          editorHeight={editorHeight}
+          sourceWordWrap={sourceWordWrap}
+          onToggleSourceWordWrap={setSourceWordWrap}
+          outputWordWrap={outputWordWrap}
+          onToggleOutputWordWrap={setOutputWordWrap}
           wordWrap={wordWrap}
+          onToggleWordWrap={setWordWrap}
           isDragOverOriginal={isDragOverOriginal}
           onDragOverOriginal={setIsDragOverOriginal}
           isDragOverModified={isDragOverModified}
           onDragOverModified={setIsDragOverModified}
           diffLines={diffResult.lines}
+          activeLineIndex={activeLineIndex}
+          onSelectLine={handleSelectLine}
           changeRefs={changeRefs}
           scrollContainerRef={diffScrollContainerRef}
-          onMouseDownResize={handleMouseDownResize}
           isFr={isFr}
         />
       </div>

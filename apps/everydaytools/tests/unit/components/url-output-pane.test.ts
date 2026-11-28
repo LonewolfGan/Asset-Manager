@@ -38,6 +38,7 @@ describe('UrlOutputPane anti-slop design system contract', () => {
     );
 
     expect(html).not.toContain('#FF6B35');
-    expect(html).toContain('text-[var(--accent)]');
+    // Zero encodeMode badge in output pane header
+    expect(html).not.toContain('text-[10px] font-mono px-1.5 py-0.5 rounded');
   });
 });

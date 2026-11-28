@@ -6,20 +6,15 @@ import { ToolWorkspace } from '@/components/ToolContent';
 import { useLocale } from '@/hooks/use-locale';
 import {
   ConversionDropzone,
-  ConversionResult,
   NextActionModal,
 } from '@/components/conversion';
-import { ProcessingAperture } from '@/components/conversion/ProcessingAperture';
 import { PdfUnlockWorkbench, type PdfUnlockWorkflow } from '@/components/pdf-unlock';
 import { usePdfUnlockOptions } from '@/hooks/use-pdf-unlock-options';
 import { useToolWorkflow } from '@/engine/use-tool-workflow';
 import { createPdfUnlockEngine } from '@/engine/engines/pdf-unlock-engine';
 import { downloadBlob } from '@/lib/download';
 import { formatBytes } from '@/lib/utils';
-import {
-  getPdfUnlockSourceFormat,
-  getPdfUnlockTargetFormat,
-} from '@/lib/pdf-unlock-logic';
+import { getPdfUnlockSourceFormat } from '@/lib/pdf-unlock-logic';
 
 export default function PdfUnlock() {
   const { t, isFr } = useLocale();
@@ -29,7 +24,6 @@ export default function PdfUnlock() {
   const [isNextActionOpen, setIsNextActionOpen] = useState(false);
 
   const sourceFormat = useMemo(() => getPdfUnlockSourceFormat(isFr), [isFr]);
-  const targetFormat = useMemo(() => getPdfUnlockTargetFormat(isFr), [isFr]);
 
   const opts = usePdfUnlockOptions({ isFr });
 
@@ -60,16 +54,6 @@ export default function PdfUnlock() {
     autoConsumeHandoff: true,
   });
 
-  const unlockResult = useMemo(() => {
-    if (!result?.data || !inputFile) return null;
-    return {
-      blob: result.data,
-      filename: result.filename,
-      sizeAfter: result.resultSize ?? result.data.size,
-      sizeBefore: result.originalSize ?? inputFile.size,
-    };
-  }, [result, inputFile]);
-
   const handleReset = useCallback(() => {
     handleWorkflowReset();
     opts.resetOptions();
@@ -84,11 +68,24 @@ export default function PdfUnlock() {
     return () => window.removeEventListener('keydown', onKey);
   }, [inputFile, isProcessing, handleReset]);
 
-  const handleDownload = useCallback(() => {
-    if (!unlockResult) return;
-    downloadBlob(unlockResult.blob, unlockResult.filename);
-    setTimeout(() => setIsNextActionOpen(true), 450);
-  }, [unlockResult]);
+  const handleConvertInPlace = useCallback(async () => {
+    const res = await handleExecute();
+    if (res?.data) {
+      downloadBlob(res.data, res.filename || 'unlocked.pdf');
+    }
+  }, [handleExecute]);
+
+  const handleOpenMoreActions = useCallback(async () => {
+    if (!inputFile) return;
+    if (result?.data) {
+      setIsNextActionOpen(true);
+      return;
+    }
+    const res = await handleExecute();
+    if (res?.data) {
+      setIsNextActionOpen(true);
+    }
+  }, [inputFile, result, handleExecute]);
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -111,14 +108,13 @@ export default function PdfUnlock() {
       password: opts.password,
       showPassword: opts.showPassword,
       isProcessing,
-      isSuccess: Boolean(unlockResult),
-      unlockedBlob: unlockResult?.blob ?? null,
+      isSuccess: Boolean(result),
+      unlockedBlob: result?.data ?? null,
       error: opts.error ?? error,
       setPassword: opts.setPassword,
       setShowPassword: opts.setShowPassword,
       handleReset,
-      handleConvert: handleExecute,
-      handleDownload,
+      handleConvert: handleConvertInPlace,
       setError,
     }),
     [
@@ -126,14 +122,13 @@ export default function PdfUnlock() {
       opts.password,
       opts.showPassword,
       isProcessing,
-      unlockResult,
+      result,
       opts.error,
       error,
       opts.setPassword,
       opts.setShowPassword,
       handleReset,
-      handleExecute,
-      handleDownload,
+      handleConvertInPlace,
       setError,
     ]
   );
@@ -179,7 +174,7 @@ export default function PdfUnlock() {
           </AnimatePresence>
 
           <AnimatePresence mode="wait">
-            {!inputFile && !unlockResult && !isProcessing && (
+            {!inputFile && !result && !isProcessing && (
               <div className="w-full max-w-5xl mx-auto">
                 <ConversionDropzone
                   sourceFormat={sourceFormat}
@@ -204,7 +199,7 @@ export default function PdfUnlock() {
               </div>
             )}
 
-            {inputFile && !unlockResult && !isProcessing && (
+            {inputFile && (
               <PdfUnlockWorkbench
                 workflow={workbenchWorkflow}
                 isFr={isFr}
@@ -213,46 +208,7 @@ export default function PdfUnlock() {
                 passwordPlaceholder={tc.passwordPlaceholder}
                 passwordHelp={tc.passwordHelp}
                 unlockingLabel={tc.unlocking}
-              />
-            )}
-
-            {isProcessing && (
-              <ProcessingAperture
-                formatIcon={sourceFormat.icon}
-                formatColor={sourceFormat.color}
-                formatAlt="PDF"
-                stageLabel={
-                  isFr
-                    ? 'Déverrouillage du document en cours'
-                    : 'Decrypting PDF document'
-                }
-                title={formatBytes(inputFile?.size ?? 0)}
-                detail={inputFile?.name}
-              />
-            )}
-
-            {unlockResult && !isProcessing && (
-              <ConversionResult
-                targetFormat={{
-                  ...targetFormat,
-                  subLabel:
-                    tc.readyBadge ??
-                    (isFr ? 'Document déverrouillé' : 'Unlocked document'),
-                }}
-                resultFileName={unlockResult.filename}
-                resultFileSize={unlockResult.sizeAfter}
-                downloadBtnLabel={
-                  tc.downloadPdf ??
-                  (isFr
-                    ? 'Télécharger le PDF déverrouillé'
-                    : 'Download unlocked PDF')
-                }
-                resetBtnLabel={
-                  tc.unlockAnother ??
-                  (isFr ? 'Déverrouiller un autre PDF' : 'Unlock another PDF')
-                }
-                onDownload={handleDownload}
-                onReset={handleReset}
+                onOpenMoreActions={handleOpenMoreActions}
               />
             )}
           </AnimatePresence>
@@ -263,8 +219,8 @@ export default function PdfUnlock() {
         isOpen={isNextActionOpen}
         onClose={() => setIsNextActionOpen(false)}
         toolId="pdf-unlock"
-        resultBlob={unlockResult?.blob}
-        resultFilename={unlockResult?.filename}
+        resultBlob={result?.data}
+        resultFilename={result?.filename}
       />
     </ToolPageLayout>
   );

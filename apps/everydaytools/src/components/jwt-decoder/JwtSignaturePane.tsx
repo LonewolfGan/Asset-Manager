@@ -27,11 +27,10 @@ export const JwtSignaturePane: React.FC<JwtSignaturePaneProps> = ({
   setIsBase64Secret,
 }) => {
   return (
-    <div className="p-4 flex flex-col gap-3 bg-zinc-50/30 dark:bg-zinc-900/10">
-      <div className="flex items-center justify-between text-xs">
+    <div className="flex flex-col">
+      <div className="h-9 px-4 bg-zinc-50/50 dark:bg-zinc-900/30 border-b border-zinc-200/80 dark:border-white/10 flex items-center justify-between text-xs">
         <span className="font-mono text-[11px] uppercase tracking-wider text-zinc-500 font-semibold">
-          {isFr ? 'Vérification Signature' : 'Signature Verification'} (
-          {algorithm || 'HS256'})
+          {isFr ? 'Vérification Signature' : 'Signature Verification'} ({algorithm || 'HS256'})
         </span>
 
         <div className="font-mono text-xs">
@@ -53,8 +52,8 @@ export const JwtSignaturePane: React.FC<JwtSignaturePaneProps> = ({
         </div>
       </div>
 
-      {/* Champ clé secrète sobre, sur une seule ligne */}
-      <div className="flex items-center gap-3 flex-wrap">
+      {/* Champ clé secrète sobre */}
+      <div className="p-4 flex items-center gap-3 flex-wrap bg-zinc-50/30 dark:bg-zinc-900/10">
         <div className="relative flex items-center flex-1 min-w-[200px]">
           <input
             type={showSecret ? 'text' : 'password'}

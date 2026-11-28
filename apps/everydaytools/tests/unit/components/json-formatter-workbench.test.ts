@@ -8,7 +8,7 @@ import { TRANSLATIONS } from '@/i18n/translations';
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
-describe('JsonFormatterWorkbench with CodeWorkspaceSplit', () => {
+describe('JsonFormatterWorkbench with StudioWorkbenchSplit', () => {
   let container: HTMLDivElement;
   let root: Root;
 
@@ -47,11 +47,10 @@ describe('JsonFormatterWorkbench with CodeWorkspaceSplit', () => {
         empty: false,
         error: null,
       },
-      viewTab: 'formatted' as const,
+      viewTab: 'code' as const,
       yamlMode: false,
       isMinified: false,
       outputCode: '{\n  "key": "value"\n}',
-      highlightedOutput: '<span>code</span>',
       treeSearch: '',
       onTreeSearchChange: vi.fn(),
       treeExpandAll: true,
@@ -81,32 +80,70 @@ describe('JsonFormatterWorkbench with CodeWorkspaceSplit', () => {
     return defaultProps;
   };
 
-  it('renders source and output panels', async () => {
+  it('renders source and output panels inside canonical StudioWorkbenchSplit', async () => {
     await renderWorkbench();
 
-    expect(container.textContent).toContain('Entrée');
-    expect(container.textContent).toContain('Tableau');
+    // Verify canonical StudioWorkbenchSplit shell
+    const splitRoot = container.querySelector('[data-testid="studio-workbench-split"]');
+    expect(splitRoot).not.toBeNull();
+
+    // Verify source header has standard title, metrics, upload trigger, and wrap button
+    const sourceHeader = container.querySelector('[data-testid="studio-source-header"]');
+    expect(sourceHeader).not.toBeNull();
+    expect(sourceHeader?.textContent).toContain('Entrée');
+    expect(sourceHeader?.querySelector('input[type="file"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="studio-source-wrap"]')).not.toBeNull();
+
+    // Verify output header has standard title, metrics, and wrap button
+    const outputHeader = container.querySelector('[data-testid="studio-output-header"]');
+    expect(outputHeader).not.toBeNull();
+    expect(outputHeader?.textContent).toContain('Formaté');
+    expect(container.querySelector('[data-testid="studio-output-wrap"]')).not.toBeNull();
+
+    // Verify zero duplicate manual headers inside panels
+    const allHeaders = container.querySelectorAll('.h-10.px-4.border-b');
+    expect(allHeaders.length).toBe(2); // strictly 2 headers: source header + output header
+
+    // Verify StudioCodeEditor (CodeMirror) is rendered in source and output panels
+    const editors = container.querySelectorAll('.cm-editor');
+    expect(editors.length).toBe(2);
   });
 
-  it('renders drag overlay with CodeWorkspaceSplit', async () => {
+  it('renders drag overlay with StudioWorkbenchSplit', async () => {
     await renderWorkbench({ isDragging: true });
 
-    const dragOverlay = container.querySelector('[data-testid="code-drag-overlay"]');
+    const dragOverlay =
+      container.querySelector('[data-testid="studio-drag-overlay"]') ||
+      container.querySelector('[data-testid="code-drag-overlay"]');
     expect(dragOverlay).not.toBeNull();
     expect(dragOverlay?.textContent).toContain('Déposez votre fichier .json ici');
   });
 
-  it('renders sample buttons when input is empty and allows loading a sample', async () => {
+  it('does not render wrap button or dev sample buttons when input is empty', async () => {
     const onRawInputChange = vi.fn();
     await renderWorkbench({ rawInput: '', onRawInputChange });
 
-    expect(container.textContent).toContain('Exemples');
+    expect(container.querySelector('[data-testid="studio-source-wrap"]')).toBeNull();
+    expect(container.textContent).not.toContain('Exemples');
     const sampleBtn = container.querySelector('button[data-sample="userProfile"]');
-    expect(sampleBtn).not.toBeNull();
-    await act(async () => {
-      sampleBtn?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(sampleBtn).toBeNull();
+  });
+
+  it('does not contain dead references to top alert banner or desktop-centric left panel when syntax is invalid', async () => {
+    await renderWorkbench({
+      rawInput: '{ broken json',
+      parseResult: {
+        ok: false,
+        data: null,
+        empty: false,
+        error: { message: 'Unexpected token' },
+      },
     });
-    expect(onRawInputChange).toHaveBeenCalled();
+
+    expect(container.textContent).not.toContain("Consultez l'alerte supérieure");
+    expect(container.textContent).not.toContain('Check the alert above');
+    expect(container.textContent).not.toContain("dans l'éditeur de gauche");
+    expect(container.textContent).not.toContain('in the left editor');
+    expect(container.textContent).toContain("dans l'éditeur source");
   });
 });
-

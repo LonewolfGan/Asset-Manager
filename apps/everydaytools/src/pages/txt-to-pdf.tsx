@@ -2,7 +2,6 @@ import React from 'react';
 import { AnimatePresence } from 'framer-motion';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
-import { Eye } from 'lucide-react';
 import {
   ConversionDropzone,
   ConversionStaging,
@@ -143,16 +142,9 @@ export default function TxtToPdf() {
                 resetBtnLabel={tc.convertAnother ?? (isFr ? 'Convertir un autre texte' : 'Convert another text')}
                 onDownload={handleDownload}
                 onReset={handleReset}
-                extraActions={
-                  <button
-                    type="button"
-                    onClick={handleOpenPreview}
-                    className="h-12 px-6 rounded-full border border-neutral-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-neutral-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-medium text-base active:scale-[0.98] transition-[color,background-color,border-color,opacity,box-shadow,transform] flex items-center gap-2.5 shadow-sm cursor-pointer"
-                  >
-                    <Eye size={16} strokeWidth={2.2} />
-                    <span>{isFr ? "Ouvrir l'aperçu PDF" : 'Open PDF preview'}</span>
-                  </button>
-                }
+                onOpenNextAction={() => setIsNextActionOpen(true)}
+                onPreview={handleOpenPreview}
+                previewLabel={isFr ? "Ouvrir l'aperçu PDF" : 'Open PDF preview'}
               />
             )}
           </AnimatePresence>

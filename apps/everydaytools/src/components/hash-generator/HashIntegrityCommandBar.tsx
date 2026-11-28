@@ -1,17 +1,15 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Search,
   X,
   CheckCircle2,
   ShieldAlert,
-  Undo2,
-  Trash2,
   Download,
   Copy,
+  Check,
   FileJson,
   ChevronDown,
 } from 'lucide-react';
-import { CopyButton } from '@/components/ui/copy-button';
 import { ActionTooltip } from '@/components/ui/tooltip';
 import {
   DropdownMenu,
@@ -28,13 +26,13 @@ interface HashIntegrityCommandBarProps {
   compareResult: { matched: boolean; algorithm?: string };
   isUppercase: boolean;
   inputMode: InputMode;
-  historyLength: number;
+  historyLength?: number;
   hasData: boolean;
   manifestContent: string;
   onCompareHashChange: (val: string) => void;
   onClearCompareHash: () => void;
   onToggleUppercase: (upper: boolean) => void;
-  onUndo: () => void;
+  onUndo?: () => void;
   onClear: () => void;
   onCopyAll: () => void;
   onDownloadManifest: () => void;
@@ -59,6 +57,13 @@ export function HashIntegrityCommandBar({
   onExportJson,
 }: HashIntegrityCommandBarProps) {
   const { isFr } = useLocale();
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = () => {
+    onCopyAll();
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
 
   return (
     <div className="border-t border-b border-zinc-200 dark:border-white/10 bg-zinc-50/80 dark:bg-zinc-900/60 px-4 sm:px-6 py-3 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
@@ -76,7 +81,7 @@ export function HashIntegrityCommandBar({
                 : 'Paste expected hash to verify integrity...'
             }
             spellCheck={false}
-            className="w-full h-8 pl-8 pr-8 bg-white dark:bg-zinc-900 rounded-lg border border-zinc-200/80 dark:border-white/10 text-xs font-mono outline-none text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-600 transition-colors"
+            className="w-full h-9 pl-8 pr-8 bg-white dark:bg-zinc-900 rounded-lg border border-zinc-200/80 dark:border-white/10 text-xs font-mono outline-none text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-600 transition-colors"
           />
           {compareHash && (
             <ActionTooltip label={isFr ? 'Effacer' : 'Clear'} side="top">
@@ -95,7 +100,7 @@ export function HashIntegrityCommandBar({
         {compareHash.trim() && (
           <div>
             {compareResult.matched ? (
-              <div className="flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-medium whitespace-nowrap">
+              <div className="h-9 flex items-center gap-1 px-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-medium whitespace-nowrap">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                 <span>
                   {isFr
@@ -105,7 +110,7 @@ export function HashIntegrityCommandBar({
               </div>
             ) : (
               compareHash.trim().length >= 32 && (
-                <div className="flex items-center gap-1 px-2.5 py-1 rounded-md bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 text-xs font-medium whitespace-nowrap">
+                <div className="h-9 flex items-center gap-1 px-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 text-xs font-medium whitespace-nowrap">
                   <ShieldAlert className="w-3.5 h-3.5 text-amber-500" />
                   <span>{isFr ? 'Aucune concordance' : 'No match'}</span>
                 </div>
@@ -115,10 +120,10 @@ export function HashIntegrityCommandBar({
         )}
       </div>
 
-      {/* Barre d'actions & Format (Ordre strict Règle 25 : Casse -> Annuler -> Vider -> Copier -> Exporter) */}
-      <div className="flex items-center justify-end gap-2 shrink-0">
+      {/* Barre d'actions épurée & Dock Unifié (même hauteur h-9 pour tous les éléments) */}
+      <div className="flex items-stretch sm:items-center justify-between sm:justify-end gap-2 w-full sm:w-auto shrink-0">
         {/* Bascule de Casse (Minuscules / Majuscules) */}
-        <div className="flex items-center p-0.5 rounded-lg border border-zinc-200 dark:border-white/10 bg-zinc-100 dark:bg-zinc-800 text-xs">
+        <div className="h-9 flex items-stretch p-0.5 rounded-lg border border-zinc-200 dark:border-white/10 bg-zinc-100 dark:bg-zinc-800 text-xs shrink-0">
           <ActionTooltip
             label={
               isFr
@@ -130,7 +135,7 @@ export function HashIntegrityCommandBar({
             <button
               type="button"
               onClick={() => onToggleUppercase(false)}
-              className={`px-2 py-0.5 rounded transition-colors cursor-pointer text-[11px] ${
+              className={`flex items-center justify-center px-2.5 rounded-md transition-colors cursor-pointer text-xs font-medium ${
                 !isUppercase
                   ? 'bg-white dark:bg-zinc-900 text-zinc-950 dark:text-zinc-100 font-semibold shadow-xs'
                   : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200'
@@ -151,7 +156,7 @@ export function HashIntegrityCommandBar({
             <button
               type="button"
               onClick={() => onToggleUppercase(true)}
-              className={`px-2 py-0.5 rounded transition-colors cursor-pointer text-[11px] ${
+              className={`flex items-center justify-center px-2.5 rounded-md transition-colors cursor-pointer text-xs font-medium ${
                 isUppercase
                   ? 'bg-white dark:bg-zinc-900 text-zinc-950 dark:text-zinc-100 font-semibold shadow-xs'
                   : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200'
@@ -162,86 +167,59 @@ export function HashIntegrityCommandBar({
           </ActionTooltip>
         </div>
 
-        {/* Bouton Annuler (Ctrl+Z) */}
-        {inputMode === 'text' && historyLength > 0 && (
-          <ActionTooltip
-            label={isFr ? 'Annuler la saisie (Ctrl+Z)' : 'Undo input (Ctrl+Z)'}
-            side="bottom"
+        {/* Dock Unifié d'Actions (Copier tout | Télécharger) */}
+        <div className="h-9 flex flex-1 sm:flex-initial items-stretch rounded-lg border border-zinc-200 dark:border-white/10 bg-zinc-50/50 dark:bg-zinc-900/40 divide-x divide-zinc-200/80 dark:divide-white/10 shrink-0 overflow-hidden">
+          {/* Bouton Copier tout */}
+          <button
+            type="button"
+            onClick={handleCopy}
+            disabled={!hasData}
+            className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-white/5 disabled:opacity-40 disabled:pointer-events-none transition-colors duration-150 cursor-pointer"
           >
-            <button
-              type="button"
-              onClick={onUndo}
-              className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border border-zinc-200 dark:border-white/10 bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors cursor-pointer"
-            >
-              <Undo2 className="w-3 h-3" />
-              <span>{isFr ? 'Annuler' : 'Undo'}</span>
-            </button>
-          </ActionTooltip>
-        )}
+            {copied ? (
+              <Check className="w-3.5 h-3.5 text-emerald-500" />
+            ) : (
+              <Copy className="w-3.5 h-3.5 text-zinc-500" />
+            )}
+            <span>
+              {copied
+                ? isFr
+                  ? 'Copié !'
+                  : 'Copied!'
+                : isFr
+                ? 'Copier tout'
+                : 'Copy all'}
+            </span>
+          </button>
 
-        {/* Bouton Vider */}
-        {hasData && (
-          <ActionTooltip
-            label={isFr ? "Vider l'atelier" : 'Clear workspace'}
-            side="bottom"
-          >
-            <button
-              type="button"
-              onClick={onClear}
-              className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border border-zinc-200 dark:border-white/10 bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-              <span>{isFr ? 'Vider' : 'Clear'}</span>
-            </button>
-          </ActionTooltip>
-        )}
-
-        {hasData && (
-          <CopyButton
-            text={manifestContent}
-            label={isFr ? 'Copier tout' : 'Copy all'}
-            copiedLabel={isFr ? 'Copié !' : 'Copied!'}
-            size="sm"
-            variant="default"
-            toastMessage={
-              isFr ? 'Manifeste complet copié' : 'Full manifest copied'
-            }
-          />
-        )}
-
-        {/* Menu Exporter (Bouton Accent permanent à droite) */}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              type="button"
-              disabled={!hasData}
-              className="flex items-center gap-1.5 h-8 px-3 text-xs font-semibold rounded-lg bg-[var(--accent)] text-white hover:opacity-90 transition-colors duration-150 active:scale-[0.98] shadow-xs disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>{isFr ? 'Exporter' : 'Export'}</span>
-              <ChevronDown className="w-3 h-3 opacity-80" />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56">
-            <DropdownMenuItem onClick={onCopyAll}>
-              <Copy className="w-3.5 h-3.5 mr-2 text-zinc-500" />
-              <span>
-                {isFr ? 'Copier le manifeste (.txt)' : 'Copy manifest (.txt)'}
-              </span>
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={onDownloadManifest}>
-              <Download className="w-3.5 h-3.5 mr-2 text-zinc-500" />
-              <span>
-                {isFr ? 'Télécharger checksums.txt' : 'Download checksums.txt'}
-              </span>
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={onExportJson}>
-              <FileJson className="w-3.5 h-3.5 mr-2 text-zinc-500" />
-              <span>{isFr ? 'Copier au format JSON' : 'Copy as JSON'}</span>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+          {/* Bouton Télécharger (Menu déroulant signature orange) */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                disabled={!hasData}
+                className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 text-xs font-semibold bg-[var(--accent)] text-white hover:opacity-90 active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none transition-colors duration-150 cursor-pointer shadow-xs"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>{isFr ? 'Télécharger' : 'Download'}</span>
+                <ChevronDown className="w-3 h-3 opacity-80" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuItem onClick={onDownloadManifest} className="cursor-pointer">
+                <Download className="w-3.5 h-3.5 mr-2 text-zinc-500" />
+                <span>
+                  {isFr ? 'Télécharger checksums.txt' : 'Download checksums.txt'}
+                </span>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={onExportJson} className="cursor-pointer">
+                <FileJson className="w-3.5 h-3.5 mr-2 text-zinc-500" />
+                <span>{isFr ? 'Télécharger au format JSON' : 'Download as JSON'}</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
     </div>
   );

@@ -71,7 +71,7 @@ export function Changelog() {
   return (
     <>
       <Helmet>
-        <title>{isFr ? "Mises à jour — EverydayTools Hub" : "Changelog — EverydayTools Hub"}</title>
+        <title>{isFr ? "Mises à jour | EverydayTools Hub" : "Changelog | EverydayTools Hub"}</title>
         <meta
           name="description"
           content={

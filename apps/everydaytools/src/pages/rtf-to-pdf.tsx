@@ -1,7 +1,6 @@
 import { AnimatePresence } from 'framer-motion';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
-import { Eye, Sparkles } from 'lucide-react';
 import {
   ConversionDropzone,
   ConversionStaging,
@@ -117,6 +116,7 @@ export default function RtfToPdf() {
                 targetFormat={targetFormat}
                 resultFileName={result.filename}
                 resultFileSize={result.sizeAfter}
+                isFr={isFr}
                 downloadBtnLabel={
                   tc.downloadPdf ?? (isFr ? 'Télécharger le document PDF' : 'Download PDF document')
                 }
@@ -126,26 +126,9 @@ export default function RtfToPdf() {
                 }
                 onDownload={handleDownload}
                 onReset={handleReset}
-                extraActions={
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={handleOpenPreview}
-                      className="h-12 px-6 rounded-full border border-neutral-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-neutral-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-medium text-base active:scale-[0.98] transition-[background-color,border-color,transform] duration-150 flex items-center gap-2.5 shadow-sm"
-                    >
-                      <Eye size={16} strokeWidth={2.2} />
-                      <span>{isFr ? "Ouvrir l'aperçu PDF" : 'Open PDF preview'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleOpenNextAction}
-                      className="h-12 px-6 rounded-full border border-neutral-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-neutral-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-medium text-base active:scale-[0.98] transition-[background-color,border-color,transform] duration-150 flex items-center gap-2.5 shadow-sm"
-                    >
-                      <Sparkles size={16} strokeWidth={2.2} className="text-amber-500" />
-                      <span>{isFr ? 'Actions suivantes' : 'Next actions'}</span>
-                    </button>
-                  </div>
-                }
+                onOpenNextAction={handleOpenNextAction}
+                onPreview={handleOpenPreview}
+                previewLabel={isFr ? "Ouvrir l'aperçu PDF" : 'Open PDF preview'}
               />
             )}
           </AnimatePresence>

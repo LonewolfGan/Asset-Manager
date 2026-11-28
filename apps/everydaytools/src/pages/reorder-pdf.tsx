@@ -5,19 +5,17 @@ import { ToolWorkspace } from '@/components/ToolContent';
 import { useLocale } from '@/hooks/use-locale';
 import {
   ConversionDropzone,
-  ConversionResult,
   NextActionModal,
 } from '@/components/conversion';
 import { AlertCircle } from 'lucide-react';
 import { usePdfReorderWorkflow } from '@/hooks/use-pdf-reorder-workflow';
 import { ReorderPdfWorkbench } from '@/components/reorder-pdf';
-import { getSourceFormat, getTargetFormat } from '@/lib/pdf-reorder-logic';
+import { getSourceFormat } from '@/lib/pdf-reorder-logic';
 
 export default function ReorderPdf() {
   const { t, isFr } = useLocale();
   const tc = t.reorderPdf;
   const sourceFormat = getSourceFormat(isFr);
-  const targetFormat = getTargetFormat(isFr);
 
   const workflow = usePdfReorderWorkflow(isFr, {
     loadFailed: tc.loadFailed,
@@ -37,9 +35,19 @@ export default function ReorderPdf() {
     handleDragOver,
     handleDragLeave,
     handleFileDrop,
-    handleReset,
-    handleDownload,
   } = workflow;
+
+  const handleOpenMoreActions = React.useCallback(async () => {
+    if (!file) return;
+    if (result?.blob) {
+      setIsNextActionOpen(true);
+      return;
+    }
+    const res = await workflow.handleSave();
+    if (res?.blob) {
+      setIsNextActionOpen(true);
+    }
+  }, [file, result, workflow, setIsNextActionOpen]);
 
   const title =
     t.tools['reorder-pdf']?.title ??
@@ -111,12 +119,13 @@ export default function ReorderPdf() {
               </div>
             )}
 
-            {/* ─── SCÈNE 2 : L'ATELIER DE RÉORGANISATION ─── */}
-            {file && !result && (
+            {/* ─── SCÈNE 2 : L'ATELIER DE RÉORGANISATION IN-PLACE ─── */}
+            {file && (
               <ReorderPdfWorkbench
                 isFr={isFr}
                 sourceFormatIcon={sourceFormat.icon}
                 workflow={workflow}
+                onOpenMoreActions={handleOpenMoreActions}
                 labels={{
                   reverseOrder: tc.reverseOrder ?? '',
                   resetOrder: tc.resetOrder ?? '',
@@ -125,37 +134,6 @@ export default function ReorderPdf() {
                   loadingThumbs: tc.loadingThumbs ?? '',
                 }}
               />
-            )}
-
-            {/* ─── SCÈNE 3 : TÉLÉCHARGEMENT DIRECT ET RÉSULTAT ─── */}
-            {result && (
-              <motion.div
-                key="result-scene"
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.98 }}
-                className="w-full max-w-4xl mx-auto"
-              >
-                <ConversionResult
-                  targetFormat={targetFormat}
-                  resultFileName={result.filename}
-                  resultFileSize={result.sizeAfter}
-                  downloadBtnLabel={
-                    tc.saveReorderedPdf ??
-                    (isFr
-                      ? 'Télécharger le PDF réorganisé'
-                      : 'Download reordered PDF')
-                  }
-                  resetBtnLabel={
-                    tc.loadDifferent ??
-                    (isFr
-                      ? 'Réorganiser un autre document'
-                      : 'Reorder another document')
-                  }
-                  onDownload={handleDownload}
-                  onReset={handleReset}
-                />
-              </motion.div>
             )}
           </AnimatePresence>
         </div>

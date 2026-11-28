@@ -1,12 +1,13 @@
+import React, { useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
-import { Eye } from 'lucide-react';
 import {
   ConversionDropzone,
   ConversionStaging,
   ConversionConduit,
   ConversionResult,
+  NextActionModal,
   ReciprocalTitle,
 } from '@/components/conversion';
 import { useExcelToPdfWorkflow } from '@/hooks/use-excel-to-pdf-workflow';
@@ -35,6 +36,8 @@ export default function ExcelToPdf() {
     handleDownload,
     handleOpenPreview,
   } = useExcelToPdfWorkflow();
+
+  const [isNextActionOpen, setIsNextActionOpen] = useState(false);
 
   const pageTitle = t.tools['excel-to-pdf']?.title ?? (isFr ? 'Excel en PDF' : 'Excel to PDF');
   const pageDesc =
@@ -120,19 +123,20 @@ export default function ExcelToPdf() {
                 resetBtnLabel={tc.convertAnother ?? (isFr ? 'Convertir un autre document' : 'Convert another document')}
                 onDownload={handleDownload}
                 onReset={handleReset}
-                extraActions={
-                  <button
-                    type="button"
-                    onClick={handleOpenPreview}
-                    className="h-12 px-6 rounded-full border border-neutral-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-neutral-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-medium text-base active:scale-[0.98] transition-[color,background-color,border-color,opacity,box-shadow,transform] flex items-center gap-2.5 shadow-sm cursor-pointer"
-                  >
-                    <Eye size={16} strokeWidth={2.2} />
-                    <span>{isFr ? "Ouvrir l'aperçu PDF" : 'Open PDF preview'}</span>
-                  </button>
-                }
+                onOpenNextAction={() => setIsNextActionOpen(true)}
+                onPreview={handleOpenPreview}
+                previewLabel={isFr ? "Ouvrir l'aperçu PDF" : 'Open PDF preview'}
               />
             )}
           </AnimatePresence>
+
+          <NextActionModal
+            toolId="excel-to-pdf"
+            isOpen={isNextActionOpen}
+            onClose={() => setIsNextActionOpen(false)}
+            resultBlob={result?.blob}
+            resultFilename={result?.filename}
+          />
         </div>
       </ToolWorkspace>
     </ToolPageLayout>

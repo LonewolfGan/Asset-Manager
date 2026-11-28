@@ -75,9 +75,9 @@ describe('PDF Reorder Logic', () => {
     expect(isOrderModified(withDeletedPage, original)).toBe(true);
   });
 
-  it('constructs reordered filename with _reordered suffix', () => {
-    expect(buildReorderedPdfFilename('invoice.pdf')).toBe('invoice_reordered.pdf');
-    expect(buildReorderedPdfFilename('my.document.2024.pdf')).toBe('my.document.2024_reordered.pdf');
-    expect(buildReorderedPdfFilename('report')).toBe('report_reordered.pdf');
+  it('constructs reordered filename with -reordered suffix', () => {
+    expect(buildReorderedPdfFilename('invoice.pdf')).toBe('invoice-reordered.pdf');
+    expect(buildReorderedPdfFilename('my.document.2024.pdf')).toBe('my.document.2024-reordered.pdf');
+    expect(buildReorderedPdfFilename('report')).toBe('report-reordered.pdf');
   });
 });

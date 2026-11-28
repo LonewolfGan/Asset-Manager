@@ -1,9 +1,8 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
-import { Table } from 'lucide-react';
-import { CopyButton } from '@/components/ui/copy-button';
+import { useToast } from '@/hooks/use-toast';
 import {
   ConversionDropzone,
   ConversionStaging,
@@ -46,6 +45,16 @@ export default function ExcelToCsv() {
     handleConvert,
     handleDownload,
   } = useExcelToCsvWorkflow();
+  const { toast } = useToast();
+
+  const handleCopyCsv = useCallback(() => {
+    if (!result?.textOutput) return;
+    navigator.clipboard.writeText(result.textOutput);
+    toast({
+      title: isFr ? 'CSV copié !' : 'CSV copied!',
+      description: isFr ? 'Le contenu CSV est dans votre presse-papiers.' : 'CSV content copied to clipboard.',
+    });
+  }, [result?.textOutput, isFr, toast]);
 
   const pageTitle = t.tools['excel-to-csv']?.title ?? (isFr ? 'Excel en CSV' : 'Excel to CSV');
   const pageDesc =
@@ -160,26 +169,11 @@ export default function ExcelToCsv() {
                 resetBtnLabel={tc.convertAnother ?? (isFr ? 'Convertir un autre classeur' : 'Convert another workbook')}
                 onDownload={handleDownload}
                 onReset={handleReset}
-                extraActions={
-                  <>
-                    <CopyButton
-                      text={result.textOutput}
-                      label={isFr ? 'Copier le CSV' : 'Copy CSV'}
-                      copiedLabel={isFr ? 'Copié !' : 'Copied!'}
-                      variant="pill"
-                      className="h-12 px-6 text-sm font-sans"
-                    />
-
-                    <button
-                      type="button"
-                      onClick={() => setIsPreviewOpen(true)}
-                      className="h-12 px-6 rounded-full border border-neutral-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-neutral-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-medium text-base active:scale-[0.98] transition-colors duration-150 flex items-center gap-2.5 shadow-sm cursor-pointer"
-                    >
-                      <Table size={16} strokeWidth={2.2} />
-                      <span>{isFr ? 'Aperçu des données' : 'Preview data'}</span>
-                    </button>
-                  </>
-                }
+                onOpenNextAction={() => setIsNextActionOpen(true)}
+                onCopy={handleCopyCsv}
+                copyLabel={isFr ? 'Copier le CSV' : 'Copy CSV'}
+                onPreview={() => setIsPreviewOpen(true)}
+                previewLabel={isFr ? 'Aperçu des données' : 'Preview data'}
               />
             )}
           </AnimatePresence>

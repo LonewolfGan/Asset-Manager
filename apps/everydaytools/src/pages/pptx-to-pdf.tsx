@@ -8,7 +8,6 @@ import { apiUrl } from '@/lib/apiBase';
 import { toast } from '@/hooks/use-toast';
 import { runAsyncDocumentConversion } from '@/lib/async-conversion';
 import { consumeHandoffFile } from '@/lib/file-handoff';
-import { Eye } from 'lucide-react';
 import {
   ConversionDropzone,
   ConversionStaging,
@@ -173,9 +172,6 @@ export default function PptxToPdf() {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-
-    // Open next action continuum modal
-    setIsNextActionOpen(true);
   };
 
   const handleOpenPreview = () => {
@@ -259,16 +255,9 @@ export default function PptxToPdf() {
                 resetBtnLabel={tc.convertAnother ?? (isFr ? 'Convertir une autre présentation' : 'Convert another presentation')}
                 onDownload={handleDownload}
                 onReset={handleReset}
-                extraActions={
-                  <button
-                    type="button"
-                    onClick={handleOpenPreview}
-                    className="h-12 px-6 rounded-full border border-neutral-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-neutral-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-medium text-base active:scale-[0.98] transition-colors flex items-center gap-2.5 shadow-sm"
-                  >
-                    <Eye size={16} strokeWidth={2.2} />
-                    <span>{isFr ? "Ouvrir l'aperçu PDF" : 'Open PDF preview'}</span>
-                  </button>
-                }
+                onOpenNextAction={() => setIsNextActionOpen(true)}
+                onPreview={handleOpenPreview}
+                previewLabel={isFr ? "Ouvrir l'aperçu PDF" : 'Open PDF preview'}
               />
             )}
           </AnimatePresence>

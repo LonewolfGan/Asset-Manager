@@ -1,14 +1,17 @@
-import React from 'react';
+import React, { useState } from 'react';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { useLocale } from '@/hooks/use-locale';
 import { useHtmlFormatterWorkflow } from '@/hooks/use-html-formatter-workflow';
 import {
   HtmlFormatterTopBar,
   HtmlFormatterWorkbench,
+  HtmlPreviewModal,
 } from '@/components/html-formatter';
 
 export default function HtmlFormatter() {
   const { t, isFr } = useLocale();
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+
   const title =
     t.tools['html-formatter']?.title ??
     (isFr ? 'Formateur & Minificateur HTML' : 'HTML Formatter & Minifier');
@@ -20,7 +23,6 @@ export default function HtmlFormatter() {
 
   const {
     input,
-    history,
     mode,
     setMode,
     indent,
@@ -29,24 +31,14 @@ export default function HtmlFormatter() {
     setStripComments,
     wordWrap,
     setWordWrap,
-    outputView,
-    setOutputView,
-    deviceWidth,
-    setDeviceWidth,
-    editorHeight,
     isDragOver,
     setIsDragOver,
     output,
-    highlightedOutput,
     metrics,
     issues,
     hasContent,
     handleInputChange,
-    handleUndo,
-    handleMouseDownResize,
     handleDownload,
-    handleClear,
-    handleLoadSample,
     handleFileUpload,
   } = useHtmlFormatterWorkflow();
 
@@ -58,38 +50,17 @@ export default function HtmlFormatter() {
       seoSlug="html-formatter"
     >
       <div className="w-full space-y-4">
-        {/* Scoped Syntax Highlighting Styles pour le HTML */}
-        <style>{`
-          .html-hl .hljs-tag { color: #71717a; }
-          .html-hl .hljs-name { color: #0284c7; font-weight: 500; }
-          .html-hl .hljs-attr { color: #ea580c; }
-          .html-hl .hljs-string { color: #059669; }
-          .html-hl .hljs-comment { color: #a1a1aa; font-style: normal; }
-          .html-hl .hljs-meta { color: #8b5cf6; font-weight: 600; }
-
-          .dark .html-hl .hljs-tag { color: #a1a1aa; }
-          .dark .html-hl .hljs-name { color: #38bdf8; font-weight: 500; }
-          .dark .html-hl .hljs-attr { color: #fb923c; }
-          .dark .html-hl .hljs-string { color: #34d399; }
-          .dark .html-hl .hljs-comment { color: #71717a; font-style: normal; }
-          .dark .html-hl .hljs-meta { color: #c084fc; font-weight: 600; }
-        `}</style>
-
         {/* Barre de commande supérieure épurée */}
         <HtmlFormatterTopBar
           mode={mode}
           indent={indent}
           stripComments={stripComments}
-          wordWrap={wordWrap}
-          historyLength={history.length}
           hasContent={hasContent}
           output={output}
           onSetMode={setMode}
           onSetIndent={setIndent}
           onToggleStripComments={setStripComments}
-          onToggleWordWrap={setWordWrap}
-          onUndo={handleUndo}
-          onClear={handleClear}
+          onOpenPreview={() => setIsPreviewOpen(true)}
           onDownload={handleDownload}
         />
 
@@ -98,22 +69,23 @@ export default function HtmlFormatter() {
           input={input}
           hasContent={hasContent}
           wordWrap={wordWrap}
-          editorHeight={editorHeight}
+          onToggleWordWrap={setWordWrap}
           isDragOver={isDragOver}
           mode={mode}
-          outputView={outputView}
-          deviceWidth={deviceWidth}
           output={output}
-          highlightedOutput={highlightedOutput}
           metrics={metrics}
           issues={issues}
           onInputChange={handleInputChange}
           onFileUpload={handleFileUpload}
-          onLoadSample={handleLoadSample}
-          onSetOutputView={setOutputView}
-          onSetDeviceWidth={setDeviceWidth}
-          onMouseDownResize={handleMouseDownResize}
           setIsDragOver={setIsDragOver}
+        />
+
+        {/* Simulateur Multi-Device en Modal Dédiée */}
+        <HtmlPreviewModal
+          isOpen={isPreviewOpen}
+          onClose={() => setIsPreviewOpen(false)}
+          html={output || input}
+          isFr={isFr}
         />
       </div>
     </ToolPageLayout>

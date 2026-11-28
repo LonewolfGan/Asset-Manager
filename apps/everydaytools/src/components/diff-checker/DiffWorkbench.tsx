@@ -1,13 +1,14 @@
 import React from 'react';
-import { FileText } from 'lucide-react';
-import { CodeWorkspaceSplit } from '@workspace/ui';
+import { FileText, ArrowLeftRight, ArrowRight } from 'lucide-react';
+import { StudioWorkbenchSplit } from '@workspace/ui/workspace';
+import { PaneUploadTrigger } from '@workspace/ui/controls';
 import { ActionTooltip } from '@/components/ui/tooltip';
+import { StudioCodeEditor } from '@/components/ui/studio-code-editor';
 import { type DiffLine, type DiffViewMode } from '@/lib/diff-checker-logic';
-import { DiffEditorView } from './DiffEditorView';
 import { DiffSplitView } from './DiffSplitView';
 import { DiffUnifiedView } from './DiffUnifiedView';
 
-interface DiffWorkbenchProps {
+export interface DiffWorkbenchProps {
   viewMode: DiffViewMode;
   onViewModeChange: (mode: DiffViewMode) => void;
   textA: string;
@@ -16,18 +17,24 @@ interface DiffWorkbenchProps {
   onUpdateModified: (val: string) => void;
   onFileUpload: (file: File, target: 'original' | 'modified') => void;
   onSwap: () => void;
-  onLoadSample?: (key: 'text' | 'code' | 'json') => void;
   hasContent: boolean;
-  editorHeight: number;
-  wordWrap: boolean;
+  editorHeight?: number;
+  onHeightChange?: (height: number) => void;
+  wordWrap?: boolean;
+  onToggleWordWrap?: (wrap: boolean) => void;
+  sourceWordWrap?: boolean;
+  onToggleSourceWordWrap?: (wrap: boolean) => void;
+  outputWordWrap?: boolean;
+  onToggleOutputWordWrap?: (wrap: boolean) => void;
   isDragOverOriginal: boolean;
   onDragOverOriginal: (isOver: boolean) => void;
   isDragOverModified: boolean;
   onDragOverModified: (isOver: boolean) => void;
   diffLines: DiffLine[];
+  activeLineIndex?: number;
+  onSelectLine?: (lineIdx: number) => void;
   changeRefs: React.MutableRefObject<(HTMLDivElement | null)[]>;
   scrollContainerRef: React.RefObject<HTMLDivElement | null>;
-  onMouseDownResize: (e: React.MouseEvent) => void;
   isFr: boolean;
 }
 
@@ -40,64 +47,194 @@ export function DiffWorkbench({
   onUpdateModified,
   onFileUpload,
   onSwap,
-  onLoadSample,
   hasContent,
   editorHeight,
   wordWrap,
+  onToggleWordWrap,
+  sourceWordWrap,
+  onToggleSourceWordWrap,
+  outputWordWrap,
+  onToggleOutputWordWrap,
   isDragOverOriginal,
   onDragOverOriginal,
   isDragOverModified,
   onDragOverModified,
   diffLines,
+  activeLineIndex,
+  onSelectLine,
   changeRefs,
   scrollContainerRef,
-  onMouseDownResize,
   isFr,
 }: DiffWorkbenchProps) {
-  return (
-    <CodeWorkspaceSplit
-      className="relative z-10 shadow-xs"
-      footerSlot={
-        <ActionTooltip
-          label={
-            isFr
-              ? 'Glisser verticalement pour ajuster la hauteur de la zone de comparaison'
-              : 'Drag vertically to adjust comparison area height'
-          }
-          side="top"
-        >
+  const lineCountA = textA ? textA.split('\n').length : 0;
+  const lineCountB = textB ? textB.split('\n').length : 0;
+  const metricsA = textA
+    ? `(${lineCountA} ${lineCountA > 1 ? (isFr ? 'lignes' : 'lines') : (isFr ? 'ligne' : 'line')})`
+    : undefined;
+  const metricsB = textB
+    ? `(${lineCountB} ${lineCountB > 1 ? (isFr ? 'lignes' : 'lines') : (isFr ? 'ligne' : 'line')})`
+    : undefined;
+
+  const actualSourceWrap = sourceWordWrap ?? wordWrap ?? true;
+  const actualOutputWrap = outputWordWrap ?? wordWrap ?? true;
+
+  const handleSourceWrapToggle = onToggleSourceWordWrap
+    ? () => onToggleSourceWordWrap(!actualSourceWrap)
+    : onToggleWordWrap
+    ? () => onToggleWordWrap(!actualSourceWrap)
+    : undefined;
+
+  const handleOutputWrapToggle = onToggleOutputWordWrap
+    ? () => onToggleOutputWordWrap(!actualOutputWrap)
+    : onToggleWordWrap
+    ? () => onToggleWordWrap(!actualOutputWrap)
+    : undefined;
+
+  if (viewMode === 'edit') {
+    return (
+      <StudioWorkbenchSplit
+        className="relative z-10 shadow-xs"
+        height={editorHeight ?? 540}
+        isFr={isFr}
+        mobileLayout="tabs"
+        mobileSourceLabel={isFr ? 'Original' : 'Original'}
+        mobileOutputLabel={isFr ? 'Modifié' : 'Modified'}
+        sourceTitle={isFr ? 'Texte Original' : 'Original Text'}
+        sourceMetrics={metricsA}
+        sourceUpload={{
+          onFileSelect: (file) => onFileUpload(file, 'original'),
+          accept: '.txt,.md,.js,.ts,.json,.css,.html,.py,.csv',
+          label: isFr ? 'Importer' : 'Import',
+          tooltipLabel: isFr ? 'Importer un fichier' : 'Import a file',
+        }}
+        sourceWrap={
+          handleSourceWrapToggle
+            ? {
+                wrapped: actualSourceWrap,
+                onToggle: handleSourceWrapToggle,
+                label: isFr ? 'Retour à la ligne' : 'Word wrap',
+              }
+            : undefined
+        }
+        sourceContent={
           <div
-            onMouseDown={onMouseDownResize}
-            className="h-3.5 w-full bg-zinc-50/80 dark:bg-zinc-900/40 hover:bg-zinc-100 dark:hover:bg-zinc-800/80 cursor-row-resize flex items-center justify-center border-t border-zinc-200 dark:border-white/10 select-none group transition-colors"
+            onDragOver={(e) => {
+              e.preventDefault();
+              onDragOverOriginal(true);
+            }}
+            onDragLeave={() => onDragOverOriginal(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              onDragOverOriginal(false);
+              const droppedFile = e.dataTransfer.files?.[0];
+              if (droppedFile) onFileUpload(droppedFile, 'original');
+            }}
+            className={`flex-1 min-h-0 relative w-full overflow-hidden transition-colors ${
+              isDragOverOriginal ? 'bg-zinc-100/50 dark:bg-zinc-800/50' : ''
+            }`}
           >
-            <div className="w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 group-hover:bg-zinc-400 dark:group-hover:bg-zinc-500 transition-colors" />
+            <StudioCodeEditor
+              value={textA}
+              onChange={onUpdateOriginal}
+              wordWrap={actualSourceWrap}
+              placeholder={
+                isFr
+                  ? 'Collez ou tapez votre texte original de référence ici...'
+                  : 'Paste or type your reference original text here...'
+              }
+            />
           </div>
-        </ActionTooltip>
-      }
+        }
+        outputTitle={isFr ? 'Texte Modifié' : 'Modified Text'}
+        outputMetrics={metricsB}
+        outputActions={
+          <div className="flex items-center gap-1.5">
+            <ActionTooltip
+              label={isFr ? 'Intervertir les deux textes' : 'Swap both texts'}
+              side="bottom"
+            >
+              <button
+                type="button"
+                onClick={onSwap}
+                disabled={!hasContent}
+                className="text-xs text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 px-2 py-0.5 rounded transition-colors flex items-center gap-1 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                <ArrowLeftRight className="w-3 h-3" />
+                <span className="hidden sm:inline">{isFr ? 'Intervertir' : 'Swap'}</span>
+              </button>
+            </ActionTooltip>
+
+            <PaneUploadTrigger
+              onFileSelect={(file) => onFileUpload(file, 'modified')}
+              accept=".txt,.md,.js,.ts,.json,.css,.html,.py,.csv"
+              label={isFr ? 'Importer' : 'Import'}
+              tooltipLabel={isFr ? 'Importer un fichier' : 'Import a file'}
+            />
+
+            {hasContent && (
+              <button
+                type="button"
+                onClick={() => onViewModeChange('split')}
+                className="px-2.5 py-1 text-xs font-medium rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors flex items-center gap-1 cursor-pointer active:scale-[0.98]"
+              >
+                <span>{isFr ? 'Comparer' : 'Compare'}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+        }
+        outputWrap={
+          handleOutputWrapToggle
+            ? {
+                wrapped: actualOutputWrap,
+                onToggle: handleOutputWrapToggle,
+                label: isFr ? 'Retour à la ligne' : 'Word wrap',
+              }
+            : undefined
+        }
+        outputContent={
+          <div
+            onDragOver={(e) => {
+              e.preventDefault();
+              onDragOverModified(true);
+            }}
+            onDragLeave={() => onDragOverModified(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              onDragOverModified(false);
+              const droppedFile = e.dataTransfer.files?.[0];
+              if (droppedFile) onFileUpload(droppedFile, 'modified');
+            }}
+            className={`flex-1 min-h-0 relative w-full overflow-hidden transition-colors ${
+              isDragOverModified ? 'bg-zinc-100/50 dark:bg-zinc-800/50' : ''
+            }`}
+          >
+            <StudioCodeEditor
+              value={textB}
+              onChange={onUpdateModified}
+              wordWrap={actualOutputWrap}
+              placeholder={
+                isFr
+                  ? 'Collez ou tapez votre texte révisé ici...'
+                  : 'Paste or type your revised text here...'
+              }
+            />
+          </div>
+        }
+      />
+    );
+  }
+
+  return (
+    <StudioWorkbenchSplit
+      className="relative z-10 shadow-xs"
+      height={editorHeight ?? 540}
+      isFr={isFr}
+      mobileLayout="stack"
     >
-      {viewMode === 'edit' ? (
-        <DiffEditorView
-          textA={textA}
-          textB={textB}
-          onUpdateOriginal={onUpdateOriginal}
-          onUpdateModified={onUpdateModified}
-          onFileUpload={onFileUpload}
-          onSwap={onSwap}
-          onCompare={() => onViewModeChange('split')}
-          onLoadSample={onLoadSample}
-          hasContent={hasContent}
-          editorHeight={editorHeight}
-          wordWrap={wordWrap}
-          isDragOverOriginal={isDragOverOriginal}
-          onDragOverOriginal={onDragOverOriginal}
-          isDragOverModified={isDragOverModified}
-          onDragOverModified={onDragOverModified}
-          isFr={isFr}
-        />
-      ) : !hasContent ? (
-        /* État Vide */
+      {!hasContent ? (
         <div
-          style={{ height: `${editorHeight}px` }}
+          style={{ height: `${editorHeight ?? 540}px` }}
           className="w-full flex flex-col items-center justify-center p-8 text-center text-zinc-400 dark:text-zinc-500"
         >
           <FileText className="w-12 h-12 mb-3 stroke-[1.2] opacity-40 text-zinc-400" />
@@ -117,24 +254,20 @@ export function DiffWorkbench({
             >
               {isFr ? 'Ouvrir les éditeurs de texte' : 'Open text editors'}
             </button>
-            {onLoadSample && (
-              <button
-                type="button"
-                onClick={() => onLoadSample('text')}
-                className="px-3.5 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-white/10 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 transition-colors cursor-pointer"
-              >
-                {isFr ? 'Charger un exemple' : 'Load a sample'}
-              </button>
-            )}
           </div>
         </div>
       ) : viewMode === 'split' ? (
         <DiffSplitView
           diffLines={diffLines}
+          activeLineIndex={activeLineIndex}
+          onSelectLine={onSelectLine}
+          onEditClick={() => onViewModeChange('edit')}
           textA={textA}
           textB={textB}
-          editorHeight={editorHeight}
-          wordWrap={wordWrap}
+          editorHeight={editorHeight ?? 540}
+          wordWrap={actualSourceWrap && actualOutputWrap}
+          sourceWordWrap={actualSourceWrap}
+          outputWordWrap={actualOutputWrap}
           changeRefs={changeRefs}
           scrollContainerRef={scrollContainerRef}
           isFr={isFr}
@@ -142,13 +275,16 @@ export function DiffWorkbench({
       ) : (
         <DiffUnifiedView
           diffLines={diffLines}
-          editorHeight={editorHeight}
-          wordWrap={wordWrap}
+          activeLineIndex={activeLineIndex}
+          onSelectLine={onSelectLine}
+          onEditClick={() => onViewModeChange('edit')}
+          editorHeight={editorHeight ?? 540}
+          wordWrap={actualSourceWrap && actualOutputWrap}
           changeRefs={changeRefs}
           scrollContainerRef={scrollContainerRef}
           isFr={isFr}
         />
       )}
-    </CodeWorkspaceSplit>
+    </StudioWorkbenchSplit>
   );
 }

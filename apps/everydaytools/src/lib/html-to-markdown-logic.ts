@@ -1,4 +1,5 @@
 import type { ConversionFormat } from '@/components/conversion';
+import { formatConvertedFilename } from './output-naming';
 
 export const getSourceFormat = (isFr: boolean): ConversionFormat => ({
   name: 'HTML',
@@ -48,8 +49,7 @@ export function validateHtmlInputFile(file: File, isFr: boolean): FileValidation
 }
 
 export function buildMarkdownFilename(originalName?: string): string {
-  const base = originalName?.replace(/\.(html?|xhtml)$/i, '').trim();
-  return `${base || 'document'}.md`;
+  return formatConvertedFilename(originalName || 'document', 'md');
 }
 
 export async function convertHtmlToMarkdown(rawHtml: string): Promise<string> {

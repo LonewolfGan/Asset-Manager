@@ -84,7 +84,7 @@ describe('csv-json-conversion-logic', () => {
     const csvFile = new File([''], 'users_export.csv');
     expect(
       resolveConvertedFilename('upload', csvFile, 'csv-to-json', true)
-    ).toBe('users_export.json');
+    ).toBe('users-export.json');
 
     const jsonFile = new File([''], 'config.json');
     expect(

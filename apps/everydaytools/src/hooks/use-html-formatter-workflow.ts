@@ -1,6 +1,4 @@
 import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
-import hljs from 'highlight.js/lib/core';
-import xmlLang from 'highlight.js/lib/languages/xml';
 import { trackToolUsed } from '@/lib/analytics';
 import { downloadText } from '@/lib/download';
 import { useLocale } from '@/hooks/use-locale';
@@ -17,8 +15,6 @@ import {
   type DeviceWidth,
   type HtmlIssue,
 } from '@/lib/html-formatter-logic';
-
-hljs.registerLanguage('xml', xmlLang);
 
 export function escapeHtml(str: string): string {
   return str
@@ -51,11 +47,8 @@ export function useHtmlFormatterWorkflow(isFrProp?: boolean) {
   const [outputView, setOutputView] = useState<ViewOutput>('code');
   const [deviceWidth, setDeviceWidth] = useState<DeviceWidth>('desktop');
 
-  // Hauteur synchronisée des deux éditeurs
-  const [editorHeight, setEditorHeight] = useState<number>(440);
-  const isDraggingRef = useRef(false);
-  const startYRef = useRef(0);
-  const startHeightRef = useRef(440);
+  // Hauteur standardisée
+  const [editorHeight, setEditorHeight] = useState<number>(540);
 
   // Drag & drop de fichier .html
   const [isDragOver, setIsDragOver] = useState(false);
@@ -99,36 +92,6 @@ export function useHtmlFormatterWorkflow(isFrProp?: boolean) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleUndo, history.length]);
 
-  // Gestion du redimensionnement vertical synchronisé
-  const handleMouseDownResize = useCallback(
-    (e: React.MouseEvent) => {
-      e.preventDefault();
-      isDraggingRef.current = true;
-      startYRef.current = e.clientY;
-      startHeightRef.current = editorHeight;
-
-      const handleMouseMove = (moveEvent: MouseEvent) => {
-        if (!isDraggingRef.current) return;
-        const deltaY = moveEvent.clientY - startYRef.current;
-        const newHeight = Math.max(
-          220,
-          Math.min(900, startHeightRef.current + deltaY)
-        );
-        setEditorHeight(newHeight);
-      };
-
-      const handleMouseUp = () => {
-        isDraggingRef.current = false;
-        window.removeEventListener('mousemove', handleMouseMove);
-        window.removeEventListener('mouseup', handleMouseUp);
-      };
-
-      window.addEventListener('mousemove', handleMouseMove);
-      window.addEventListener('mouseup', handleMouseUp);
-    },
-    [editorHeight]
-  );
-
   // Calcul réactif du résultat formaté ou minifié
   const output = useMemo(() => {
     if (!input.trim()) return '';
@@ -137,17 +100,6 @@ export function useHtmlFormatterWorkflow(isFrProp?: boolean) {
     }
     return minifyHtml(input, stripComments);
   }, [input, mode, indent, stripComments]);
-
-  // Coloration syntaxique HTML
-  const highlightedOutput = useMemo(() => {
-    if (!output) return '';
-    try {
-      return hljs.highlight(output, { language: 'xml', ignoreIllegals: true })
-        .value;
-    } catch {
-      return escapeHtml(output);
-    }
-  }, [output]);
 
   // Télémétrie et métriques du balisage
   const metrics = useMemo(() => {
@@ -224,16 +176,15 @@ export function useHtmlFormatterWorkflow(isFrProp?: boolean) {
     deviceWidth,
     setDeviceWidth,
     editorHeight,
+    setEditorHeight,
     isDragOver,
     setIsDragOver,
     output,
-    highlightedOutput,
     metrics,
     issues,
     hasContent,
     handleInputChange,
     handleUndo,
-    handleMouseDownResize,
     handleDownload,
     handleClear,
     handleLoadSample,

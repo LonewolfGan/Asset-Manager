@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -18,6 +18,25 @@ describe('ColorPaletteToolbar anti-slop & token adherence', () => {
 
   it('uses var(--accent) for accent elements and buttons', () => {
     expect(sourceCode).toContain('var(--accent)');
+  });
+
+  it('strictly eliminates prohibited undo / redo gadgets', () => {
+    expect(sourceCode).not.toContain('onUndo');
+    expect(sourceCode).not.toContain('onRedo');
+    expect(sourceCode).not.toContain('canUndo');
+    expect(sourceCode).not.toContain('canRedo');
+    expect(sourceCode).not.toContain('Undo2');
+    expect(sourceCode).not.toContain('Redo2');
+  });
+
+  it('removes redundant "Harmonie :" and "TEINTES" labels', () => {
+    expect(sourceCode).not.toContain('Harmonie :');
+    expect(sourceCode).not.toContain('Harmony:');
+    expect(sourceCode).not.toContain('TEINTES');
+  });
+
+  it('integrates unified ColorPaletteActionDock', () => {
+    expect(sourceCode).toContain('ColorPaletteActionDock');
   });
 
   it('preserves Anti-Monolith constraint under 300 LOC', () => {

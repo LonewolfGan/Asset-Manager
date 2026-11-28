@@ -56,6 +56,9 @@ describe('HashGeneratorHeader', () => {
 
     expect(container.innerHTML).not.toContain('#FF6B35');
     expect(container.innerHTML).not.toContain('#e85a26');
+    // Zero arbitrary orange styling on HMAC button
+    expect(container.innerHTML).not.toContain('text-[var(--accent)]');
+    expect(container.innerHTML).not.toContain('bg-[var(--accent)]');
 
     const hmacInput = container.querySelector('input[type="text"]') as HTMLInputElement;
     expect(hmacInput).toBeTruthy();

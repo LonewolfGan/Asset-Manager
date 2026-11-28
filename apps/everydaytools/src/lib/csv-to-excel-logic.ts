@@ -1,4 +1,5 @@
 import type { ConversionFormat } from '@/components/conversion';
+import { formatConvertedFilename } from './output-naming';
 
 export const getSourceFormat = (isFr: boolean): ConversionFormat => ({
   name: 'CSV',
@@ -58,7 +59,7 @@ export function buildExcelFilename(
   isFr = false
 ): string {
   if (mode === 'upload' && file) {
-    return file.name.replace(/\.(csv|tsv|txt)$/i, '.xlsx');
+    return formatConvertedFilename(file.name, 'xlsx');
   }
   return isFr ? 'donnees-export.xlsx' : 'export-data.xlsx';
 }

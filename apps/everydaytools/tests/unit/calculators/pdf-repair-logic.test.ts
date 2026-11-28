@@ -41,9 +41,9 @@ describe('pdf-repair-logic', () => {
   });
 
   it('builds standard repaired filenames', () => {
-    expect(buildRepairedPdfFilename('broken.pdf')).toBe('broken_repaired.pdf');
-    expect(buildRepairedPdfFilename('my_document.PDF')).toBe('my_document_repaired.pdf');
-    expect(buildRepairedPdfFilename('corrupted')).toBe('corrupted_repaired.pdf');
+    expect(buildRepairedPdfFilename('broken.pdf')).toBe('broken-repaired.pdf');
+    expect(buildRepairedPdfFilename('my_document.PDF')).toBe('my-document-repaired.pdf');
+    expect(buildRepairedPdfFilename('corrupted')).toBe('corrupted-repaired.pdf');
   });
 
   describe('repairPdfDocument', () => {

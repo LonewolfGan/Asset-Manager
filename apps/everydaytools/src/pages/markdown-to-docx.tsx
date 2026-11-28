@@ -2,7 +2,6 @@ import React from 'react';
 import { AnimatePresence } from 'framer-motion';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
-import { Sparkles } from 'lucide-react';
 import {
   ConversionDropzone,
   ConversionStaging,
@@ -156,16 +155,7 @@ export default function MarkdownToDocx() {
                 resetBtnLabel={tc.convertAnother ?? (isFr ? 'Convertir un autre fichier' : 'Convert another file')}
                 onDownload={handleDownload}
                 onReset={handleReset}
-                extraActions={
-                  <button
-                    type="button"
-                    onClick={() => setIsNextActionOpen(true)}
-                    className="h-12 px-6 rounded-full border border-neutral-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-neutral-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-medium text-base active:scale-[0.98] transition-[transform,background-color,border-color] duration-150 flex items-center gap-2.5 shadow-sm cursor-pointer"
-                  >
-                    <Sparkles size={16} strokeWidth={2.2} className="text-amber-500" />
-                    <span>{isFr ? 'Actions suivantes' : 'Next actions'}</span>
-                  </button>
-                }
+                onOpenNextAction={() => setIsNextActionOpen(true)}
               />
             )}
           </AnimatePresence>

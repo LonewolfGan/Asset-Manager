@@ -31,7 +31,7 @@ export function HashGeneratorHeader({
   const { isFr } = useLocale();
 
   return (
-    <div className="h-12 px-4 sm:px-6 border-b border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-zinc-900/40 flex items-center justify-between gap-4">
+    <div className="min-h-12 py-2 px-4 sm:px-6 border-b border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-zinc-900/40 flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
       {/* Sélecteur de mode Texte / Fichier */}
       <div className="flex items-center gap-1 p-0.5 rounded-lg border border-zinc-200/80 dark:border-white/10 bg-zinc-100 dark:bg-zinc-800/80">
         <button
@@ -62,7 +62,7 @@ export function HashGeneratorHeader({
       </div>
 
       {/* Métadonnées & Contrôles Source contextuels */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 flex-wrap">
         {inputMode === 'text' ? (
           <>
             {/* Compteur temps-réel */}
@@ -72,7 +72,7 @@ export function HashGeneratorHeader({
             </span>
 
             {/* Contrôle HMAC */}
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1.5 flex-wrap w-full sm:w-auto">
               <ActionTooltip
                 label={
                   isFr
@@ -86,7 +86,7 @@ export function HashGeneratorHeader({
                   onClick={onToggleHmac}
                   className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
                     enableHmac
-                      ? 'border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--accent)] font-semibold'
+                      ? 'bg-white dark:bg-zinc-900 text-zinc-950 dark:text-zinc-100 font-semibold shadow-xs border-zinc-300 dark:border-white/20'
                       : 'border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700'
                   }`}
                 >
@@ -104,7 +104,7 @@ export function HashGeneratorHeader({
                     isFr ? 'Clé secrète (secret)...' : 'Secret key...'
                   }
                   spellCheck={false}
-                  className="w-36 sm:w-48 h-7 px-2.5 text-xs font-mono rounded-lg border border-zinc-200 dark:border-white/10 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 outline-none focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-600 placeholder:text-zinc-400 transition-colors"
+                  className="w-full sm:w-48 h-7.5 px-2.5 text-xs font-mono rounded-lg border border-zinc-200 dark:border-white/10 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 outline-none focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-600 placeholder:text-zinc-400 transition-colors"
                 />
               )}
             </div>

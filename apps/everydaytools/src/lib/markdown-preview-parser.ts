@@ -90,15 +90,6 @@ export function renderSafeHtml(markdown: string, renderer: any): string {
   }
 }
 
-export function highlightHtml(safeHtml: string): string {
-  if (!safeHtml) return '';
-  try {
-    return hljs.highlight(safeHtml, { language: 'xml', ignoreIllegals: true }).value;
-  } catch {
-    return safeHtml;
-  }
-}
-
 export function generateStandaloneHtml(safeHtml: string, isFr: boolean): string {
   return `<!DOCTYPE html>
 <html lang="${isFr ? 'fr' : 'en'}">

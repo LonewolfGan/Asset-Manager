@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom';
 import {
   Download,
   Trash2,
-  FileText,
   Search,
   AlertCircle,
   Maximize2,
@@ -31,8 +30,6 @@ export interface CodeWorkspaceProps {
   placeholder?: string;
   /** Callback fired when Cmd/Ctrl + Enter is pressed */
   onSubmit?: () => void;
-  /** Optional sample text to inject */
-  sampleText?: string;
   /** Optional filename for download button in preview mode */
   downloadFilename?: string;
   /** Custom download handler */
@@ -47,6 +44,12 @@ export interface CodeWorkspaceProps {
   maxHeight?: string;
   /** Additional CSS class names */
   className?: string;
+  /** Controlled fullscreen state */
+  isFullscreen?: boolean;
+  /** Callback when fullscreen toggles */
+  onToggleFullscreen?: (fullscreen: boolean) => void;
+  /** Disable internal fullscreen modal portal (e.g. when parent modal handles maximize) */
+  disablePortal?: boolean;
 }
 
 export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
@@ -58,7 +61,6 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
   formatIcon,
   placeholder = 'Veuillez saisir votre texte ou code ici...',
   onSubmit,
-  sampleText,
   downloadFilename,
   onDownload,
   onClear,
@@ -66,12 +68,28 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
   minHeight = '280px',
   maxHeight = '560px',
   className = '',
+  isFullscreen: isFullscreenProp,
+  onToggleFullscreen,
+  disablePortal = false,
 }) => {
   const isInput = mode === 'input';
   const isReadOnly = mode === 'preview';
 
   const [wrapLines, setWrapLines] = useState(true);
-  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [internalFullscreen, setInternalFullscreen] = useState(false);
+  const isControlledFullscreen = isFullscreenProp !== undefined;
+  const isFullscreen = isControlledFullscreen ? isFullscreenProp : internalFullscreen;
+
+  const handleToggleFullscreen = useCallback(() => {
+    const nextVal = !isFullscreen;
+    if (onToggleFullscreen) {
+      onToggleFullscreen(nextVal);
+    }
+    if (!isControlledFullscreen) {
+      setInternalFullscreen(nextVal);
+    }
+  }, [isFullscreen, onToggleFullscreen, isControlledFullscreen]);
+
   const [isDragOver, setIsDragOver] = useState(false);
   const [syntaxError, setSyntaxError] = useState<string | null>(null);
 
@@ -79,13 +97,28 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
   const lineNumbersRef = useRef<HTMLDivElement>(null);
   const portalTextareaRef = useRef<HTMLTextAreaElement>(null);
   const portalLineNumbersRef = useRef<HTMLDivElement>(null);
+  const portalOverlayRef = useRef<HTMLDivElement>(null);
+  const inlineTouchStartY = useRef<number | null>(null);
+  const portalTouchStartY = useRef<number | null>(null);
 
   // Compute live telemetry
   const telemetry = useMemo(() => {
     const text = value || '';
-    const lines = text.length > 0 ? text.split('\n').length : 0;
+    let lineCount = 0;
+    if (text.length > 0) {
+      let count = 1;
+      for (let i = 0; i < text.length; i++) {
+        if (text.charCodeAt(i) === 10) count++;
+      }
+      lineCount = count;
+    }
     const chars = text.length;
-    const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+    let words = 0;
+    if (chars > 0 && chars <= 500_000) {
+      words = text.trim() ? text.trim().split(/\s+/).length : 0;
+    } else if (chars > 500_000) {
+      words = Math.round(chars / 6);
+    }
     const bytes = new Blob([text]).size;
     let formattedSize = `${bytes} B`;
     if (bytes >= 1024 * 1024) {
@@ -94,7 +127,7 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
       formattedSize = `${(bytes / 1024).toFixed(1)} Ko`;
     }
 
-    return { lines, chars, words, size: formattedSize };
+    return { lines: lineCount, chars, words, size: formattedSize };
   }, [value]);
 
   // Syntax validation for JSON
@@ -111,15 +144,15 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
     }
   }, [value, format]);
 
-  // Lock body scroll and register Escape key when fullscreen is active
+  // Lock body scroll and register Escape key when fullscreen is active (only if portal is enabled)
   useEffect(() => {
-    if (!isFullscreen) return;
+    if (!isFullscreen || disablePortal) return;
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setIsFullscreen(false);
+        handleToggleFullscreen();
       }
     };
 
@@ -128,7 +161,27 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
       document.body.style.overflow = originalOverflow;
       window.removeEventListener('keydown', handleGlobalKeyDown);
     };
-  }, [isFullscreen]);
+  }, [isFullscreen, disablePortal, handleToggleFullscreen]);
+
+  // Isolate wheel and touch events in fullscreen overlay so Radix's RemoveScroll cannot block them
+  useEffect(() => {
+    if (!isFullscreen || disablePortal || !portalOverlayRef.current) return;
+    const overlay = portalOverlayRef.current;
+
+    const stopPropagation = (e: Event) => {
+      e.stopPropagation();
+    };
+
+    overlay.addEventListener('wheel', stopPropagation, { passive: true });
+    overlay.addEventListener('touchmove', stopPropagation, { passive: true });
+    overlay.addEventListener('touchstart', stopPropagation, { passive: true });
+
+    return () => {
+      overlay.removeEventListener('wheel', stopPropagation);
+      overlay.removeEventListener('touchmove', stopPropagation);
+      overlay.removeEventListener('touchstart', stopPropagation);
+    };
+  }, [isFullscreen, disablePortal]);
 
   // Sync scroll between textarea and line numbers
   const handleScroll = (
@@ -198,7 +251,7 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = downloadFilename || `export_${Date.now()}.${format || 'txt'}`;
+    a.download = downloadFilename || `export.${format || 'txt'}`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
@@ -246,30 +299,17 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
         </span>
       </div>
 
-      {/* Right: Contextual Action Buttons */}
-      <div className="flex items-center gap-1.5 shrink-0">
+      {/* Right: Contextual Action Buttons in Monolithic Segmented Dock */}
+      <div className="flex items-center shrink-0">
         {/* Input Mode Actions */}
         {isInput && (
-          <>
-            {sampleText && (
-              <ActionTooltip label="Charger des données d'exemple" side="bottom">
-                <button
-                  type="button"
-                  onClick={() => onChange && onChange(sampleText)}
-                  className="h-7 px-2.5 rounded-lg flex items-center gap-1 text-[11px] font-mono text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-200/60 dark:hover:bg-zinc-800 transition-colors cursor-pointer select-none"
-                >
-                  <FileText size={12} className="opacity-70" />
-                  <span className="hidden sm:inline">Exemple</span>
-                </button>
-              </ActionTooltip>
-            )}
-
+          <div className="inline-flex items-stretch h-7.5 sm:h-8 rounded-lg overflow-hidden border border-zinc-200/90 dark:border-white/10 bg-zinc-100/80 dark:bg-zinc-900/90 shadow-2xs divide-x divide-zinc-200/90 dark:divide-white/10">
             {(onFormat || format === 'json') && value.trim() && (
-              <ActionTooltip label="Formater et indenter le code" side="bottom">
+              <ActionTooltip label="Formater et indenter le code" side="top">
                 <button
                   type="button"
                   onClick={handleBeautify}
-                  className="h-7 px-2.5 rounded-lg flex items-center gap-1 text-[11px] font-mono text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-200/60 dark:hover:bg-zinc-800 transition-colors cursor-pointer select-none"
+                  className="h-full px-2.5 sm:px-3 rounded-none border-0 flex items-center gap-1.5 text-[11px] font-mono text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-200/70 dark:hover:bg-white/5 active:bg-zinc-300/60 dark:active:bg-white/10 transition-colors cursor-pointer select-none"
                 >
                   <span>Formater</span>
                 </button>
@@ -277,78 +317,132 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
             )}
 
             {value.trim() && (
-              <ActionTooltip label="Effacer le contenu" side="bottom">
+              <ActionTooltip label="Effacer le contenu" side="top">
                 <button
                   type="button"
                   onClick={() => {
                     if (onClear) onClear();
                     else if (onChange) onChange('');
                   }}
-                  className="h-7 px-2 rounded-lg flex items-center justify-center text-zinc-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer"
+                  className="h-full px-2.5 rounded-none border-0 flex items-center justify-center text-zinc-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer active:bg-red-100 dark:active:bg-red-900/40"
                 >
                   <Trash2 size={12} />
                 </button>
               </ActionTooltip>
             )}
-          </>
+
+            <CopyButton
+              text={value}
+              size="sm"
+              variant="ghost"
+              label="Copier"
+              className="h-full px-2.5 sm:px-3 rounded-none border-0 shadow-none text-[11px] font-mono text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-200/70 dark:hover:bg-white/5 active:bg-zinc-300/60 dark:active:bg-white/10"
+            />
+
+            <ActionTooltip
+              label={isFullscreen ? 'Quitter le plein écran (Échap)' : 'Agrandir en plein écran'}
+              side="top"
+            >
+              <button
+                type="button"
+                onClick={handleToggleFullscreen}
+                aria-label={isFullscreen ? 'Quitter le plein écran' : 'Agrandir en plein écran'}
+                className={`h-full px-2.5 sm:px-3 rounded-none border-0 flex items-center gap-1.5 text-[11px] font-mono transition-colors cursor-pointer select-none ${
+                  inPortal || isFullscreen
+                    ? 'bg-zinc-200 dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 font-semibold'
+                    : 'text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-200/70 dark:hover:bg-white/5 active:bg-zinc-300/60 dark:active:bg-white/10'
+                }`}
+              >
+                {isFullscreen ? (
+                  <>
+                    <Minimize2 size={12} />
+                    <span className="hidden sm:inline">Fermer</span>
+                    <kbd className="hidden md:inline px-1 py-0.2 rounded bg-zinc-300/80 dark:bg-zinc-700 text-[9px]">
+                      ÉCHAP
+                    </kbd>
+                  </>
+                ) : (
+                  <>
+                    <Maximize2 size={12} />
+                    <span className="hidden sm:inline">Plein écran</span>
+                  </>
+                )}
+              </button>
+            </ActionTooltip>
+          </div>
         )}
 
-        {/* Preview / Read-Only Actions */}
+        {/* Preview / Read-Only Actions: Monolithic Segmented Dock */}
         {isReadOnly && (
-          <>
+          <div
+            data-testid="workspace-preview-dock"
+            className="inline-flex items-stretch h-7.5 sm:h-8 rounded-lg overflow-hidden border border-zinc-200/90 dark:border-white/10 bg-zinc-100/80 dark:bg-zinc-900/90 shadow-2xs divide-x divide-zinc-200/90 dark:divide-white/10"
+          >
+            {/* 1. Wrap */}
             <WrapButton
               wrapped={wrapLines}
               onToggle={setWrapLines}
               size="sm"
               variant="ghost"
-              className="h-7 px-2.5 rounded-lg text-[11px] font-mono"
+              className="h-full px-2.5 sm:px-3 text-[11px] font-mono rounded-none border-0 shadow-none hover:bg-zinc-200/70 dark:hover:bg-white/5 active:bg-zinc-300/60 dark:active:bg-white/10"
             >
               <span className="hidden sm:inline">Wrap</span>
             </WrapButton>
 
-            <ActionTooltip label="Télécharger le fichier" side="bottom">
+            {/* 2. Télécharger */}
+            <ActionTooltip label="Télécharger le fichier" side="top">
               <button
                 type="button"
                 onClick={handleNativeDownload}
-                className="h-7 px-2.5 rounded-lg flex items-center gap-1 text-[11px] font-mono text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-200/60 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                className="h-full px-2.5 sm:px-3 flex items-center gap-1.5 text-[11px] font-mono rounded-none border-0 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-200/70 dark:hover:bg-white/5 active:bg-zinc-300/60 dark:active:bg-white/10 transition-colors cursor-pointer select-none"
               >
                 <Download size={12} />
                 <span className="hidden sm:inline">Télécharger</span>
               </button>
             </ActionTooltip>
-          </>
+
+            {/* 3. Copier */}
+            <CopyButton
+              text={value}
+              size="sm"
+              variant="ghost"
+              label="Copier"
+              className="h-full px-2.5 sm:px-3 text-[11px] font-mono rounded-none border-0 shadow-none text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-200/70 dark:hover:bg-white/5 active:bg-zinc-300/60 dark:active:bg-white/10"
+            />
+
+            {/* 4. Plein écran */}
+            <ActionTooltip
+              label={isFullscreen ? 'Quitter le plein écran (Échap)' : 'Agrandir en plein écran'}
+              side="top"
+            >
+              <button
+                type="button"
+                onClick={handleToggleFullscreen}
+                aria-label={isFullscreen ? 'Quitter le plein écran' : 'Agrandir en plein écran'}
+                className={`h-full px-2.5 sm:px-3 flex items-center gap-1.5 text-[11px] font-mono rounded-none border-0 transition-colors cursor-pointer select-none ${
+                  inPortal || isFullscreen
+                    ? 'bg-zinc-200 dark:bg-zinc-800 text-zinc-950 dark:text-zinc-50 font-semibold'
+                    : 'text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-200/70 dark:hover:bg-white/5 active:bg-zinc-300/60 dark:active:bg-white/10'
+                }`}
+              >
+                {isFullscreen ? (
+                  <>
+                    <Minimize2 size={12} />
+                    <span className="hidden sm:inline">Fermer</span>
+                    <kbd className="hidden md:inline px-1 py-0.2 rounded bg-zinc-300/80 dark:bg-zinc-700 text-[9px]">
+                      ÉCHAP
+                    </kbd>
+                  </>
+                ) : (
+                  <>
+                    <Maximize2 size={12} />
+                    <span className="hidden sm:inline">Plein écran</span>
+                  </>
+                )}
+              </button>
+            </ActionTooltip>
+          </div>
         )}
-
-        {/* Universal Copy Button */}
-        <CopyButton text={value} size="sm" variant="default" label="Copier" />
-
-        {/* Fullscreen / Close Fullscreen Toggle */}
-        <ActionTooltip
-          label={isFullscreen ? 'Quitter le plein écran (Échap)' : 'Agrandir en plein écran'}
-          side="bottom"
-        >
-          <button
-            type="button"
-            onClick={() => setIsFullscreen(!isFullscreen)}
-            className={`h-7 px-2 rounded-lg flex items-center gap-1.5 text-xs font-mono transition-colors cursor-pointer ${
-              inPortal
-                ? 'bg-zinc-200 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-300 dark:hover:bg-zinc-700'
-                : 'text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-200/60 dark:hover:bg-zinc-800'
-            }`}
-          >
-            {isFullscreen ? (
-              <>
-                <Minimize2 size={12} />
-                <span className="hidden sm:inline text-[11px]">Fermer</span>
-                <kbd className="hidden md:inline px-1 py-0.2 rounded bg-zinc-300/80 dark:bg-zinc-700 text-[9px]">
-                  ÉCHAP
-                </kbd>
-              </>
-            ) : (
-              <Maximize2 size={12} />
-            )}
-          </button>
-        </ActionTooltip>
       </div>
     </div>
   );
@@ -365,7 +459,7 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
         }}
         onDragLeave={() => setIsDragOver(false)}
         onDrop={handleDrop}
-        className={`group relative flex flex-col w-full rounded-2xl bg-white dark:bg-zinc-950 border transition-[color,background-color,border-color,box-shadow] duration-200 shadow-sm ${
+        className={`group relative flex flex-col w-full rounded-2xl overflow-hidden bg-white dark:bg-zinc-950 border transition-[color,background-color,border-color,box-shadow] duration-200 shadow-sm ${
           isDragOver
             ? 'border-zinc-500 ring-2 ring-zinc-400/30'
             : 'border-zinc-200/80 dark:border-white/10 hover:border-zinc-300 dark:hover:border-white/15'
@@ -384,20 +478,38 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
 
         {/* Editor Surface with Line Numbers */}
         <div
-          className="relative flex flex-1 w-full overflow-hidden rounded-b-2xl"
+          className="relative grid grid-cols-[3rem_1fr] flex-1 w-full min-h-0 overflow-hidden rounded-b-2xl"
           style={{
-            minHeight,
-            maxHeight,
+            minHeight: isFullscreen ? undefined : minHeight,
+            maxHeight: isFullscreen ? undefined : maxHeight,
           }}
         >
           {/* Sticky Line Numbers Column */}
           <div
             ref={lineNumbersRef}
             aria-hidden="true"
-            className="w-12 py-3 pr-2 text-right bg-zinc-50/50 dark:bg-zinc-900/30 border-r border-zinc-200/50 dark:border-white/5 font-mono text-xs text-zinc-300 dark:text-zinc-600 select-none overflow-hidden tabular-nums leading-relaxed"
+            onWheel={(e) => {
+              e.stopPropagation();
+              if (textareaRef.current) {
+                textareaRef.current.scrollTop += e.deltaY;
+              }
+            }}
+            onTouchMove={(e) => {
+              e.stopPropagation();
+              if (inlineTouchStartY.current !== null && textareaRef.current) {
+                const currentY = e.touches[0].clientY;
+                const deltaY = inlineTouchStartY.current - currentY;
+                inlineTouchStartY.current = currentY;
+                textareaRef.current.scrollTop += deltaY;
+              }
+            }}
+            onTouchStart={(e) => {
+              inlineTouchStartY.current = e.touches[0].clientY;
+            }}
+            className="w-12 h-full min-h-0 py-3 pr-2 text-right bg-zinc-50/50 dark:bg-zinc-900/30 border-r border-zinc-200/50 dark:border-white/5 font-mono text-xs text-zinc-300 dark:text-zinc-600 select-none overflow-hidden tabular-nums leading-relaxed shrink-0 cursor-default"
           >
             {telemetry.lines > 0 &&
-              Array.from({ length: telemetry.lines }).map((_, i) => (
+              Array.from({ length: Math.min(telemetry.lines, 5000) }).map((_, i) => (
                 <div key={i}>{i + 1}</div>
               ))}
           </div>
@@ -409,10 +521,26 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
             onChange={(e) => onChange && onChange(e.target.value)}
             onScroll={(e) => handleScroll(e, lineNumbersRef)}
             onKeyDown={handleKeyDown}
+            onWheel={(e) => {
+              e.stopPropagation();
+              e.currentTarget.scrollTop += e.deltaY;
+            }}
+            onTouchStart={(e) => {
+              inlineTouchStartY.current = e.touches[0].clientY;
+            }}
+            onTouchMove={(e) => {
+              e.stopPropagation();
+              if (inlineTouchStartY.current !== null) {
+                const currentY = e.touches[0].clientY;
+                const deltaY = inlineTouchStartY.current - currentY;
+                inlineTouchStartY.current = currentY;
+                e.currentTarget.scrollTop += deltaY;
+              }
+            }}
             readOnly={isReadOnly}
             placeholder={placeholder}
             spellCheck={false}
-            className={`flex-1 p-3 font-mono text-xs sm:text-[13px] leading-relaxed bg-transparent text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 outline-none resize-none transition-colors ${
+            className={`w-full h-full min-h-0 p-3 font-mono text-xs leading-relaxed bg-transparent text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 outline-none resize-none overflow-y-auto transition-colors ${
               wrapLines ? 'whitespace-pre-wrap break-words' : 'whitespace-pre overflow-x-auto'
             }`}
             style={{
@@ -422,17 +550,24 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
         </div>
       </div>
 
-      {/* ─── FULLSCREEN MODAL PORTAL (Renders directly into document.body) ─── */}
+      {/* ─── FULLSCREEN MODAL PORTAL (Renders directly into document.body only if portal not disabled) ─── */}
       {isFullscreen &&
+        !disablePortal &&
         typeof document !== 'undefined' &&
         createPortal(
           <div
-            className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 md:p-8 bg-black/75 backdrop-blur-sm animate-in fade-in duration-150"
+            ref={portalOverlayRef}
+            className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 md:p-8 bg-black/75 backdrop-blur-sm pointer-events-auto animate-in fade-in duration-150"
+            onWheel={(e) => e.stopPropagation()}
+            onTouchMove={(e) => e.stopPropagation()}
             onClick={(e) => {
-              if (e.target === e.currentTarget) setIsFullscreen(false);
+              if (e.target === e.currentTarget) handleToggleFullscreen();
             }}
           >
-            <div className="relative w-full max-w-6xl h-[92vh] flex flex-col rounded-2xl bg-white dark:bg-zinc-950 border border-zinc-200/80 dark:border-white/10 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150">
+            <div
+              onWheel={(e) => e.stopPropagation()}
+              className="relative w-full max-w-6xl h-[92vh] flex flex-col rounded-2xl bg-white dark:bg-zinc-950 border border-zinc-200/80 dark:border-white/10 shadow-2xl overflow-hidden pointer-events-auto animate-in zoom-in-95 duration-150"
+            >
               {/* Header Toolbar */}
               {renderToolbar(true)}
 
@@ -445,15 +580,21 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
               )}
 
               {/* Editor Surface filling 100% available modal height */}
-              <div className="relative flex flex-1 w-full min-h-0 overflow-hidden rounded-b-2xl">
+              <div className="relative grid grid-cols-[3rem_1fr] flex-1 w-full min-h-0 overflow-hidden rounded-b-2xl">
                 {/* Sticky Line Numbers Column */}
                 <div
                   ref={portalLineNumbersRef}
                   aria-hidden="true"
-                  className="w-12 py-3 pr-2 text-right bg-zinc-50/50 dark:bg-zinc-900/30 border-r border-zinc-200/50 dark:border-white/5 font-mono text-xs text-zinc-300 dark:text-zinc-600 select-none overflow-hidden tabular-nums leading-relaxed shrink-0"
+                  onWheel={(e) => {
+                    e.stopPropagation();
+                    if (portalTextareaRef.current) {
+                      portalTextareaRef.current.scrollTop += e.deltaY;
+                    }
+                  }}
+                  className="w-12 h-full min-h-0 py-3 pr-2 text-right bg-zinc-50/50 dark:bg-zinc-900/30 border-r border-zinc-200/50 dark:border-white/5 font-mono text-xs text-zinc-300 dark:text-zinc-600 select-none overflow-hidden tabular-nums leading-relaxed shrink-0 cursor-default"
                 >
                   {telemetry.lines > 0 &&
-                    Array.from({ length: telemetry.lines }).map((_, i) => (
+                    Array.from({ length: Math.min(telemetry.lines, 5000) }).map((_, i) => (
                       <div key={i}>{i + 1}</div>
                     ))}
                 </div>
@@ -465,11 +606,16 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
                   onChange={(e) => onChange && onChange(e.target.value)}
                   onScroll={(e) => handleScroll(e, portalLineNumbersRef)}
                   onKeyDown={handleKeyDown}
+                  onWheel={(e) => {
+                    e.stopPropagation();
+                    e.currentTarget.scrollTop += e.deltaY;
+                  }}
+                  onTouchMove={(e) => e.stopPropagation()}
                   readOnly={isReadOnly}
                   placeholder={placeholder}
                   spellCheck={false}
                   autoFocus
-                  className={`flex-1 h-full p-4 font-mono text-xs sm:text-[13px] leading-relaxed bg-transparent text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 outline-none resize-none transition-colors ${
+                  className={`w-full h-full min-h-0 p-4 font-mono text-xs sm:text-[13px] leading-relaxed bg-transparent text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 outline-none resize-none overflow-y-auto transition-colors ${
                     wrapLines ? 'whitespace-pre-wrap break-words' : 'whitespace-pre overflow-x-auto'
                   }`}
                   style={{

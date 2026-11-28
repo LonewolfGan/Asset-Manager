@@ -79,7 +79,7 @@ describe('PDF Unlock Engine Contract (TDD RED)', () => {
     const formData = calledOptions.body as FormData;
     expect(formData.get('password')).toBe('DecryptionKey2026!');
 
-    expect(result.filename).toBe('protected_vault_unlocked.pdf');
+    expect(result.filename).toBe('protected-vault-unlocked.pdf');
     expect(result.mimeType).toBe('application/pdf');
     expect(result.data).toBe(mockBlob);
 

@@ -1,106 +1,59 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import React from 'react';
 import { renderToString } from 'react-dom/server';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { LocaleContext } from '@/contexts/locale-context';
-import { TRANSLATIONS } from '@/i18n/translations';
-import { CssFormatterToolbar } from '@/components/css-formatter/CssFormatterToolbar';
 import { CssSourcePanel } from '@/components/css-formatter/CssSourcePanel';
 import { CssOutputPanel } from '@/components/css-formatter/CssOutputPanel';
 import { CssFormatterWorkbench } from '@/components/css-formatter/CssFormatterWorkbench';
 import { calculateCssMetrics } from '@/lib/css-formatter-logic';
 
-describe('css-formatter components', () => {
+describe('CssFormatterWorkbench Component (TDD)', () => {
   const dummyMetrics = calculateCssMetrics('.btn{color:red}', '.btn {\n  color: red;\n}');
-  const dummyLocaleValue = {
-    locale: 'FR' as const,
-    setLocale: () => {},
-    t: TRANSLATIONS.FR,
-    isFr: true,
-  };
 
-  it('renders toolbar with mode toggles and action controls', () => {
+  it('renders source panel with CodeMirror 6 studio editor and metrics', () => {
     const html = renderToString(
       React.createElement(
-        LocaleContext.Provider,
-        { value: dummyLocaleValue },
-        React.createElement(
-          TooltipProvider,
-          null,
-          React.createElement(CssFormatterToolbar, {
-            mode: 'format',
-            setMode: () => {},
-            indent: 2,
-            setIndent: () => {},
-            sortProperties: false,
-            setSortProperties: () => {},
-            stripComments: false,
-            setStripComments: () => {},
-            wordWrap: true,
-            setWordWrap: () => {},
-            hasHistory: true,
-            hasContent: true,
-            output: '.btn { color: red; }',
-            isFr: true,
-            onUndo: () => {},
-            onClear: () => {},
-            onDownload: () => {},
-          })
-        )
+        TooltipProvider,
+        null,
+        React.createElement(CssSourcePanel, {
+          input: '.btn { color: red; }',
+          setInput: () => {},
+          wordWrap: true,
+          editorHeight: 460,
+          metrics: dummyMetrics,
+          hasContent: true,
+          isFr: true,
+          onFileUpload: () => {},
+        })
       )
-    );
-
-    expect(html).toContain('Formater');
-    expect(html).toContain('Minifier');
-    expect(html).toContain('Indentation :');
-    expect(html).toContain('Trier A-Z');
-  });
-
-  it('renders source panel with textarea and metrics', () => {
-    const html = renderToString(
-      React.createElement(CssSourcePanel, {
-        input: '.btn { color: red; }',
-        setInput: () => {},
-        wordWrap: true,
-        editorHeight: 460,
-        metrics: dummyMetrics,
-        hasContent: true,
-        isFr: true,
-        onFileUpload: () => {},
-      })
     );
 
     expect(html).toContain('Source CSS');
     expect(html).toContain('règles');
+    expect(html).toContain('Wrap');
+    expect(html).toContain('data-testid="studio-code-editor"');
   });
 
-  it('renders output panel with syntax highlighted code or sandbox', () => {
+  it('renders output panel with CodeMirror 6 studio editor without duplicate preview buttons', () => {
     const html = renderToString(
       React.createElement(
         TooltipProvider,
         null,
         React.createElement(CssOutputPanel, {
-          outputView: 'code',
-          setOutputView: () => {},
-          mode: 'format',
-          metrics: dummyMetrics,
-          deviceWidth: 'desktop',
-          setDeviceWidth: () => {},
-          editorHeight: 460,
+          output: '.btn {\n  color: red;\n}',
           wordWrap: true,
           hasContent: true,
-          highlightedOutput: '<span class="hljs-selector-class">.btn</span>',
-          sandboxHtml: '<html></html>',
           isFr: true,
         })
       )
     );
 
-    expect(html).toContain('formaté');
-    expect(html).toContain('Aperçu direct');
+    expect(html).toContain('data-testid="studio-code-editor"');
+    // Zero legacy inline sandbox or duplicate switch
+    expect(html).not.toContain('Aperçu direct');
   });
 
-  it('renders complete workbench container', () => {
+  it('renders complete workbench container using canonical StudioWorkbenchSplit', () => {
     const html = renderToString(
       React.createElement(
         TooltipProvider,
@@ -114,25 +67,53 @@ describe('css-formatter components', () => {
           setIsDragOver: () => {},
           metrics: dummyMetrics,
           hasContent: true,
-          outputView: 'code',
-          setOutputView: () => {},
           mode: 'format',
-          deviceWidth: 'desktop',
-          setDeviceWidth: () => {},
-          highlightedOutput: '<span class="hljs-selector-class">.btn</span>',
-          sandboxHtml: '<html></html>',
+          output: '.btn {\n  color: red;\n}',
           isFr: true,
           onFileUpload: () => {},
-          onMouseDownResize: () => {},
         })
       )
     );
 
+    // Strict Canonical StudioWorkbenchSplit verification
+    expect(html).toContain('data-testid="studio-workbench-split"');
+    expect(html).toContain('data-testid="studio-source-wrap"');
+    expect(html).toContain('data-testid="studio-source-header"');
+    expect(html).toContain('data-testid="studio-output-header"');
     expect(html).toContain('Source CSS');
-    expect(html).toContain('Aperçu direct');
   });
 
-  it('renders sample buttons when workspace is empty', () => {
+  it('does not duplicate copy or preview buttons in workbench output header (only wrap is present)', () => {
+    const html = renderToString(
+      React.createElement(
+        TooltipProvider,
+        null,
+        React.createElement(CssFormatterWorkbench, {
+          input: 'nav > ul { color: red; }',
+          setInput: () => {},
+          wordWrap: true,
+          editorHeight: 460,
+          isDragOver: false,
+          setIsDragOver: () => {},
+          metrics: dummyMetrics,
+          hasContent: true,
+          mode: 'format',
+          output: 'nav > ul {\n  color: red;\n}',
+          isFr: true,
+          onFileUpload: () => {},
+        })
+      )
+    );
+
+    // Duplicate copy button removed from header (it belongs strictly in toolbar action dock)
+    expect(html).not.toContain('data-testid="studio-output-copy"');
+    // Duplicate preview / simulator removed from header
+    expect(html).not.toContain('data-testid="studio-output-preview"');
+    // Wrap button remains
+    expect(html).toContain('data-testid="studio-output-wrap"');
+  });
+
+  it('does not render dev sample buttons when workspace is empty', () => {
     const html = renderToString(
       React.createElement(
         TooltipProvider,
@@ -146,40 +127,44 @@ describe('css-formatter components', () => {
           setIsDragOver: () => {},
           metrics: calculateCssMetrics('', ''),
           hasContent: false,
-          outputView: 'code',
-          setOutputView: () => {},
           mode: 'format',
-          deviceWidth: 'desktop',
-          setDeviceWidth: () => {},
-          highlightedOutput: '',
-          sandboxHtml: '<html></html>',
+          output: '',
           isFr: true,
           onFileUpload: () => {},
-          onMouseDownResize: () => {},
         })
       )
     );
 
-    expect(html).toContain('Carte UI');
-    expect(html).toContain('Glassmorphism');
-    expect(html).toContain('Grille');
+    expect(html).not.toContain('Carte UI');
+    expect(html).not.toContain('Glassmorphism');
+    expect(html).not.toContain('Grille');
   });
 
-  it('renders issue warning badge when issues are present', () => {
+  it('passes errorLine to studio editor and omits anomaly warning badge from header', () => {
     const html = renderToString(
-      React.createElement(CssSourcePanel, {
-        input: '.broken { color: red;',
-        setInput: () => {},
-        wordWrap: true,
-        editorHeight: 460,
-        metrics: dummyMetrics,
-        hasContent: true,
-        isFr: true,
-        issues: [{ type: 'unclosed-block', message: 'Accolade manquante' }],
-        onFileUpload: () => {},
-      })
+      React.createElement(
+        TooltipProvider,
+        null,
+        React.createElement(CssFormatterWorkbench, {
+          input: '.broken { color: red;',
+          setInput: () => {},
+          wordWrap: true,
+          editorHeight: 460,
+          isDragOver: false,
+          setIsDragOver: () => {},
+          metrics: dummyMetrics,
+          hasContent: true,
+          mode: 'format',
+          output: '.broken { color: red;',
+          isFr: true,
+          issues: [{ type: 'unclosed-block', message: 'Accolade manquante', line: 1 }],
+          onFileUpload: () => {},
+        })
+      )
     );
 
-    expect(html).toContain('anomalie');
+    expect(html).not.toContain('anomalie');
+    expect(html).toContain('data-testid="studio-code-editor"');
+    expect(html).toContain('data-error-line="1"');
   });
 });

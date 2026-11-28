@@ -65,7 +65,7 @@ describe('PDF Watermark Engine Contract (TDD RED)', () => {
 
     expect(result.data).toBeInstanceOf(Blob);
     expect(result.data.type).toBe('application/pdf');
-    expect(result.filename).toBe('contract_watermarked.pdf');
+    expect(result.filename).toBe('contract-watermarked.pdf');
 
     const meta = result.metadata as unknown as PdfWatermarkMetadata;
     expect(meta.watermarkType).toBe('text');
@@ -111,7 +111,7 @@ describe('PDF Watermark Engine Contract (TDD RED)', () => {
     });
 
     expect(result.data).toBeInstanceOf(Blob);
-    expect(result.filename).toBe('presentation_watermarked.pdf');
+    expect(result.filename).toBe('presentation-watermarked.pdf');
 
     const meta = result.metadata as unknown as PdfWatermarkMetadata;
     expect(meta.watermarkType).toBe('image');

@@ -18,7 +18,7 @@ export const WEBSITE_SCHEMA = {
   name: "EverydayTools Hub",
   url: "https://everydaytools.qzz.io",
   description:
-    "Free browser-based tools — convert PDF, images, documents. Generate passwords, calculate units and currencies. No signup. Files stay in your browser.",
+    "Free browser-based tools: convert PDF, images, documents. Generate passwords, calculate units and currencies. No signup. Files stay in your browser.",
   potentialAction: {
     "@type": "SearchAction",
     target: "https://everydaytools.qzz.io/?q={search_term_string}",

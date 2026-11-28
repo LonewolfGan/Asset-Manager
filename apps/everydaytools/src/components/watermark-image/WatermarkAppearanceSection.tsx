@@ -112,7 +112,7 @@ export function WatermarkAppearanceSection({
               <Minus className="w-3 h-3" />
             </button>
 
-            <span className="font-mono text-xs font-semibold text-zinc-800 dark:text-zinc-200 w-12 text-center">
+            <span className="font-mono text-xs font-semibold text-zinc-800 dark:text-zinc-200 min-w-[64px] px-1 text-center whitespace-nowrap tabular-nums">
               {config.fontSize} px
             </span>
 
@@ -170,31 +170,6 @@ export function WatermarkAppearanceSection({
             label={isFr ? 'Couleur :' : 'Color:'}
             isFr={isFr}
           />
-        </div>
-
-        {/* Ombre de contraste */}
-        <div className="flex items-center justify-between pt-1">
-          <span className="text-xs text-zinc-600 dark:text-zinc-400">
-            {isFr ? 'Ombre de lisibilité :' : 'Legibility shadow:'}
-          </span>
-          <button
-            type="button"
-            onClick={() => setConfig((prev) => ({ ...prev, hasShadow: !prev.hasShadow }))}
-            className={cn(
-              'h-6 px-2.5 rounded-md text-[11px] font-medium transition-colors cursor-pointer',
-              config.hasShadow
-                ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-xs'
-                : 'bg-zinc-100 text-zinc-500 dark:bg-zinc-900 dark:text-zinc-500'
-            )}
-          >
-            {config.hasShadow
-              ? isFr
-                ? 'Activée'
-                : 'Enabled'
-              : isFr
-                ? 'Désactivée'
-                : 'Disabled'}
-          </button>
         </div>
       </div>
     </div>

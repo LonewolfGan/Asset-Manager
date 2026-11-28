@@ -22,8 +22,8 @@ export function buildStatisticalReport(
 ): string {
   return [
     isFr
-      ? `# Rapport d'analyse textuelle — EverydayTools`
-      : `# Text analysis report — EverydayTools`,
+      ? `# Rapport d'analyse textuelle | EverydayTools`
+      : `# Text analysis report | EverydayTools`,
     `${isFr ? 'Date' : 'Date'} : ${new Date().toISOString()}`,
     '',
     `${isFr ? 'Mots' : 'Words'} : ${stats.words}`,

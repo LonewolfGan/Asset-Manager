@@ -1,5 +1,6 @@
 import { PDFDocument } from 'pdf-lib';
 import type { ConversionFormat } from '@/components/conversion';
+import { formatTransformedFilename } from './output-naming';
 
 export const PDF_REPAIR_MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
 
@@ -42,7 +43,7 @@ export function validatePdfRepairFile(
 }
 
 export function buildRepairedPdfFilename(originalName: string): string {
-  return originalName.replace(/\.[^/.]+$/, '') + '_repaired.pdf';
+  return formatTransformedFilename(originalName, 'repaired', { extension: 'pdf' });
 }
 
 export async function repairPdfClientSide(

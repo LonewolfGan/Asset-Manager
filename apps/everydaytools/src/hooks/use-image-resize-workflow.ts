@@ -3,6 +3,7 @@ import { trackToolUsed, trackToolError } from '@/lib/analytics';
 import { apiUrl, getResponseError } from '@/lib/apiBase';
 import { downloadBlob } from '@/lib/download';
 import { consumeHandoffFile } from '@/lib/file-handoff';
+import { formatTransformedFilename } from '@/lib/output-naming';
 import {
   type ResizeResult,
   validateImageFile,
@@ -126,20 +127,22 @@ export function useImageResizeWorkflow(isFr: boolean) {
     // Try in-browser canvas resize first
     try {
       const blob = await resizeImageInBrowser(file, targetW, targetH, file.type, 0.92);
-      const outputFilename = `resized_${file.name}`;
+      const outputFilename = formatTransformedFilename(file.name, 'resized');
       const resObjUrl = URL.createObjectURL(blob);
       setResultPreviewUrl(resObjUrl);
-      setResult({
+      downloadBlob(blob, outputFilename);
+      const resizeRes: ResizeResult = {
         blob,
         filename: outputFilename,
         sizeBefore: file.size,
         sizeAfter: blob.size,
         finalW: targetW,
         finalH: targetH,
-      });
+      };
+      setResult(resizeRes);
       setIsProcessing(false);
       trackToolUsed('image-resize', 'image');
-      return;
+      return resizeRes;
     } catch {
       // Fallback to server resize
     }
@@ -166,23 +169,26 @@ export function useImageResizeWorkflow(isFr: boolean) {
       const blob = await response.blob();
       const contentDisposition = response.headers.get('Content-Disposition') || '';
       const filenameMatch = contentDisposition.match(/filename="?([^";]+)"?/i);
-      const outputFilename = filenameMatch ? filenameMatch[1] : `resized_${file.name}`;
+      const outputFilename = filenameMatch ? filenameMatch[1] : formatTransformedFilename(file.name, 'resized');
       const origSizeHeader = response.headers.get('X-Original-Size');
       const sizeBefore = origSizeHeader ? parseInt(origSizeHeader, 10) : file.size;
 
       const resObjUrl = URL.createObjectURL(blob);
       setResultPreviewUrl(resObjUrl);
 
-      setResult({
+      downloadBlob(blob, outputFilename);
+      const resizeRes: ResizeResult = {
         blob,
         filename: outputFilename,
         sizeBefore,
         sizeAfter: blob.size,
         finalW: targetW,
         finalH: targetH,
-      });
+      };
+      setResult(resizeRes);
       setIsProcessing(false);
       trackToolUsed('image-resize', 'image');
+      return resizeRes;
     } catch (err: unknown) {
       const msg =
         err instanceof Error
@@ -193,6 +199,18 @@ export function useImageResizeWorkflow(isFr: boolean) {
       setError(msg);
       setIsProcessing(false);
       trackToolError('image-resize', msg);
+      return null;
+    }
+  };
+
+  const handleOpenMoreActions = async () => {
+    if (result) {
+      setIsNextActionOpen(true);
+      return;
+    }
+    const res = await handleProcessResize();
+    if (res) {
+      setIsNextActionOpen(true);
     }
   };
 
@@ -245,6 +263,7 @@ export function useImageResizeWorkflow(isFr: boolean) {
     handleDrop,
     handleProcessResize,
     handleDownload,
+    handleOpenMoreActions,
     handleFullReset,
     handleBackToEditor,
   };

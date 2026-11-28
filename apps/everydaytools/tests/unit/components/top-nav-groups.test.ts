@@ -49,4 +49,15 @@ describe("TopNav Groups Configuration & Tool Taxonomy", () => {
       expect(SLUG_ICON_MAP[tool.slug]).toBeDefined();
     }
   });
+
+  it("places markdown-preview in textCode group matching tools.config category", () => {
+    const textCodeGroup = GROUPS.find((g) => g.id === "textCode")!;
+    const docsGroup = GROUPS.find((g) => g.id === "documents")!;
+
+    const textCodeHrefs = textCodeGroup.pairs.flatMap((p) => p.filter(Boolean).map((e) => e!.href));
+    const docsHrefs = docsGroup.pairs.flatMap((p) => p.filter(Boolean).map((e) => e!.href));
+
+    expect(textCodeHrefs).toContain("/markdown-preview");
+    expect(docsHrefs).not.toContain("/markdown-preview");
+  });
 });

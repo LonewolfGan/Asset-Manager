@@ -1,5 +1,6 @@
 import type { ToolEngineContract, ToolExecuteOptions, ToolResult } from '../tool-contract';
 import { apiUrl } from '@/lib/apiBase';
+import { formatConvertedFilename } from '@/lib/output-naming';
 
 /**
  * High-fidelity PDF to Markdown Engine contract adapter connecting the
@@ -25,7 +26,7 @@ export const pdfToMarkdownEngine: ToolEngineContract<File, ToolExecuteOptions, B
     }
 
     const blob = await res.blob();
-    const filename = `${file.name.replace(/\.pdf$/i, '')}.md`;
+    const filename = formatConvertedFilename(file.name, 'md');
 
     return {
       data: blob,

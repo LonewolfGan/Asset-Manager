@@ -1,6 +1,6 @@
 import React from 'react';
-import { Scissors, Layers, Download } from 'lucide-react';
-import { StudioCommandBar } from '@workspace/ui';
+import { Scissors, Layers } from 'lucide-react';
+import { StudioCommandBar, StudioActionDock } from '@workspace/ui';
 import { getFileFormatIcon } from '@/lib/file-format-icon';
 import { cn } from '@/lib/utils';
 import type { ConversionFormat } from '@/components/conversion';
@@ -54,6 +54,7 @@ export interface PdfSplitWorkbenchProps {
   setTranches: React.Dispatch<React.SetStateAction<any[]>>;
   getPageTrancheIndices: (pageNum: number) => number[];
   onPageCardClick: (pageNum: number, e: React.MouseEvent) => void;
+  onOpenMoreActions?: () => void;
 }
 
 export const PdfSplitWorkbench: React.FC<PdfSplitWorkbenchProps> = ({
@@ -93,10 +94,11 @@ export const PdfSplitWorkbench: React.FC<PdfSplitWorkbenchProps> = ({
   setTranches,
   getPageTrancheIndices,
   onPageCardClick,
+  onOpenMoreActions,
 }) => {
   const primaryActionLabel = activeMode === 'extract'
-    ? (t.pdfSplit?.extractAction ?? (isFr ? 'Extraire la sélection' : 'Extract selection'))
-    : (t.pdfSplit?.splitAction ?? (isFr ? 'Découper le PDF' : 'Split PDF'));
+    ? (isFr ? 'Télécharger la sélection' : 'Download selection')
+    : (isFr ? 'Télécharger les découpes' : 'Download split');
 
   const loadingLabel = t.pdfSplit?.splitting ?? (isFr ? 'Traitement...' : 'Processing...');
 
@@ -142,14 +144,17 @@ export const PdfSplitWorkbench: React.FC<PdfSplitWorkbenchProps> = ({
             </button>
           </div>
         }
-        primaryAction={{
-          label: primaryActionLabel,
-          loadingLabel: loadingLabel,
-          onClick: onConvert,
-          isDisabled: !canConvert || isProcessing,
-          isLoading: isProcessing,
-          icon: Download,
-        }}
+        actionSlot={
+          <StudioActionDock
+            primaryLabel={primaryActionLabel}
+            processingLabel={loadingLabel}
+            isProcessing={isProcessing}
+            disabled={!canConvert}
+            onPrimaryClick={onConvert}
+            moreActionsLabel={isFr ? "Plus d'actions" : 'More actions'}
+            onMoreActionsClick={onOpenMoreActions}
+          />
+        }
       />
 
       {error && (

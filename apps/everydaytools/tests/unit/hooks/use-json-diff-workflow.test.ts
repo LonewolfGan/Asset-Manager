@@ -88,10 +88,42 @@ describe('useJsonDiffWorkflow Hook (TDD)', () => {
       hook.setInputLeft("{ 'unquotedKey': 'val', }");
     });
     expect(hook.parseLeft.ok).toBe(false);
+    expect(hook.canRepairLeft).toBe(true);
 
     await act(async () => {
       hook.handleAutoRepairA();
     });
     expect(hook.parseLeft.ok).toBe(true);
+    expect(hook.canRepairLeft).toBe(false);
+  });
+
+  it('computes canRepairLeft and canRepairRight correctly', async () => {
+    let hook!: ReturnType<typeof useJsonDiffWorkflow>;
+
+    function Harness() {
+      hook = useJsonDiffWorkflow(true);
+      return null;
+    }
+
+    await act(async () => {
+      root.render(React.createElement(Harness));
+    });
+
+    // Valid JSON -> canRepair is false
+    expect(hook.canRepairLeft).toBe(false);
+    expect(hook.canRepairRight).toBe(false);
+
+    // Malformed JSON that CAN be repaired
+    await act(async () => {
+      hook.setInputRight('{ "key": 123, }');
+    });
+    expect(hook.parseRight.ok).toBe(false);
+    expect(hook.canRepairRight).toBe(true);
+
+    // Empty string -> canRepair is false
+    await act(async () => {
+      hook.setInputRight('');
+    });
+    expect(hook.canRepairRight).toBe(false);
   });
 });

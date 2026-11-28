@@ -1,4 +1,5 @@
 import type { ConversionFormat } from '@/components/conversion/types';
+import { sanitizeBaseName } from './output-naming';
 
 export interface FileResult {
   id: string;
@@ -274,8 +275,8 @@ export async function createZipPackage(
   const zip = new JSZip();
   for (let i = 0; i < items.length; i++) {
     const { file, blob } = items[i];
-    const baseName = file.name.replace(/\.[^.]+$/, '');
-    zip.file(`${baseName}_${i + 1}.${toExt}`, blob);
+    const baseName = sanitizeBaseName(file.name);
+    zip.file(`${baseName}-${i + 1}.${toExt}`, blob);
   }
   return zip.generateAsync({ type: 'blob' });
 }

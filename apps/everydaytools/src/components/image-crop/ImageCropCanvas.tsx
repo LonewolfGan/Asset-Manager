@@ -1,7 +1,6 @@
 import React, { useRef, useState, useCallback, useEffect } from 'react';
-import { Focus, Loader2, Maximize2, RefreshCw } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { useLocale } from '@/hooks/use-locale';
-import { ActionTooltip } from '@/components/ui/tooltip';
 import type { CropRect } from '../../lib/image-crop-logic';
 import type { DragState } from '../../lib/image-crop-geometry';
 import {
@@ -15,7 +14,7 @@ import {
   drawCropCanvas,
 } from '../../lib/image-crop-canvas-renderer';
 
-interface ImageCropCanvasProps {
+export interface ImageCropCanvasProps {
   imgObj: HTMLImageElement | null;
   crop: CropRect;
   setCrop: (crop: CropRect) => void;
@@ -23,9 +22,11 @@ interface ImageCropCanvasProps {
   origH: number;
   aspectRatio: number | null;
   isProcessing: boolean;
-  onCenterCrop: () => void;
-  onMaximizeCrop: () => void;
-  onResetCrop: () => void;
+  onCenterCrop?: () => void;
+  onMaximizeCrop?: () => void;
+  onResetCrop?: () => void;
+  croppedRatioLabel?: string;
+  surfaceRetainedPct?: number;
 }
 
 export function ImageCropCanvas({
@@ -36,9 +37,8 @@ export function ImageCropCanvas({
   origH,
   aspectRatio,
   isProcessing,
-  onCenterCrop,
-  onMaximizeCrop,
-  onResetCrop,
+  croppedRatioLabel,
+  surfaceRetainedPct,
 }: ImageCropCanvasProps) {
   const { isFr } = useLocale();
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -178,25 +178,21 @@ export function ImageCropCanvas({
     <div className="lg:col-span-8 xl:col-span-9 flex flex-col items-center gap-3 w-full">
       <div
         ref={stageRef}
-        className="relative w-full rounded-2xl sm:rounded-3xl bg-zinc-100/70 dark:bg-zinc-900/40 border border-zinc-200/80 dark:border-zinc-800/80 flex flex-col items-center justify-center select-none overflow-hidden py-6 px-4 shadow-xs min-h-[460px] sm:min-h-[520px] lg:min-h-[560px]"
+        className="relative w-full rounded-2xl sm:rounded-3xl bg-[#F0F0EE] dark:bg-[#0c0c0e] border border-zinc-200/80 dark:border-white/10 flex flex-col items-center justify-center select-none overflow-hidden py-8 px-4 shadow-2xs min-h-[460px] sm:min-h-[520px] lg:min-h-[560px]"
       >
+        {/* Grille de points discrète et élégante */}
         <div
-          className="absolute inset-0 pointer-events-none opacity-40 dark:opacity-20"
+          className="absolute inset-0 pointer-events-none text-zinc-400/40 dark:text-zinc-600/30"
           style={{
-            backgroundImage: `
-              linear-gradient(45deg, rgba(0,0,0,0.04) 25%, transparent 25%),
-              linear-gradient(-45deg, rgba(0,0,0,0.04) 25%, transparent 25%),
-              linear-gradient(45deg, transparent 75%, rgba(0,0,0,0.04) 75%),
-              linear-gradient(-45deg, transparent 75%, rgba(0,0,0,0.04) 75%)
-            `,
-            backgroundSize: '24px 24px',
-            backgroundPosition: '0 0, 0 12px, 12px -12px, -12px 0px',
+            backgroundImage: 'radial-gradient(circle, currentColor 1px, transparent 1px)',
+            backgroundSize: '16px 16px',
           }}
         />
 
         <div className="relative inline-block max-w-full z-10">
           <canvas
             ref={canvasRef}
+            data-testid="crop-canvas"
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
@@ -212,40 +208,6 @@ export function ImageCropCanvas({
               </span>
             </div>
           )}
-        </div>
-
-        <div className="absolute top-3 right-3 z-20 flex items-center gap-1 p-1 rounded-xl bg-white/90 dark:bg-zinc-900/90 border border-black/10 dark:border-white/10 shadow-xs backdrop-blur-xs">
-          <ActionTooltip label={isFr ? 'Centrer le cadre' : 'Center crop'}>
-            <button
-              type="button"
-              onClick={onCenterCrop}
-              className="h-7 px-2.5 rounded-lg text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:white hover:bg-neutral-100 dark:hover:bg-zinc-800 transition-colors flex items-center gap-1.5 cursor-pointer"
-            >
-              <Focus size={13} />
-              <span>{isFr ? 'Centrer' : 'Center'}</span>
-            </button>
-          </ActionTooltip>
-
-          <ActionTooltip label={isFr ? 'Tout sélectionner' : 'Select all'}>
-            <button
-              type="button"
-              onClick={onMaximizeCrop}
-              className="h-7 px-2.5 rounded-lg text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-zinc-800 transition-colors flex items-center gap-1.5 cursor-pointer"
-            >
-              <Maximize2 size={13} />
-              <span>{isFr ? 'Tout sélectionner' : 'Select all'}</span>
-            </button>
-          </ActionTooltip>
-
-          <ActionTooltip label={isFr ? 'Réinitialiser' : 'Reset'}>
-            <button
-              type="button"
-              onClick={onResetCrop}
-              className="h-7 px-2 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-neutral-100 dark:hover:bg-zinc-800 transition-colors flex items-center cursor-pointer"
-            >
-              <RefreshCw size={12} />
-            </button>
-          </ActionTooltip>
         </div>
       </div>
     </div>

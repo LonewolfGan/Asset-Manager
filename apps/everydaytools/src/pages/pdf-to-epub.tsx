@@ -2,8 +2,7 @@ import React, { useState, useCallback, useEffect } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
-import { BookOpen } from 'lucide-react';
-import { CopyButton } from '@/components/ui/copy-button';
+import { useToast } from '@/hooks/use-toast';
 import { useLocale } from '@/hooks/use-locale';
 import { downloadBlob } from '@/lib/download';
 import { useToolWorkflow } from '@/engine/use-tool-workflow';
@@ -21,6 +20,7 @@ import {
 
 export default function PdfToEpub() {
   const { t, isFr } = useLocale();
+  const { toast } = useToast();
   const tc = (t as any).pdfToEpub ?? {};
   const sourceFormat = getSourceFormat(isFr);
   const targetFormat = getTargetFormat(isFr);
@@ -85,6 +85,15 @@ export default function PdfToEpub() {
     setExtractedText('');
   }, [baseReset]);
 
+  const handleCopyText = useCallback(() => {
+    if (!extractedText) return;
+    navigator.clipboard.writeText(extractedText);
+    toast({
+      title: isFr ? 'Texte copié !' : 'Text copied!',
+      description: isFr ? 'Le texte extrait est dans votre presse-papiers.' : 'Extracted text copied to clipboard.',
+    });
+  }, [extractedText, isFr, toast]);
+
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -111,7 +120,6 @@ export default function PdfToEpub() {
   const handleDownload = useCallback(() => {
     if (result?.data && result.filename) {
       downloadBlob(result.data, result.filename);
-      setIsNextActionOpen(true);
     }
   }, [result]);
 
@@ -206,26 +214,11 @@ export default function PdfToEpub() {
                 downloadBtnColor="#558B2F"
                 onDownload={handleDownload}
                 onReset={handleReset}
-                extraActions={
-                  <>
-                    <CopyButton
-                      text={extractedText}
-                      label={isFr ? 'Copier le texte' : 'Copy text'}
-                      copiedLabel={isFr ? 'Copié !' : 'Copied!'}
-                      variant="pill"
-                      className="h-12 px-6 text-sm font-sans"
-                    />
-
-                    <button
-                      type="button"
-                      onClick={() => setIsPreviewOpen(true)}
-                      className="h-12 px-6 rounded-full border border-neutral-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-neutral-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-medium text-base active:scale-[0.98] transition-[color,background-color,border-color,opacity,box-shadow,transform] flex items-center gap-2.5 shadow-sm cursor-pointer"
-                    >
-                      <BookOpen size={16} strokeWidth={2.2} />
-                      <span>{isFr ? 'Aperçu du contenu' : 'Content preview'}</span>
-                    </button>
-                  </>
-                }
+                onOpenNextAction={() => setIsNextActionOpen(true)}
+                onCopy={handleCopyText}
+                copyLabel={isFr ? 'Copier le texte' : 'Copy text'}
+                onPreview={() => setIsPreviewOpen(true)}
+                previewLabel={isFr ? 'Aperçu du contenu' : 'Content preview'}
               />
             )}
           </AnimatePresence>

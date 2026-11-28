@@ -16,7 +16,7 @@ describe('js-formatter components', () => {
     isFr: true,
   };
 
-  it('renders workbench with empty state', () => {
+  it('renders workbench with canonical StudioWorkbenchSplit without duplicate copy in output header', () => {
     const html = renderToString(
       React.createElement(
         LocaleContext.Provider,
@@ -25,10 +25,8 @@ describe('js-formatter components', () => {
           TooltipProvider,
           null,
           React.createElement(JsFormatterWorkbench, {
-            input: '',
+            input: 'const x = 1;',
             onInputChange: () => {},
-            historyLength: 0,
-            onUndo: () => {},
             mode: 'format',
             setMode: () => {},
             language: 'javascript',
@@ -52,11 +50,9 @@ describe('js-formatter components', () => {
             editorHeight: 460,
             isDragOver: false,
             setIsDragOver: () => {},
-            output: '',
-            highlightedOutput: '',
+            output: 'const x = 1;',
             metrics: dummyMetrics,
-            hasContent: false,
-            onMouseDownResize: () => {},
+            hasContent: true,
             onRunCode: () => {},
             onDownload: () => {},
             onClear: () => {},
@@ -66,13 +62,19 @@ describe('js-formatter components', () => {
       )
     );
 
+    // Verify canonical StudioWorkbenchSplit
+    expect(html).toContain('data-testid="studio-workbench-split"');
+    expect(html).toContain('data-testid="studio-source-wrap"');
+    expect(html).toContain('data-testid="studio-source-header"');
+    expect(html).toContain('data-testid="studio-output-header"');
     expect(html).toContain('Formater');
     expect(html).toContain('Minifier');
-    expect(html).toContain('JS');
-    expect(html).toContain('TS');
+
+    // Duplicate copy button removed from header (belongs strictly in toolbar action dock)
+    expect(html).not.toContain('data-testid="studio-output-copy"');
   });
 
-  it('renders drag overlay with CodeWorkspaceSplit', () => {
+  it('renders drag overlay with StudioWorkbenchSplit', () => {
     const html = renderToString(
       React.createElement(
         LocaleContext.Provider,
@@ -83,8 +85,6 @@ describe('js-formatter components', () => {
           React.createElement(JsFormatterWorkbench, {
             input: 'const x = 1;',
             onInputChange: () => {},
-            historyLength: 0,
-            onUndo: () => {},
             mode: 'format',
             setMode: () => {},
             language: 'javascript',
@@ -109,10 +109,8 @@ describe('js-formatter components', () => {
             isDragOver: true,
             setIsDragOver: () => {},
             output: 'const x = 1;',
-            highlightedOutput: '',
             metrics: dummyMetrics,
             hasContent: true,
-            onMouseDownResize: () => {},
             onRunCode: () => {},
             onDownload: () => {},
             onClear: () => {},
@@ -125,7 +123,7 @@ describe('js-formatter components', () => {
     expect(html).toContain('data-testid="code-drag-overlay"');
   });
 
-  it('renders sample buttons when empty and onLoadSample is provided', () => {
+  it('does not render dev sample buttons when empty', () => {
     const html = renderToString(
       React.createElement(
         LocaleContext.Provider,
@@ -136,8 +134,6 @@ describe('js-formatter components', () => {
           React.createElement(JsFormatterWorkbench, {
             input: '',
             onInputChange: () => {},
-            historyLength: 0,
-            onUndo: () => {},
             mode: 'format',
             setMode: () => {},
             language: 'javascript',
@@ -162,27 +158,24 @@ describe('js-formatter components', () => {
             isDragOver: false,
             setIsDragOver: () => {},
             output: '',
-            highlightedOutput: '',
             metrics: dummyMetrics,
             hasContent: false,
-            onMouseDownResize: () => {},
             onRunCode: () => {},
             onDownload: () => {},
             onClear: () => {},
             onFileUpload: () => {},
-            onLoadSample: () => {},
           })
         )
       )
     );
 
-    expect(html).toContain('Exemples :');
-    expect(html).toContain('Fetch Asynchrone');
-    expect(html).toContain('Traitement Données');
-    expect(html).toContain('Utilitaire Debounce');
+    expect(html).not.toContain('Exemples :');
+    expect(html).not.toContain('Fetch Asynchrone');
+    expect(html).not.toContain('Traitement Données');
+    expect(html).not.toContain('Utilitaire Debounce');
   });
 
-  it('renders issue warning badge when syntax issues are detected', () => {
+  it('passes errorLine to studio editor and omits anomaly warning badge from header', () => {
     const html = renderToString(
       React.createElement(
         LocaleContext.Provider,
@@ -193,8 +186,6 @@ describe('js-formatter components', () => {
           React.createElement(JsFormatterWorkbench, {
             input: 'function broken() {',
             onInputChange: () => {},
-            historyLength: 0,
-            onUndo: () => {},
             mode: 'format',
             setMode: () => {},
             language: 'javascript',
@@ -219,11 +210,9 @@ describe('js-formatter components', () => {
             isDragOver: false,
             setIsDragOver: () => {},
             output: 'function broken() {',
-            highlightedOutput: '',
             metrics: dummyMetrics,
             issues: [{ type: 'unclosed-brace', message: 'Accolade manquante', line: 1 }],
             hasContent: true,
-            onMouseDownResize: () => {},
             onRunCode: () => {},
             onDownload: () => {},
             onClear: () => {},
@@ -233,6 +222,8 @@ describe('js-formatter components', () => {
       )
     );
 
-    expect(html).toContain('anomalie');
+    expect(html).not.toContain('anomalie');
+    expect(html).toContain('data-testid="studio-code-editor"');
+    expect(html).toContain('data-error-line="1"');
   });
 });

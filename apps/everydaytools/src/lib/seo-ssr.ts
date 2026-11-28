@@ -19,6 +19,24 @@ const CONVERTER_INTERNAL_SLUGS = new Set([
   "background-remover",
 ]);
 
+export const DEDICATED_TOOL_OG_SLUGS = new Set<string>([
+  "compress-pdf",
+  "compresser-pdf",
+  "convert-pdf-to-word",
+  "convertir-pdf-en-word",
+  "convert-pdf-to-text",
+  "convertir-pdf-en-texte",
+  "merge-pdf",
+  "fusionner-pdf",
+]);
+
+export function getToolOgImageUrl(locale: Locale, slug: string): string {
+  if (DEDICATED_TOOL_OG_SLUGS.has(slug)) {
+    return `${BASE_URL}/og/tools/${locale}/${slug}.png`;
+  }
+  return `${BASE_URL}/og/home-${locale}.png`;
+}
+
 export function escHtml(s: string): string {
   return s
     .replace(/&/g, "&amp;")
@@ -127,7 +145,7 @@ export function sharedCss(): string {
     /* Nav */
     .site-nav{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);z-index:100}
     .site-nav-brand{display:flex;align-items:center;gap:10px;text-decoration:none}
-    .site-nav-logo{width:28px;height:28px;background:var(--accent);border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:14px;color:var(--accent-text);font-weight:400;flex-shrink:0}
+    .site-nav-logo-svg{width:24px;height:24px;flex-shrink:0;vertical-align:middle;color:var(--text)}
     .site-nav-name{font-family:var(--font-ui);font-size:15px;font-weight:500;color:var(--text)}
     .site-nav-links{display:flex;align-items:center;gap:24px}
     .site-nav-links a{font-size:14px;color:var(--muted);text-decoration:none}
@@ -167,9 +185,6 @@ export function sharedCss(): string {
     .faq-q::after{content:'+';color:var(--muted);font-size:18px;font-weight:300;flex-shrink:0;margin-left:12px}
     details[open] .faq-q::after{content:'-'}
     .faq-a{padding:14px 16px;font-size:13px;color:var(--muted);line-height:1.7;background:var(--bg);border-top:1px solid var(--border)}
-    /* Ad slot */
-    .ad-slot{width:100%;min-height:90px;background:var(--surface);border:1px dashed var(--border);border-radius:6px;margin:24px 0;display:flex;align-items:center;justify-content:center}
-    .ad-slot-label{font-size:11px;color:var(--muted);font-family:monospace}
     /* GEO Snippet & Comparison */
     .geo-snippet{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:6px;padding:16px 20px;margin-bottom:32px;line-height:1.7}
     .geo-snippet p{color:var(--text);margin:0;font-size:14px}
@@ -210,7 +225,17 @@ export function buildNav(locale: Locale): string {
   return `
 <nav class="site-nav" aria-label="Main navigation">
   <a href="/${locale}" class="site-nav-brand">
-    <span class="site-nav-logo" aria-hidden="true">E</span>
+    <svg width="24" height="24" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" class="site-nav-logo-svg" aria-hidden="true">
+      <g fill="currentColor">
+        <rect x="40" y="6" width="20" height="88" />
+        <rect x="40" y="6" width="20" height="88" transform="rotate(-60 50 50)" />
+        <rect x="40" y="50" width="20" height="44" transform="rotate(60 50 50)" />
+      </g>
+      <g>
+        <rect x="40" y="6" width="20" height="44" transform="rotate(60 50 50)" fill="#FF6B35" />
+        <polygon points="50,50 40,50 40,40" transform="rotate(60 50 50)" fill="#C8481A" />
+      </g>
+    </svg>
     <span class="site-nav-name">EverydayTools</span>
   </a>
   <div class="site-nav-links">
@@ -293,14 +318,14 @@ export function generateToolPageHtml(localeSlug: string, locale: Locale): string
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="EverydayTools Hub" />
   <meta property="og:locale" content="${ogLocale}" />
-  <meta property="og:image" content="${BASE_URL}/og/tools/${locale}/${tool.slugs[locale]}.png" />
+  <meta property="og:image" content="${getToolOgImageUrl(locale, tool.slugs[locale])}" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="${escHtml(h1)}" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${escHtml(title)}" />
   <meta name="twitter:description" content="${escHtml(description)}" />
-  <meta name="twitter:image" content="${BASE_URL}/og/tools/${locale}/${tool.slugs[locale]}.png" />
+  <meta name="twitter:image" content="${getToolOgImageUrl(locale, tool.slugs[locale])}" />
   <meta name="robots" content="index, follow" />
   <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -376,10 +401,6 @@ export function generateToolPageHtml(localeSlug: string, locale: Locale): string
       </div>
     </section>
 
-    <div class="ad-slot" aria-hidden="true">
-      <span class="ad-slot-label">ad · horizontal · 100% × 90px</span>
-    </div>
-
     <section class="section" aria-label="${escHtml(faqLabel)}">
       <p class="section-label">${escHtml(faqLabel)}</p>
       <div class="faq-list">
@@ -397,11 +418,11 @@ export function generateToolPageHtml(localeSlug: string, locale: Locale): string
 
 export function generateHomepageHtml(locale: Locale): string {
   const title = locale === "fr"
-    ? "EverydayTools Hub — Outils Gratuits en Ligne | Convertir PDF, Images, Calculs"
-    : "EverydayTools Hub — Free Online Tools | Convert PDF, Images, Calculate";
+    ? "EverydayTools Hub | Outils Gratuits en Ligne | Convertir PDF, Images, Calculs"
+    : "EverydayTools Hub | Free Online Tools | Convert PDF, Images, Calculate";
   const description = locale === "fr"
-    ? "Outils de conversion de documents et d'images entièrement dans votre navigateur. Convertir PDF, images, calculer des unités et devises — gratuit, sans envoi, sans compte."
-    : "Browser-based document and image conversion tools. Convert PDF, images, calculate units and currencies — free, no upload, no account.";
+    ? "Outils de conversion de documents et d'images entièrement dans votre navigateur. Convertir PDF, images, calculer des unités et devises, gratuit, sans envoi, sans compte."
+    : "Browser-based document and image conversion tools. Convert PDF, images, calculate units and currencies, free, no upload, no account.";
   const canonical = `${BASE_URL}/${locale}`;
   const ogLocale = locale === "fr" ? "fr_FR" : "en_US";
   const h1 = locale === "fr" ? "Outils de Conversion Gratuits en Ligne" : "Free Online Conversion Tools";

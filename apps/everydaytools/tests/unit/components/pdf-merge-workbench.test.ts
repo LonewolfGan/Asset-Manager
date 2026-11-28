@@ -3,10 +3,9 @@ import React from 'react';
 import { renderToString } from 'react-dom/server';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { PdfMergeWorkbench } from '@/components/pdf-merge/PdfMergeWorkbench';
-import { PdfMergeResultView } from '@/components/pdf-merge/PdfMergeResultView';
 import type { StagedFile } from '@/lib/pdf-merge-logic';
 
-describe('PdfMerge Modular Components (TDD Phase RED)', () => {
+describe('PdfMerge Modular Components (TDD Phase RED -> GREEN)', () => {
   const dummyFormat = {
     name: 'PDF',
     extension: 'pdf',
@@ -26,7 +25,7 @@ describe('PdfMerge Modular Components (TDD Phase RED)', () => {
     },
   ];
 
-  it('renders PdfMergeWorkbench in grid view with documents and actions', () => {
+  it('renders PdfMergeWorkbench in grid view with documents and in-place StudioActionDock', () => {
     const html = renderToString(
       React.createElement(
         TooltipProvider,
@@ -45,6 +44,7 @@ describe('PdfMerge Modular Components (TDD Phase RED)', () => {
           fileInputRef: { current: null },
           onReset: vi.fn(),
           onMerge: vi.fn(),
+          onOpenMoreActions: vi.fn(),
           onViewModeChange: vi.fn(),
           onOutputFilenameChange: vi.fn(),
           onMoveItem: vi.fn(),
@@ -66,33 +66,8 @@ describe('PdfMerge Modular Components (TDD Phase RED)', () => {
     expect(html).toContain('chapitre-2.pdf');
     expect(html).toContain('2 documents');
     expect(html).toContain('document_fusionne.pdf');
-  });
-
-  it('renders PdfMergeResultView with decisive actions and metrics', () => {
-    const dummyBlob = new Blob(['merged content'], { type: 'application/pdf' });
-    const html = renderToString(
-      React.createElement(
-        TooltipProvider,
-        null,
-        React.createElement(PdfMergeResultView, {
-          result: {
-            blob: dummyBlob,
-            filename: 'document_fusionne.pdf',
-            sizeAfter: 4096,
-            sizeBefore: 2048,
-            count: 2,
-          },
-          formatIcon: dummyFormat.icon,
-          isFr: true,
-          t: { pdfMerge: {} },
-          onReset: vi.fn(),
-          onOpenNextAction: vi.fn(),
-        })
-      )
-    );
-
-    expect(html).toContain('document_fusionne.pdf');
-    expect(html).toContain('Documents reliés');
-    expect(html).toContain('Nouvelle fusion');
+    // StudioActionDock elements
+    expect(html).toContain('Télécharger la fusion (2)');
+    expect(html).toContain("Plus d&#x27;actions");
   });
 });

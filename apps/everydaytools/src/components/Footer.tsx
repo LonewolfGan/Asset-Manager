@@ -1,6 +1,7 @@
 import { Link } from 'wouter';
 import { useLocale } from '@/hooks/use-locale';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { BrandLogo } from '@/components/brand/BrandLogo';
 
 const TOOL_COLUMNS_KEYS = [
   {
@@ -81,13 +82,8 @@ export default function Footer() {
           flexDirection: 'column',
           gap: 14,
         }}>
-          <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, textDecoration: 'none', width: 'fit-content' }}>
-            <svg width="28" height="28" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <rect width="64" height="64" rx="11" fill="var(--bg-surface)"/>
-              <rect x="14" y="15" width="36" height="7" rx="2" fill="var(--accent)"/>
-              <rect x="14" y="28" width="28" height="7" rx="2" fill="var(--text-primary)"/>
-              <rect x="14" y="41" width="36" height="7" rx="2" fill="var(--text-primary)"/>
-            </svg>
+          <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, textDecoration: 'none', width: 'fit-content', color: 'var(--text-primary)' }}>
+            <BrandLogo size={28} />
             <span style={{
               fontFamily: 'var(--font-display)',
               fontSize: 'var(--text-base)',
@@ -107,6 +103,23 @@ export default function Footer() {
           }}>
             {t.footer.tagline}
           </p>
+          <div style={{ marginTop: 16, width: '100%', maxWidth: 250 }}>
+            <a
+              href="https://ko-fi.com/everydaytools"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Support me on Ko-fi"
+              title="Support me on Ko-fi"
+              style={{ display: 'block', width: '100%' }}
+            >
+              <img
+                src="/support_me_on_kofi_badge_red.png"
+                alt="Support me on Ko-fi"
+                style={{ width: '100%', maxWidth: 250, height: 'auto', display: 'block', borderRadius: 14 }}
+                loading="lazy"
+              />
+            </a>
+          </div>
         </div>
 
         {/* Tool link columns */}
@@ -196,12 +209,12 @@ export default function Footer() {
         </nav>
       </div>
 
-      {/* Separation line */}
-      <div style={{ borderTop: '1px solid var(--border)' }} />
+      {/* Separation line — hidden on mobile */}
+      <div className="hidden md:block" style={{ borderTop: '1px solid var(--border)' }} />
 
-      {/* Giant Cropped Wordmark in Dot Matrix Style */}
+      {/* Giant Cropped Wordmark in Dot Matrix Style — hidden on mobile */}
       <div
-        className="w-full overflow-hidden select-none pointer-events-none relative flex justify-center items-end"
+        className="hidden md:flex w-full overflow-hidden select-none pointer-events-none relative justify-center items-end"
         style={{ lineHeight: 1 }}
         aria-hidden="true"
       >

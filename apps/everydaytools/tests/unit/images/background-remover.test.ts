@@ -12,10 +12,10 @@ describe('background-remover-logic', () => {
   });
 
   it('generates appropriate output filenames according to background mode', () => {
-    expect(getOutputFilename('portrait.jpg', 'transparent')).toBe('portrait_nobg.png');
-    expect(getOutputFilename('product.png', 'color')).toBe('product_colored.png');
-    expect(getOutputFilename('avatar.webp', 'gradient')).toBe('avatar_gradient.png');
-    expect(getOutputFilename('photo.jpeg', 'blur')).toBe('photo_portrait_blur.png');
+    expect(getOutputFilename('portrait.jpg', 'transparent')).toBe('portrait-no-bg.png');
+    expect(getOutputFilename('product.png', 'color')).toBe('product-no-bg-color.png');
+    expect(getOutputFilename('avatar.webp', 'gradient')).toBe('avatar-no-bg-gradient.png');
+    expect(getOutputFilename('photo.jpeg', 'blur')).toBe('photo-no-bg-blur.png');
   });
 
   it('computes correct stage background style according to backdrop type and view mode', async () => {

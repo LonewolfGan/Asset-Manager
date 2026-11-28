@@ -30,42 +30,17 @@ export function useRegexTesterWorkflow(isFr: boolean) {
 
   const [resultTab, setResultTab] = useState<ResultTab>('matches');
   const [matchDisplayMode, setMatchDisplayMode] = useState<MatchDisplayMode>('highlight');
-  const [wordWrap, setWordWrap] = useState<boolean>(true);
-  const [editorHeight, setEditorHeight] = useState<number>(440);
+  const [sourceWordWrap, setSourceWordWrap] = useState<boolean>(true);
+  const [outputWordWrap, setOutputWordWrap] = useState<boolean>(true);
+  const [editorHeight, setEditorHeight] = useState<number>(540);
   const [selectedMatchIndex, setSelectedMatchIndex] = useState<number | null>(null);
 
   const [showPresetsMenu, setShowPresetsMenu] = useState<boolean>(false);
   const [isDragOver, setIsDragOver] = useState<boolean>(false);
   const [history, setHistory] = useState<string[]>([]);
 
-  const isDraggingRef = useRef(false);
-  const startYRef = useRef(0);
-  const startHeightRef = useRef(440);
   const patternInputRef = useRef<HTMLInputElement>(null);
   const lastHistoryPushRef = useRef<number>(0);
-
-  const handleMouseDownResize = (e: React.MouseEvent) => {
-    e.preventDefault();
-    isDraggingRef.current = true;
-    startYRef.current = e.clientY;
-    startHeightRef.current = editorHeight;
-
-    const handleMouseMove = (moveEvent: MouseEvent) => {
-      if (!isDraggingRef.current) return;
-      const deltaY = moveEvent.clientY - startYRef.current;
-      const newHeight = Math.max(240, Math.min(850, startHeightRef.current + deltaY));
-      setEditorHeight(newHeight);
-    };
-
-    const handleMouseUp = () => {
-      isDraggingRef.current = false;
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseup', handleMouseUp);
-    };
-
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('mouseup', handleMouseUp);
-  };
 
   const handleInputChange = (val: string) => {
     const now = Date.now();
@@ -186,9 +161,17 @@ export function useRegexTesterWorkflow(isFr: boolean) {
     setResultTab,
     matchDisplayMode,
     setMatchDisplayMode,
-    wordWrap,
-    setWordWrap,
+    sourceWordWrap,
+    setSourceWordWrap,
+    outputWordWrap,
+    setOutputWordWrap,
+    wordWrap: sourceWordWrap && outputWordWrap,
+    setWordWrap: (w: boolean) => {
+      setSourceWordWrap(w);
+      setOutputWordWrap(w);
+    },
     editorHeight,
+    setEditorHeight,
     selectedMatchIndex,
     setSelectedMatchIndex,
     showPresetsMenu,
@@ -204,7 +187,6 @@ export function useRegexTesterWorkflow(isFr: boolean) {
     highlightedChunks,
     hasTestContent,
     activeFlagsCount,
-    handleMouseDownResize,
     handleInputChange,
     handleUndo,
     handleDownloadReplacedText,

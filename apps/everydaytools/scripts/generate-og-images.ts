@@ -5,6 +5,7 @@ import { SEO_TOOLS, type Locale } from "../src/config/tools-seo-data";
 import { BLOG_POSTS } from "../src/config/blog-data";
 import { resolveToolOgData, resolveBlogOgData, resolveHomeOgData } from "../src/lib/og/og-data-resolver";
 import { generateOgSvg, renderOgPng } from "../src/lib/og/og-svg-template";
+import { DEDICATED_TOOL_OG_SLUGS } from "../src/lib/seo-ssr";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -15,20 +16,23 @@ interface OgCardItem {
 }
 
 export function collectAllCardItems(): OgCardItem[] {
+  // Procedural cards disabled by default: tools & blog fall back to the 3D masterpiece (/og/home-${locale}.png)
+  if (process.env.GENERATE_PROCEDURAL_OG !== "true") {
+    return [];
+  }
+
   const locales: Locale[] = ["en", "fr"];
   const items: OgCardItem[] = [];
 
   for (const locale of locales) {
-    // 1. Home card
-    const homeData = resolveHomeOgData(locale);
-    items.push({
-      relPath: `og/home-${locale}.png`,
-      svg: generateOgSvg(homeData),
-    });
+    // 1. Home cards are provided as custom 3D masterpiece renders (do not procedurally overwrite)
 
     // 2. Tool cards
     for (const tool of SEO_TOOLS) {
       const slug = tool.slugs[locale];
+      // Skip tools with dedicated custom 3D artworks
+      if (DEDICATED_TOOL_OG_SLUGS.has(slug)) continue;
+
       const toolData = resolveToolOgData(tool, locale);
       items.push({
         relPath: `og/tools/${locale}/${slug}.png`,

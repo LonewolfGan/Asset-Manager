@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import { trackToolUsed, trackToolError } from '@/lib/analytics';
 import { consumeHandoffFile } from '@/lib/file-handoff';
+import { downloadBlob } from '@/lib/download';
 import {
   PageThumb,
   getOriginalPageNumber,
@@ -181,14 +182,14 @@ export function usePdfReorderWorkflow(
 
   const isOrderModified = isOrderModifiedHelper(pages, originalPages);
 
-  const handleSave = async () => {
+  const handleSave = async (): Promise<ReorderResult | undefined> => {
     if (!file || pages.length === 0) {
       setError(
         isFr
           ? 'Veuillez sélectionner un document PDF contenant au moins une page.'
           : 'Please select a PDF document containing at least one page.'
       );
-      return;
+      return undefined;
     }
     trackToolUsed('reorder-pdf', 'pdf');
     setError(null);
@@ -206,18 +207,25 @@ export function usePdfReorderWorkflow(
       }
 
       const blob = await reorderPdfDocument(file, pageNumbers);
+      const filename = buildReorderedPdfFilename(file.name);
 
-      setResult({
+      downloadBlob(blob, filename);
+
+      const res: ReorderResult = {
         blob,
-        filename: buildReorderedPdfFilename(file.name),
+        filename,
         sizeAfter: blob.size,
         sizeBefore: file.size,
         pageCount: pageNumbers.length,
-      });
+      };
+
+      setResult(res);
+      return res;
     } catch (e) {
       trackToolError('reorder-pdf', 'save-error');
       const msg = e instanceof Error ? e.message : messages.saveFailed;
       setError(msg === 'true' ? messages.saveFailed : msg);
+      return undefined;
     } finally {
       setIsSaving(false);
     }

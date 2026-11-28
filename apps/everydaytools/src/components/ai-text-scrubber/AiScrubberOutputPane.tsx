@@ -1,15 +1,17 @@
 import React from 'react';
 import { ActionTooltip } from '@/components/ui/tooltip';
 import { CopyButton } from '@/components/ui/copy-button';
+import { StudioCodeEditor } from '@/components/ui/studio-code-editor';
 import { ShieldCheck, ArrowRightLeft, Download } from 'lucide-react';
 import type { AiScrubberWorkflow } from '@/hooks/use-ai-scrubber-workflow';
 
-interface AiScrubberOutputPaneProps {
+export interface AiScrubberOutputPaneProps {
   workflow: AiScrubberWorkflow;
   isFr: boolean;
   cleanedOutputLabel?: string;
   copyLabel?: string;
   copiedLabel?: string;
+  standalone?: boolean;
 }
 
 export function AiScrubberOutputPane({
@@ -18,17 +20,40 @@ export function AiScrubberOutputPane({
   cleanedOutputLabel,
   copyLabel,
   copiedLabel,
+  standalone = false,
 }: AiScrubberOutputPaneProps) {
-  const {
-    outputText,
-    hasResult,
-    handleApplyToInput,
-    handleDownload,
-  } = workflow;
+  const { outputText, hasResult, handleApplyToInput, handleDownload, wordWrap } = workflow;
+
+  const content = hasResult ? (
+    <div className="relative flex-1 min-h-0 w-full h-full overflow-hidden">
+      <StudioCodeEditor
+        value={outputText}
+        readOnly
+        wordWrap={wordWrap}
+      />
+    </div>
+  ) : (
+    <div className="w-full h-full min-h-[300px] flex flex-col items-center justify-center p-8 text-center gap-3 text-zinc-400">
+      <ShieldCheck className="w-8 h-8 stroke-[1.2] text-zinc-300 dark:text-zinc-700" />
+      <div className="max-w-xs space-y-1">
+        <p className="text-xs font-mono text-zinc-500 dark:text-zinc-400">
+          {isFr ? 'Aucun texte épuré pour le moment' : 'No cleaned output yet'}
+        </p>
+        <p className="text-[11px] font-mono text-zinc-400 dark:text-zinc-600">
+          {isFr
+            ? 'Saisissez ou collez votre texte à gauche, puis cliquez sur « Nettoyer le texte ».'
+            : 'Paste text on the left, then click "Scrub Text".'}
+        </p>
+      </div>
+    </div>
+  );
+
+  if (!standalone) {
+    return content;
+  }
 
   return (
-    <div className="flex flex-col rounded-xl border border-zinc-200/80 dark:border-white/10 bg-zinc-50/30 dark:bg-zinc-900/20">
-      {/* En-tête du volet résultat avec actions */}
+    <div className="flex flex-col rounded-xl border border-zinc-200/80 dark:border-white/10 bg-zinc-50/30 dark:bg-zinc-900/20 transition-[border-color,background-color] duration-150 focus-within:border-zinc-400 dark:focus-within:border-zinc-500">
       <div className="flex items-center justify-between px-4 py-2.5 border-b border-zinc-200/70 dark:border-white/5">
         <span className="text-[11px] font-mono uppercase tracking-widest text-zinc-400">
           {cleanedOutputLabel ?? (isFr ? 'Texte épuré' : 'Cleaned output')}
@@ -78,28 +103,7 @@ export function AiScrubberOutputPane({
         )}
       </div>
 
-      {/* Zone de texte résultat pleine hauteur ou empty state */}
-      {hasResult ? (
-        <textarea
-          readOnly
-          value={outputText}
-          className="w-full min-h-[420px] lg:min-h-[500px] p-4 bg-transparent font-mono text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 outline-none focus-visible:ring-1 focus-visible:ring-zinc-400 dark:focus-visible:ring-zinc-600 rounded-lg resize-none leading-relaxed select-all"
-        />
-      ) : (
-        <div className="w-full min-h-[420px] lg:min-h-[500px] flex flex-col items-center justify-center p-8 text-center gap-3 text-zinc-400">
-          <ShieldCheck className="w-8 h-8 stroke-[1.2] text-zinc-300 dark:text-zinc-700" />
-          <div className="max-w-xs space-y-1">
-            <p className="text-xs font-mono text-zinc-500 dark:text-zinc-400">
-              {isFr ? 'Aucun texte épuré pour le moment' : 'No cleaned output yet'}
-            </p>
-            <p className="text-[11px] font-mono text-zinc-400 dark:text-zinc-600">
-              {isFr
-                ? 'Saisissez ou collez votre texte à gauche, puis cliquez sur « Nettoyer le texte ».'
-                : 'Paste text on the left, then click "Scrub Text".'}
-            </p>
-          </div>
-        </div>
-      )}
+      {content}
     </div>
   );
 }

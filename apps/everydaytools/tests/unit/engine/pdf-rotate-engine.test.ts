@@ -39,7 +39,7 @@ describe('PDF Rotate Engine Contract (TDD RED)', () => {
 
     expect(result.data).toBeInstanceOf(Blob);
     expect(result.data.type).toBe('application/pdf');
-    expect(result.filename).toBe('doc_rotated.pdf');
+    expect(result.filename).toBe('doc-rotated.pdf');
     const meta = result.metadata as unknown as PdfRotateMetadata;
     expect(meta.pageCount).toBe(3);
     expect(meta.rotatedCount).toBe(3);

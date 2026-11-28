@@ -5,5 +5,4 @@ export * from './JsonSourcePanel';
 export * from './JsonTreeNode';
 export * from './JsonTableView';
 export * from './JsonOutputPanel';
-export * from './JsonErrorBanner';
 export * from './JsonFormatterWorkbench';

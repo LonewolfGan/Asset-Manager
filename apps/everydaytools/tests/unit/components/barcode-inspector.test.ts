@@ -53,7 +53,8 @@ describe('BarcodeInspector', () => {
     const widthBtn2px = Array.from(container.querySelectorAll('button')).find(
       (b) => b.textContent?.trim() === '2px'
     );
-    expect(widthBtn2px?.className).toContain('var(--accent)');
+    expect(widthBtn2px?.className).toContain('bg-zinc-900');
+    expect(widthBtn2px?.className).not.toContain('var(--accent)');
     expect(widthBtn2px?.className).not.toContain('#FF6B35');
 
     const switchBtn = container.querySelector('button[role="switch"]');
@@ -63,7 +64,8 @@ describe('BarcodeInspector', () => {
     const bottomBtn = Array.from(container.querySelectorAll('button')).find(
       (b) => b.textContent?.trim() === 'Dessous' || b.textContent?.trim() === 'Bottom'
     );
-    expect(bottomBtn?.className).toContain('var(--accent)');
+    expect(bottomBtn?.className).toContain('bg-zinc-900');
+    expect(bottomBtn?.className).not.toContain('var(--accent)');
     expect(bottomBtn?.className).not.toContain('#FF6B35');
   });
 });

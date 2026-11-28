@@ -9,7 +9,7 @@ import {
   type ConversionFormat,
 } from '@/components/conversion';
 import { useImageFiltersWorkflow } from '@/hooks/use-image-filters-workflow';
-import { FiltersTopBar } from '@/components/image-filters/FiltersTopBar';
+import { FiltersStudioHeader } from '@/components/image-filters/FiltersStudioHeader';
 import { FiltersViewport } from '@/components/image-filters/FiltersViewport';
 import { FiltersConsoleSection } from '@/components/image-filters/FiltersConsoleSection';
 
@@ -126,20 +126,17 @@ export default function ImageFilters() {
                 transition={{ duration: 0.25, ease: [0.32, 0.72, 0, 1] }}
                 className="w-full space-y-4"
               >
-                {/* Barre de commande supérieure */}
-                <FiltersTopBar
+                {/* Barre de commande supérieure responsive */}
+                <FiltersStudioHeader
                   file={file}
                   originalDims={originalDims}
                   imageFormat={IMAGE_FORMAT}
                   viewMode={viewMode}
                   onViewModeChange={setViewMode}
-                  hasModifications={hasModifications}
-                  onResetAll={handleResetAll}
                   onFullReset={handleFullReset}
-                  isExportMenuOpen={isExportMenuOpen}
-                  setIsExportMenuOpen={setIsExportMenuOpen}
                   isExporting={isExporting}
                   onExportWithFormat={handleExportWithFormat}
+                  onFastExport={() => handleExportWithFormat('image/png')}
                   formatOptions={formatOptions}
                   isFr={isFr}
                 />

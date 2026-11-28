@@ -33,7 +33,7 @@ export function HomeHero() {
         textAlign: 'center',
         paddingTop: 'clamp(52px, 7vw, 80px)',
         paddingBottom: 'clamp(40px, 5vw, 56px)',
-        background: 'var(--hero-bg)',
+        background: 'transparent',
       }}
     >
       <style>{`

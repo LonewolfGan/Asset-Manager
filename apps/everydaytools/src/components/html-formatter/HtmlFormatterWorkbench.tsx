@@ -1,37 +1,26 @@
 import React from 'react';
-import { CodeWorkspaceSplit } from '@workspace/ui';
-import { ActionTooltip } from '@/components/ui/tooltip';
+import { StudioWorkbenchSplit } from '@workspace/ui/workspace';
 import { useLocale } from '@/hooks/use-locale';
 import { HtmlSourcePane } from './HtmlSourcePane';
 import { HtmlResultPane } from './HtmlResultPane';
 import type {
   Mode,
-  ViewOutput,
-  DeviceWidth,
   HtmlMetrics,
   HtmlIssue,
-  HTML_SAMPLES,
 } from '@/lib/html-formatter-logic';
 
 interface HtmlFormatterWorkbenchProps {
   input: string;
   hasContent: boolean;
   wordWrap: boolean;
-  editorHeight: number;
+  onToggleWordWrap?: (val: boolean) => void;
   isDragOver: boolean;
   mode: Mode;
-  outputView: ViewOutput;
-  deviceWidth: DeviceWidth;
   output: string;
-  highlightedOutput: string;
   metrics: HtmlMetrics;
   issues?: HtmlIssue[];
   onInputChange: (val: string) => void;
   onFileUpload: (file: File) => void;
-  onLoadSample?: (key: keyof typeof HTML_SAMPLES) => void;
-  onSetOutputView: (view: ViewOutput) => void;
-  onSetDeviceWidth: (device: DeviceWidth) => void;
-  onMouseDownResize: (e: React.MouseEvent) => void;
   setIsDragOver: (val: boolean) => void;
 }
 
@@ -39,99 +28,112 @@ export function HtmlFormatterWorkbench({
   input,
   hasContent,
   wordWrap,
-  editorHeight,
+  onToggleWordWrap,
   isDragOver,
   mode,
-  outputView,
-  deviceWidth,
   output,
-  highlightedOutput,
   metrics,
-  issues,
+  issues = [],
   onInputChange,
   onFileUpload,
-  onLoadSample,
-  onSetOutputView,
-  onSetDeviceWidth,
-  onMouseDownResize,
   setIsDragOver,
 }: HtmlFormatterWorkbenchProps) {
   const { isFr } = useLocale();
+  const [outputWordWrap, setOutputWordWrap] = React.useState(true);
+
+  const lineCount = input ? input.split('\n').length : 0;
+  const sourceTitle = isFr ? 'Source HTML' : 'HTML Source';
+
+  const sourceMetrics = hasContent ? (
+    <span>
+      ({lineCount} {isFr ? 'lignes' : 'lines'} · {metrics.inputBytes}{' '}
+      {isFr ? 'octets' : 'bytes'})
+    </span>
+  ) : undefined;
+
+  const outputTitle =
+    mode === 'minify'
+      ? isFr
+        ? 'HTML Minifié'
+        : 'Minified HTML'
+      : isFr
+      ? 'HTML Formaté'
+      : 'Formatted HTML';
+
+  const outputMetrics = hasContent ? (
+    <span className="flex items-center gap-1.5">
+      <span>
+        {metrics.outputBytes} {isFr ? 'octets' : 'bytes'}
+      </span>
+      {mode === 'minify' && metrics.savingsPercent > 0 && (
+        <span className="text-[11px] px-1.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-mono font-medium">
+          -{metrics.savingsPercent}%
+        </span>
+      )}
+    </span>
+  ) : undefined;
 
   return (
-    <div
-      onDragEnter={(e) => {
-        e.preventDefault();
-        setIsDragOver(true);
+    <StudioWorkbenchSplit
+      className="w-full shadow-xs"
+      isDragOver={isDragOver}
+      dragMessage={
+        isFr
+          ? 'Déposez votre fichier .html pour le formater'
+          : 'Drop your .html file to format it'
+      }
+      onDropFile={(file: File) => {
+        setIsDragOver(false);
+        onFileUpload(file);
       }}
-      onDragOver={(e) => {
-        e.preventDefault();
+      sourceTitle={sourceTitle}
+      sourceMetrics={sourceMetrics}
+      sourceUpload={{
+        onFileSelect: onFileUpload,
+        accept: '.html,.htm,.txt,text/html',
+        label: isFr ? 'Importer .html' : 'Import .html',
       }}
-      onDragLeave={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node)) {
-          setIsDragOver(false);
-        }
-      }}
-      className="relative"
-    >
-      <CodeWorkspaceSplit
-        isDragOver={isDragOver}
-        dragMessage={
-          isFr
-            ? 'Déposez votre fichier .html pour le formater'
-            : 'Drop your .html file to format it'
-        }
-        onDropFile={(file) => {
-          setIsDragOver(false);
-          onFileUpload(file);
-        }}
-        footerSlot={
-          <ActionTooltip
-            label={
-              isFr
-                ? 'Glisser verticalement pour ajuster la hauteur'
-                : 'Drag vertically to adjust height'
+      sourceWrap={
+        hasContent
+          ? {
+              wrapped: wordWrap,
+              onToggle: onToggleWordWrap || (() => {}),
             }
-            side="bottom"
-          >
-            <div
-              onMouseDown={onMouseDownResize}
-              className="h-3.5 w-full bg-zinc-50/80 dark:bg-zinc-900/40 hover:bg-zinc-100 dark:hover:bg-zinc-800/80 cursor-row-resize flex items-center justify-center border-t border-zinc-200 dark:border-white/10 select-none group transition-colors"
-            >
-              <div className="w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 group-hover:bg-zinc-400 dark:group-hover:bg-zinc-500 transition-colors" />
-            </div>
-          </ActionTooltip>
-        }
-      >
-        <div className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-zinc-200 dark:divide-white/10">
-          <HtmlSourcePane
-            input={input}
-            hasContent={hasContent}
-            wordWrap={wordWrap}
-            editorHeight={editorHeight}
-            inputBytes={metrics.inputBytes}
-            issues={issues}
-            onInputChange={onInputChange}
-            onFileUpload={onFileUpload}
-            onLoadSample={onLoadSample}
-          />
-
-          <HtmlResultPane
-            mode={mode}
-            outputView={outputView}
-            deviceWidth={deviceWidth}
-            editorHeight={editorHeight}
-            wordWrap={wordWrap}
-            hasContent={hasContent}
-            output={output}
-            input={input}
-            highlightedOutput={highlightedOutput}
-            metrics={metrics}
-            onSetOutputView={onSetOutputView}
-            onSetDeviceWidth={onSetDeviceWidth}
-          />
-        </div>
-      </CodeWorkspaceSplit>
-    </div>
+          : undefined
+      }
+      outputTitle={outputTitle}
+      outputMetrics={outputMetrics}
+      outputWrap={
+        hasContent
+          ? {
+              wrapped: outputWordWrap,
+              onToggle: setOutputWordWrap,
+            }
+          : undefined
+      }
+      height={540}
+      isFr={isFr}
+      sourceContent={
+        <HtmlSourcePane
+          input={input}
+          hasContent={hasContent}
+          wordWrap={wordWrap}
+          onToggleWordWrap={onToggleWordWrap}
+          inputBytes={metrics.inputBytes}
+          errorLine={issues[0]?.line}
+          issues={issues}
+          onInputChange={onInputChange}
+          onFileUpload={onFileUpload}
+          hideHeader={true}
+        />
+      }
+      outputContent={
+        <HtmlResultPane
+          wordWrap={outputWordWrap}
+          hasContent={hasContent}
+          output={output}
+        />
+      }
+    />
   );
 }

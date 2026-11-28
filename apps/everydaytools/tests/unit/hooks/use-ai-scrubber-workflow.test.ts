@@ -186,4 +186,39 @@ describe('useAiScrubberWorkflow (TDD RED Phase)', () => {
     expect(hook.current.inputText).toBe('');
     hook.unmount();
   });
+
+  it('supports activeFile state when importing a file via handleFileSelect and clearing via handleRemoveFile', async () => {
+    const hook = renderWorkflowHook(true);
+    expect(hook.current.activeFile).toBeNull();
+
+    const sampleFile = new File(['Contenu du document avec tiret — cadratin'], 'guide-editorial.md', {
+      type: 'text/markdown',
+    });
+
+    await act(async () => {
+      hook.current.handleFileSelect(sampleFile);
+      await new Promise((r) => setTimeout(r, 50));
+    });
+
+    expect(hook.current.activeFile).toEqual({
+      name: 'guide-editorial.md',
+      size: sampleFile.size,
+    });
+    expect(hook.current.inputText).toBe('Contenu du document avec tiret — cadratin');
+
+    act(() => {
+      hook.current.handleRemoveFile();
+    });
+
+    expect(hook.current.activeFile).toBeNull();
+    expect(hook.current.inputText).toBe('');
+
+    // Verification of undo recovery after file removal
+    act(() => {
+      hook.current.handleUndo();
+    });
+    expect(hook.current.inputText).toBe('Contenu du document avec tiret — cadratin');
+
+    hook.unmount();
+  });
 });

@@ -7,16 +7,15 @@ import { useLocale } from '@/hooks/use-locale';
 import { consumeHandoffFile } from '@/lib/file-handoff';
 import { useFileDrop } from '@/hooks/use-file-drop';
 import { useToolWorkflow } from '@/engine/use-tool-workflow';
-import { pdfMergeEngine, type PdfMergeMetadata } from '@/engine/engines/pdf-merge-engine';
+import { pdfMergeEngine } from '@/engine/engines/pdf-merge-engine';
 import { usePdfMergeFiles } from '@/hooks/use-pdf-merge-reorder';
-import type { MergeResultData } from '@/lib/pdf-merge-logic';
 import {
   ConversionDropzone,
   NextActionModal,
   type ConversionFormat,
 } from '@/components/conversion';
-import { ProcessingAperture } from '@/components/conversion/ProcessingAperture';
-import { PdfMergeWorkbench, PdfMergeResultView } from '@/components/pdf-merge';
+import { downloadBlob } from '@/lib/download';
+import { PdfMergeWorkbench } from '@/components/pdf-merge';
 import { formatBytes } from '@/lib/utils';
 
 const PDF_FORMAT: ConversionFormat = {
@@ -33,9 +32,7 @@ export default function PdfMerge() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [isNextActionOpen, setIsNextActionOpen] = useState(false);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
-  const [outputFilename, setOutputFilename] = useState<string>(
-    isFr ? 'document_fusionne.pdf' : 'merged_document.pdf'
-  );
+  const [outputFilename, setOutputFilename] = useState<string>('document-merged.pdf');
 
   const engine = useMemo(() => {
     return {
@@ -61,18 +58,6 @@ export default function PdfMerge() {
 
   const filesState = usePdfMergeFiles({ isFr, setError });
   const { files, totalSize, handleFilesAdded } = filesState;
-
-  const result: MergeResultData | null = useMemo(() => {
-    if (!rawResult?.data) return null;
-    const meta = rawResult.metadata as (PdfMergeMetadata | undefined);
-    return {
-      blob: rawResult.data,
-      filename: rawResult.filename,
-      sizeAfter: rawResult.data.size,
-      sizeBefore: meta?.totalSize ?? totalSize,
-      count: meta?.mergedCount ?? files.length,
-    };
-  }, [rawResult, totalSize, files.length]);
 
   const { isDragging, handleDragOver, handleDragLeave, handleDrop } = useFileDrop({
     onFilesSelected: handleFilesAdded,
@@ -105,8 +90,23 @@ export default function PdfMerge() {
     }
     setError(null);
     const res = await handleExecute(files.map((item) => item.file));
+    if (res?.data) {
+      downloadBlob(res.data, res.filename || outputFilename || 'document-merged.pdf');
+    }
     return Boolean(res);
-  }, [files, handleExecute, isFr, setError, t.pdfMerge?.errorMin2]);
+  }, [files, handleExecute, isFr, outputFilename, setError, t.pdfMerge?.errorMin2]);
+
+  const handleOpenMoreActions = useCallback(async () => {
+    if (files.length < 2) return;
+    if (rawResult?.data) {
+      setIsNextActionOpen(true);
+      return;
+    }
+    const res = await handleExecute(files.map((item) => item.file));
+    if (res?.data) {
+      setIsNextActionOpen(true);
+    }
+  }, [files, rawResult, handleExecute]);
 
   return (
     <ToolPageLayout
@@ -161,7 +161,7 @@ export default function PdfMerge() {
           />
 
           <AnimatePresence mode="wait">
-            {files.length === 0 && !result && !isProcessing && (
+            {files.length === 0 && !rawResult && !isProcessing && (
               <div key="dropzone" className="w-full max-w-5xl mx-auto">
                 <ConversionDropzone
                   sourceFormat={PDF_FORMAT}
@@ -183,7 +183,7 @@ export default function PdfMerge() {
               </div>
             )}
 
-            {files.length > 0 && !result && !isProcessing && (
+            {files.length > 0 && (
               <PdfMergeWorkbench
                 key="workbench"
                 files={files}
@@ -199,6 +199,7 @@ export default function PdfMerge() {
                 fileInputRef={fileInputRef}
                 onReset={handleResetAll}
                 onMerge={handleMerge}
+                onOpenMoreActions={handleOpenMoreActions}
                 onViewModeChange={setViewMode}
                 onOutputFilenameChange={setOutputFilename}
                 onMoveItem={filesState.moveItem}
@@ -214,39 +215,6 @@ export default function PdfMerge() {
                 onDrop={handleDrop}
               />
             )}
-
-            {isProcessing && (
-              <div key="processing" className="w-full py-20 flex justify-center">
-                <ProcessingAperture
-                  formatIcon={PDF_FORMAT.icon}
-                  formatColor={PDF_FORMAT.color}
-                  formatAlt="PDF"
-                  stageLabel={isFr ? 'Reliure en cours' : 'Merging in progress'}
-                  title={
-                    isFr
-                      ? `Assemblage de ${files.length} documents`
-                      : `Merging ${files.length} documents`
-                  }
-                  detail={
-                    isFr
-                      ? `Poids total : ${formatBytes(totalSize)}`
-                      : `Total size: ${formatBytes(totalSize)}`
-                  }
-                />
-              </div>
-            )}
-
-            {result && !isProcessing && (
-              <PdfMergeResultView
-                key="result"
-                result={result}
-                formatIcon={PDF_FORMAT.icon}
-                isFr={isFr}
-                t={t}
-                onReset={handleResetAll}
-                onOpenNextAction={() => setIsNextActionOpen(true)}
-              />
-            )}
           </AnimatePresence>
         </div>
       </ToolWorkspace>
@@ -255,8 +223,8 @@ export default function PdfMerge() {
         isOpen={isNextActionOpen}
         onClose={() => setIsNextActionOpen(false)}
         toolId="pdf-merge"
-        resultBlob={result?.blob}
-        resultFilename={result?.filename}
+        resultBlob={rawResult?.data}
+        resultFilename={rawResult?.filename || outputFilename}
       />
     </ToolPageLayout>
   );

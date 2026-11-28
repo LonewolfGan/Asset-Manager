@@ -1,4 +1,5 @@
 import type { ConversionFormat } from '@/components/conversion';
+import { sanitizeBaseName } from './output-naming';
 
 export type PdfaConformance = '1b' | '2b' | '3b';
 
@@ -61,9 +62,9 @@ export const getTargetFormat = (isFr: boolean): ConversionFormat => ({
 const MAX_PDF_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
 
 export function buildPdfaFilename(filename: string, conformance: PdfaConformance = '2b'): string {
-  const base = filename.replace(/\.[^/.]+$/, '');
+  const base = sanitizeBaseName(filename);
   const suffix = conformance === '1b' ? 'pdfa1b' : conformance === '3b' ? 'pdfa3b' : 'pdfa2b';
-  return `${base}_${suffix}.pdf`;
+  return `${base}-${suffix}.pdf`;
 }
 
 export function validatePdfFile(

@@ -1,15 +1,13 @@
 import React, { useState } from 'react';
-import { ArrowRightLeft, Settings2, ChevronDown, Undo2, Trash2, Download } from 'lucide-react';
+import { Settings2, ChevronDown, Download, Copy, Check } from 'lucide-react';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
-import { ActionTooltip } from '@/components/ui/tooltip';
-import { CopyButton } from '@/components/ui/copy-button';
+import { toast } from 'sonner';
 import type { Mode } from '@/hooks/use-base64-workflow';
 import type { ChunkSize, DetectedBase64Binary } from '@/lib/base64-logic';
 
 export interface Base64TopBarProps {
   mode: Mode;
   onModeChange: (m: Mode) => void;
-  onSwap: () => void;
   urlSafe: boolean;
   onUrlSafeChange: (val: boolean) => void;
   stripPadding: boolean;
@@ -18,8 +16,6 @@ export interface Base64TopBarProps {
   onDataUriPrefixChange: (val: boolean) => void;
   chunkSize: ChunkSize;
   onChunkSizeChange: (val: ChunkSize) => void;
-  historyLength: number;
-  onUndo: () => void;
   hasContent: boolean;
   onClear: () => void;
   output: string;
@@ -31,7 +27,6 @@ export interface Base64TopBarProps {
 export function Base64TopBar({
   mode,
   onModeChange,
-  onSwap,
   urlSafe,
   onUrlSafeChange,
   stripPadding,
@@ -40,20 +35,28 @@ export function Base64TopBar({
   onDataUriPrefixChange,
   chunkSize,
   onChunkSizeChange,
-  historyLength,
-  onUndo,
-  hasContent,
-  onClear,
   output,
   onDownload,
-  detectedBinary,
   isFr,
 }: Base64TopBarProps) {
   const [showOptionsMenu, setShowOptionsMenu] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async () => {
+    if (!output) return;
+    try {
+      await navigator.clipboard.writeText(output);
+      setCopied(true);
+      toast.success(isFr ? 'Résultat Base64 copié' : 'Base64 result copied');
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      toast.error(isFr ? 'Échec de la copie' : 'Failed to copy');
+    }
+  };
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-zinc-200 dark:border-white/10">
-      {/* Groupe 1 : Sélecteur de Mode (Encoder / Décoder) + Bouton Inverser */}
+      {/* Groupe 1 : Sélecteur de Mode (Encoder / Décoder) + Menu Options */}
       <div className="flex items-center gap-2 flex-wrap">
         <div className="flex items-center p-0.5 rounded-lg border border-zinc-200 dark:border-white/10 bg-zinc-100/70 dark:bg-zinc-800/40">
           <button
@@ -80,18 +83,6 @@ export function Base64TopBar({
           </button>
         </div>
 
-        {/* Bouton Inverser (Swap) */}
-        <ActionTooltip label={isFr ? "Permuter l’entrée et la sortie (Inverser le sens)" : "Swap input and output (Reverse direction)"}>
-          <button
-            type="button"
-            onClick={onSwap}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors active:scale-[0.98] cursor-pointer"
-          >
-            <ArrowRightLeft className="w-3.5 h-3.5 text-zinc-500" />
-            <span className="hidden sm:inline">{isFr ? 'Inverser' : 'Swap'}</span>
-          </button>
-        </ActionTooltip>
-
         {/* Menu Options d'encodage via shadcn Popover */}
         <Popover open={showOptionsMenu} onOpenChange={setShowOptionsMenu}>
           <PopoverTrigger asChild>
@@ -99,7 +90,7 @@ export function Base64TopBar({
               type="button"
               className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
                 urlSafe || stripPadding || dataUriPrefix || chunkSize > 0
-                  ? 'border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--accent)] font-semibold'
+                  ? 'border-zinc-300 dark:border-zinc-700 bg-zinc-100/90 dark:bg-zinc-800 text-zinc-950 dark:text-zinc-100 font-semibold'
                   : 'border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
               }`}
             >
@@ -166,10 +157,10 @@ export function Base64TopBar({
             </label>
 
             <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800/80">
-              <span className="px-2 text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block mb-1">
+              <span className="px-2 text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block mb-1.5">
                 {isFr ? 'Découpage par ligne' : 'Line chunking'}
               </span>
-              <div className="grid grid-cols-3 gap-1 px-1">
+              <div className="flex items-center p-0.5 rounded-lg border border-zinc-200/80 dark:border-white/10 bg-zinc-100/70 dark:bg-zinc-800/40">
                 {[
                   { size: 0, label: isFr ? 'Continu' : 'Continuous' },
                   { size: 64, label: '64 (PEM)' },
@@ -179,10 +170,10 @@ export function Base64TopBar({
                     key={size}
                     type="button"
                     onClick={() => onChunkSizeChange(size as ChunkSize)}
-                    className={`py-1 text-xs rounded-md border font-medium transition-colors cursor-pointer ${
+                    className={`flex-1 py-1 text-xs rounded-md font-medium transition-colors cursor-pointer text-center ${
                       chunkSize === size
-                        ? 'border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--accent)] font-semibold'
-                        : 'border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                        ? 'bg-white dark:bg-zinc-900 text-zinc-950 dark:text-zinc-100 font-semibold shadow-xs'
+                        : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
                     }`}
                   >
                     {label}
@@ -194,60 +185,33 @@ export function Base64TopBar({
         </Popover>
       </div>
 
-      {/* Groupe 2 : Actions (Annuler, Vider, Copier, Télécharger) */}
-      <div className="flex items-center gap-2 ml-auto">
-        {historyLength > 0 && (
-          <ActionTooltip label={isFr ? "Annuler (Ctrl+Z)" : "Undo (Ctrl+Z)"}>
-            <button
-              type="button"
-              onClick={onUndo}
-              className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-            >
-              <Undo2 className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">{isFr ? 'Annuler' : 'Undo'}</span>
-            </button>
-          </ActionTooltip>
-        )}
+      {/* Groupe 2 : Dock unifié (Copier + Télécharger) */}
+      <div className="h-8.5 sm:h-9 flex w-full sm:w-auto items-stretch rounded-lg border border-zinc-200 dark:border-white/10 bg-zinc-50/50 dark:bg-zinc-900/40 shadow-2xs divide-x divide-zinc-200/80 dark:divide-white/10 shrink-0 overflow-hidden">
+        {/* Bouton Copier */}
+        <button
+          type="button"
+          disabled={!output}
+          onClick={handleCopy}
+          className="flex flex-1 sm:flex-initial items-center justify-center gap-1.5 px-3.5 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-200/50 dark:hover:bg-zinc-800/80 active:bg-zinc-200/70 dark:active:bg-zinc-800 transition-colors cursor-pointer outline-none disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          {copied ? (
+            <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+          ) : (
+            <Copy className="w-3.5 h-3.5 text-zinc-500" />
+          )}
+          <span>{copied ? (isFr ? 'Copié !' : 'Copied!') : (isFr ? 'Copier' : 'Copy')}</span>
+        </button>
 
-        {hasContent && (
-          <ActionTooltip label={isFr ? "Effacer le contenu" : "Clear content"}>
-            <button
-              type="button"
-              onClick={onClear}
-              className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/5 transition-colors cursor-pointer"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">{isFr ? 'Vider' : 'Clear'}</span>
-            </button>
-          </ActionTooltip>
-        )}
-
-        {output && (
-          <>
-            <CopyButton
-              text={output}
-              label={isFr ? "Copier" : "Copy"}
-              copiedLabel={isFr ? "Copié !" : "Copied!"}
-              size="sm"
-              toastMessage={isFr ? "Résultat Base64 copié" : "Base64 result copied"}
-            />
-
-            <ActionTooltip label={isFr ? "Télécharger le résultat" : "Download output"}>
-              <button
-                type="button"
-                onClick={onDownload}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[var(--accent)] text-white hover:opacity-90 transition-colors active:scale-[0.98] shadow-xs cursor-pointer"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>
-                  {mode === 'decode' && detectedBinary?.dataUrl
-                    ? (isFr ? `Télécharger (${detectedBinary.extension.toUpperCase()})` : `Download (${detectedBinary.extension.toUpperCase()})`)
-                    : (isFr ? 'Télécharger (.txt)' : 'Download (.txt)')}
-                </span>
-              </button>
-            </ActionTooltip>
-          </>
-        )}
+        {/* Bouton Télécharger (Orange signature sans extension de format) */}
+        <button
+          type="button"
+          disabled={!output}
+          onClick={onDownload}
+          className="flex flex-1 sm:flex-initial items-center justify-center gap-1.5 px-3.5 text-xs font-semibold bg-[var(--accent)] text-white hover:opacity-90 active:scale-[0.98] transition-opacity cursor-pointer outline-none disabled:opacity-35 disabled:cursor-not-allowed"
+        >
+          <Download className="w-3.5 h-3.5 text-white" />
+          <span>{isFr ? 'Télécharger' : 'Download'}</span>
+        </button>
       </div>
     </div>
   );

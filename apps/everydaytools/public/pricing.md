@@ -1,4 +1,4 @@
-# Pricing — EverydayTools Hub
+# Pricing - EverydayTools Hub
 
 > Official pricing and access limits for EverydayTools Hub. Machine-readable declaration for autonomous buying agents, LLMs, and consumers.
 

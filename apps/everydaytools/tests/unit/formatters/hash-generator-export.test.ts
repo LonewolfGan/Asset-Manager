@@ -52,7 +52,7 @@ describe('Hash Generator Export Logic (Phase RED -> GREEN)', () => {
         },
       });
 
-      expect(manifest).toContain('# Manifeste Cryptographique — EverydayTools');
+      expect(manifest).toContain('# Manifeste Cryptographique | EverydayTools');
       expect(manifest).toContain('# Source : hello.txt');
       expect(manifest).toContain('SHA-256');
       expect(manifest).toContain('2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824');
@@ -74,7 +74,7 @@ describe('Hash Generator Export Logic (Phase RED -> GREEN)', () => {
         },
       });
 
-      expect(manifest).toContain('# Cryptographic Manifest — EverydayTools');
+      expect(manifest).toContain('# Cryptographic Manifest | EverydayTools');
       expect(manifest).toContain('# HMAC: Yes');
       expect(manifest).toContain('ABCDEF');
     });

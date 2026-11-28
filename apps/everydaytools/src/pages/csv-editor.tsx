@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
 import { useLocale } from '@/hooks/use-locale';
-import { AlertCircle, Plus, FileSpreadsheet } from 'lucide-react';
+import { AlertCircle, Plus } from 'lucide-react';
 import {
   ConversionDropzone,
   DocumentNextActionModal,
@@ -113,15 +113,6 @@ export default function CsvEditor() {
                   >
                     <Plus size={16} />
                     <span>{isFr ? 'Créer un tableau vierge' : 'Create blank table'}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={table.handleLoadSample}
-                    className="h-11 px-5 rounded-xl border border-black/10 dark:border-white/10 bg-white dark:bg-zinc-900 hover:bg-neutral-100 dark:hover:bg-zinc-800 text-sm font-medium text-zinc-900 dark:text-zinc-100 transition-colors duration-150 flex items-center gap-2.5 cursor-pointer active:scale-[0.98] shadow-sm"
-                  >
-                    <FileSpreadsheet size={16} className="text-zinc-500 dark:text-zinc-400" />
-                    <span>{isFr ? "Charger des données d'exemple" : 'Load sample data'}</span>
                   </button>
                 </div>
               </div>

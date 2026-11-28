@@ -1,4 +1,5 @@
 import type { ConversionFormat } from '@/components/conversion';
+import { sanitizeBaseName } from './output-naming';
 
 export type ImageTargetFormat = 'png' | 'jpg' | 'webp';
 
@@ -65,14 +66,16 @@ export function buildSlideFilename(
   slideIndex: number,
   format: ImageTargetFormat
 ): string {
-  return `${baseName}_slide_${slideIndex}.${format}`;
+  const base = sanitizeBaseName(baseName);
+  return `${base}-slide-${slideIndex}.${format}`;
 }
 
 export function buildSlideZipFilename(
   baseName: string,
   format: ImageTargetFormat
 ): string {
-  return `${baseName}_slides_${format}.zip`;
+  const base = sanitizeBaseName(baseName);
+  return `${base}-slides-${format}.zip`;
 }
 
 export async function convertSlideFormat(

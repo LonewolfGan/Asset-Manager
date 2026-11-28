@@ -1,5 +1,6 @@
 import type { ToolEngineContract, ToolExecuteOptions, ToolResult } from '../tool-contract';
 import { apiUrl } from '@/lib/apiBase';
+import { formatConvertedFilename, formatBatchZipFilename } from '@/lib/output-naming';
 
 export interface PdfToImageExecuteOptions extends ToolExecuteOptions {
   format?: 'png' | 'jpeg' | 'webp';
@@ -41,9 +42,10 @@ export function createPdfToImageEngine(
       const blob = await res.blob();
       const contentType = res.headers.get('content-type') ?? blob.type;
       const isZip = contentType.includes('zip') || contentType.includes('octet-stream');
-      const baseName = file.name.replace(/\.pdf$/i, '').trim() || 'document';
       const ext = mergedOptions.format ?? 'png';
-      const filename = isZip ? `${baseName}_images.zip` : `${baseName}.${ext}`;
+      const filename = isZip
+        ? formatBatchZipFilename(file.name, 'images')
+        : formatConvertedFilename(file.name, ext);
 
       return {
         data: blob,

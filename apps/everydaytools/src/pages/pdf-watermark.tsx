@@ -6,14 +6,11 @@ import { ToolWorkspace } from '@/components/ToolContent';
 import { useLocale } from '@/hooks/use-locale';
 import {
   ConversionDropzone,
-  ConversionResult,
   NextActionModal,
   type ConversionFormat,
 } from '@/components/conversion';
-import { ProcessingAperture } from '@/components/conversion/ProcessingAperture';
 import {
   BASE_SOURCE_FORMAT,
-  BASE_TARGET_FORMAT,
   getWatermarkPresets,
 } from '@/lib/pdf-watermark-logic';
 import { usePdfPagePreview } from '@/hooks/use-pdf-page-preview';
@@ -37,14 +34,6 @@ export default function PdfWatermark() {
     () => ({
       ...BASE_SOURCE_FORMAT,
       subLabel: isFr ? 'Document source' : 'Source document',
-    }),
-    [isFr]
-  );
-
-  const targetFormat: ConversionFormat = useMemo(
-    () => ({
-      ...BASE_TARGET_FORMAT,
-      subLabel: isFr ? 'Document filigrané' : 'Watermarked document',
     }),
     [isFr]
   );
@@ -100,16 +89,6 @@ export default function PdfWatermark() {
 
   const preview = usePdfPagePreview(inputFile ?? undefined);
 
-  const watermarkResult = useMemo(() => {
-    if (!result?.data || !inputFile) return null;
-    return {
-      blob: result.data,
-      filename: result.filename,
-      sizeAfter: result.resultSize ?? result.data.size,
-      sizeBefore: result.originalSize ?? inputFile.size,
-    };
-  }, [result, inputFile]);
-
   const handleReset = useCallback(() => {
     handleWorkflowReset();
     opts.resetOptions();
@@ -125,11 +104,25 @@ export default function PdfWatermark() {
     return () => window.removeEventListener('keydown', onKey);
   }, [inputFile, isProcessing, handleReset]);
 
-  const handleDownload = useCallback(() => {
-    if (!watermarkResult) return;
-    downloadBlob(watermarkResult.blob, watermarkResult.filename);
-    setTimeout(() => setIsNextActionOpen(true), 450);
-  }, [watermarkResult]);
+  const handleConvert = useCallback(async () => {
+    if (!inputFile) return;
+    const res = await handleExecute(inputFile);
+    if (res?.data) {
+      downloadBlob(res.data, res.filename || 'watermarked.pdf');
+    }
+  }, [inputFile, handleExecute]);
+
+  const handleOpenMoreActions = useCallback(async () => {
+    if (!inputFile) return;
+    if (result?.data) {
+      setIsNextActionOpen(true);
+      return;
+    }
+    const res = await handleExecute(inputFile);
+    if (res?.data) {
+      setIsNextActionOpen(true);
+    }
+  }, [inputFile, result, handleExecute]);
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -186,7 +179,7 @@ export default function PdfWatermark() {
           </AnimatePresence>
 
           <AnimatePresence mode="wait">
-            {!inputFile && !watermarkResult && !isProcessing && (
+            {!inputFile && !isProcessing && (
               <div className="w-full max-w-5xl mx-auto">
                 <ConversionDropzone
                   sourceFormat={sourceFormat}
@@ -206,7 +199,7 @@ export default function PdfWatermark() {
               </div>
             )}
 
-            {inputFile && !watermarkResult && !isProcessing && (
+            {inputFile && (
               <PdfWatermarkWorkbench
                 file={inputFile}
                 sourceFormat={sourceFormat}
@@ -215,7 +208,8 @@ export default function PdfWatermark() {
                 isFr={isFr}
                 tc={tc}
                 onReset={handleReset}
-                onConvert={handleExecute}
+                onConvert={handleConvert}
+                onOpenMoreActions={handleOpenMoreActions}
                 text={opts.text}
                 setText={opts.setText}
                 presetTexts={presetTexts}
@@ -237,34 +231,6 @@ export default function PdfWatermark() {
                 onPageChange={preview.handlePageChange}
               />
             )}
-
-            {isProcessing && (
-              <ProcessingAperture
-                formatIcon={sourceFormat.icon}
-                formatColor={sourceFormat.color}
-                formatAlt="PDF"
-                stageLabel={
-                  isFr
-                    ? 'Incrustation du filigrane en cours'
-                    : 'Applying watermark to PDF document'
-                }
-                title={formatBytes(inputFile?.size ?? 0)}
-                detail={inputFile?.name}
-              />
-            )}
-
-            {watermarkResult && !isProcessing && (
-              <ConversionResult
-                targetFormat={targetFormat}
-                resultFileName={watermarkResult.filename}
-                resultFileSize={watermarkResult.sizeAfter}
-                downloadBtnLabel={tc.downloadWatermarked ?? (isFr ? 'Télécharger le PDF filigrané' : 'Download watermarked PDF')}
-                resetBtnLabel={isFr ? 'Filigraner un autre document' : 'Watermark another document'}
-                onDownload={handleDownload}
-                onReset={handleReset}
-                downloadBtnColor="#FF6B35"
-              />
-            )}
           </AnimatePresence>
         </div>
       </ToolWorkspace>
@@ -273,8 +239,8 @@ export default function PdfWatermark() {
         isOpen={isNextActionOpen}
         onClose={() => setIsNextActionOpen(false)}
         toolId="pdf-watermark"
-        resultBlob={watermarkResult?.blob}
-        resultFilename={watermarkResult?.filename}
+        resultBlob={result?.data}
+        resultFilename={result?.filename}
       />
     </ToolPageLayout>
   );

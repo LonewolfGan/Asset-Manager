@@ -2,8 +2,8 @@ import React, { useState, useCallback, useEffect } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
-import { Eye, AlertCircle } from 'lucide-react';
-import { CopyButton } from '@/components/ui/copy-button';
+import { AlertCircle } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 import { useLocale } from '@/hooks/use-locale';
 import { downloadBlob } from '@/lib/download';
 import { useToolWorkflow } from '@/engine/use-tool-workflow';
@@ -37,6 +37,7 @@ const getTargetFormat = (isFr: boolean): ConversionFormat => ({
 
 export default function PdfToMarkdown() {
   const { t, isFr } = useLocale();
+  const { toast } = useToast();
   const tc = (t as any).pdfToMarkdown ?? {};
   const sourceFormat = getSourceFormat(isFr);
   const targetFormat = getTargetFormat(isFr);
@@ -92,6 +93,15 @@ export default function PdfToMarkdown() {
     setExtractedMarkdown('');
   }, [baseReset]);
 
+  const handleCopyMarkdown = useCallback(() => {
+    if (!extractedMarkdown) return;
+    navigator.clipboard.writeText(extractedMarkdown);
+    toast({
+      title: isFr ? 'Markdown copié !' : 'Markdown copied!',
+      description: isFr ? 'Le texte Markdown est dans votre presse-papiers.' : 'Markdown content copied to clipboard.',
+    });
+  }, [extractedMarkdown, isFr, toast]);
+
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -114,7 +124,6 @@ export default function PdfToMarkdown() {
   const handleDownload = useCallback(() => {
     if (result?.data) {
       downloadBlob(result.data, result.filename ?? 'document.md');
-      setTimeout(() => setIsNextActionOpen(true), 450);
     }
   }, [result]);
 
@@ -209,26 +218,11 @@ export default function PdfToMarkdown() {
                 resetBtnLabel={tc?.convertAnother ?? (isFr ? 'Convertir un autre PDF' : 'Convert another PDF')}
                 onDownload={handleDownload}
                 onReset={handleReset}
-                extraActions={
-                  <>
-                    <CopyButton
-                      text={extractedMarkdown}
-                      label={tc?.copyMd ?? (isFr ? 'Copier le Markdown' : 'Copy Markdown')}
-                      copiedLabel={tc?.copiedMd ?? (isFr ? 'Copié !' : 'Copied!')}
-                      variant="pill"
-                      className="h-12 px-6 text-sm font-sans"
-                    />
-
-                    <button
-                      type="button"
-                      onClick={() => setIsPreviewOpen(true)}
-                      className="h-12 px-6 rounded-full border border-neutral-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-neutral-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-medium text-base active:scale-[0.98] transition-[color,background-color,border-color,opacity,box-shadow,transform] flex items-center gap-2.5 shadow-sm cursor-pointer"
-                    >
-                      <Eye size={16} strokeWidth={2.2} />
-                      <span>{tc?.previewText ?? (t as any).pdfToText?.previewText ?? (isFr ? "Voir l'aperçu" : 'Preview')}</span>
-                    </button>
-                  </>
-                }
+                onOpenNextAction={() => setIsNextActionOpen(true)}
+                onCopy={handleCopyMarkdown}
+                copyLabel={tc?.copyMd ?? (isFr ? 'Copier le Markdown' : 'Copy Markdown')}
+                onPreview={() => setIsPreviewOpen(true)}
+                previewLabel={tc?.previewText ?? (t as any).pdfToText?.previewText ?? (isFr ? "Voir l'aperçu" : 'Preview')}
               />
             )}
           </AnimatePresence>

@@ -9,7 +9,6 @@ import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
 import { useImageCropWorkflow } from '../hooks/use-image-crop-workflow';
 import { ImageCropWorkbench } from '../components/image-crop/ImageCropWorkbench';
-import { ImageCropResultShowcase } from '../components/image-crop/ImageCropResultShowcase';
 
 export default function ImageCrop() {
   const { t, isFr } = useLocale();
@@ -41,13 +40,22 @@ export default function ImageCrop() {
     handleMaximizeCrop,
     handleResetCrop,
     handleProcessCrop,
-    handleDownload,
     handleFullReset,
-    handleBackToEditor,
-    originalRatioLabel,
     croppedRatioLabel,
     surfaceRetainedPct,
   } = useImageCropWorkflow();
+
+  const handleOpenMoreActions = React.useCallback(async () => {
+    if (!file) return;
+    if (result?.blob) {
+      setIsNextActionOpen(true);
+      return;
+    }
+    const res = await handleProcessCrop();
+    if (res?.blob) {
+      setIsNextActionOpen(true);
+    }
+  }, [file, result, handleProcessCrop, setIsNextActionOpen]);
 
   const titleText = t.tools?.['image-crop']?.title ?? (isFr ? 'Recadrer une image' : 'Crop Image');
   const descText =
@@ -124,8 +132,8 @@ export default function ImageCrop() {
               </motion.div>
             )}
 
-            {/* ─── SCÈNE 2 : L'ATELIER STUDIO PRO ─── */}
-            {file && !result && (
+            {/* ─── SCÈNE 2 : L'ATELIER STUDIO PRO IN-PLACE ─── */}
+            {file && (
               <motion.div
                 key="studio-scene"
                 initial={{ opacity: 0, y: 14 }}
@@ -143,6 +151,7 @@ export default function ImageCrop() {
                   onFullReset={handleFullReset}
                   onResetCrop={handleResetCrop}
                   onProcessCrop={handleProcessCrop}
+                  onOpenMoreActions={handleOpenMoreActions}
                   imgObj={imgObj}
                   crop={crop}
                   setCrop={setCrop}
@@ -153,29 +162,6 @@ export default function ImageCrop() {
                   onSwapOrientation={handleSwapOrientation}
                   croppedRatioLabel={croppedRatioLabel}
                   surfaceRetainedPct={surfaceRetainedPct}
-                />
-              </motion.div>
-            )}
-
-            {/* ─── SCÈNE 3 : SCÈNE DE RÉSULTAT COMPACTE & DIRECTE ─── */}
-            {file && result && !isProcessing && (
-              <motion.div
-                key="result-scene"
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.98 }}
-                transition={{ duration: 0.25, ease: [0.32, 0.72, 0, 1] }}
-                className="w-full"
-              >
-                <ImageCropResultShowcase
-                  result={result}
-                  resultPreviewUrl={resultPreviewUrl}
-                  origW={origW}
-                  origH={origH}
-                  originalRatioLabel={originalRatioLabel}
-                  onDownload={handleDownload}
-                  onBackToEditor={handleBackToEditor}
-                  onFullReset={handleFullReset}
                 />
               </motion.div>
             )}

@@ -1,10 +1,14 @@
 import React from 'react';
+import { Edit3 } from 'lucide-react';
 import { type DiffLine } from '@/lib/diff-checker-logic';
 
 interface DiffUnifiedViewProps {
   diffLines: DiffLine[];
   editorHeight: number;
   wordWrap: boolean;
+  activeLineIndex?: number;
+  onSelectLine?: (lineIdx: number) => void;
+  onEditClick?: () => void;
   changeRefs: React.MutableRefObject<(HTMLDivElement | null)[]>;
   scrollContainerRef: React.RefObject<HTMLDivElement | null>;
   isFr: boolean;
@@ -14,25 +18,43 @@ export function DiffUnifiedView({
   diffLines,
   editorHeight,
   wordWrap,
+  activeLineIndex,
+  onSelectLine,
+  onEditClick,
   changeRefs,
   scrollContainerRef,
   isFr,
 }: DiffUnifiedViewProps) {
   return (
     <div className="flex flex-col">
-      <div className="h-9 px-4 border-b border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-zinc-900/50 flex items-center justify-between text-[11px] font-semibold text-zinc-600 dark:text-zinc-400 select-none">
-        <span>{isFr ? 'Rapport Unifié (Format Patch)' : 'Unified Report (Patch Format)'}</span>
-        <span className="font-mono text-zinc-400">
-          {diffLines.length} {isFr ? 'lignes traitées' : 'lines processed'}
-        </span>
+      <div className="h-10 px-4 border-b border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-zinc-900/50 flex items-center justify-between text-xs font-semibold text-zinc-700 dark:text-zinc-300 select-none">
+        <div className="flex items-center gap-2">
+          <span>{isFr ? 'Rapport Unifié (Format Patch)' : 'Unified Report (Patch Format)'}</span>
+          <span className="font-mono text-[11px] text-zinc-400">
+            {diffLines.length} {isFr ? 'lignes' : 'lines'}
+          </span>
+        </div>
+        {onEditClick && (
+          <button
+            type="button"
+            onClick={onEditClick}
+            className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-200/60 dark:hover:bg-zinc-800 transition-colors cursor-pointer active:scale-[0.98]"
+          >
+            <Edit3 className="w-3 h-3" />
+            <span>{isFr ? 'Modifier' : 'Edit'}</span>
+          </button>
+        )}
       </div>
 
       <div
         ref={scrollContainerRef}
-        style={{ height: `${editorHeight - 36}px` }}
+        style={{ height: `${editorHeight - 40}px` }}
         className="overflow-auto font-mono text-xs select-text divide-y divide-zinc-100 dark:divide-white/5"
       >
         {diffLines.map((line, idx) => {
+          const isChanged = line.type !== 'equal';
+          const isActive = idx === activeLineIndex;
+
           if (line.type === 'modify') {
             return (
               <div
@@ -40,7 +62,12 @@ export function DiffUnifiedView({
                 ref={(el) => {
                   changeRefs.current[idx] = el;
                 }}
-                className="space-y-0"
+                onClick={onSelectLine ? () => onSelectLine(idx) : undefined}
+                className={`space-y-0 transition-[box-shadow,opacity,background-color] duration-150 cursor-pointer ${
+                  isActive
+                    ? 'ring-2 ring-zinc-900 dark:ring-zinc-100 ring-inset relative z-10 shadow-xs'
+                    : ''
+                }`}
               >
                 {/* Ligne supprimée */}
                 <div className="flex items-start bg-red-500/10 dark:bg-red-950/25 border-l-2 border-red-500">
@@ -116,7 +143,14 @@ export function DiffUnifiedView({
               ref={(el) => {
                 changeRefs.current[idx] = el;
               }}
-              className={`flex items-start ${
+              onClick={isChanged && onSelectLine ? () => onSelectLine(idx) : undefined}
+              className={`flex items-start transition-[box-shadow,opacity,background-color] duration-150 ${
+                isChanged ? 'cursor-pointer hover:opacity-95' : ''
+              } ${
+                isActive
+                  ? 'ring-2 ring-zinc-900 dark:ring-zinc-100 ring-inset relative z-10 shadow-xs'
+                  : ''
+              } ${
                 isDel
                   ? 'bg-red-500/10 dark:bg-red-950/25 border-l-2 border-red-500'
                   : isAdd

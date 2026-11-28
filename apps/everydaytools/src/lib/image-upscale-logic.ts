@@ -1,3 +1,5 @@
+import { sanitizeBaseName, extractExtension } from './output-naming';
+
 export interface UpscaleDimensions {
   origW: number;
   origH: number;
@@ -60,13 +62,9 @@ export const IMAGE_FORMAT = {
 };
 
 export function getUpscaleOutputFilename(filename: string, scale: 2 | 4): string {
-  const dotIndex = filename.lastIndexOf('.');
-  if (dotIndex === -1) {
-    return `${filename}_${scale}x.png`;
-  }
-  const name = filename.slice(0, dotIndex);
-  const ext = filename.slice(dotIndex);
-  return `${name}_${scale}x${ext}`;
+  const base = sanitizeBaseName(filename);
+  const ext = extractExtension(filename, 'png');
+  return `${base}-${scale}x.${ext}`;
 }
 
 export async function upscaleCanvasClientSide(

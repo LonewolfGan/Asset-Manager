@@ -11,6 +11,8 @@ import {
   cleanPdfMetadata,
   cleanImageMetadata,
 } from '@/lib/metadata-cleaner-logic';
+import { formatTransformedFilename } from '@/lib/output-naming';
+import { downloadBlob } from '@/lib/download';
 import { useMetadataFilePreview } from './use-metadata-file-preview';
 
 export function useMetadataCleanerWorkflow(isFr: boolean) {
@@ -112,23 +114,18 @@ export function useMetadataCleanerWorkflow(isFr: boolean) {
         blob = await cleanImageMetadata(file, isFr);
       }
 
-      const outputFilename = `anonymized_${file.name}`;
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = outputFilename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      const outputFilename = formatTransformedFilename(file.name, 'cleaned', { extension: ext });
+      downloadBlob(blob, outputFilename);
 
-      setResult({
+      const cleanRes: CleanResult = {
         blob,
         filename: outputFilename,
         sizeBefore: file.size,
         sizeAfter: blob.size,
         tagsBeforeCount: inspection?.totalTags || 0,
-      });
+      };
+      setResult(cleanRes);
+      return cleanRes;
     } catch (e) {
       trackToolError('metadata-cleaner', 'general-error');
       setError(
@@ -138,6 +135,7 @@ export function useMetadataCleanerWorkflow(isFr: boolean) {
           ? 'Une erreur est survenue lors du nettoyage'
           : 'An error occurred during cleaning'
       );
+      return null;
     } finally {
       setIsProcessing(false);
     }
@@ -145,18 +143,21 @@ export function useMetadataCleanerWorkflow(isFr: boolean) {
 
   const handleDownload = () => {
     if (!result) return;
-    const url = URL.createObjectURL(result.blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = result.filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-
+    downloadBlob(result.blob, result.filename);
     setTimeout(() => {
       setIsNextActionOpen(true);
     }, 450);
+  };
+
+  const handleOpenMoreActions = async () => {
+    if (result) {
+      setIsNextActionOpen(true);
+      return;
+    }
+    const res = await handleClean();
+    if (res) {
+      setIsNextActionOpen(true);
+    }
   };
 
   const handleDragOver = (e: React.DragEvent) => {
@@ -218,6 +219,7 @@ export function useMetadataCleanerWorkflow(isFr: boolean) {
     handleReset,
     handleClean,
     handleDownload,
+    handleOpenMoreActions,
     handleDragOver,
     handleDragLeave,
     handleDrop,

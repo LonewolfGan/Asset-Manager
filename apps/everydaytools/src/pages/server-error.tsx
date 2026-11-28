@@ -27,7 +27,7 @@ export default function ServerError(props?: ServerErrorProps) {
   return (
     <>
       <Helmet>
-        <title>{isFr ? 'Erreur serveur (500) — EverydayTools' : 'Server Error (500) — EverydayTools'}</title>
+        <title>{isFr ? 'Erreur serveur (500) | EverydayTools' : 'Server Error (500) | EverydayTools'}</title>
         <meta name="robots" content="noindex, follow" />
       </Helmet>
 

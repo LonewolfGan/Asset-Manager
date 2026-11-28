@@ -1,11 +1,9 @@
 import React from 'react';
-import { FileSpreadsheet } from 'lucide-react';
 import {
   ConversionDropzone,
   type ConversionFormat,
 } from '@/components/conversion';
 import { CodeWorkspace } from '@/components/ui/code-workspace';
-import { SAMPLE_CSV_FR, SAMPLE_CSV_EN } from '@/lib/csv-viewer-samples';
 
 export interface CsvViewerDropzoneSceneProps {
   inputMode: 'file' | 'paste';
@@ -18,7 +16,6 @@ export interface CsvViewerDropzoneSceneProps {
   onDragOver: (e: React.DragEvent) => void;
   onDragLeave: () => void;
   onDrop: (e: React.DragEvent) => void;
-  onLoadSample: () => void;
   rawText: string;
   setRawText: (val: string) => void;
   onPasteSubmit: () => void;
@@ -35,7 +32,6 @@ export const CsvViewerDropzoneScene: React.FC<CsvViewerDropzoneSceneProps> = ({
   onDragOver,
   onDragLeave,
   onDrop,
-  onLoadSample,
   rawText,
   setRawText,
   onPasteSubmit,
@@ -97,17 +93,6 @@ export const CsvViewerDropzoneScene: React.FC<CsvViewerDropzoneSceneProps> = ({
             onDragLeave={onDragLeave}
             onDrop={onDrop}
           />
-
-          <div className="flex items-center justify-center pt-1">
-            <button
-              type="button"
-              onClick={onLoadSample}
-              className="h-11 px-5 rounded-xl border border-black/10 dark:border-white/10 bg-white dark:bg-zinc-900 hover:bg-neutral-100 dark:hover:bg-zinc-800 text-sm font-medium text-zinc-900 dark:text-zinc-100 transition-colors duration-150 flex items-center gap-2.5 cursor-pointer active:scale-[0.98] shadow-sm"
-            >
-              <FileSpreadsheet size={16} className="text-zinc-500 dark:text-zinc-400" />
-              <span>{isFr ? "Charger des données d'exemple" : 'Load sample data'}</span>
-            </button>
-          </div>
         </div>
       )}
 
@@ -129,7 +114,6 @@ export const CsvViewerDropzoneScene: React.FC<CsvViewerDropzoneSceneProps> = ({
                 ? 'Veuillez saisir vos données CSV ou tabulaires...'
                 : 'Enter your CSV or tabular data here...'
             }
-            sampleText={isFr ? SAMPLE_CSV_FR : SAMPLE_CSV_EN}
             onSubmit={onPasteSubmit}
             minHeight="240px"
             maxHeight="420px"

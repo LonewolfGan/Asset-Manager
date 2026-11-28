@@ -14,7 +14,7 @@ describe('MarkdownToolbarLayout anti-slop design system contract', () => {
     isFr: true,
   };
 
-  it('contains zero arbitrary hex colors #FF6B35 or #e85a26 and uses var(--accent)', () => {
+  it('renders unified action dock with zero arbitrary hex #FF6B35 and uses var(--accent)', () => {
     const html = renderToString(
       React.createElement(
         LocaleContext.Provider,
@@ -25,18 +25,11 @@ describe('MarkdownToolbarLayout anti-slop design system contract', () => {
           React.createElement(MarkdownToolbarLayout, {
             viewLayout: 'split',
             onViewLayoutChange: () => {},
-            wordWrap: true,
-            onToggleWordWrap: () => {},
             syncScroll: true,
             onToggleSyncScroll: () => {},
-            canUndo: true,
-            canRedo: true,
-            onUndo: () => {},
-            onRedo: () => {},
             hasContent: true,
             markdown: '# Hello',
             safeHtml: '<h1>Hello</h1>',
-            onClear: () => {},
             onDownloadMd: () => {},
             onDownloadHtml: () => {},
             isFr: true,
@@ -48,12 +41,40 @@ describe('MarkdownToolbarLayout anti-slop design system contract', () => {
     expect(html).not.toContain('#FF6B35');
     expect(html).not.toContain('#e85a26');
     expect(html).toContain('var(--accent)');
-    expect(html).toContain('bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)] transition-colors');
-    expect(html).toContain('Annuler');
-    expect(html).toContain('Rétablir');
+    expect(html).toContain('data-testid="markdown-output-action-dock"');
+    expect(html).toContain('Copier');
+    expect(html).toContain('Télécharger');
   });
 
-  it('omits undo and redo buttons when canUndo and canRedo are false', () => {
+  it('omits artificial undo and redo buttons from toolbar (native CodeMirror history rule)', () => {
+    const html = renderToString(
+      React.createElement(
+        LocaleContext.Provider,
+        { value: dummyLocale },
+        React.createElement(
+          TooltipProvider,
+          null,
+          React.createElement(MarkdownToolbarLayout, {
+            viewLayout: 'split',
+            onViewLayoutChange: () => {},
+            syncScroll: true,
+            onToggleSyncScroll: () => {},
+            hasContent: true,
+            markdown: '# Hello',
+            safeHtml: '<h1>Hello</h1>',
+            onDownloadMd: () => {},
+            onDownloadHtml: () => {},
+            isFr: true,
+          })
+        )
+      )
+    );
+
+    expect(html).not.toContain('Annuler');
+    expect(html).not.toContain('Rétablir');
+  });
+
+  it('does not render wrap button in the top toolbar (Option A: wrap belongs in pane headers)', () => {
     const html = renderToString(
       React.createElement(
         LocaleContext.Provider,
@@ -84,7 +105,40 @@ describe('MarkdownToolbarLayout anti-slop design system contract', () => {
       )
     );
 
-    expect(html).not.toContain('Annuler');
-    expect(html).not.toContain('Rétablir');
+    expect(html).not.toContain('Wrap');
+  });
+
+  it('does not contain destructive clear button (accident-prevention anti-slop)', () => {
+    const html = renderToString(
+      React.createElement(
+        LocaleContext.Provider,
+        { value: dummyLocale },
+        React.createElement(
+          TooltipProvider,
+          null,
+          React.createElement(MarkdownToolbarLayout, {
+            viewLayout: 'split',
+            onViewLayoutChange: () => {},
+            wordWrap: true,
+            onToggleWordWrap: () => {},
+            syncScroll: true,
+            onToggleSyncScroll: () => {},
+            canUndo: false,
+            canRedo: false,
+            onUndo: () => {},
+            onRedo: () => {},
+            hasContent: true,
+            markdown: '# Hello',
+            safeHtml: '<h1>Hello</h1>',
+            onClear: () => {},
+            onDownloadMd: () => {},
+            onDownloadHtml: () => {},
+            isFr: true,
+          })
+        )
+      )
+    );
+
+    expect(html).not.toContain('Vider');
   });
 });

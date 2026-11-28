@@ -25,7 +25,7 @@ const TooltipContent = React.forwardRef<
       className={cn(
         "z-50 rounded-md px-2.5 py-1 text-xs font-medium select-none shadow-md",
         "bg-zinc-900 text-zinc-100 border border-zinc-800",
-        "dark:bg-zinc-100 dark:text-zinc-900 dark:border-zinc-200/80",
+        "dark:bg-zinc-900 dark:text-zinc-100 dark:border-white/10",
         "animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
         "data-[side=bottom]:slide-in-from-top-1.5 data-[side=left]:slide-in-from-right-1.5 data-[side=right]:slide-in-from-left-1.5 data-[side=top]:slide-in-from-bottom-1.5",
         "origin-[--radix-tooltip-content-transform-origin]",
@@ -35,7 +35,7 @@ const TooltipContent = React.forwardRef<
     >
       {children}
       {!hideArrow && (
-        <TooltipPrimitive.Arrow className="fill-zinc-900 dark:fill-zinc-100" />
+        <TooltipPrimitive.Arrow className="fill-zinc-900 dark:fill-zinc-900" />
       )}
     </TooltipPrimitive.Content>
   </TooltipPrimitive.Portal>

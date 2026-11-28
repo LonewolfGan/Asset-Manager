@@ -157,12 +157,11 @@ export function formatBytes(bytes: number): string {
   return `${val.toFixed(2)} MB`;
 }
 
+import { formatTransformedFilename } from './output-naming';
+
 /**
- * Generate output filename with `_compressed` suffix before file extension
+ * Generate output filename with `-compressed` suffix before file extension
  */
 export function generateCompressedFilename(originalName: string): string {
-  if (originalName.includes('.')) {
-    return originalName.replace(/(\.[^.]+)$/, '_compressed$1');
-  }
-  return `${originalName}_compressed`;
+  return formatTransformedFilename(originalName, 'compressed');
 }

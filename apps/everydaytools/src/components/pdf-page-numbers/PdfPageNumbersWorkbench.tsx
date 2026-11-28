@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Hash, Loader2 } from 'lucide-react';
-import { StudioCommandBar } from '@workspace/ui';
+import { Loader2 } from 'lucide-react';
+import { StudioCommandBar, StudioActionDock } from '@workspace/ui';
 import { getFileFormatIcon } from '@/lib/file-format-icon';
 import { PdfPageNumbersControls } from './PdfPageNumbersControls';
 import { PdfPageNumbersLivePreview } from './PdfPageNumbersLivePreview';
@@ -38,6 +38,7 @@ export interface PdfPageNumbersWorkbenchProps {
   isLoadingPreview: boolean;
   onPageChange: (newPage: number) => void;
   stampLabel: string | null;
+  onOpenMoreActions?: () => void;
 }
 
 export const PdfPageNumbersWorkbench: React.FC<PdfPageNumbersWorkbenchProps> = ({
@@ -66,6 +67,7 @@ export const PdfPageNumbersWorkbench: React.FC<PdfPageNumbersWorkbenchProps> = (
   isLoadingPreview,
   onPageChange,
   stampLabel,
+  onOpenMoreActions,
 }) => {
   return (
     <motion.div
@@ -85,14 +87,17 @@ export const PdfPageNumbersWorkbench: React.FC<PdfPageNumbersWorkbenchProps> = (
         }}
         onReset={onReset}
         resetLabel={isFr ? 'Changer de document' : 'Change document'}
-        primaryAction={{
-          label: tc.applyBtn ?? (isFr ? 'Numéroter le PDF' : 'Number Pages & Download'),
-          loadingLabel: tc.applying ?? (isFr ? 'Numérotation...' : 'Numbering...'),
-          onClick: onConvert,
-          isDisabled: isProcessing || !file,
-          isLoading: isProcessing,
-          icon: Hash,
-        }}
+        actionSlot={
+          <StudioActionDock
+            primaryLabel={tc.applyBtn ?? (isFr ? 'Télécharger le PDF numéroté' : 'Download Numbered PDF')}
+            processingLabel={tc.applying ?? (isFr ? 'Numérotation...' : 'Numbering...')}
+            isProcessing={isProcessing}
+            disabled={isProcessing || !file}
+            onPrimaryClick={onConvert}
+            moreActionsLabel={isFr ? "Plus d'actions" : 'More actions'}
+            onMoreActionsClick={onOpenMoreActions}
+          />
+        }
       />
 
       <AnimatePresence>

@@ -2,8 +2,8 @@ import React, { useState, useCallback, useEffect } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
-import { Eye, AlertCircle } from 'lucide-react';
-import { CopyButton } from '@/components/ui/copy-button';
+import { AlertCircle } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 import { useLocale } from '@/hooks/use-locale';
 import { downloadBlob } from '@/lib/download';
 import { useToolWorkflow } from '@/engine/use-tool-workflow';
@@ -37,6 +37,7 @@ const getTargetFormat = (isFr: boolean): ConversionFormat => ({
 
 export default function PdfToHtml() {
   const { t, isFr } = useLocale();
+  const { toast } = useToast();
   const tc = (t as any).pdfToHtml ?? {};
   const sourceFormat = getSourceFormat(isFr);
   const targetFormat = getTargetFormat(isFr);
@@ -80,6 +81,15 @@ export default function PdfToHtml() {
     setIsNextActionOpen(false);
     setHtmlOutput('');
   }, [baseReset]);
+
+  const handleCopyHtml = useCallback(() => {
+    if (!htmlOutput) return;
+    navigator.clipboard.writeText(htmlOutput);
+    toast({
+      title: isFr ? 'Code HTML copié !' : 'HTML code copied!',
+      description: isFr ? 'Le code HTML est dans votre presse-papiers.' : 'HTML code copied to clipboard.',
+    });
+  }, [htmlOutput, isFr, toast]);
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -204,28 +214,11 @@ export default function PdfToHtml() {
                 resetBtnLabel={tc?.convertAnother ?? (isFr ? 'Convertir un autre PDF' : 'Convert another PDF')}
                 onDownload={handleDownload}
                 onReset={handleReset}
-                extraActions={
-                  <>
-                    {/* Quick 1-Click Copy HTML Code Button */}
-                    <CopyButton
-                      text={htmlOutput}
-                      label={isFr ? 'Copier le code HTML' : 'Copy HTML code'}
-                      copiedLabel={isFr ? 'Copié !' : 'Copied!'}
-                      variant="pill"
-                      className="h-12 px-6 text-sm font-sans"
-                    />
-
-                    {/* Shadcn Dialog Trigger: Voir l'aperçu du code */}
-                    <button
-                      type="button"
-                      onClick={() => setIsPreviewOpen(true)}
-                      className="h-12 px-6 rounded-full border border-neutral-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-neutral-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-medium text-base active:scale-[0.98] transition-[color,background-color,border-color,opacity,box-shadow,transform] flex items-center gap-2.5 shadow-sm cursor-pointer"
-                    >
-                      <Eye size={16} strokeWidth={2.2} />
-                      <span>{isFr ? 'Voir le code source' : 'View source code'}</span>
-                    </button>
-                  </>
-                }
+                onOpenNextAction={() => setIsNextActionOpen(true)}
+                onCopy={handleCopyHtml}
+                copyLabel={isFr ? 'Copier le code HTML' : 'Copy HTML code'}
+                onPreview={() => setIsPreviewOpen(true)}
+                previewLabel={isFr ? 'Voir le code source' : 'View source code'}
               />
             )}
           </AnimatePresence>

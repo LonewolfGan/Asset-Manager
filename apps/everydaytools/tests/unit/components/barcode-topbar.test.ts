@@ -44,16 +44,10 @@ describe('BarcodeTopBar', () => {
               symbologies,
               symbologyId: 'EAN13',
               onSelectSymbology: vi.fn(),
-              historyLength: 2,
-              onUndo: vi.fn(),
-              canRedo: true,
-              onRedo: vi.fn(),
               validation: { isValid: true, status: 'valid', message: 'Valid' },
               onPrint: vi.fn(),
               onCopyPng: vi.fn().mockResolvedValue(undefined),
               getSvgString: () => '<svg></svg>',
-              showDownloadMenu: false,
-              onDownloadMenuChange: vi.fn(),
               onDownloadPng: vi.fn(),
               onDownloadSvg: vi.fn(),
               isFr: true,
@@ -75,5 +69,62 @@ describe('BarcodeTopBar', () => {
     const printBtn = container.querySelector('button[aria-label="Print barcode"], button[aria-label="Imprimer le code-barres"]');
     expect(printBtn?.className).toContain('transition-colors');
     expect(printBtn?.className).not.toContain('transition-all');
+  });
+
+  it('renders standard unified action dock [ Copier | Télécharger ] and scrollable symbology strip', async () => {
+    const symbologies = getSymbologies(true);
+    await act(async () => {
+      root.render(
+        React.createElement(
+          LocaleContext.Provider,
+          { value: { locale: 'fr', isFr: true, t: TRANSLATIONS.fr, setLocale: vi.fn() } },
+          React.createElement(
+            TooltipProvider,
+            null,
+            React.createElement(BarcodeTopBar, {
+              symbologies,
+              symbologyId: 'EAN13',
+              onSelectSymbology: vi.fn(),
+              validation: { isValid: true, status: 'valid', message: 'Valid' },
+              onPrint: vi.fn(),
+              onCopyPng: vi.fn().mockResolvedValue(undefined),
+              getSvgString: () => '<svg></svg>',
+              onDownloadPng: vi.fn(),
+              onDownloadSvg: vi.fn(),
+              isFr: true,
+            })
+          )
+        )
+      );
+    });
+
+    // 1. Standard Unified Action Dock with divide-x containing [ Imprimer | Copier | Télécharger ]
+    const dock = container.querySelector('.divide-x');
+    expect(dock).toBeTruthy();
+    expect(dock?.textContent).toContain('Imprimer');
+    expect(dock?.textContent).toContain('Copier');
+    expect(dock?.textContent).toContain('Télécharger');
+
+    // 2. Download button inside dock has signature accent background
+    const downloadBtn = dock?.querySelector(
+      'button[aria-label="Menu de téléchargement"], button[aria-label="Download menu"]'
+    ) as HTMLButtonElement;
+    expect(downloadBtn).toBeTruthy();
+    expect(downloadBtn.className).toContain('bg-[var(--accent)]');
+    expect(downloadBtn.className).toContain('text-white');
+
+    // 3. Symbologies container has horizontal scroll protection
+    const symbologyScroll = container.querySelector('.overflow-x-auto');
+    expect(symbologyScroll).toBeTruthy();
+
+    // 4. Zero redundant "Symbologie :" text label
+    expect(container.textContent).not.toContain('Symbologie :');
+    expect(container.textContent).not.toContain('Symbology:');
+
+    // 5. Zero undo/redo gadget buttons
+    expect(container.textContent).not.toContain('Annuler');
+    expect(container.textContent).not.toContain('Undo');
+    expect(container.textContent).not.toContain('Rétablir');
+    expect(container.textContent).not.toContain('Redo');
   });
 });

@@ -1,5 +1,6 @@
 import { apiUrl, formatFetchError } from '@/lib/apiBase';
 import type { ConversionFormat } from '@/components/conversion';
+import { formatConvertedFilename } from './output-naming';
 
 export interface OdtToPdfResult {
   blob: Blob;
@@ -33,9 +34,7 @@ export const getTargetFormat = (_isFr: boolean): ConversionFormat => ({
 const MAX_ODT_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
 
 export function buildPdfFilename(filename: string): string {
-  const baseName = filename.replace(/\.(odt|fodt)$/i, '').trim();
-  const safeBase = baseName || 'document';
-  return `${safeBase}.pdf`;
+  return formatConvertedFilename(filename, 'pdf');
 }
 
 export function validateOdtFile(

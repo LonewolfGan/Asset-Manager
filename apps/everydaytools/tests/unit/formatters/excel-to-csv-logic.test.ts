@@ -147,7 +147,7 @@ describe('excel-to-csv-logic', () => {
         selectedSheet: 'Rapport Q1 2026',
       });
 
-      expect(res.filename).toBe('financials_Rapport_Q1_2026.csv');
+      expect(res.filename).toBe('financials-Rapport-Q1-2026.csv');
     });
 
     it('handles gracefully a workbook with non-existent or corrupted target sheet', async () => {

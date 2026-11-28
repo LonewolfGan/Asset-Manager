@@ -4,7 +4,7 @@ import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
 import { useLocale } from '@/hooks/use-locale';
 import { formatBytes } from '@/lib/utils';
-import { AlertCircle, Eye } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import {
   ConversionDropzone,
   ConversionConduit,
@@ -124,14 +124,12 @@ export default function PdfMetadata() {
   );
 
   const handleSave = useCallback(async () => {
-    const res = await handleExecute();
-    if (res?.data) setTimeout(() => setIsNextActionOpen(true), 450);
+    await handleExecute();
   }, [handleExecute]);
 
   const handleDownload = useCallback(() => {
     if (result?.data && result.filename) {
       downloadBlob(result.data, result.filename);
-      setTimeout(() => setIsNextActionOpen(true), 450);
     }
   }, [result]);
 
@@ -243,7 +241,7 @@ export default function PdfMetadata() {
                     ...TARGET_FORMAT,
                     subLabel: tc?.readyBadge ?? (isFr ? 'Document PDF mis à jour' : 'Updated PDF Document'),
                   }}
-                  resultFileName={result.filename ?? 'document_metadata.pdf'}
+                  resultFileName={result.filename ?? 'document-metadata.pdf'}
                   resultFileSize={result.resultSize ?? result.data?.size ?? 0}
                   resultMetadataText={`${formatBytes(result.resultSize ?? result.data?.size ?? 0)} · ${
                     isFr ? 'Propriétés enregistrées avec succès' : 'Properties saved successfully'
@@ -253,16 +251,9 @@ export default function PdfMetadata() {
                   resetBtnLabel={tc?.changeFile ?? (isFr ? 'Modifier un autre document' : 'Edit another document')}
                   onDownload={handleDownload}
                   onReset={handleReset}
-                  extraActions={
-                    <button
-                      type="button"
-                      onClick={handleOpenPreview}
-                      className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors cursor-pointer"
-                    >
-                      <Eye className="w-4 h-4" />
-                      <span>{isFr ? 'Aperçu' : 'Preview'}</span>
-                    </button>
-                  }
+                  onOpenNextAction={() => setIsNextActionOpen(true)}
+                  onPreview={handleOpenPreview}
+                  previewLabel={isFr ? 'Aperçu' : 'Preview'}
                 />
               </div>
             )}

@@ -1,14 +1,11 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, Sliders } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { StudioCommandBar, QualitySliderField } from '@workspace/ui';
 import { getFileFormatIcon } from '@/lib/file-format-icon';
 import type { ConversionFormat } from '@/components/conversion';
 import type { Level, CompressionPreset } from '@/lib/image-compress-logic';
-import {
-  ImageCompressPresetGrid,
-  ImageCompressActionFooter,
-} from '@/components/image-compress';
+import { ImageCompressPresetGrid } from '@/components/image-compress';
 
 export interface ImageCompressWorkbenchProps {
   file: File;
@@ -37,8 +34,7 @@ export const ImageCompressWorkbench: React.FC<ImageCompressWorkbenchProps> = ({
   onQualityChange,
   showCustomQuality = false,
 }) => {
-  const [useCustom, setUseCustom] = useState(showCustomQuality);
-  const selectedPreset = presets.find((p) => p.id === level);
+  const [useCustom] = useState(showCustomQuality);
 
   return (
     <motion.div
@@ -81,13 +77,6 @@ export const ImageCompressWorkbench: React.FC<ImageCompressWorkbenchProps> = ({
           onLevelChange={onLevelChange}
         />
       )}
-
-      <ImageCompressActionFooter
-        selectedPreset={selectedPreset}
-        isFr={isFr}
-        onReset={onReset}
-        onCompress={onCompress}
-      />
     </motion.div>
   );
 };

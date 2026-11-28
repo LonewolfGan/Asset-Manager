@@ -46,7 +46,7 @@ export function resolveToolOgData(tool: ToolSeoEntry, locale: Locale): OgCardDat
 
   return {
     type: "tool",
-    title: tool.h1[locale] || tool.title[locale].split("—")[0].trim(),
+    title: tool.h1[locale] || tool.title[locale].split(/[\u2014\-|]/)[0].trim(),
     category,
     description: tool.description[locale],
     inputFormat,
@@ -75,8 +75,8 @@ export function resolveBlogOgData(post: BlogPost, locale: Locale): OgCardData {
 
 export function resolveHomeOgData(locale: Locale): OgCardData {
   const title = locale === "fr"
-    ? "EverydayTools Hub — Outils Documents et Médias 100% Privés dans votre Navigateur"
-    : "EverydayTools Hub — Private, In-Browser Developer and Document Utilities";
+    ? "EverydayTools Hub : Outils Documents et Médias 100% Privés dans votre Navigateur"
+    : "EverydayTools Hub: Private, In-Browser Developer and Document Utilities";
   const category = "PLATFORM HUB";
   const badges = locale === "fr"
     ? ["85+ OUTILS LOCAUX", "ZERO STOCKAGE CLOUD", "GRATUIT ET SANS COMPTE"]

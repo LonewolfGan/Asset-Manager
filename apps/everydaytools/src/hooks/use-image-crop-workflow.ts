@@ -17,6 +17,8 @@ import {
   cropImageOnServer,
   downloadCropResult,
 } from '../services/image-crop-api';
+import { formatTransformedFilename } from '../lib/output-naming';
+import type { CropOutputFormat } from '../components/image-crop/CropActionDock';
 
 export function useImageCropWorkflow(propIsFr?: boolean) {
   const localeCtx = useContext(LocaleContext);
@@ -161,49 +163,54 @@ export function useImageCropWorkflow(propIsFr?: boolean) {
     setCrop(getDefaultCropRect(origW, origH, null));
   }, [origW, origH]);
 
-  const isModified = useMemo(() => {
-    if (origW <= 0 || origH <= 0) return false;
-    const defaultRect = getDefaultCropRect(origW, origH, null);
-    return (
-      aspectRatio !== null ||
-      Math.abs(crop.x - defaultRect.x) > 1 ||
-      Math.abs(crop.y - defaultRect.y) > 1 ||
-      Math.abs(crop.w - defaultRect.w) > 1 ||
-      Math.abs(crop.h - defaultRect.h) > 1
-    );
-  }, [origW, origH, aspectRatio, crop]);
+  const isModified = false;
 
-  const handleProcessCrop = useCallback(async () => {
+  const handleProcessCrop = useCallback(async (format?: CropOutputFormat): Promise<CropResult | undefined> => {
     trackToolUsed('image-crop', 'images');
-    if (!file) return;
+    if (!file) return undefined;
 
     setError(null);
     setIsProcessing(true);
 
     try {
+      const targetMime =
+        format === 'png'
+          ? 'image/png'
+          : format === 'jpeg'
+          ? 'image/jpeg'
+          : format === 'webp'
+          ? 'image/webp'
+          : file.type;
+      const targetExt = format === 'jpeg' ? 'jpg' : (format ?? (file.name.split('.').pop() || 'png'));
+
       try {
-        const blob = await cropImageInBrowser(file, crop, file.type, 0.92);
+        const blob = await cropImageInBrowser(file, crop, targetMime, 0.92);
         const finalW = Math.round(crop.w);
         const finalH = Math.round(crop.h);
-        const outputFilename = file.name.replace(/\.(png|jpe?g|webp|avif)$/i, '_cropped.$1');
+        const outputFilename = formatTransformedFilename(file.name, 'cropped', { extension: targetExt });
         const cropRes: CropResult = {
           blob,
-          filename: outputFilename !== file.name ? outputFilename : `cropped_${file.name}`,
+          filename: outputFilename,
           sizeBefore: file.size,
           sizeAfter: blob.size,
           finalW,
           finalH,
         };
+        downloadCropResult(cropRes);
         setResult(cropRes);
         setResultPreviewUrl(URL.createObjectURL(blob));
+        setTimeout(() => setIsNextActionOpen(true), 450);
         setIsProcessing(false);
-        return;
+        return cropRes;
       } catch {
         // Fallback to server crop
         const cropRes = await cropImageOnServer(file, crop, isFr);
+        downloadCropResult(cropRes);
         setResult(cropRes);
         setResultPreviewUrl(URL.createObjectURL(cropRes.blob));
+        setTimeout(() => setIsNextActionOpen(true), 450);
         setIsProcessing(false);
+        return cropRes;
       }
     } catch (e) {
       trackToolError('image-crop', 'general-error');
@@ -215,14 +222,9 @@ export function useImageCropWorkflow(propIsFr?: boolean) {
           : 'An unexpected error occurred.'
       );
       setIsProcessing(false);
+      return undefined;
     }
   }, [file, crop, isFr]);
-
-  const handleDownload = useCallback(() => {
-    if (!result) return;
-    downloadCropResult(result);
-    setTimeout(() => setIsNextActionOpen(true), 450);
-  }, [result]);
 
   const handleFullReset = useCallback(() => {
     if (previewUrl) URL.revokeObjectURL(previewUrl);
@@ -237,15 +239,6 @@ export function useImageCropWorkflow(propIsFr?: boolean) {
     setIsNextActionOpen(false);
   }, [previewUrl, resultPreviewUrl]);
 
-  const handleBackToEditor = useCallback(() => {
-    setResult(null);
-    if (resultPreviewUrl) {
-      URL.revokeObjectURL(resultPreviewUrl);
-      setResultPreviewUrl(null);
-    }
-  }, [resultPreviewUrl]);
-
-  const originalRatioLabel = useMemo(() => getAspectRatioLabel(origW, origH), [origW, origH]);
   const croppedRatioLabel = useMemo(() => getAspectRatioLabel(crop.w, crop.h), [crop.w, crop.h]);
   const surfaceRetainedPct = useMemo(() => {
     if (origW <= 0 || origH <= 0) return 100;
@@ -281,10 +274,7 @@ export function useImageCropWorkflow(propIsFr?: boolean) {
     handleMaximizeCrop,
     handleResetCrop,
     handleProcessCrop,
-    handleDownload,
     handleFullReset,
-    handleBackToEditor,
-    originalRatioLabel,
     croppedRatioLabel,
     surfaceRetainedPct,
   };

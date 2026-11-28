@@ -41,9 +41,9 @@ describe('image-upscale-logic', () => {
   });
 
   it('formats output filename with scale suffix and original extension', () => {
-    expect(getUpscaleOutputFilename('photo.jpg', 2)).toBe('photo_2x.jpg');
-    expect(getUpscaleOutputFilename('render.png', 4)).toBe('render_4x.png');
-    expect(getUpscaleOutputFilename('wallpaper.webp', 2)).toBe('wallpaper_2x.webp');
-    expect(getUpscaleOutputFilename('noextension', 2)).toBe('noextension_2x.png');
+    expect(getUpscaleOutputFilename('photo.jpg', 2)).toBe('photo-2x.jpg');
+    expect(getUpscaleOutputFilename('render.png', 4)).toBe('render-4x.png');
+    expect(getUpscaleOutputFilename('wallpaper.webp', 2)).toBe('wallpaper-2x.webp');
+    expect(getUpscaleOutputFilename('noextension', 2)).toBe('noextension-2x.png');
   });
 });

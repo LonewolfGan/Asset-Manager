@@ -79,14 +79,14 @@ export const getTargetFormat = (_isFr?: boolean): ConversionFormat => ({
 });
 
 export const TXT_SAMPLE_FR = `RAPPORT D'ACTIVITÉ MENSUEL
-EverydayTools Studio — Octobre 2026
+EverydayTools Studio : Octobre 2026
 
 1. OBJET ET CONTEXTE
 Ce document présente le récapitulatif des opérations techniques.
 `;
 
 export const TXT_SAMPLE_EN = `MONTHLY ACTIVITY REPORT
-EverydayTools Studio — October 2026
+EverydayTools Studio: October 2026
 
 1. PURPOSE AND CONTEXT
 This document summarizes technical operations.

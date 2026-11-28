@@ -65,6 +65,11 @@ export function useFaviconWorkflow(isFr: boolean) {
       setImageElement(img);
       setDimensions({ width: img.naturalWidth, height: img.naturalHeight });
     };
+    img.onerror = () => {
+      setError(isFr ? 'Impossible de décoder cette image.' : 'Failed to decode this image.');
+      setFile(null);
+      setImageElement(null);
+    };
     img.src = url;
   }, []);
 
@@ -105,11 +110,12 @@ export function useFaviconWorkflow(isFr: boolean) {
 
   useEffect(() => {
     if (!imageElement) return;
+    let isCancelled = false;
     const baseSize = Math.max(512, Math.min(1024, imageElement.naturalWidth || 512));
     const canvas = renderCompositedCanvas(imageElement, padding, bgColor, previewShape, baseSize);
 
     canvas.toBlob((blob) => {
-      if (!blob) return;
+      if (isCancelled || !blob) return;
       setCompositedBlob(blob);
       const url = URL.createObjectURL(blob);
       setCompositedUrl((prev) => {
@@ -117,6 +123,10 @@ export function useFaviconWorkflow(isFr: boolean) {
         return url;
       });
     }, 'image/png');
+
+    return () => {
+      isCancelled = true;
+    };
   }, [imageElement, padding, bgColor, previewShape]);
 
   const generateZipOnServer = useCallback(async (): Promise<Blob> => {
@@ -251,6 +261,8 @@ export function useFaviconWorkflow(isFr: boolean) {
     handleDownloadSingle,
     handleDownloadCachedZip,
     activeCodeSnippet,
+    htmlSnippet,
+    webmanifestSnippet,
     handleDownloadManifestFile,
   };
 }

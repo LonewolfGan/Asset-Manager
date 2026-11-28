@@ -40,7 +40,7 @@ export const getTargetFormat = (_isFr: boolean): ConversionFormat => ({
 });
 
 export const TXT_DOCX_SAMPLE_FR = `PROPOSITION COMMERCIALE
-EverydayTools Studio — Solutions Documentaires
+EverydayTools Studio : Solutions Documentaires
 
 1. RÉSUMÉ EXÉCUTIF
 EverydayTools propose une suite logicielle unifiée pour le traitement instantané et sécurisé de vos flux de données documentaires.
@@ -57,7 +57,7 @@ Phase 3 : Maintenance proactive et support 24/7 (Continu)
 `;
 
 export const TXT_DOCX_SAMPLE_EN = `BUSINESS PROPOSAL
-EverydayTools Studio — Document Solutions
+EverydayTools Studio: Document Solutions
 
 1. EXECUTIVE SUMMARY
 EverydayTools offers a unified software suite for instant and secure processing of your document workflows.

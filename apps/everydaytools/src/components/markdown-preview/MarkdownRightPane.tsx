@@ -1,20 +1,20 @@
 import React, { RefObject } from 'react';
 import { Eye, Code2, Code, FileText } from 'lucide-react';
 import { CopyButton } from '@/components/ui/copy-button';
+import { WrapButton } from '@/components/ui/wrap-button';
+import { StudioCodeEditor } from '@/components/ui/studio-code-editor';
 import { trackToolUsed } from '@/lib/analytics';
 import type { RightPaneView } from '@/hooks/use-markdown-preview-workflow';
 
 export interface MarkdownRightPaneProps {
   rightPaneView: RightPaneView;
   onRightPaneViewChange: (view: RightPaneView) => void;
-  previewRef: RefObject<HTMLDivElement | null>;
-  htmlViewRef: RefObject<HTMLDivElement | null>;
-  onScroll: (e: React.UIEvent<HTMLDivElement>) => void;
-  editorHeight: number;
+  previewRef?: RefObject<HTMLDivElement | null>;
+  onScroll?: (e: React.UIEvent<HTMLDivElement>) => void;
   wordWrap: boolean;
+  onToggleWordWrap?: (next: boolean) => void;
   hasContent: boolean;
   safeHtml: string;
-  highlightedHtmlSource: string;
   metrics: {
     headings: number;
     readMinutes: number;
@@ -26,24 +26,23 @@ export function MarkdownRightPane({
   rightPaneView,
   onRightPaneViewChange,
   previewRef,
-  htmlViewRef,
   onScroll,
-  editorHeight,
   wordWrap,
+  onToggleWordWrap,
   hasContent,
   safeHtml,
-  highlightedHtmlSource,
   metrics,
   isFr,
 }: MarkdownRightPaneProps) {
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col flex-1 h-full min-h-0">
       <div className="h-10 px-4 border-b border-zinc-200 dark:border-white/10 bg-zinc-50/50 dark:bg-zinc-900/30 flex items-center justify-between shrink-0">
         {/* Commutateur de Volet Droit : [Aperçu visuel] vs [Code HTML] */}
         <div className="flex items-center gap-1">
           <button
+            type="button"
             onClick={() => onRightPaneViewChange('preview')}
-            className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded-md transition-colors ${
+            className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded-md transition-colors cursor-pointer ${
               rightPaneView === 'preview'
                 ? 'bg-zinc-200/90 dark:bg-zinc-800 text-zinc-950 dark:text-zinc-100 font-semibold'
                 : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/50'
@@ -54,8 +53,9 @@ export function MarkdownRightPane({
           </button>
 
           <button
+            type="button"
             onClick={() => onRightPaneViewChange('html')}
-            className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded-md transition-colors ${
+            className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded-md transition-colors cursor-pointer ${
               rightPaneView === 'html'
                 ? 'bg-zinc-200/90 dark:bg-zinc-800 text-zinc-950 dark:text-zinc-100 font-semibold'
                 : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/50'
@@ -67,6 +67,15 @@ export function MarkdownRightPane({
         </div>
 
         <div className="flex items-center gap-2">
+          {hasContent && rightPaneView === 'html' && onToggleWordWrap && (
+            <WrapButton
+              wrapped={wordWrap}
+              onToggle={onToggleWordWrap}
+              label="Wrap"
+              size="sm"
+            />
+          )}
+
           {hasContent && (
             rightPaneView === 'html' ? (
               <CopyButton
@@ -102,25 +111,18 @@ export function MarkdownRightPane({
       </div>
 
       {rightPaneView === 'html' ? (
-        <div
-          ref={htmlViewRef}
-          onScroll={onScroll}
-          style={{ height: `${editorHeight}px` }}
-          className="w-full p-4 overflow-auto bg-zinc-50/20 dark:bg-zinc-900/10 font-mono text-xs text-zinc-800 dark:text-zinc-200 leading-relaxed select-all"
-        >
+        <div className="flex-1 min-h-0 flex flex-col overflow-hidden bg-zinc-50/20 dark:bg-zinc-900/10">
           {!hasContent ? (
             <div className="h-full min-h-[360px] flex flex-col items-center justify-center p-8 text-center text-zinc-400">
               <Code className="w-10 h-10 mb-2 stroke-[1.2] opacity-40" />
               <p className="text-xs text-zinc-500">{isFr ? 'Aucun contenu HTML généré pour le moment' : 'No HTML content generated yet'}</p>
             </div>
           ) : (
-            <pre
-              className={`html-src font-mono text-xs transition-colors ${
-                wordWrap
-                  ? 'whitespace-pre-wrap break-all sm:break-words [overflow-wrap:anywhere]'
-                  : 'whitespace-pre overflow-x-auto'
-              }`}
-              dangerouslySetInnerHTML={{ __html: highlightedHtmlSource }}
+            <StudioCodeEditor
+              value={safeHtml}
+              language="html"
+              readOnly={true}
+              wordWrap={wordWrap}
             />
           )}
         </div>
@@ -128,8 +130,7 @@ export function MarkdownRightPane({
         <div
           ref={previewRef}
           onScroll={onScroll}
-          style={{ height: `${editorHeight}px` }}
-          className="w-full p-6 overflow-auto bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 select-text"
+          className="flex-1 min-h-0 w-full p-6 overflow-auto bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 select-text"
         >
           {!hasContent ? (
             <div className="h-full min-h-[360px] flex flex-col items-center justify-center p-8 text-center text-zinc-400">

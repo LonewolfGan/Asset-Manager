@@ -4,7 +4,6 @@ import { useLocale } from '@/hooks/use-locale';
 import { useJsonDiffWorkflow } from '@/hooks/use-json-diff-workflow';
 import {
   JsonDiffToolbar,
-  JsonDiffErrorBanners,
   JsonDiffInputWorkbench,
   JsonDiffResultsWorkbench,
 } from '@/components/json-diff';
@@ -24,6 +23,7 @@ export default function JsonDiff() {
     inputRight,
     setInputRight,
     editorHeight,
+    setEditorHeight,
     hasInputs,
     hasBothInputs,
     viewMode,
@@ -42,13 +42,13 @@ export default function JsonDiff() {
     unifiedLines,
     handleSwap,
     handleClear,
-    handleLoadSample,
     handleAutoRepairA,
     handleAutoRepairB,
+    canRepairLeft,
+    canRepairRight,
     getDiffSummary,
     handleFileUploadA,
     handleFileUploadB,
-    handleMouseDownResize,
   } = useJsonDiffWorkflow(isFr);
 
   return (
@@ -76,26 +76,24 @@ export default function JsonDiff() {
           isFr={isFr}
         />
 
-        {/* Bandeaux d'alertes syntaxe chirurgicaux */}
-        <JsonDiffErrorBanners
-          errorLeft={!parseLeft.ok ? parseLeft.error : null}
-          errorRight={!parseRight.ok ? parseRight.error : null}
-          onAutoRepairLeft={handleAutoRepairA}
-          onAutoRepairRight={handleAutoRepairB}
-          isFr={isFr}
-        />
-
         {/* Volet de saisie & source avec redimensionnement synchronisé */}
         <JsonDiffInputWorkbench
           inputLeft={inputLeft}
           onInputLeftChange={setInputLeft}
           inputRight={inputRight}
           onInputRightChange={setInputRight}
-          editorHeight={editorHeight}
-          onMouseDownResize={handleMouseDownResize}
+          errorLineLeft={!parseLeft.ok ? parseLeft.error?.line : undefined}
+          errorLineRight={!parseRight.ok ? parseRight.error?.line : undefined}
+          canRepairLeft={canRepairLeft}
+          canRepairRight={canRepairRight}
+          onAutoRepairLeft={handleAutoRepairA}
+          onAutoRepairRight={handleAutoRepairB}
           onFileUploadA={handleFileUploadA}
           onFileUploadB={handleFileUploadB}
-          onLoadSample={handleLoadSample}
+          wordWrapLeft={wordWrap}
+          onToggleWordWrapLeft={setWordWrap}
+          wordWrapRight={wordWrap}
+          onToggleWordWrapRight={setWordWrap}
           isFr={isFr}
         />
 
@@ -108,7 +106,6 @@ export default function JsonDiff() {
             alignedLines={alignedLines}
             unifiedLines={unifiedLines}
             wordWrap={wordWrap}
-            onToggleWordWrap={setWordWrap}
             isFr={isFr}
           />
         )}

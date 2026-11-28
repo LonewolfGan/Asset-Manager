@@ -37,7 +37,7 @@ export interface MarkdownFormattingBarProps {
   applyFormat: (formatType: string, extraArg?: string) => void;
   hasContent: boolean;
   metrics: {
-    chars: number;
+    chars?: number;
     words: number;
     lines: number;
     headings: number;
@@ -53,7 +53,7 @@ export function MarkdownFormattingBar({
   isFr,
 }: MarkdownFormattingBarProps) {
   return (
-    <div className="relative z-20 flex items-center gap-1 overflow-x-auto py-1.5 px-2 rounded-xl bg-zinc-100/60 dark:bg-zinc-900/40 border border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-300">
+    <div className="relative z-20 flex items-center gap-1 overflow-x-auto py-1 px-2.5 border-b border-zinc-200/80 dark:border-white/10 bg-zinc-50/60 dark:bg-zinc-900/40 text-zinc-700 dark:text-zinc-300 scrollbar-none shrink-0 select-none">
       {/* Cluster 1 : Niveaux de Titres */}
       <DropdownMenu>
         <ActionTooltip label={isFr ? "Choisir un niveau de titre (H1 à H6)" : "Select heading level (H1 to H6)"} side="bottom">
@@ -262,8 +262,12 @@ export function MarkdownFormattingBar({
       {hasContent && (
         <div className="ml-auto hidden xl:flex items-center gap-2.5 text-[11px] font-mono text-zinc-500 dark:text-zinc-400 pr-2 shrink-0">
           <span>{metrics.words} {isFr ? 'mots' : 'words'}</span>
-          <span>·</span>
-          <span>{metrics.chars} {isFr ? 'car.' : 'chars'}</span>
+          {metrics.chars !== undefined && (
+            <>
+              <span>·</span>
+              <span>{metrics.chars} {isFr ? 'car.' : 'chars'}</span>
+            </>
+          )}
           <span>·</span>
           <span>~{metrics.readMinutes} {isFr ? 'min de lecture' : 'min read'}</span>
         </div>

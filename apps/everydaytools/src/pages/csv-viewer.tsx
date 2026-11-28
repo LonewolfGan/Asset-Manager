@@ -105,7 +105,6 @@ export default function CsvViewer() {
                 onDragOver={workflow.handleDragOver}
                 onDragLeave={workflow.handleDragLeave}
                 onDrop={workflow.handleDrop}
-                onLoadSample={workflow.handleLoadSample}
                 rawText={workflow.rawText}
                 setRawText={workflow.setRawText}
                 onPasteSubmit={workflow.handlePasteSubmit}

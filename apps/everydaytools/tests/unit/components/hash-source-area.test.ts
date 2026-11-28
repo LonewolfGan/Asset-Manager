@@ -28,9 +28,8 @@ describe('HashGeneratorSourceArea', () => {
     container.remove();
   });
 
-  it('renders textarea with sample presets when empty', async () => {
+  it('renders clean textarea without dev sample buttons when empty', async () => {
     const onTextChange = vi.fn();
-    const onLoadSample = vi.fn();
     const textareaRef = React.createRef<HTMLTextAreaElement>();
     const fileInputRef = React.createRef<HTMLInputElement>();
 
@@ -44,7 +43,6 @@ describe('HashGeneratorSourceArea', () => {
           textareaRef,
           fileInputRef,
           onTextChange,
-          onLoadSample,
           onProcessFile: vi.fn(),
           onClearFile: vi.fn(),
           setIsDragOver: vi.fn(),
@@ -56,11 +54,7 @@ describe('HashGeneratorSourceArea', () => {
     expect(textarea).toBeTruthy();
 
     const sampleButtons = container.querySelectorAll('button[data-sample-id]');
-    expect(sampleButtons.length).toBeGreaterThan(0);
-
-    const firstSampleBtn = sampleButtons[0] as HTMLButtonElement;
-    firstSampleBtn.click();
-    expect(onLoadSample).toHaveBeenCalled();
+    expect(sampleButtons.length).toBe(0);
   });
 
   it('renders file dropzone without arbitrary hex classes in file mode', async () => {
@@ -77,7 +71,6 @@ describe('HashGeneratorSourceArea', () => {
           textareaRef,
           fileInputRef,
           onTextChange: vi.fn(),
-          onLoadSample: vi.fn(),
           onProcessFile: vi.fn(),
           onClearFile: vi.fn(),
           setIsDragOver: vi.fn(),
@@ -87,5 +80,11 @@ describe('HashGeneratorSourceArea', () => {
 
     expect(container.innerHTML).not.toContain('#FF6B35');
     expect(container.innerHTML).not.toContain('#e85a26');
+
+    // Zero false claims or infra leaks
+    expect(container.textContent).not.toContain('SubtleCrypto');
+    expect(container.textContent).not.toContain('Zero server upload');
+    expect(container.textContent).not.toContain('100% client-side');
+    expect(container.textContent).not.toContain('100% local');
   });
 });

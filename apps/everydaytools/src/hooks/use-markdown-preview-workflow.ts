@@ -5,7 +5,6 @@ import { consumeHandoffFile } from '@/lib/file-handoff';
 import {
   createMarkdownRenderer,
   renderSafeHtml,
-  highlightHtml,
   generateStandaloneHtml,
   MARKDOWN_SAMPLES,
 } from '@/lib/markdown-preview-parser';
@@ -26,9 +25,6 @@ export function useMarkdownPreviewWorkflow(isFr: boolean) {
   const [isNextActionOpen, setIsNextActionOpen] = useState(false);
 
   const [editorHeight, setEditorHeight] = useState<number>(540);
-  const isDraggingRef = useRef(false);
-  const startYRef = useRef(0);
-  const startHeightRef = useRef(540);
 
   const editorRef = useRef<HTMLTextAreaElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
@@ -107,29 +103,6 @@ export function useMarkdownPreviewWorkflow(isFr: boolean) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleUndo, handleRedo, history.length, redoStack.length]);
 
-  const handleMouseDownResize = (e: React.MouseEvent) => {
-    e.preventDefault();
-    isDraggingRef.current = true;
-    startYRef.current = e.clientY;
-    startHeightRef.current = editorHeight;
-
-    const handleMouseMove = (moveEvent: MouseEvent) => {
-      if (!isDraggingRef.current) return;
-      const deltaY = moveEvent.clientY - startYRef.current;
-      const newHeight = Math.max(260, Math.min(1100, startHeightRef.current + deltaY));
-      setEditorHeight(newHeight);
-    };
-
-    const handleMouseUp = () => {
-      isDraggingRef.current = false;
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseup', handleMouseUp);
-    };
-
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('mouseup', handleMouseUp);
-  };
-
   const handleEditorScroll = () => {
     updateSelection();
     if (!syncScroll || isSyncingScroll.current || !editorRef.current) return;
@@ -180,7 +153,6 @@ export function useMarkdownPreviewWorkflow(isFr: boolean) {
 
   const renderer = useMemo(() => createMarkdownRenderer(isFr), [isFr]);
   const safeHtml = useMemo(() => renderSafeHtml(markdown, renderer), [markdown, renderer]);
-  const highlightedHtmlSource = useMemo(() => highlightHtml(safeHtml), [safeHtml]);
 
   const metrics = useMemo(() => {
     const text = markdown.trim();
@@ -263,6 +235,7 @@ export function useMarkdownPreviewWorkflow(isFr: boolean) {
     isNextActionOpen,
     setIsNextActionOpen,
     editorHeight,
+    setEditorHeight,
     editorRef,
     previewRef,
     htmlViewRef,
@@ -272,12 +245,10 @@ export function useMarkdownPreviewWorkflow(isFr: boolean) {
     handleMarkdownChange,
     handleUndo,
     handleRedo,
-    handleMouseDownResize,
     handleEditorScroll,
     handlePreviewScroll,
     applyFormat,
     safeHtml,
-    highlightedHtmlSource,
     metrics,
     handleDownloadMd,
     handleDownloadHtml,

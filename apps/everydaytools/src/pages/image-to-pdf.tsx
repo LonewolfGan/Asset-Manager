@@ -166,6 +166,7 @@ export default function ImageToPdf() {
                 }
                 onDownload={handleDownload}
                 onReset={handleReset}
+                onOpenNextAction={() => setIsNextActionOpen(true)}
               />
             )}
           </AnimatePresence>

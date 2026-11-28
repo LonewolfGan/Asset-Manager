@@ -3,9 +3,8 @@ import React from 'react';
 import { renderToString } from 'react-dom/server';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { PdfRotateWorkbench } from '@/components/pdf-rotate/PdfRotateWorkbench';
-import { PdfRotateResultView } from '@/components/pdf-rotate/PdfRotateResultView';
 
-describe('PdfRotate Modular Components (TDD Phase RED)', () => {
+describe('PdfRotate Modular Components (TDD Phase RED -> GREEN)', () => {
   const dummyFile = {
     name: 'document-scan.pdf',
     size: 2048576,
@@ -24,7 +23,7 @@ describe('PdfRotate Modular Components (TDD Phase RED)', () => {
     { pageNumber: 2, dataUrl: 'data:image/jpeg;base64,def' },
   ];
 
-  it('renders PdfRotateWorkbench with file info, rotation shortcuts, and page cards', () => {
+  it('renders PdfRotateWorkbench with file info, rotation shortcuts, and in-place StudioActionDock', () => {
     const html = renderToString(
       React.createElement(
         TooltipProvider,
@@ -42,6 +41,7 @@ describe('PdfRotate Modular Components (TDD Phase RED)', () => {
           t: { pdfRotate: {} },
           onReset: vi.fn(),
           onApplyRotation: vi.fn(),
+          onOpenMoreActions: vi.fn(),
           onRotateSelectedPages: vi.fn(),
           onResetAllRotations: vi.fn(),
           onSelectAllPages: vi.fn(),
@@ -59,34 +59,8 @@ describe('PdfRotate Modular Components (TDD Phase RED)', () => {
     expect(html).toContain('+90°');
     expect(html).toContain('180°');
     expect(html).toContain('1 page sélectionnée');
-  });
-
-  it('renders PdfRotateResultView with decisive actions and metrics', () => {
-    const dummyBlob = new Blob(['rotated content'], { type: 'application/pdf' });
-    const html = renderToString(
-      React.createElement(
-        TooltipProvider,
-        null,
-        React.createElement(PdfRotateResultView, {
-          result: {
-            blob: dummyBlob,
-            filename: 'document-scan_rotated.pdf',
-            sizeAfter: 2048000,
-            sizeBefore: 2048576,
-            rotatedCount: 1,
-            totalPages: 2,
-          },
-          formatIcon: dummyFormat.icon,
-          isFr: true,
-          t: { pdfRotate: {} },
-          onReset: vi.fn(),
-          onOpenNextAction: vi.fn(),
-        })
-      )
-    );
-
-    expect(html).toContain('document-scan_rotated.pdf');
-    expect(html).toContain('Pages pivotées');
-    expect(html).toContain('Nouvelle rotation');
+    // StudioActionDock elements
+    expect(html).toContain('Télécharger (1 p.)');
+    expect(html).toContain("Plus d&#x27;actions");
   });
 });

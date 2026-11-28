@@ -1,5 +1,6 @@
 import React from 'react';
-import { Upload } from 'lucide-react';
+import { Search, Replace, BookOpen, Undo2 } from 'lucide-react';
+import { StudioWorkbenchSplit } from '@workspace/ui/workspace';
 import { ActionTooltip } from '@/components/ui/tooltip';
 import { useRegexTesterWorkflow } from '@/hooks/use-regex-tester-workflow';
 import { RegexSourcePane } from './RegexSourcePane';
@@ -11,52 +12,134 @@ interface RegexWorkbenchProps {
 }
 
 export function RegexWorkbench({ workflow, isFr }: RegexWorkbenchProps) {
+  const lineCount = workflow.testString ? workflow.testString.split('\n').length : 0;
+  const charCount = workflow.testString.length;
+  const sourceMetrics = workflow.hasTestContent
+    ? `(${lineCount} ${lineCount > 1 ? (isFr ? 'lignes' : 'lines') : (isFr ? 'ligne' : 'line')} · ${charCount} ${charCount > 1 ? (isFr ? 'caractères' : 'chars') : (isFr ? 'caractère' : 'char')})`
+    : undefined;
+
   return (
-    <div
-      onDragOver={(e) => {
-        e.preventDefault();
-        workflow.setIsDragOver(true);
+    <StudioWorkbenchSplit
+      className="relative z-10 shadow-xs"
+      height={workflow.editorHeight ?? 540}
+      isFr={isFr}
+      mobileLayout="tabs"
+      mobileSourceLabel={isFr ? 'Texte' : 'Text'}
+      mobileOutputLabel={
+        isFr
+          ? workflow.matches.length > 0
+            ? `Résultats (${workflow.matches.length})`
+            : 'Résultats'
+          : workflow.matches.length > 0
+          ? `Results (${workflow.matches.length})`
+          : 'Results'
+      }
+      sourceTitle={isFr ? 'Texte de test' : 'Test text'}
+      sourceMetrics={sourceMetrics}
+      sourceUpload={{
+        onFileSelect: workflow.handleFileUpload,
+        accept: '.txt,.log,.json,.csv,.md,.html',
+        label: isFr ? 'Importer' : 'Import',
+        tooltipLabel: isFr ? 'Importer un fichier' : 'Import a file',
       }}
-      onDragLeave={() => workflow.setIsDragOver(false)}
-      onDrop={(e) => {
-        e.preventDefault();
-        workflow.setIsDragOver(false);
-        const file = e.dataTransfer.files?.[0];
-        if (file) workflow.handleFileUpload(file);
+      sourceWrap={{
+        wrapped: workflow.sourceWordWrap,
+        onToggle: (next) => workflow.setSourceWordWrap(next),
+        label: isFr ? 'Retour à la ligne' : 'Word wrap',
       }}
-      className={`relative w-full rounded-2xl border transition-colors bg-white dark:bg-zinc-950 overflow-hidden ${
-        workflow.isDragOver
-          ? 'border-zinc-500 ring-2 ring-zinc-400/30'
-          : 'border-zinc-200 dark:border-white/10'
-      }`}
-    >
-      {/* Overlay de glisser-déposer de fichier */}
-      {workflow.isDragOver && (
-        <div className="absolute inset-0 z-50 flex items-center justify-center bg-zinc-900/60 backdrop-blur-xs">
-          <div className="p-4 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 text-sm font-medium text-zinc-900 dark:text-zinc-100 flex items-center gap-2 shadow-lg">
-            <Upload className="w-4 h-4 text-[var(--accent)]" />
-            <span>{isFr ? 'Déposez votre fichier texte pour l’analyser' : 'Drop your text file to analyze'}</span>
-          </div>
+      sourceActions={
+        workflow.history.length > 0 ? (
+          <ActionTooltip label={isFr ? 'Annuler la modification (Ctrl+Z)' : 'Undo edit (Ctrl+Z)'} side="bottom">
+            <button
+              type="button"
+              onClick={workflow.handleUndo}
+              className="text-xs text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 active:scale-[0.98] px-2 py-0.5 rounded transition-transform flex items-center gap-1 cursor-pointer"
+            >
+              <Undo2 className="w-3 h-3" />
+              <span>{isFr ? 'Annuler' : 'Undo'}</span>
+            </button>
+          </ActionTooltip>
+        ) : undefined
+      }
+      sourceContent={
+        <div
+          onDragOver={(e) => {
+            e.preventDefault();
+            workflow.setIsDragOver(true);
+          }}
+          onDragLeave={() => workflow.setIsDragOver(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            workflow.setIsDragOver(false);
+            const file = e.dataTransfer.files?.[0];
+            if (file) workflow.handleFileUpload(file);
+          }}
+          className={`flex-1 min-h-0 relative w-full h-full overflow-hidden transition-colors ${
+            workflow.isDragOver ? 'bg-zinc-100/50 dark:bg-zinc-800/50' : ''
+          }`}
+        >
+          <RegexSourcePane
+            testString={workflow.testString}
+            onInputChange={workflow.handleInputChange}
+            editorHeight={workflow.editorHeight}
+            wordWrap={workflow.sourceWordWrap}
+            onToggleWordWrap={workflow.setSourceWordWrap}
+            hasTestContent={workflow.hasTestContent}
+            historyLength={workflow.history.length}
+            onUndo={workflow.handleUndo}
+            onClear={workflow.handleClearTestString}
+            onFileUpload={workflow.handleFileUpload}
+            presets={workflow.presets}
+            onApplyPreset={workflow.handleApplyPreset}
+            hideHeader={true}
+            isFr={isFr}
+          />
         </div>
-      )}
+      }
+      outputTitle={
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => workflow.setResultTab('matches')}
+            className={`px-2.5 py-1 text-xs rounded-md transition-colors cursor-pointer flex items-center gap-1.5 ${
+              workflow.resultTab === 'matches'
+                ? 'bg-zinc-200/90 dark:bg-zinc-800 text-zinc-950 dark:text-zinc-100 font-semibold'
+                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/50'
+            }`}
+          >
+            <Search className="w-3.5 h-3.5" />
+            <span>{isFr ? 'Correspondances' : 'Matches'}</span>
+          </button>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-zinc-200 dark:divide-white/10">
-        <RegexSourcePane
-          testString={workflow.testString}
-          onInputChange={workflow.handleInputChange}
-          editorHeight={workflow.editorHeight}
-          wordWrap={workflow.wordWrap}
-          onToggleWordWrap={workflow.setWordWrap}
-          hasTestContent={workflow.hasTestContent}
-          historyLength={workflow.history.length}
-          onUndo={workflow.handleUndo}
-          onClear={workflow.handleClearTestString}
-          onFileUpload={workflow.handleFileUpload}
-          presets={workflow.presets}
-          onApplyPreset={workflow.handleApplyPreset}
-          isFr={isFr}
-        />
+          <button
+            type="button"
+            onClick={() => workflow.setResultTab('replace')}
+            className={`px-2.5 py-1 text-xs rounded-md transition-colors cursor-pointer flex items-center gap-1.5 ${
+              workflow.resultTab === 'replace'
+                ? 'bg-zinc-200/90 dark:bg-zinc-800 text-zinc-950 dark:text-zinc-100 font-semibold'
+                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/50'
+            }`}
+          >
+            <Replace className="w-3.5 h-3.5" />
+            <span>{isFr ? 'Remplacement' : 'Replace'}</span>
+          </button>
 
+          <button
+            type="button"
+            onClick={() => workflow.setResultTab('cheatsheet')}
+            className={`px-2.5 py-1 text-xs rounded-md transition-colors cursor-pointer flex items-center gap-1.5 ${
+              workflow.resultTab === 'cheatsheet'
+                ? 'bg-zinc-200/90 dark:bg-zinc-800 text-zinc-950 dark:text-zinc-100 font-semibold'
+                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/50'
+            }`}
+          >
+            <BookOpen className="w-3.5 h-3.5" />
+            <span>{isFr ? 'Antisèche' : 'Cheatsheet'}</span>
+          </button>
+        </div>
+      }
+      outputWrap={undefined}
+      outputContent={
         <RegexResultsPane
           resultTab={workflow.resultTab}
           onTabChange={workflow.setResultTab}
@@ -65,6 +148,8 @@ export function RegexWorkbench({ workflow, isFr }: RegexWorkbenchProps) {
           onDisplayModeChange={workflow.setMatchDisplayMode}
           wordWrap={workflow.wordWrap}
           onToggleWordWrap={workflow.setWordWrap}
+          outputWordWrap={workflow.outputWordWrap}
+          onToggleOutputWordWrap={workflow.setOutputWordWrap}
           hasTestContent={workflow.hasTestContent}
           isValid={workflow.isValid}
           highlightedChunks={workflow.highlightedChunks}
@@ -78,19 +163,10 @@ export function RegexWorkbench({ workflow, isFr }: RegexWorkbenchProps) {
           cheatSheet={workflow.cheatSheet}
           onInsertToken={workflow.handleInsertToken}
           editorHeight={workflow.editorHeight}
+          hideHeader={true}
           isFr={isFr}
         />
-      </div>
-
-      {/* Poignée de redimensionnement vertical synchronisé */}
-      <ActionTooltip label={isFr ? 'Glisser verticalement pour ajuster la hauteur des deux volets' : 'Drag vertically to adjust pane height'} side="top">
-        <div
-          onMouseDown={workflow.handleMouseDownResize}
-          className="h-3.5 w-full bg-zinc-50/80 dark:bg-zinc-900/40 hover:bg-zinc-100 dark:hover:bg-zinc-800/80 cursor-row-resize flex items-center justify-center border-t border-zinc-200 dark:border-white/10 select-none group transition-colors"
-        >
-          <div className="w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 group-hover:bg-zinc-400 dark:group-hover:bg-zinc-500 transition-colors" />
-        </div>
-      </ActionTooltip>
-    </div>
+      }
+    />
   );
 }

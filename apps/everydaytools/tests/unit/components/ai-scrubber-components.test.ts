@@ -1,6 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
 import React, { act } from 'react';
 import { createRoot, Root } from 'react-dom/client';
+
+(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 import { AiScrubberCommandBar } from '@/components/ai-text-scrubber/AiScrubberCommandBar';
 import { AiScrubberInputPane } from '@/components/ai-text-scrubber/AiScrubberInputPane';
 import { AiScrubberOutputPane } from '@/components/ai-text-scrubber/AiScrubberOutputPane';
@@ -36,8 +38,15 @@ function createMockWorkflow(overrides?: Partial<AiScrubberWorkflow>): AiScrubber
     setOptSymbols: vi.fn(),
     optWhitespace: true,
     setOptWhitespace: vi.fn(),
+    wordWrap: true,
+    setWordWrap: vi.fn(),
+    editorHeight: 480,
+    setEditorHeight: vi.fn(),
     isDragging: false,
     setIsDragging: vi.fn(),
+    activeFile: null,
+    handleFileSelect: vi.fn(),
+    handleRemoveFile: vi.fn(),
     analysis: {
       wordCount: 5,
       charCount: 30,
@@ -67,6 +76,14 @@ function createMockWorkflow(overrides?: Partial<AiScrubberWorkflow>): AiScrubber
 import { TooltipProvider } from '@/components/ui/tooltip';
 
 function mountComponent(el: React.ReactElement) {
+  if (typeof Range !== 'undefined' && !Range.prototype.getClientRects) {
+    Range.prototype.getClientRects = () =>
+      ({
+        item: () => null,
+        length: 0,
+        [Symbol.iterator]: function* () {},
+      } as any);
+  }
   const container = document.createElement('div');
   document.body.appendChild(container);
   const root: Root = createRoot(container);
@@ -99,6 +116,10 @@ describe('AiScrubber Components (Anti-Slop & UI Contract)', () => {
     // Verify zero hardcoded hex #FF6B35 or transition-all
     expect(mounted.container.innerHTML).not.toContain('#FF6B35');
     expect(mounted.container.innerHTML).not.toContain('transition-all');
+
+    // Strict accident-prevention anti-slop: zero destructive clear button in command bar
+    expect(mounted.container.textContent).not.toContain('Vider');
+    expect(mounted.container.textContent).not.toContain('Clear');
     mounted.unmount();
   });
 
@@ -121,34 +142,31 @@ describe('AiScrubber Components (Anti-Slop & UI Contract)', () => {
     mounted.unmount();
   });
 
-  it('renders AiScrubberInputPane and handles text changes', () => {
+  it('renders AiScrubberInputPane with StudioCodeEditor and zero raw textareas (TDD)', () => {
     const mockWorkflow = createMockWorkflow();
     const mounted = mountComponent(
       React.createElement(AiScrubberInputPane, { workflow: mockWorkflow, isFr: true })
     );
 
     const textarea = mounted.container.querySelector('textarea');
-    expect(textarea).toBeTruthy();
-    if (textarea) {
-      act(() => {
-        const nativeSetter = Object.getOwnPropertyDescriptor(
-          window.HTMLTextAreaElement.prototype,
-          'value'
-        )?.set;
-        nativeSetter?.call(textarea, 'New text input');
-        textarea.dispatchEvent(new Event('input', { bubbles: true }));
-        textarea.dispatchEvent(new Event('change', { bubbles: true }));
-      });
-      expect(mockWorkflow.setInputText).toHaveBeenCalledWith('New text input');
-    }
+    expect(textarea).toBeNull();
+
+    const editor = mounted.container.querySelector('.cm-editor');
+    expect(editor).toBeTruthy();
     mounted.unmount();
   });
 
-  it('renders AiScrubberOutputPane with result actions and readonly textarea', () => {
+  it('renders AiScrubberOutputPane with result actions and readonly StudioCodeEditor', () => {
     const mockWorkflow = createMockWorkflow();
     const mounted = mountComponent(
-      React.createElement(AiScrubberOutputPane, { workflow: mockWorkflow, isFr: true })
+      React.createElement(AiScrubberOutputPane, { workflow: mockWorkflow, isFr: true, standalone: true })
     );
+
+    const textarea = mounted.container.querySelector('textarea');
+    expect(textarea).toBeNull();
+
+    const editor = mounted.container.querySelector('.cm-editor');
+    expect(editor).toBeTruthy();
 
     const applyBtn = Array.from(mounted.container.querySelectorAll('button')).find((b) =>
       b.textContent?.includes('Remplacer source')
@@ -174,7 +192,7 @@ describe('AiScrubber Components (Anti-Slop & UI Contract)', () => {
     mounted.unmount();
   });
 
-  it('renders AiScrubberWorkbench with 2-pane grid and disclaimer', () => {
+  it('renders AiScrubberWorkbench with StudioWorkbenchSplit (divide-x, 40px headers, upload trigger)', () => {
     const mockWorkflow = createMockWorkflow();
     const mounted = mountComponent(
       React.createElement(AiScrubberWorkbench, { workflow: mockWorkflow, isFr: true })
@@ -182,7 +200,56 @@ describe('AiScrubber Components (Anti-Slop & UI Contract)', () => {
 
     expect(mounted.container.textContent).toContain('Texte source');
     expect(mounted.container.textContent).toContain('Texte épuré');
+    expect(mounted.container.textContent).toContain('Importer');
     expect(mounted.container.textContent).toContain('100% local');
+
+    const splitGrid = mounted.container.querySelector('.grid');
+    expect(splitGrid?.className).toContain('divide-x');
+
+    const fileInput = mounted.container.querySelector('input[type="file"]') as HTMLInputElement;
+    expect(fileInput).toBeTruthy();
+    expect(fileInput.accept).toContain('.txt');
+    expect(mounted.container.querySelector('[data-testid="studio-workbench-split"]')).toBeTruthy();
+    expect(mounted.container.querySelector('[data-testid="studio-resize-handle"]')).toBeNull();
+    expect(mounted.container.querySelector('[data-testid="studio-source-wrap"]')).toBeTruthy();
+    expect(mounted.container.querySelector('[data-testid="studio-output-wrap"]')).toBeTruthy();
     mounted.unmount();
+  });
+
+  it('renders monochrome header badges without colored accent icons', () => {
+    const mockWorkflow = createMockWorkflow();
+    const mounted = mountComponent(
+      React.createElement(AiScrubberCommandBar, { workflow: mockWorkflow, isFr: true })
+    );
+
+    const toggleButtons = Array.from(mounted.container.querySelectorAll('button[aria-pressed]'));
+    expect(toggleButtons.length).toBeGreaterThanOrEqual(5);
+
+    // Verify icons inside toggle buttons have zero orange/colored accent classes
+    toggleButtons.forEach((btn) => {
+      const svg = btn.querySelector('svg');
+      expect(svg).toBeTruthy();
+      expect(svg?.getAttribute('class')).not.toContain('text-[var(--accent');
+      expect(svg?.getAttribute('class')).not.toContain('f97316');
+    });
+
+    mounted.unmount();
+  });
+
+  it('ensures zero raw textareas exist in input and output panes with CodeMirror 6 (TDD)', () => {
+    const mockWorkflow = createMockWorkflow();
+    const inputMounted = mountComponent(
+      React.createElement(AiScrubberInputPane, { workflow: mockWorkflow, isFr: true })
+    );
+    expect(inputMounted.container.querySelectorAll('textarea').length).toBe(0);
+    expect(inputMounted.container.querySelectorAll('.cm-editor').length).toBe(1);
+    inputMounted.unmount();
+
+    const outputMounted = mountComponent(
+      React.createElement(AiScrubberOutputPane, { workflow: mockWorkflow, isFr: true })
+    );
+    expect(outputMounted.container.querySelectorAll('textarea').length).toBe(0);
+    expect(outputMounted.container.querySelectorAll('.cm-editor').length).toBe(1);
+    outputMounted.unmount();
   });
 });

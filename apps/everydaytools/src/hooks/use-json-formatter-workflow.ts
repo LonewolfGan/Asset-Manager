@@ -1,14 +1,12 @@
 import { useState, useMemo, useEffect } from 'react';
 import { toast } from 'sonner';
 import * as yaml from 'js-yaml';
-import hljs from 'highlight.js/lib/core';
-import jsonLang from 'highlight.js/lib/languages/json';
-import yamlLang from 'highlight.js/lib/languages/yaml';
 import { trackToolUsed } from '@/lib/analytics';
 import { downloadText } from '@/lib/download';
 import { consumeHandoffFile } from '@/lib/file-handoff';
 import {
   autoRepairJsonString,
+  canRepairJsonString,
   sortObjectKeysRecursively,
   parseJsonError,
   type IndentSize,
@@ -16,9 +14,6 @@ import {
   type JsonErrorInfo,
 } from '@/lib/json-repair-logic';
 import { JSON_SAMPLES } from '@/lib/json-formatter-logic';
-
-hljs.registerLanguage('json', jsonLang);
-hljs.registerLanguage('yaml', yamlLang);
 
 export function escapeHtml(str: string): string {
   return str
@@ -42,6 +37,7 @@ export function useJsonFormatterWorkflow(isFr: boolean) {
   const [viewTab, setViewTab] = useState<ViewTab>('code');
   const [wordWrap, setWordWrap] = useState(true);
   const [yamlMode, setYamlMode] = useState(false);
+  const [isSorted, setIsSorted] = useState(false);
   const [historyStack, setHistoryStack] = useState<string[]>([]);
   const [treeSearch, setTreeSearch] = useState('');
   const [treeExpandAll, setTreeExpandAll] = useState(true);
@@ -64,29 +60,24 @@ export function useJsonFormatterWorkflow(isFr: boolean) {
     }
   }, [rawInput, isFr]);
 
+  const canAutoRepair = useMemo(() => {
+    return !parseResult.ok && canRepairJsonString(rawInput);
+  }, [parseResult.ok, rawInput]);
+
   const outputCode = useMemo(() => {
     if (!parseResult.ok || parseResult.empty || parseResult.data === null) return '';
+    const dataToFormat = isSorted ? sortObjectKeysRecursively(parseResult.data) : parseResult.data;
     if (yamlMode) {
       try {
-        return yaml.dump(parseResult.data, { indent: 2, lineWidth: -1 });
+        return yaml.dump(dataToFormat, { indent: 2, lineWidth: -1 });
       } catch {
         return isFr ? '# Impossible de générer le YAML' : '# Unable to generate YAML';
       }
     }
-    if (isMinified) return JSON.stringify(parseResult.data);
+    if (isMinified) return JSON.stringify(dataToFormat);
     const space = indentSize === 'tab' ? '\t' : indentSize;
-    return JSON.stringify(parseResult.data, null, space);
-  }, [parseResult, indentSize, isMinified, yamlMode, isFr]);
-
-  const highlightedOutput = useMemo(() => {
-    if (!outputCode) return '';
-    try {
-      const lang = yamlMode ? 'yaml' : 'json';
-      return hljs.highlight(outputCode, { language: lang, ignoreIllegals: true }).value;
-    } catch {
-      return escapeHtml(outputCode);
-    }
-  }, [outputCode, yamlMode]);
+    return JSON.stringify(dataToFormat, null, space);
+  }, [parseResult, indentSize, isMinified, yamlMode, isSorted, isFr]);
 
   const stats = useMemo(() => {
     const rawBytes = new Blob([rawInput]).size;
@@ -133,10 +124,7 @@ export function useJsonFormatterWorkflow(isFr: boolean) {
       toast.error(isFr ? 'Veuillez corriger le JSON avant de trier' : 'Please fix JSON syntax');
       return;
     }
-    const sorted = sortObjectKeysRecursively(parseResult.data);
-    const space = indentSize === 'tab' ? '\t' : indentSize;
-    pushToInput(JSON.stringify(sorted, null, isMinified ? undefined : space));
-    toast.success(isFr ? 'Clés triées par ordre alphabétique' : 'Keys sorted alphabetically');
+    setIsSorted((prev) => !prev);
     trackToolUsed('json-formatter', 'sort-keys');
   };
 
@@ -146,8 +134,6 @@ export function useJsonFormatterWorkflow(isFr: boolean) {
     setYamlMode(false);
     if (newIndent) setIndentSize(newIndent);
     if (parseResult.ok && parseResult.data !== null) {
-      const space = targetIndent === 'tab' ? '\t' : targetIndent;
-      pushToInput(JSON.stringify(parseResult.data, null, space));
       toast.success(
         isFr
           ? `Formaté (${targetIndent === 'tab' ? 'Tab' : targetIndent + ' espaces'})`
@@ -161,27 +147,8 @@ export function useJsonFormatterWorkflow(isFr: boolean) {
     setIsMinified(true);
     setYamlMode(false);
     if (parseResult.ok && parseResult.data !== null) {
-      pushToInput(JSON.stringify(parseResult.data));
       toast.success(isFr ? 'JSON minifié sur 1 ligne' : 'JSON minified onto 1 line');
       trackToolUsed('json-formatter', 'minify');
-    }
-  };
-
-  const handleEscapeToggle = () => {
-    if (!rawInput.trim()) return;
-    try {
-      if (rawInput.startsWith('"') && rawInput.endsWith('"')) {
-        const unescaped = JSON.parse(rawInput);
-        if (typeof unescaped === 'string') {
-          pushToInput(unescaped);
-          toast.success(isFr ? 'Chaîne déséchappée' : 'String unescaped');
-          return;
-        }
-      }
-      pushToInput(JSON.stringify(rawInput));
-      toast.success(isFr ? 'JSON échappé en chaîne' : 'JSON escaped as string');
-    } catch {
-      toast.error(isFr ? "Échec de l'opération d'échappement" : 'Escape operation failed');
     }
   };
 
@@ -204,7 +171,7 @@ export function useJsonFormatterWorkflow(isFr: boolean) {
     const ext = yamlMode ? 'yaml' : 'json';
     const mime = yamlMode ? 'text/yaml' : 'application/json';
     const blob = new Blob([outputCode], { type: mime });
-    const filename = `data-${Date.now()}.${ext}`;
+    const filename = `data.${ext}`;
     downloadText(outputCode, filename, mime);
     toast.success(isFr ? `Fichier .${ext} téléchargé` : `File .${ext} downloaded`);
 
@@ -244,6 +211,8 @@ export function useJsonFormatterWorkflow(isFr: boolean) {
     setWordWrap,
     yamlMode,
     setYamlMode,
+    isSorted,
+    setIsSorted,
     historyStack,
     treeSearch,
     setTreeSearch,
@@ -254,16 +223,15 @@ export function useJsonFormatterWorkflow(isFr: boolean) {
     isNextActionOpen,
     setIsNextActionOpen,
     downloadResult,
+    canAutoRepair,
     parseResult,
     outputCode,
-    highlightedOutput,
     stats,
     handleUndo,
     handleAutoRepair,
     handleSortKeys,
     handleFormat,
     handleMinify,
-    handleEscapeToggle,
     handleClear,
     handleLoadSample,
     handleDownload,

@@ -2,6 +2,8 @@
  * Logic for JSON repair, recursive key sorting, and error parsing.
  */
 
+import { jsonrepair } from 'jsonrepair';
+
 export type ViewTab = 'code' | 'tree' | 'table';
 export type IndentSize = 2 | 4 | 'tab';
 
@@ -13,45 +15,80 @@ export interface JsonErrorInfo {
 }
 
 /**
- * Correction automatique des erreurs de syntaxe JSON courantes
+ * Correction automatique déterministe des erreurs de syntaxe JSON
+ * Utilise le moteur standard de machine à états `jsonrepair` avec
+ * heuristiques sur les brouillons incomplets (clés sans deux-points ou sans valeur).
  */
 export function autoRepairJsonString(str: string): { repaired: string; modified: boolean } {
-  let s = str.trim();
-  const original = s;
+  const original = str.trim();
+  if (!original) return { repaired: '', modified: false };
 
-  // 1. Supprimer les commentaires JavaScript (// et /* */) SANS toucher aux chaînes littérales
-  s = s.replace(
-    /("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\/\*[\s\S]*?\*\/|\/\/[^\r\n]*)/g,
-    (match, strLiteral) => (strLiteral ? match : '')
-  );
+  // 1. Tentative directe avec le parseur AST jsonrepair
+  try {
+    const repaired = jsonrepair(original);
+    return { repaired, modified: repaired !== original };
+  } catch {
+    // 2. Gestion des sets type Python {"alpha", "beta"} convertis en tableaux valides ["alpha", "beta"]
+    // Un set comporte {} sans aucun deux-points : et avec des virgules séparatrices
+    try {
+      if (
+        original.startsWith('{') &&
+        original.endsWith('}') &&
+        !original.includes(':') &&
+        original.includes(',')
+      ) {
+        const asArray = '[' + original.slice(1, -1) + ']';
+        const repaired = jsonrepair(asArray);
+        return { repaired, modified: repaired !== original };
+      }
+    } catch {}
 
-  // 2. Remplacer les booléens et constantes Python UNIQUEMENT hors chaînes de texte
-  s = s.replace(
-    /("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\bTrue\b|\bFalse\b|\bNone\b)/g,
-    (match, strLiteral, pyLiteral) => {
-      if (strLiteral) return match;
-      if (pyLiteral === 'True') return 'true';
-      if (pyLiteral === 'False') return 'false';
-      if (pyLiteral === 'None') return 'null';
-      return match;
+    // 3. Gestion des brouillons d'objets incomplets (ex: {""} ou {"key"} ou {key} sans deux-points)
+    try {
+      let fixed = original.replace(/([{,]\s*"[^"]*")\s*(?=[,}])/g, '$1: null');
+      fixed = fixed.replace(/([{,]\s*[a-zA-Z0-9_$-]+)\s*(?=[,}])/g, '$1: null');
+      const repaired = jsonrepair(fixed);
+      return { repaired, modified: repaired !== original };
+    } catch {
+      // En cas d'échec absolu sur des chaînes complètement corrompues
+      return { repaired: original, modified: false };
     }
-  );
+  }
+}
 
-  // 3. Remplacer les guillemets simples par des doubles pour les chaînes
-  s = s.replace(/'([^'\\]*(?:\\.[^'\\]*)*)'/g, (_match, group) => {
-    return `"${group.replace(/"/g, '\\"')}"`;
-  });
+/**
+ * Détermine avec certitude si une chaîne JSON malformée peut être réparée
+ * de manière valide et déterministe. Évite les faux boutons Réparer.
+ */
+export function canRepairJsonString(str: string): boolean {
+  if (!str || !str.trim()) return false;
+  const trimmed = str.trim();
 
-  // 4. Quotation des clés d'objets non quotées
-  s = s.replace(/([{,]\s*)([a-zA-Z0-9_$-]+)\s*:/g, '$1"$2":');
+  // Si c'est déjà du JSON parfaitement valide, aucune réparation nécessaire
+  try {
+    JSON.parse(trimmed);
+    return false;
+  } catch {
+    // Continuer pour tester la réparabilité
+  }
 
-  // 5. Suppression des virgules traînantes (trailing commas) hors chaînes
-  s = s.replace(
-    /("(?:\\.|[^"\\])*")|(,\s*([}\]]))/g,
-    (match, strLiteral, _commaGroup, closing) => (strLiteral ? match : closing)
-  );
+  // Si l'entrée ne comporte aucun délimiteur structurel JSON ({ [ " ')
+  const hasJsonStructure = /[{}\[\]"']/.test(trimmed);
 
-  return { repaired: s, modified: s !== original };
+  try {
+    const { repaired, modified } = autoRepairJsonString(trimmed);
+    if (!modified || !repaired || repaired === trimmed) return false;
+    const parsed = JSON.parse(repaired);
+
+    // Si l'entrée n'avait aucune structure JSON et que le résultat est simplement une chaîne quotée
+    if (!hasJsonStructure && typeof parsed === 'string') {
+      return false;
+    }
+
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /**

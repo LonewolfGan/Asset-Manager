@@ -73,12 +73,10 @@ export const calculateGain = (originalSize: number, compressedSize: number): num
   return Math.max(0, Math.round((1 - compressedSize / originalSize) * 100));
 };
 
-export const formatResultFilename = (originalName: string, isFr: boolean): string => {
-  const suffix = isFr ? '_compresse.pdf' : '_compressed.pdf';
-  if (/\.pdf$/i.test(originalName)) {
-    return originalName.replace(/\.pdf$/i, suffix);
-  }
-  return `${originalName}${suffix}`;
+import { formatTransformedFilename } from './output-naming';
+
+export const formatResultFilename = (originalName: string, _isFr?: boolean): string => {
+  return formatTransformedFilename(originalName, 'compressed', { extension: 'pdf' });
 };
 
 export interface FileValidationInput {

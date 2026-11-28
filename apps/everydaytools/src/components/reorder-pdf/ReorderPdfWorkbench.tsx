@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { ArrowLeftRight, Undo2, Download } from 'lucide-react';
-import { StudioCommandBar } from '@workspace/ui';
+import { ArrowLeftRight, Undo2 } from 'lucide-react';
+import { StudioCommandBar, StudioActionDock } from '@workspace/ui';
 import { getFileFormatIcon } from '@/lib/file-format-icon';
 import { PdfReorderWorkflow } from '@/hooks/use-pdf-reorder-workflow';
 import { ReorderPdfContactSheet } from './ReorderPdfContactSheet';
@@ -17,6 +17,7 @@ interface ReorderPdfWorkbenchProps {
     savePdf: string;
     loadingThumbs: string;
   };
+  onOpenMoreActions?: () => void;
 }
 
 export const ReorderPdfWorkbench: React.FC<ReorderPdfWorkbenchProps> = ({
@@ -24,6 +25,7 @@ export const ReorderPdfWorkbench: React.FC<ReorderPdfWorkbenchProps> = ({
   sourceFormatIcon,
   workflow,
   labels,
+  onOpenMoreActions,
 }) => {
   const {
     file,
@@ -90,14 +92,19 @@ export const ReorderPdfWorkbench: React.FC<ReorderPdfWorkbenchProps> = ({
             )}
           </div>
         }
-        primaryAction={{
-          label: labels.savePdf || (isFr ? 'Enregistrer le PDF' : 'Save PDF'),
-          loadingLabel: labels.saving,
-          onClick: handleSave,
-          isDisabled: isSaving || pages.length === 0,
-          isLoading: isSaving,
-          icon: Download,
-        }}
+        actionSlot={
+          <StudioActionDock
+            primaryLabel={labels.savePdf || (isFr ? 'Télécharger le PDF' : 'Download PDF')}
+            processingLabel={labels.saving}
+            isProcessing={isSaving}
+            disabled={isSaving || pages.length === 0}
+            onPrimaryClick={() => {
+              void handleSave();
+            }}
+            moreActionsLabel={isFr ? "Plus d'actions" : 'More actions'}
+            onMoreActionsClick={onOpenMoreActions}
+          />
+        }
       />
 
       <ReorderPdfContactSheet

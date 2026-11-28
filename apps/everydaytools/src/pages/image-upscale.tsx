@@ -32,8 +32,6 @@ export default function ImageUpscalePage() {
     isDragging,
     scale,
     setScale,
-    sharpen,
-    setSharpen,
     isProcessing,
     error,
     setError,
@@ -139,8 +137,6 @@ export default function ImageUpscalePage() {
                 outputFilename={outputFilename}
                 scale={scale}
                 onScaleChange={setScale}
-                sharpen={sharpen}
-                onSharpenChange={setSharpen}
                 isProcessing={isProcessing}
                 stageImageRef={stageImageRef}
                 isLoupeActive={isLoupeActive}

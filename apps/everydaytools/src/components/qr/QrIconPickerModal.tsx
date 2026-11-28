@@ -38,14 +38,11 @@ export function QrIconPickerModal({
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl max-h-[85vh] flex flex-col p-6 gap-5 bg-white dark:bg-zinc-950 border border-zinc-200/80 dark:border-white/10 rounded-2xl shadow-xl">
-        <DialogHeader className="flex flex-col gap-1 pb-1">
-          <DialogTitle className="text-base font-semibold text-zinc-900 dark:text-zinc-100 flex items-center justify-between">
+        <DialogHeader className="flex flex-col gap-1 pb-1 pr-10">
+          <DialogTitle className="text-base font-semibold text-zinc-900 dark:text-zinc-100 flex items-center">
             <span className="flex items-center gap-2">
-              <LayoutGrid className="w-4 h-4 text-[var(--accent)]" />
+              <LayoutGrid className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
               <span>{isFr ? "Bibliothèque d'icônes vectorielles" : 'Vector Icon Library'}</span>
-            </span>
-            <span className="text-[11px] font-mono text-zinc-400 font-normal">
-              {icons.length} {isFr ? 'icônes' : 'icons'}
             </span>
           </DialogTitle>
           <DialogDescription className="text-xs text-zinc-500 dark:text-zinc-400 font-mono">

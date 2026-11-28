@@ -11,14 +11,14 @@ export function LegalNotice() {
   const sections = isFr ? getLegalNoticeFrenchSections() : getLegalNoticeEnglishSections();
   const summaryPoints = isFr
     ? [
-        "Éditeur : EverydayTools Hub — Collectif technique d'outils libres et gratuits.",
+        "Éditeur : EverydayTools Hub, collectif technique d'outils libres et gratuits.",
         "Directeur de publication : Équipe de coordination EverydayTools Hub.",
         "Hébergeur : Oracle Cloud Infrastructure (Oracle France SAS, 92700 Colombes).",
         "Zéro conservation : suppression automatique de tous les fichiers éphémères sous 15 minutes.",
         "Protection des données : conformité RGPD intégrale, zéro revente de données.",
       ]
     : [
-        "Publisher: EverydayTools Hub — Free and open-source utility collective.",
+        "Publisher: EverydayTools Hub, free and open-source utility collective.",
         "Editorial Director: EverydayTools Hub core coordination team.",
         "Hosting Provider: Oracle Cloud Infrastructure (Oracle France SAS, 92700 Colombes).",
         "Zero permanent storage: automatic eviction of all temporary files within 15 minutes.",
@@ -28,7 +28,7 @@ export function LegalNotice() {
   return (
     <>
       <Helmet>
-        <title>{isFr ? "Mentions légales — EverydayTools Hub" : "Legal Notice — EverydayTools Hub"}</title>
+        <title>{isFr ? "Mentions légales | EverydayTools Hub" : "Legal Notice | EverydayTools Hub"}</title>
         <meta
           name="description"
           content={
@@ -52,8 +52,8 @@ export function LegalNotice() {
         contactTitle={isFr ? "Une question d'ordre légal ou administratif ?" : "Questions regarding statutory information?"}
         contactText={
           isFr
-            ? "Notre référent juridique et conformité répond à vos notifications et demandes officielles :"
-            : "Our legal and compliance officer is directly available for formal inquiries:"
+            ? "Notre référent juridique et conformité répond à vos notifications et demandes officielles"
+            : "Our legal and compliance officer is directly available for formal inquiries"
         }
         contactEmail={SITE_CONFIG.emails.legal}
         lang={isFr ? "fr" : "en"}

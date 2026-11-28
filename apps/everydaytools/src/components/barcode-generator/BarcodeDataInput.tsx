@@ -25,9 +25,7 @@ export function BarcodeDataInput({
         <div className="flex items-center gap-2">
           <Barcode className="w-4 h-4 text-zinc-500" />
           <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-            {isFr
-              ? `Données à encoder (${activeSymbology.name})`
-              : `Data to encode (${activeSymbology.name})`}
+            {isFr ? 'Données à encoder' : 'Data to encode'}
           </span>
         </div>
 
@@ -53,7 +51,7 @@ export function BarcodeDataInput({
           value={value}
           onChange={(e) => onValueChange(e.target.value)}
           placeholder={activeSymbology.placeholder}
-          aria-label={isFr ? `Données à encoder (${activeSymbology.name})` : `Data to encode (${activeSymbology.name})`}
+          aria-label={isFr ? 'Données à encoder' : 'Data to encode'}
           spellCheck={false}
           className="w-full h-11 px-4 rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-zinc-900 font-mono text-base text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 outline-none focus:border-[var(--accent)] transition-colors duration-150 tracking-wider"
         />

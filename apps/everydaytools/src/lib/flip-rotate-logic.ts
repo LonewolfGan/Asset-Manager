@@ -51,9 +51,10 @@ export function getSwappedDimensions(
   return { w: newW, h: newH, isSwapped: false };
 }
 
+import { formatTransformedFilename } from './output-naming';
+
 export function getOutputFilename(originalName: string, ext: string): string {
-  const base = originalName.replace(/\.[^.]+$/, '');
-  return `${base}_oriented.${ext}`;
+  return formatTransformedFilename(originalName, 'rotated', { extension: ext });
 }
 
 export async function flipRotateImageInBrowser(

@@ -1,4 +1,4 @@
-# EverydayTools Hub — Full Specification
+# EverydayTools Hub - Full Specification
 
 > Comprehensive technical specification, MIME types, processing pipelines, and agent ingestion guidelines for EverydayTools Hub.
 

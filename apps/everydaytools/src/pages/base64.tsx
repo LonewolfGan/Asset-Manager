@@ -69,7 +69,6 @@ export default function Base64Page() {
             setMode(m);
             setFileInfo(null);
           }}
-          onSwap={handleSwap}
           urlSafe={urlSafe}
           onUrlSafeChange={setUrlSafe}
           stripPadding={stripPadding}
@@ -78,8 +77,6 @@ export default function Base64Page() {
           onDataUriPrefixChange={setDataUriPrefix}
           chunkSize={chunkSize}
           onChunkSizeChange={setChunkSize}
-          historyLength={history.length}
-          onUndo={handleUndo}
           hasContent={Boolean(input || output)}
           onClear={handleClear}
           output={output}

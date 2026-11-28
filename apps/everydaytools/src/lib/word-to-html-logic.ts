@@ -1,6 +1,7 @@
 import mammoth from 'mammoth';
 import { downloadBlob } from '@/lib/download';
 import type { ConversionFormat } from '@/components/conversion';
+import { formatConvertedFilename } from './output-naming';
 
 export interface WordToHtmlResult {
   blob: Blob;
@@ -35,7 +36,7 @@ export const getTargetFormat = (isFr: boolean): ConversionFormat => ({
 const MAX_WORD_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
 
 export function buildHtmlFilename(filename: string): string {
-  return filename.replace(/\.(docx?|doc)$/i, '.html');
+  return formatConvertedFilename(filename, 'html');
 }
 
 export function validateWordFile(

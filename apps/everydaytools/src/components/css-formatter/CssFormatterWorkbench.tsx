@@ -1,121 +1,146 @@
-import React from 'react';
-import { CodeWorkspaceSplit } from '@workspace/ui';
+import React, { useState } from 'react';
+import { StudioWorkbenchSplit } from '@workspace/ui/workspace';
 import type {
   Mode,
-  ViewOutput,
-  DeviceWidth,
   CssMetrics,
   CssIssue,
   CSS_SAMPLES,
 } from '@/lib/css-formatter-logic';
 import { CssSourcePanel } from './CssSourcePanel';
 import { CssOutputPanel } from './CssOutputPanel';
-import { CssResizeHandle } from './CssResizeHandle';
 
 export interface CssFormatterWorkbenchProps {
   input: string;
   setInput: (val: string) => void;
   wordWrap: boolean;
-  editorHeight: number;
+  setWordWrap?: (val: boolean) => void;
+  editorHeight?: number;
   isDragOver: boolean;
   setIsDragOver: (over: boolean) => void;
   metrics: CssMetrics;
   hasContent: boolean;
-  outputView: ViewOutput;
-  setOutputView: (v: ViewOutput) => void;
   mode: Mode;
-  deviceWidth: DeviceWidth;
-  setDeviceWidth: (d: DeviceWidth) => void;
-  highlightedOutput: string;
-  sandboxHtml: string;
+  output?: string;
   isFr: boolean;
   issues?: CssIssue[];
   onFileUpload: (file: File) => void;
   onLoadSample?: (key: keyof typeof CSS_SAMPLES) => void;
-  onMouseDownResize: (e: React.MouseEvent) => void;
 }
 
-export const CssFormatterWorkbench: React.FC<CssFormatterWorkbenchProps> = ({
+export function CssFormatterWorkbench({
   input,
   setInput,
   wordWrap,
-  editorHeight,
+  setWordWrap,
   isDragOver,
   setIsDragOver,
   metrics,
   hasContent,
-  outputView,
-  setOutputView,
   mode,
-  deviceWidth,
-  setDeviceWidth,
-  highlightedOutput,
-  sandboxHtml,
+  output = '',
   isFr,
-  issues,
+  issues = [],
   onFileUpload,
-  onLoadSample,
-  onMouseDownResize,
-}) => {
-  return (
-    <div
-      onDragEnter={(e) => {
-        e.preventDefault();
-        setIsDragOver(true);
-      }}
-      onDragOver={(e) => {
-        e.preventDefault();
-      }}
-      onDragLeave={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node)) {
-          setIsDragOver(false);
-        }
-      }}
-      className="relative"
-    >
-      <CodeWorkspaceSplit
-        isDragOver={isDragOver}
-        dragMessage={
-          isFr
-            ? 'Déposez votre fichier .css pour le formater'
-            : 'Drop your .css file to format it'
-        }
-        onDropFile={(file) => {
-          setIsDragOver(false);
-          onFileUpload(file);
-        }}
-        footerSlot={<CssResizeHandle isFr={isFr} onMouseDown={onMouseDownResize} />}
-      >
-        <div className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-zinc-200 dark:divide-white/10">
-          <CssSourcePanel
-            input={input}
-            setInput={setInput}
-            wordWrap={wordWrap}
-            editorHeight={editorHeight}
-            metrics={metrics}
-            hasContent={hasContent}
-            isFr={isFr}
-            issues={issues}
-            onFileUpload={onFileUpload}
-            onLoadSample={onLoadSample}
-          />
+}: CssFormatterWorkbenchProps) {
+  const [outputWordWrap, setOutputWordWrap] = useState(true);
+  const lineCount = input ? input.split('\n').length : 0;
+  const sourceTitle = isFr ? 'Source CSS' : 'CSS Source';
 
-          <CssOutputPanel
-            outputView={outputView}
-            setOutputView={setOutputView}
-            mode={mode}
-            metrics={metrics}
-            deviceWidth={deviceWidth}
-            setDeviceWidth={setDeviceWidth}
-            editorHeight={editorHeight}
-            wordWrap={wordWrap}
-            hasContent={hasContent}
-            highlightedOutput={highlightedOutput}
-            sandboxHtml={sandboxHtml}
-            isFr={isFr}
-          />
-        </div>
-      </CodeWorkspaceSplit>
-    </div>
+  const sourceMetrics = hasContent ? (
+    <span className="flex items-center gap-1.5">
+      <span>
+        ({lineCount} {isFr ? 'lignes' : 'lines'} · {metrics.totalRules}{' '}
+        {isFr ? 'règles' : 'rules'} · {metrics.inputBytes}{' '}
+        {isFr ? 'octets' : 'bytes'})
+      </span>
+    </span>
+  ) : undefined;
+
+  const outputTitle =
+    mode === 'minify'
+      ? isFr
+        ? 'CSS Minifié'
+        : 'Minified CSS'
+      : isFr
+      ? 'CSS Formaté'
+      : 'Formatted CSS';
+
+  const outputMetrics = hasContent ? (
+    <span className="flex items-center gap-1.5">
+      <span>
+        {metrics.outputBytes} {isFr ? 'octets' : 'bytes'}
+      </span>
+      {mode === 'minify' && metrics.savingsPercent > 0 && (
+        <span className="text-[11px] px-1.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-mono font-medium">
+          -{metrics.savingsPercent}%
+        </span>
+      )}
+    </span>
+  ) : undefined;
+
+  return (
+    <StudioWorkbenchSplit
+      className="w-full shadow-xs"
+      isDragOver={isDragOver}
+      dragMessage={
+        isFr
+          ? 'Déposez votre fichier .css pour le formater'
+          : 'Drop your .css file to format it'
+      }
+      onDropFile={(file: File) => {
+        setIsDragOver(false);
+        onFileUpload(file);
+      }}
+      sourceTitle={sourceTitle}
+      sourceMetrics={sourceMetrics}
+      sourceUpload={{
+        onFileSelect: onFileUpload,
+        accept: '.css,.txt,text/css',
+        label: isFr ? 'Importer .css' : 'Import .css',
+      }}
+      sourceWrap={
+        hasContent
+          ? {
+              wrapped: wordWrap,
+              onToggle: setWordWrap || (() => {}),
+            }
+          : undefined
+      }
+      outputTitle={outputTitle}
+      outputMetrics={outputMetrics}
+      outputWrap={
+        hasContent
+          ? {
+              wrapped: outputWordWrap,
+              onToggle: setOutputWordWrap,
+            }
+          : undefined
+      }
+      height={540}
+      isFr={isFr}
+      sourceContent={
+        <CssSourcePanel
+          input={input}
+          setInput={setInput}
+          wordWrap={wordWrap}
+          setWordWrap={setWordWrap}
+          metrics={metrics}
+          hasContent={hasContent}
+          isFr={isFr}
+          issues={issues}
+          errorLine={issues[0]?.line}
+          onFileUpload={onFileUpload}
+          hideHeader={true}
+        />
+      }
+      outputContent={
+        <CssOutputPanel
+          output={output}
+          wordWrap={outputWordWrap}
+          hasContent={hasContent}
+          isFr={isFr}
+        />
+      }
+    />
   );
-};
+}

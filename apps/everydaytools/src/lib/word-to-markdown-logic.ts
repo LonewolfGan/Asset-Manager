@@ -1,6 +1,7 @@
 import mammoth from 'mammoth';
 import { downloadBlob } from '@/lib/download';
 import type { ConversionFormat } from '@/components/conversion';
+import { formatConvertedFilename } from './output-naming';
 
 export interface WordToMarkdownResult {
   blob: Blob;
@@ -35,9 +36,7 @@ export const getTargetFormat = (isFr: boolean): ConversionFormat => ({
 const MAX_WORD_FILE_SIZE = 30 * 1024 * 1024; // 30 MB
 
 export function buildMarkdownFilename(filename: string): string {
-  const base = filename.replace(/\.docx?$/i, '').trim();
-  const clean = base.length > 0 ? base : 'document';
-  return clean.endsWith('.md') ? clean : `${clean}.md`;
+  return formatConvertedFilename(filename, 'md');
 }
 
 export function validateWordFile(

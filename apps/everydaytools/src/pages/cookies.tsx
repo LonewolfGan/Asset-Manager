@@ -26,7 +26,7 @@ export function Cookies() {
   return (
     <>
       <Helmet>
-        <title>{isFr ? "Politique des cookies et traceurs — EverydayTools Hub" : "Cookie & Tracker Policy — EverydayTools Hub"}</title>
+        <title>{isFr ? "Politique des cookies et traceurs | EverydayTools Hub" : "Cookie & Tracker Policy | EverydayTools Hub"}</title>
         <meta
           name="description"
           content={
@@ -50,8 +50,8 @@ export function Cookies() {
         contactTitle={isFr ? "Une question relative aux cookies ou au stockage local ?" : "Questions regarding cookies or storage?"}
         contactText={
           isFr
-            ? "Notre délégué à la protection des données et notre équipe technique répondent à vos interrogations :"
-            : "Our data protection officer and technical team are directly available to assist you:"
+            ? "Notre délégué à la protection des données et notre équipe technique répondent à vos interrogations"
+            : "Our data protection officer and technical team are directly available to assist you"
         }
         contactEmail={SITE_CONFIG.emails.privacy}
         lang={isFr ? "fr" : "en"}

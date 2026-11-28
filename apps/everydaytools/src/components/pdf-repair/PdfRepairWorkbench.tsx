@@ -1,7 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
-import { StudioCommandBar } from '@workspace/ui';
+import { StudioCommandBar, StudioActionDock } from '@workspace/ui';
 import { getFileFormatIcon } from '@/lib/file-format-icon';
 import type { PdfRepairWorkflow } from '@/hooks/use-pdf-repair-workflow';
 import { PdfRepairDiagnostics } from './PdfRepairDiagnostics';
@@ -11,6 +10,7 @@ interface PdfRepairWorkbenchProps {
   isFr: boolean;
   repairBtnLabel?: string;
   repairingLabel?: string;
+  onOpenMoreActions?: () => void;
 }
 
 export function PdfRepairWorkbench({
@@ -18,6 +18,7 @@ export function PdfRepairWorkbench({
   isFr,
   repairBtnLabel,
   repairingLabel,
+  onOpenMoreActions,
 }: PdfRepairWorkbenchProps) {
   const { file, isProcessing, handleReset, handleRepair } = workflow;
 
@@ -40,14 +41,19 @@ export function PdfRepairWorkbench({
         }}
         onReset={handleReset}
         resetLabel={isFr ? 'Changer de document' : 'Change document'}
-        primaryAction={{
-          label: repairBtnLabel ?? (isFr ? 'Réparer le document PDF' : 'Repair PDF document'),
-          loadingLabel: repairingLabel ?? (isFr ? 'Réparation en cours...' : 'Repairing...'),
-          onClick: handleRepair,
-          isDisabled: isProcessing,
-          isLoading: isProcessing,
-          icon: ArrowRight,
-        }}
+        actionSlot={
+          <StudioActionDock
+            primaryLabel={repairBtnLabel ?? (isFr ? 'Réparer et télécharger' : 'Repair & Download')}
+            processingLabel={repairingLabel ?? (isFr ? 'Réparation en cours...' : 'Repairing...')}
+            isProcessing={isProcessing}
+            disabled={isProcessing}
+            onPrimaryClick={() => {
+              void handleRepair();
+            }}
+            moreActionsLabel={isFr ? "Plus d'actions" : 'More actions'}
+            onMoreActionsClick={onOpenMoreActions}
+          />
+        }
       />
 
       <PdfRepairDiagnostics

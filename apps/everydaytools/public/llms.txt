@@ -1,6 +1,6 @@
 # EverydayTools Hub
 
-> EverydayTools Hub is a privacy-first suite of free, browser-based online tools for converting, compressing, editing, and inspecting documents, images, and files. All processing runs entirely client-side using WebAssembly and Web Workers — zero files are uploaded to remote servers, zero data is logged or retained, and no account is required.
+> EverydayTools Hub is a privacy-first suite of free, browser-based online tools for converting, compressing, editing, and inspecting documents, images, and files. All processing runs entirely client-side using WebAssembly and Web Workers, zero files are uploaded to remote servers, zero data is logged or retained, and no account is required.
 
 - Canonical URL: https://everydaytools.qzz.io
 - Licensing: Free for commercial and personal use

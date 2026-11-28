@@ -40,14 +40,12 @@ export default function JsFormatter() {
     isDragOver,
     setIsDragOver,
     output,
-    highlightedOutput,
     metrics,
     issues,
     hasContent,
     handleInputChange,
     handleLoadSample,
     handleUndo,
-    handleMouseDownResize,
     handleRunCode,
     handleDownload,
     handleClear,
@@ -62,36 +60,9 @@ export default function JsFormatter() {
       seoSlug="js-formatter"
     >
       <div className="w-full space-y-4">
-        {/* Scoped Syntax Highlighting Styles pour JavaScript & TypeScript */}
-        <style>{`
-          .js-hl .hljs-keyword { color: #9333ea; font-weight: 600; }
-          .js-hl .hljs-built_in { color: #0284c7; }
-          .js-hl .hljs-title { color: #d97706; font-weight: 500; }
-          .js-hl .hljs-title.class_ { color: #7c3aed; font-weight: 600; }
-          .js-hl .hljs-title.function_ { color: #d97706; }
-          .js-hl .hljs-attr { color: #2563eb; }
-          .js-hl .hljs-string { color: #059669; }
-          .js-hl .hljs-number { color: #059669; }
-          .js-hl .hljs-comment { color: #71717a; font-style: normal; }
-          .js-hl .hljs-params { color: #475569; }
-
-          .dark .js-hl .hljs-keyword { color: #c084fc; font-weight: 600; }
-          .dark .js-hl .hljs-built_in { color: #38bdf8; }
-          .dark .js-hl .hljs-title { color: #f59e0b; font-weight: 500; }
-          .dark .js-hl .hljs-title.class_ { color: #a78bfa; font-weight: 600; }
-          .dark .js-hl .hljs-title.function_ { color: #f59e0b; }
-          .dark .js-hl .hljs-attr { color: #60a5fa; }
-          .dark .js-hl .hljs-string { color: #34d399; }
-          .dark .js-hl .hljs-number { color: #34d399; }
-          .dark .js-hl .hljs-comment { color: #a1a1aa; font-style: normal; }
-          .dark .js-hl .hljs-params { color: #94a3b8; }
-        `}</style>
-
         <JsFormatterWorkbench
           input={input}
           onInputChange={handleInputChange}
-          historyLength={history.length}
-          onUndo={handleUndo}
           mode={mode}
           setMode={setMode}
           language={language}
@@ -112,20 +83,18 @@ export default function JsFormatter() {
           setExecutionLogs={setExecutionLogs}
           executionTime={executionTime}
           setExecutionTime={setExecutionTime}
-          editorHeight={editorHeight}
           isDragOver={isDragOver}
           setIsDragOver={setIsDragOver}
           output={output}
-          highlightedOutput={highlightedOutput}
           metrics={metrics}
           issues={issues}
           hasContent={hasContent}
-          onMouseDownResize={handleMouseDownResize}
           onRunCode={handleRunCode}
           onDownload={handleDownload}
           onClear={handleClear}
           onFileUpload={handleFileUpload}
           onLoadSample={handleLoadSample}
+          isFr={isFr}
         />
       </div>
     </ToolPageLayout>

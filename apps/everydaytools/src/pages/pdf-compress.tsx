@@ -100,9 +100,6 @@ export default function PdfCompress() {
   const handleDownload = useCallback(() => {
     if (!compressResult) return;
     downloadBlob(compressResult.blob, compressResult.filename);
-    setTimeout(() => {
-      setIsNextActionOpen(true);
-    }, 450);
   }, [compressResult]);
 
   return (
@@ -203,6 +200,7 @@ export default function PdfCompress() {
                 isFr={isFr}
                 onDownload={handleDownload}
                 onReset={handleReset}
+                onOpenNextAction={() => setIsNextActionOpen(true)}
               />
             )}
           </AnimatePresence>

@@ -22,6 +22,12 @@ describe("MobileDrawer Component Preservation", () => {
     expect(html).toContain("EverydayTools");
     expect(html).toContain("Blog");
     expect(html).toContain('width:min(300px, 88vw)');
+    expect(html).toContain('z-index:100000002');
+    expect(html).toContain('z-index:100000001');
+    expect(html).toContain('ko-fi.com');
+    expect(html).toContain('grid-template-columns:1fr 1fr');
+    expect(html).toContain('EN');
+    expect(html).toContain('FR');
   });
 
   it("returns null when open is false", () => {

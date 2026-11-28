@@ -7,6 +7,8 @@ import SearchModal from "@/components/SearchModal";
 import { GROUPS } from "@/config/top-nav-groups";
 import { NavDropdown } from "@/components/nav/NavDropdown";
 import { MobileDrawer } from "@/components/nav/MobileDrawer";
+import { BrandLogo } from "@/components/brand/BrandLogo";
+import { KofiButton } from "@/components/KofiButton";
 
 function useOutsideClick(ref: React.RefObject<HTMLElement | null>, handler: () => void) {
   useEffect(() => {
@@ -67,13 +69,8 @@ export default function TopNav() {
           style={{ padding: "0 clamp(16px, 4vw, 24px)", height: 56, display: "flex", alignItems: "center", gap: 0 }}
         >
           {/* Logo */}
-          <Link href="/" style={{ display: "flex", alignItems: "center", gap: 9, textDecoration: "none", flexShrink: 0, marginRight: 32 }}>
-            <svg width="28" height="28" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <rect width="64" height="64" rx="11" fill="var(--bg-elevated)"/>
-              <rect x="14" y="15" width="36" height="7" rx="2" fill="var(--accent)"/>
-              <rect x="14" y="28" width="28" height="7" rx="2" fill="var(--text-primary)"/>
-              <rect x="14" y="41" width="36" height="7" rx="2" fill="var(--text-primary)"/>
-            </svg>
+          <Link href="/" style={{ display: "flex", alignItems: "center", gap: 9, textDecoration: "none", flexShrink: 0, marginRight: 32, color: "var(--text-primary)" }}>
+            <BrandLogo size={28} />
             <span style={{ fontFamily: "var(--font-display)", fontSize: "var(--text-base)", fontWeight: 600, color: "var(--text-primary)", letterSpacing: "-0.02em", lineHeight: 1 }}>
               EverydayTools
             </span>
@@ -154,6 +151,9 @@ export default function TopNav() {
 
           {/* Right actions */}
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginLeft: 8 }}>
+            {/* Ko-fi Button: cup-only on mobile, official badge on desktop */}
+            <KofiButton />
+
             {/* Locale */}
             <div className="hidden lg:flex" data-testid="lang-switcher" style={{ alignItems: "center", height: 38, border: "1px solid var(--border)", borderRadius: "var(--radius-card)", overflow: "hidden", boxSizing: "border-box" }}>
               {(["EN", "FR"] as const).map((lang, i) => (

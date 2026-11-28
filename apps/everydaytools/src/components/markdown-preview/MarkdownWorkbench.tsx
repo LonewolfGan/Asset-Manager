@@ -1,10 +1,11 @@
-import React, { RefObject } from 'react';
-import { Upload } from 'lucide-react';
-import { ActionTooltip } from '@/components/ui/tooltip';
+import React, { useState, RefObject } from 'react';
+import { FileText, Eye, Code2, Code } from 'lucide-react';
+import { StudioWorkbenchSplit } from '@workspace/ui/workspace';
+import { CopyButton } from '@/components/ui/copy-button';
+import { StudioCodeEditor } from '@/components/ui/studio-code-editor';
+import { trackToolUsed } from '@/lib/analytics';
 import type { ViewLayout, RightPaneView } from '@/hooks/use-markdown-preview-workflow';
-import type { MARKDOWN_SAMPLES } from '@/lib/markdown-preview-parser';
-import { MarkdownEditorPane } from './MarkdownEditorPane';
-import { MarkdownRightPane } from './MarkdownRightPane';
+import { MarkdownFormattingBar } from './MarkdownFormattingBar';
 
 export interface MarkdownWorkbenchProps {
   viewLayout: ViewLayout;
@@ -12,30 +13,28 @@ export interface MarkdownWorkbenchProps {
   onRightPaneViewChange: (view: RightPaneView) => void;
   markdown: string;
   onMarkdownChange: (val: string) => void;
-  editorRef: RefObject<HTMLTextAreaElement | null>;
-  previewRef: RefObject<HTMLDivElement | null>;
-  htmlViewRef: RefObject<HTMLDivElement | null>;
-  onEditorScroll: () => void;
-  onPreviewScroll: (e: React.UIEvent<HTMLDivElement>) => void;
-  onSelect: () => void;
+  editorRef?: RefObject<HTMLTextAreaElement | null>;
+  previewRef?: RefObject<HTMLDivElement | null>;
+  onEditorScroll?: () => void;
+  onPreviewScroll?: (e: React.UIEvent<HTMLDivElement>) => void;
+  onSelect?: () => void;
   wordWrap: boolean;
-  editorHeight: number;
-  onMouseDownResize: (e: React.MouseEvent) => void;
+  onToggleWordWrap?: (next: boolean) => void;
   hasContent: boolean;
   safeHtml: string;
-  highlightedHtmlSource: string;
   metrics: {
+    chars?: number;
     lines: number;
     words: number;
     headings: number;
     readMinutes: number;
   };
   isDragOver: boolean;
-  onDragOver: (e: React.DragEvent) => void;
-  onDragLeave: () => void;
-  onDrop: (e: React.DragEvent) => void;
+  onDragOver?: (e: React.DragEvent) => void;
+  onDragLeave?: () => void;
+  onDrop?: (e: React.DragEvent) => void;
   onFileUpload: (file: File) => void;
-  onLoadSample?: (key: keyof typeof MARKDOWN_SAMPLES) => void;
+  applyFormat?: (formatType: string, extraArg?: string) => void;
   isFr: boolean;
 }
 
@@ -45,103 +44,202 @@ export function MarkdownWorkbench({
   onRightPaneViewChange,
   markdown,
   onMarkdownChange,
-  editorRef,
   previewRef,
-  htmlViewRef,
-  onEditorScroll,
   onPreviewScroll,
-  onSelect,
   wordWrap,
-  editorHeight,
-  onMouseDownResize,
+  onToggleWordWrap,
   hasContent,
   safeHtml,
-  highlightedHtmlSource,
   metrics,
   isDragOver,
-  onDragOver,
-  onDragLeave,
-  onDrop,
   onFileUpload,
-  onLoadSample,
+  applyFormat,
   isFr,
 }: MarkdownWorkbenchProps) {
+  const [outputWordWrap, setOutputWordWrap] = useState(true);
+
   return (
-    <div
-      onDragOver={onDragOver}
-      onDragLeave={onDragLeave}
-      onDrop={onDrop}
-      className={`relative z-10 w-full rounded-2xl border transition-colors bg-white dark:bg-zinc-950 overflow-hidden ${
-        isDragOver
-          ? 'border-zinc-500 ring-2 ring-zinc-400/30'
-          : 'border-zinc-200 dark:border-white/10'
-      }`}
-    >
-      {/* Overlay de glisser-déposer de fichier */}
-      {isDragOver && (
-        <div className="absolute inset-0 z-50 flex items-center justify-center bg-zinc-900/60 backdrop-blur-xs">
-          <div className="p-4 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10 text-sm font-medium text-zinc-900 dark:text-zinc-100 flex items-center gap-2 shadow-lg">
-            <Upload className="w-4 h-4 text-[var(--accent)]" />
-            <span>{isFr ? 'Déposez votre fichier Markdown (.md, .txt)' : 'Drop your Markdown file (.md, .txt)'}</span>
+    <StudioWorkbenchSplit
+      className="relative z-10 w-full rounded-2xl bg-white dark:bg-zinc-950 overflow-hidden shadow-xs"
+      isDragOver={isDragOver}
+      dragMessage={
+        isFr
+          ? 'Déposez votre fichier Markdown (.md, .txt)'
+          : 'Drop your Markdown file (.md, .txt)'
+      }
+      onDropFile={onFileUpload}
+      height={560}
+      mobileLayout="tabs"
+      mobileSourceLabel={isFr ? 'Éditeur' : 'Editor'}
+      mobileOutputLabel={isFr ? 'Aperçu' : 'Preview'}
+      desktopLayout={
+        viewLayout === 'editor' ? 'source' : viewLayout === 'preview' ? 'output' : 'split'
+      }
+      isFr={isFr}
+      sourceTitle={isFr ? 'Éditeur Markdown' : 'Markdown Editor'}
+      sourceIcon={<FileText className="w-3.5 h-3.5 text-zinc-500" />}
+      sourceMetrics={
+        hasContent
+          ? `(${metrics.lines} ${isFr ? 'lignes' : 'lines'} · ${metrics.words} ${
+              isFr ? 'mots' : 'words'
+            })`
+          : undefined
+      }
+      sourceUpload={{
+        onFileSelect: onFileUpload,
+        accept: '.md,.markdown,.txt',
+        label: isFr ? 'Importer' : 'Import',
+        tooltipLabel: isFr ? 'Importer un fichier' : 'Import a file',
+      }}
+      sourceWrap={
+        onToggleWordWrap
+          ? {
+              wrapped: wordWrap,
+              onToggle: onToggleWordWrap,
+              label: 'Wrap',
+            }
+          : undefined
+      }
+      outputTitle={
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => onRightPaneViewChange('preview')}
+            className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded-md transition-colors cursor-pointer active:scale-[0.98] ${
+              rightPaneView === 'preview'
+                ? 'bg-zinc-200/90 dark:bg-zinc-800 text-zinc-950 dark:text-zinc-100 font-semibold shadow-2xs'
+                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/50'
+            }`}
+          >
+            <Eye className="w-3.5 h-3.5" />
+            <span>{isFr ? 'Aperçu' : 'Preview'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onRightPaneViewChange('html')}
+            className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded-md transition-colors cursor-pointer active:scale-[0.98] ${
+              rightPaneView === 'html'
+                ? 'bg-zinc-200/90 dark:bg-zinc-800 text-zinc-950 dark:text-zinc-100 font-semibold shadow-2xs'
+                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/50'
+            }`}
+          >
+            <Code2 className="w-3.5 h-3.5" />
+            <span>{isFr ? 'Code HTML' : 'HTML Code'}</span>
+          </button>
+        </div>
+      }
+      outputMetrics={
+        hasContent
+          ? `${metrics.headings} ${isFr ? 'titres' : 'headings'} · ~${metrics.readMinutes} min`
+          : undefined
+      }
+      outputWrap={
+        hasContent && rightPaneView === 'html'
+          ? {
+              wrapped: outputWordWrap,
+              onToggle: setOutputWordWrap,
+              label: 'Wrap',
+            }
+          : undefined
+      }
+      outputActions={
+        hasContent ? (
+          rightPaneView === 'html' ? (
+            <CopyButton
+              text={safeHtml}
+              label={isFr ? 'Copier HTML' : 'Copy HTML'}
+              copiedLabel={isFr ? 'Copié !' : 'Copied!'}
+              variant="ghost"
+              size="sm"
+              onCopy={() => trackToolUsed('markdown-preview', 'copy-html')}
+            />
+          ) : (
+            <CopyButton
+              text={() => {
+                if (typeof document === 'undefined') return '';
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = safeHtml;
+                return tempDiv.textContent || tempDiv.innerText || '';
+              }}
+              label={isFr ? 'Copier texte' : 'Copy text'}
+              copiedLabel={isFr ? 'Copié !' : 'Copied!'}
+              variant="ghost"
+              size="sm"
+              onCopy={() => trackToolUsed('markdown-preview', 'copy-txt')}
+            />
+          )
+        ) : undefined
+      }
+      sourceContent={
+        <div className="flex-1 min-h-0 flex flex-col h-full overflow-hidden">
+          {applyFormat && (
+            <MarkdownFormattingBar
+              applyFormat={applyFormat}
+              hasContent={hasContent}
+              metrics={metrics}
+              isFr={isFr}
+            />
+          )}
+          <div className="flex-1 min-h-0 h-full flex flex-col overflow-hidden">
+            <StudioCodeEditor
+              value={markdown}
+              onChange={onMarkdownChange}
+              language="markdown"
+              wordWrap={wordWrap}
+              placeholder={
+                isFr
+                  ? 'Rédigez ou collez votre document Markdown ici...'
+                  : 'Write or paste your Markdown document here...'
+              }
+            />
           </div>
         </div>
-      )}
-
-      <div
-        className={`grid divide-y lg:divide-y-0 lg:divide-x divide-zinc-200 dark:divide-white/10 ${
-          viewLayout === 'editor'
-            ? 'grid-cols-1'
-            : viewLayout === 'preview'
-            ? 'grid-cols-1'
-            : 'grid-cols-1 lg:grid-cols-2'
-        }`}
-      >
-        {/* VOLET GAUCHE : ÉDITEUR */}
-        {(viewLayout === 'split' || viewLayout === 'editor') && (
-          <MarkdownEditorPane
-            editorRef={editorRef}
-            markdown={markdown}
-            onMarkdownChange={onMarkdownChange}
-            onScroll={onEditorScroll}
-            onSelect={onSelect}
-            wordWrap={wordWrap}
-            editorHeight={editorHeight}
-            hasContent={hasContent}
-            metrics={metrics}
-            onFileUpload={onFileUpload}
-            onLoadSample={onLoadSample}
-            isFr={isFr}
-          />
-        )}
-
-        {/* VOLET DROIT : APERÇU OU HTML */}
-        {(viewLayout === 'split' || viewLayout === 'preview') && (
-          <MarkdownRightPane
-            rightPaneView={rightPaneView}
-            onRightPaneViewChange={onRightPaneViewChange}
-            previewRef={previewRef}
-            htmlViewRef={htmlViewRef}
+      }
+      outputContent={
+        rightPaneView === 'html' ? (
+          <div className="flex-1 min-h-0 flex flex-col overflow-hidden bg-zinc-50/20 dark:bg-zinc-900/10">
+            {!hasContent ? (
+              <div className="h-full min-h-[360px] flex flex-col items-center justify-center p-8 text-center text-zinc-400">
+                <Code className="w-10 h-10 mb-2 stroke-[1.2] opacity-40" />
+                <p className="text-xs text-zinc-500">
+                  {isFr
+                    ? 'Aucun contenu HTML généré pour le moment'
+                    : 'No HTML content generated yet'}
+                </p>
+              </div>
+            ) : (
+              <StudioCodeEditor
+                value={safeHtml}
+                language="html"
+                readOnly={true}
+                wordWrap={outputWordWrap}
+              />
+            )}
+          </div>
+        ) : (
+          <div
+            ref={previewRef}
             onScroll={onPreviewScroll}
-            editorHeight={editorHeight}
-            wordWrap={wordWrap}
-            hasContent={hasContent}
-            safeHtml={safeHtml}
-            highlightedHtmlSource={highlightedHtmlSource}
-            metrics={metrics}
-            isFr={isFr}
-          />
-        )}
-      </div>
-
-      {/* Poignée de redimensionnement vertical synchronisé */}
-      <ActionTooltip label={isFr ? "Glisser verticalement pour ajuster la hauteur des éditeurs" : "Drag vertically to adjust editor height"} side="top">
-        <div
-          onMouseDown={onMouseDownResize}
-          className="h-3.5 w-full bg-zinc-50/80 dark:bg-zinc-900/40 hover:bg-zinc-100 dark:hover:bg-zinc-800/80 cursor-row-resize flex items-center justify-center border-t border-zinc-200 dark:border-white/10 select-none group transition-colors"
-        >
-          <div className="w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 group-hover:bg-zinc-400 dark:group-hover:bg-zinc-500 transition-colors" />
-        </div>
-      </ActionTooltip>
-    </div>
+            className="flex-1 min-h-0 w-full p-6 overflow-auto bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 select-text"
+          >
+            {!hasContent ? (
+              <div className="h-full min-h-[360px] flex flex-col items-center justify-center p-8 text-center text-zinc-400">
+                <FileText className="w-10 h-10 mb-2 stroke-[1.2] opacity-40" />
+                <p className="text-xs text-zinc-500">
+                  {isFr
+                    ? "Rédigez dans l'éditeur de gauche pour voir l'aperçu en direct"
+                    : 'Write in the left editor to see the live preview'}
+                </p>
+              </div>
+            ) : (
+              <div
+                className="md-preview max-w-3xl mx-auto"
+                dangerouslySetInnerHTML={{ __html: safeHtml }}
+              />
+            )}
+          </div>
+        )
+      }
+    />
   );
 }

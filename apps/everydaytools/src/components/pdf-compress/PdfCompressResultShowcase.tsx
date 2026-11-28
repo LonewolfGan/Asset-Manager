@@ -10,6 +10,7 @@ export interface PdfCompressResultShowcaseProps {
   isFr: boolean;
   onDownload: () => void;
   onReset: () => void;
+  onOpenNextAction?: () => void;
 }
 
 export const PdfCompressResultShowcase: React.FC<PdfCompressResultShowcaseProps> = ({
@@ -18,6 +19,7 @@ export const PdfCompressResultShowcase: React.FC<PdfCompressResultShowcaseProps>
   isFr,
   onDownload,
   onReset,
+  onOpenNextAction,
 }) => {
   return (
     <motion.div
@@ -40,6 +42,7 @@ export const PdfCompressResultShowcase: React.FC<PdfCompressResultShowcaseProps>
         resetLabel={isFr ? 'Compresser un autre document' : 'Compress another document'}
         onDownload={onDownload}
         onReset={onReset}
+        onOpenNextAction={onOpenNextAction}
       />
     </motion.div>
   );

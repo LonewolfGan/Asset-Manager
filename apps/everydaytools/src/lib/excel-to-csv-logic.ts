@@ -1,5 +1,6 @@
 import type { ConversionFormat } from '@/components/conversion';
 import { downloadBlob } from '@/lib/download';
+import { sanitizeBaseName } from './output-naming';
 
 export interface ExcelToCsvResult {
   blob: Blob;
@@ -110,10 +111,10 @@ export async function convertExcelToCsv(options: {
   const ws = wb.Sheets[targetSheet];
   const csv = ws ? XLSX.utils.sheet_to_csv(ws, { FS: delimiter || ',' }) : '';
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-  const baseName = file.name.replace(/\.(xlsx?|xls|ods)$/i, '');
-  const sanitizedSheet = targetSheet.replace(/[\\/:*?"<>|\s]/g, '_');
+  const baseName = sanitizeBaseName(file.name);
+  const sanitizedSheet = sanitizeBaseName(targetSheet);
   const filename =
-    wb.SheetNames.length > 1 ? `${baseName}_${sanitizedSheet}.csv` : `${baseName}.csv`;
+    wb.SheetNames.length > 1 ? `${baseName}-${sanitizedSheet}.csv` : `${baseName}.csv`;
 
   return {
     blob,

@@ -6,7 +6,6 @@ import { formatBytes } from '@/lib/utils';
 import { AlertCircle } from 'lucide-react';
 import {
   ConversionDropzone,
-  ConversionResult,
   NextActionModal,
 } from '@/components/conversion';
 import { usePdfRepairWorkflow } from '@/hooks/use-pdf-repair-workflow';
@@ -33,8 +32,19 @@ export default function PdfRepair() {
     handleDrop,
     handleDragOver,
     handleDragLeave,
-    handleDownload,
   } = workflow;
+
+  const handleOpenMoreActions = async () => {
+    if (!file) return;
+    if (result?.blob) {
+      setIsNextActionOpen(true);
+      return;
+    }
+    const res = await workflow.handleRepair();
+    if (res?.blob) {
+      setIsNextActionOpen(true);
+    }
+  };
 
   const title = t.tools['pdf-repair']?.title ?? (isFr ? 'Réparer un PDF' : 'Repair PDF');
   const desc =
@@ -107,38 +117,14 @@ export default function PdfRepair() {
               </div>
             )}
 
-            {/* ─── SCÈNE 2 : ATELIER DE RÉPARATION ─── */}
-            {file && !result && (
+            {/* ─── SCÈNE 2 : ATELIER DE RÉPARATION IN-PLACE ─── */}
+            {file && (
               <PdfRepairWorkbench
                 workflow={workflow}
                 isFr={isFr}
                 repairBtnLabel={tc.repairBtn}
                 repairingLabel={tc.repairing}
-              />
-            )}
-
-            {/* ─── SCÈNE 3 : RÉSULTAT ET TÉLÉCHARGEMENT DIRECT ─── */}
-            {result && !isProcessing && (
-              <ConversionResult
-                targetFormat={targetFormat}
-                resultFileName={result.filename}
-                resultFileSize={result.sizeAfter}
-                resultMetadataText={
-                  isFr
-                    ? `${formatBytes(result.sizeAfter)} · Structure restaurée`
-                    : `${formatBytes(result.sizeAfter)} · Restored structure`
-                }
-                downloadBtnLabel={
-                  tc.downloadRepaired ??
-                  (isFr ? 'Télécharger le PDF réparé' : 'Download repaired PDF')
-                }
-                downloadBtnColor="#FF6B35"
-                resetBtnLabel={
-                  tc.convertAnother ??
-                  (isFr ? 'Réparer un autre document' : 'Repair another PDF')
-                }
-                onDownload={handleDownload}
-                onReset={handleReset}
+                onOpenMoreActions={handleOpenMoreActions}
               />
             )}
           </AnimatePresence>

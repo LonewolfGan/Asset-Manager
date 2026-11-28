@@ -21,8 +21,8 @@ export default function CookieBanner() {
 
   if (!mounted || !visible) return null;
 
-  const accept = () => { setConsent(true, true); setVisible(false); };
-  const reject = () => { setConsent(false, false); setVisible(false); };
+  const accept = () => { setConsent(true); setVisible(false); };
+  const reject = () => { setConsent(false); setVisible(false); };
 
   return (
     <div

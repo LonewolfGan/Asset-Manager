@@ -55,7 +55,7 @@ export function PdfProtectForm({
 }: PdfProtectFormProps) {
   return (
     <div
-      className={`py-8 space-y-10 transition-opacity duration-200 ${
+      className={`space-y-8 transition-opacity duration-200 ${
         isProcessing ? 'opacity-40 pointer-events-none select-none' : ''
       }`}
     >

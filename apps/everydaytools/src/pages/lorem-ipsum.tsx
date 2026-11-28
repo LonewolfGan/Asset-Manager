@@ -4,7 +4,6 @@ import { useLoremIpsumWorkflow } from '@/hooks/use-lorem-ipsum-workflow';
 import {
   LoremCommandBar,
   LoremReadingCanvas,
-  LoremTelemetryFooter,
 } from '@/components/lorem-ipsum';
 
 export default function LoremIpsum() {
@@ -32,11 +31,9 @@ export default function LoremIpsum() {
     isRefreshing,
     blocks,
     fullText,
-    stats,
     handleRegenerate,
     handleCountChange,
     handleUnitSelect,
-    handleApplyPreset,
     handleDownload,
   } = useLoremIpsumWorkflow();
 
@@ -55,16 +52,12 @@ export default function LoremIpsum() {
             count={count}
             flavor={flavor}
             format={format}
-            startWithClassic={startWithClassic}
             isRefreshing={isRefreshing}
             fullText={fullText}
             onUnitSelect={handleUnitSelect}
             onCountChange={handleCountChange}
-            onCountSet={setCount}
             onFlavorChange={setFlavor}
             onFormatChange={setFormat}
-            onToggleStartWithClassic={() => setStartWithClassic(!startWithClassic)}
-            onApplyPreset={handleApplyPreset}
             onRegenerate={handleRegenerate}
             onDownload={handleDownload}
             isFr={isFr}
@@ -76,15 +69,6 @@ export default function LoremIpsum() {
             format={format}
             blocks={blocks}
             fullText={fullText}
-            isFr={isFr}
-          />
-
-          {/* Télémétrie inférieure et raccourci clavier */}
-          <LoremTelemetryFooter
-            words={stats.words}
-            chars={stats.chars}
-            lines={stats.lines}
-            format={format}
             isFr={isFr}
           />
         </div>

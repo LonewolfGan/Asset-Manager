@@ -1,7 +1,5 @@
 import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
-import hljs from 'highlight.js/lib/core';
-import cssLang from 'highlight.js/lib/languages/css';
 import { trackToolUsed } from '@/lib/analytics';
 import { downloadText } from '@/lib/download';
 import {
@@ -17,8 +15,6 @@ import {
   type DeviceWidth,
   type CssIssue,
 } from '@/lib/css-formatter-logic';
-
-hljs.registerLanguage('css', cssLang);
 
 export function escapeHtml(str: string): string {
   return str
@@ -53,11 +49,8 @@ export function useCssFormatterWorkflow(
   const [outputView, setOutputView] = useState<ViewOutput>('code');
   const [deviceWidth, setDeviceWidth] = useState<DeviceWidth>('desktop');
 
-  // Synchronized vertical height
-  const [editorHeight, setEditorHeight] = useState<number>(460);
-  const isDraggingRef = useRef(false);
-  const startYRef = useRef(0);
-  const startHeightRef = useRef(460);
+  // Standard height
+  const [editorHeight, setEditorHeight] = useState<number>(540);
 
   // Drag & drop file status
   const [isDragOver, setIsDragOver] = useState(false);
@@ -100,33 +93,6 @@ export function useCssFormatterWorkflow(
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleUndo, history.length]);
 
-  // Synchronized vertical resize handler
-  const handleMouseDownResize = useCallback(
-    (e: React.MouseEvent) => {
-      e.preventDefault();
-      isDraggingRef.current = true;
-      startYRef.current = e.clientY;
-      startHeightRef.current = editorHeight;
-
-      const handleMouseMove = (moveEvent: MouseEvent) => {
-        if (!isDraggingRef.current) return;
-        const deltaY = moveEvent.clientY - startYRef.current;
-        const newHeight = Math.max(220, Math.min(900, startHeightRef.current + deltaY));
-        setEditorHeight(newHeight);
-      };
-
-      const handleMouseUp = () => {
-        isDraggingRef.current = false;
-        window.removeEventListener('mousemove', handleMouseMove);
-        window.removeEventListener('mouseup', handleMouseUp);
-      };
-
-      window.addEventListener('mousemove', handleMouseMove);
-      window.addEventListener('mouseup', handleMouseUp);
-    },
-    [editorHeight]
-  );
-
   // Computed formatted/minified output
   const output = useMemo(() => {
     if (!input.trim()) return '';
@@ -135,16 +101,6 @@ export function useCssFormatterWorkflow(
     }
     return minifyCssAdvanced(input, stripComments);
   }, [input, mode, indent, stripComments, sortProperties]);
-
-  // Highlight.js syntax highlighting
-  const highlightedOutput = useMemo(() => {
-    if (!output) return '';
-    try {
-      return hljs.highlight(output, { language: 'css', ignoreIllegals: true }).value;
-    } catch {
-      return escapeHtml(output);
-    }
-  }, [output]);
 
   // CSS metrics & savings
   const metrics = useMemo(() => {
@@ -215,7 +171,6 @@ export function useCssFormatterWorkflow(
     input,
     setInput,
     output,
-    highlightedOutput,
     history,
     mode,
     setMode,
@@ -232,6 +187,7 @@ export function useCssFormatterWorkflow(
     deviceWidth,
     setDeviceWidth,
     editorHeight,
+    setEditorHeight,
     isDragOver,
     setIsDragOver,
     metrics,
@@ -244,6 +200,5 @@ export function useCssFormatterWorkflow(
     handleLoadSample,
     handleFileUpload,
     handleDownload,
-    handleMouseDownResize,
   };
 }

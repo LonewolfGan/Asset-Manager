@@ -5,7 +5,6 @@ import { DocumentNextActionModal } from '@/components/conversion';
 import { useMarkdownPreviewWorkflow } from '@/hooks/use-markdown-preview-workflow';
 import {
   MarkdownToolbarLayout,
-  MarkdownFormattingBar,
   MarkdownWorkbench,
 } from '@/components/markdown-preview';
 
@@ -31,27 +30,24 @@ export default function MarkdownPreview() {
     isNextActionOpen,
     setIsNextActionOpen,
     editorHeight,
+    setEditorHeight,
     editorRef,
     previewRef,
-    htmlViewRef,
     isDragOver,
     setIsDragOver,
     updateSelection,
     handleMarkdownChange,
     handleUndo,
     handleRedo,
-    handleMouseDownResize,
     handleEditorScroll,
     handlePreviewScroll,
     applyFormat,
     safeHtml,
-    highlightedHtmlSource,
     metrics,
     handleDownloadMd,
     handleDownloadHtml,
     handleClear,
     handleFileUpload,
-    handleLoadSample,
     hasContent,
   } = useMarkdownPreviewWorkflow(isFr);
 
@@ -96,48 +92,23 @@ export default function MarkdownPreview() {
           .md-preview details { margin: 1rem 0; padding: 0.75rem 1rem; border-radius: 0.5rem; border: 1px solid rgba(0, 0, 0, 0.08); background: rgba(0, 0, 0, 0.015); }
           .dark .md-preview details { border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.02); }
           .md-preview summary { font-weight: 600; cursor: pointer; }
-
-          /* Coloration syntaxique HTML pour la vue Code HTML */
-          .html-src .hljs-tag { color: #71717a; }
-          .html-src .hljs-name { color: #0284c7; font-weight: 500; }
-          .html-src .hljs-attr { color: #ea580c; }
-          .html-src .hljs-string { color: #059669; }
-          .dark .html-src .hljs-tag { color: #a1a1aa; }
-          .dark .html-src .hljs-name { color: #38bdf8; font-weight: 500; }
-          .dark .html-src .hljs-attr { color: #fb923c; }
-          .dark .html-src .hljs-string { color: #34d399; }
         `}</style>
 
-        {/* Barre de commande supérieure épurée */}
+        {/* Barre de commande supérieure épurée avec Dock d'Actions unifié */}
         <MarkdownToolbarLayout
           viewLayout={viewLayout}
           onViewLayoutChange={setViewLayout}
           syncScroll={syncScroll}
           onToggleSyncScroll={() => setSyncScroll(!syncScroll)}
-          wordWrap={wordWrap}
-          onToggleWordWrap={(next) => setWordWrap(next)}
-          canUndo={history.length > 0}
-          onUndo={handleUndo}
-          canRedo={redoStack.length > 0}
-          onRedo={handleRedo}
           hasContent={hasContent}
           markdown={markdown}
           safeHtml={safeHtml}
-          onClear={handleClear}
           onDownloadMd={handleDownloadMd}
           onDownloadHtml={handleDownloadHtml}
           isFr={isFr}
         />
 
-        {/* Barre d'outils de rédaction studio complète */}
-        <MarkdownFormattingBar
-          applyFormat={applyFormat}
-          hasContent={hasContent}
-          metrics={metrics}
-          isFr={isFr}
-        />
-
-        {/* Atelier studio (double volet ou plein écran) */}
+        {/* Atelier studio (double volet ou plein écran avec ruban de formatage intégré) */}
         <MarkdownWorkbench
           viewLayout={viewLayout}
           rightPaneView={rightPaneView}
@@ -146,16 +117,13 @@ export default function MarkdownPreview() {
           onMarkdownChange={handleMarkdownChange}
           editorRef={editorRef}
           previewRef={previewRef}
-          htmlViewRef={htmlViewRef}
           onEditorScroll={handleEditorScroll}
           onPreviewScroll={handlePreviewScroll}
           onSelect={updateSelection}
           wordWrap={wordWrap}
-          editorHeight={editorHeight}
-          onMouseDownResize={handleMouseDownResize}
+          onToggleWordWrap={setWordWrap}
           hasContent={hasContent}
           safeHtml={safeHtml}
-          highlightedHtmlSource={highlightedHtmlSource}
           metrics={metrics}
           isDragOver={isDragOver}
           onDragOver={(e) => {
@@ -170,7 +138,7 @@ export default function MarkdownPreview() {
             if (file) handleFileUpload(file);
           }}
           onFileUpload={handleFileUpload}
-          onLoadSample={handleLoadSample}
+          applyFormat={applyFormat}
           isFr={isFr}
         />
 

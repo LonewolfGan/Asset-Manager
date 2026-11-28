@@ -10,7 +10,7 @@ export interface PdfPageCardProps {
   isRotated?: boolean;
   rotationDeg?: number;
   trancheBadge?: string;
-  onCardClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
+  onCardClick?: (e: React.MouseEvent<HTMLElement>) => void;
   // Contrôles de rotation optionnels (utilisés notamment pour pdf-rotate)
   onRotateLeft?: () => void;
   onRotateRight?: () => void;
@@ -25,10 +25,10 @@ export interface PdfPageCardProps {
   isDragging?: boolean;
   isDropTarget?: boolean;
   draggable?: boolean;
-  onDragStart?: (e: React.DragEvent<HTMLButtonElement>) => void;
-  onDragOver?: (e: React.DragEvent<HTMLButtonElement>) => void;
-  onDrop?: (e: React.DragEvent<HTMLButtonElement>) => void;
-  onDragEnd?: (e: React.DragEvent<HTMLButtonElement>) => void;
+  onDragStart?: (e: React.DragEvent<HTMLElement>) => void;
+  onDragOver?: (e: React.DragEvent<HTMLElement>) => void;
+  onDrop?: (e: React.DragEvent<HTMLElement>) => void;
+  onDragEnd?: (e: React.DragEvent<HTMLElement>) => void;
 }
 
 export const PdfPageCard: React.FC<PdfPageCardProps> = ({
@@ -82,16 +82,23 @@ export const PdfPageCard: React.FC<PdfPageCardProps> = ({
   const hasMovementControls = Boolean(onMoveLeft || onMoveRight);
 
   return (
-    <button
-      type="button"
+    <div
+      role="button"
+      tabIndex={0}
       data-page-card={pageNumber}
       onClick={onCardClick}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onCardClick?.(e as any);
+        }
+      }}
       draggable={draggable}
       onDragStart={onDragStart}
       onDragOver={onDragOver}
       onDrop={onDrop}
       onDragEnd={onDragEnd}
-      className={`group relative rounded-xl border transition-colors duration-150 p-3 flex flex-col justify-between cursor-pointer select-none text-left w-full ${
+      className={`group relative rounded-xl border transition-colors duration-150 p-3 flex flex-col justify-between cursor-pointer select-none text-left w-full outline-none ${
         draggable ? 'cursor-grab active:cursor-grabbing' : ''
       } ${cardBorderClass}`}
     >
@@ -259,6 +266,6 @@ export const PdfPageCard: React.FC<PdfPageCardProps> = ({
           </ActionTooltip>
         </div>
       )}
-    </button>
+    </div>
   );
 };

@@ -37,6 +37,7 @@ describe("Contact Page Component Suite", () => {
     expect(html).toMatch(/Email|Courriel/i);
     expect(html).toMatch(/Sujet|Subject|Objet/i);
     expect(html).toMatch(/Message/i);
+    expect(html).toContain('name="_gotcha"');
   });
 
   it("re-uses the Faq05 accordion component with identical FAQ tag matching tool pages", () => {

@@ -58,7 +58,7 @@ describe('PDF Compress Engine Contract (TDD RED)', () => {
     expect(calledOptions.method).toBe('POST');
     expect(calledOptions.body).toBeInstanceOf(FormData);
 
-    expect(result.filename).toBe('annual_report_compressed.pdf');
+    expect(result.filename).toBe('annual-report-compressed.pdf');
     expect(result.resultSize).toBe(25000);
     expect(result.originalSize).toBe(100000);
     expect(result.mimeType).toBe('application/pdf');

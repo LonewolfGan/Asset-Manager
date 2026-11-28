@@ -4,6 +4,7 @@ import { trackToolUsed, trackToolError } from '@/lib/analytics';
 import { apiUrl } from '@/lib/apiBase';
 import { downloadBlob } from '@/lib/download';
 import { consumeHandoffFile } from '@/lib/file-handoff';
+import { formatConvertedFilename } from '@/lib/output-naming';
 import type { ConversionFormat } from '@/components/conversion';
 
 export const getPdfSourceFormat = (isFr: boolean): ConversionFormat => ({
@@ -142,7 +143,7 @@ export function usePdfToPptxWorkflow() {
       const blob = await res.blob();
       setResult({
         blob,
-        filename: file.name.replace(/\.[^/.]+$/, '') + '.pptx',
+        filename: formatConvertedFilename(file.name, 'pptx'),
         sizeAfter: blob.size,
         sizeBefore: file.size,
       });

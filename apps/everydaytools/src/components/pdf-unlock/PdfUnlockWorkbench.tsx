@@ -1,7 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
-import { StudioCommandBar } from '@workspace/ui';
+import { StudioCommandBar, StudioActionDock } from '@workspace/ui';
 import { getFileFormatIcon } from '@/lib/file-format-icon';
 import { PdfUnlockForm } from './PdfUnlockForm';
 
@@ -30,6 +29,7 @@ interface PdfUnlockWorkbenchProps {
   passwordPlaceholder?: string;
   passwordHelp?: string;
   unlockingLabel?: string;
+  onOpenMoreActions?: () => void;
 }
 
 export function PdfUnlockWorkbench({
@@ -40,6 +40,7 @@ export function PdfUnlockWorkbench({
   passwordPlaceholder,
   passwordHelp,
   unlockingLabel,
+  onOpenMoreActions,
 }: PdfUnlockWorkbenchProps) {
   const { file, isProcessing, handleReset, handleConvert } = workflow;
 
@@ -62,14 +63,17 @@ export function PdfUnlockWorkbench({
         }}
         onReset={handleReset}
         resetLabel={isFr ? 'Changer de document' : 'Change document'}
-        primaryAction={{
-          label: unlockBtnLabel ?? (isFr ? 'Déverrouiller le PDF' : 'Unlock PDF'),
-          loadingLabel: unlockingLabel ?? (isFr ? 'Déverrouillage en cours...' : 'Unlocking...'),
-          onClick: handleConvert,
-          isDisabled: isProcessing,
-          isLoading: isProcessing,
-          icon: ArrowRight,
-        }}
+        actionSlot={
+          <StudioActionDock
+            primaryLabel={unlockBtnLabel ?? (isFr ? 'Déverrouiller le PDF' : 'Unlock PDF')}
+            processingLabel={unlockingLabel ?? (isFr ? 'Déverrouillage en cours...' : 'Unlocking...')}
+            isProcessing={isProcessing}
+            disabled={isProcessing}
+            onPrimaryClick={handleConvert}
+            moreActionsLabel={isFr ? "Plus d'actions" : 'More actions'}
+            onMoreActionsClick={onOpenMoreActions}
+          />
+        }
       />
 
       <PdfUnlockForm

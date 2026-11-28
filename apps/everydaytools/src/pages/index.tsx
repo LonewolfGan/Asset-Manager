@@ -17,6 +17,7 @@ import {
   HomeHero,
   CategoryFilterBar,
   CategorySection,
+  HomeTrustSection,
 } from "@/components/home";
 
 export default function DashboardHome() {
@@ -171,6 +172,9 @@ export default function DashboardHome() {
                 ))}
           </div>
         </div>
+
+        {/* Privacy by Design & Architecture Trust Section */}
+        {!isSearching && <HomeTrustSection />}
       </div>
     </>
   );

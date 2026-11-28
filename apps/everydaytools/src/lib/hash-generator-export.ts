@@ -43,8 +43,8 @@ export function generateManifestContent({
   const timestamp = new Date().toISOString();
   const lines = [
     isFr
-      ? `# Manifeste Cryptographique — EverydayTools`
-      : `# Cryptographic Manifest — EverydayTools`,
+      ? `# Manifeste Cryptographique | EverydayTools`
+      : `# Cryptographic Manifest | EverydayTools`,
     isFr ? `# Source : ${sourceLabel}` : `# Source: ${sourceLabel}`,
     isFr ? `# Date : ${timestamp}` : `# Date: ${timestamp}`,
     isFr

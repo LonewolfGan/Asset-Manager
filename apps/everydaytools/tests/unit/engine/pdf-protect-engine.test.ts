@@ -104,7 +104,7 @@ describe('PDF Protect Engine Contract (TDD RED)', () => {
     expect(formData.get('allowCopying')).toBe('false');
     expect(formData.get('allowModifying')).toBe('false');
 
-    expect(result.filename).toBe('confidential_protected.pdf');
+    expect(result.filename).toBe('confidential-protected.pdf');
     expect(result.mimeType).toBe('application/pdf');
     expect(result.data).toBe(mockBlob);
 

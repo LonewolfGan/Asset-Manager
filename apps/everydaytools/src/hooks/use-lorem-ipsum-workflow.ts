@@ -134,17 +134,38 @@ export function useLoremIpsumWorkflow() {
     trackToolUsed('lorem-ipsum', `preset-${preset.id}`);
   }, []);
 
-  const handleDownload = useCallback(() => {
-    const ext = format === 'html' ? 'html' : format === 'markdown' ? 'md' : format === 'json' ? 'json' : 'txt';
-    const mime =
-      format === 'html'
-        ? 'text/html;charset=utf-8'
-        : format === 'json'
-        ? 'application/json;charset=utf-8'
-        : 'text/plain;charset=utf-8';
-    downloadText(fullText, `lorem-ipsum-${flavor}-${unit}.${ext}`, mime);
-    trackToolUsed('lorem-ipsum', `download-${format}`);
-  }, [fullText, format, flavor, unit]);
+  const handleDownload = useCallback(
+    (formatOverride?: LoremFormat) => {
+      const activeFormat = formatOverride ?? format;
+      const textToDownload =
+        formatOverride && formatOverride !== format
+          ? generateLoremText({
+              flavor,
+              unit,
+              count,
+              startWithClassic,
+              format: formatOverride,
+            })
+          : fullText;
+      const ext =
+        activeFormat === 'html'
+          ? 'html'
+          : activeFormat === 'markdown'
+          ? 'md'
+          : activeFormat === 'json'
+          ? 'json'
+          : 'txt';
+      const mime =
+        activeFormat === 'html'
+          ? 'text/html;charset=utf-8'
+          : activeFormat === 'json'
+          ? 'application/json;charset=utf-8'
+          : 'text/plain;charset=utf-8';
+      downloadText(textToDownload, `lorem-ipsum-${flavor}-${unit}.${ext}`, mime);
+      trackToolUsed('lorem-ipsum', `download-${activeFormat}`);
+    },
+    [fullText, format, flavor, unit, count, startWithClassic]
+  );
 
   return {
     unit,

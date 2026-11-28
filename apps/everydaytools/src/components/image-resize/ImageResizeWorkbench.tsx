@@ -1,7 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Download } from 'lucide-react';
-import { StudioCommandBar } from '@workspace/ui';
+import { StudioCommandBar, StudioActionDock } from '@workspace/ui';
 import { getFileFormatIcon } from '@/lib/file-format-icon';
 import { type Mode, type StandardPreset, IMAGE_FORMAT } from '@/lib/image-resize-logic';
 import { ImageResizeCanvas } from './ImageResizeCanvas';
@@ -34,6 +33,7 @@ interface ImageResizeWorkbenchProps {
   isProcessing: boolean;
   onFullReset: () => void;
   onProcessResize: () => void;
+  onOpenMoreActions?: () => void;
   isFr: boolean;
 }
 
@@ -64,6 +64,7 @@ export function ImageResizeWorkbench({
   isProcessing,
   onFullReset,
   onProcessResize,
+  onOpenMoreActions,
   isFr,
 }: ImageResizeWorkbenchProps) {
   return (
@@ -87,14 +88,17 @@ export function ImageResizeWorkbench({
         resetLabel={isFr ? "Changer d'image" : 'Change image'}
         isModified={isModified}
         onResetChanges={onResetDimensions}
-        primaryAction={{
-          label: isFr ? "Redimensionner l'image" : 'Resize image',
-          loadingLabel: isFr ? 'Redimensionnement...' : 'Resizing...',
-          onClick: onProcessResize,
-          isLoading: isProcessing,
-          isDisabled: targetW <= 0 || targetH <= 0,
-          icon: Download,
-        }}
+        actionSlot={
+          <StudioActionDock
+            primaryLabel={isFr ? "Télécharger l'image" : 'Download resized image'}
+            processingLabel={isFr ? 'Redimensionnement...' : 'Resizing...'}
+            isProcessing={isProcessing}
+            disabled={targetW <= 0 || targetH <= 0}
+            onPrimaryClick={onProcessResize}
+            moreActionsLabel={isFr ? "Plus d'actions" : 'More actions'}
+            onMoreActionsClick={onOpenMoreActions}
+          />
+        }
       />
 
       {/* 2. Le Workbench ouvert (Canvas réactif à gauche + Panneau de contrôles à droite) */}

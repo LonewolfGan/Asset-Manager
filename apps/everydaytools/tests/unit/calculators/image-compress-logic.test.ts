@@ -47,13 +47,13 @@ describe('image-compress-logic (TDD Phase RED)', () => {
   });
 
   describe('generateCompressedFilename', () => {
-    it('inserts _compressed before extension', () => {
-      expect(generateCompressedFilename('photo.jpg')).toBe('photo_compressed.jpg');
-      expect(generateCompressedFilename('mon-image.png')).toBe('mon-image_compressed.png');
+    it('inserts -compressed before extension', () => {
+      expect(generateCompressedFilename('photo.jpg')).toBe('photo-compressed.jpg');
+      expect(generateCompressedFilename('mon-image.png')).toBe('mon-image-compressed.png');
     });
 
     it('handles files with no extension', () => {
-      expect(generateCompressedFilename('rawfile')).toBe('rawfile_compressed');
+      expect(generateCompressedFilename('rawfile')).toBe('rawfile-compressed.bin');
     });
   });
 });

@@ -9,7 +9,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { LocaleContext } from '@/contexts/locale-context';
 import { TRANSLATIONS } from '@/i18n/translations';
 
-describe('JwtHeaderPane anti-slop design system contract', () => {
+describe('JwtHeaderPane clean design system contract', () => {
   const dummyLocale = {
     locale: 'FR' as const,
     setLocale: () => {},
@@ -17,7 +17,7 @@ describe('JwtHeaderPane anti-slop design system contract', () => {
     isFr: true,
   };
 
-  it('contains zero arbitrary hex #FF6B35 and uses var(--accent)', () => {
+  it('renders clean section title without redundant alg badge or isolated copy button', () => {
     const decoded = decodeJwt(SAMPLE_JWTS.activeAdmin);
     const html = renderToString(
       React.createElement(
@@ -29,13 +29,18 @@ describe('JwtHeaderPane anti-slop design system contract', () => {
           React.createElement(JwtHeaderPane, {
             isFr: true,
             decoded,
-            copiedLabel: 'Copié !',
           })
         )
       )
     );
 
     expect(html).not.toContain('#FF6B35');
-    expect(html).toContain('text-[var(--accent)]');
+    // Zero redundant alg badge
+    expect(html).not.toContain('alg: HS256');
+    expect(html).not.toContain('bg-[var(--accent)]/10');
+    // Zero duplicate copy button in sub-pane
+    expect(html).not.toContain('Copier');
+    // Retains clean title
+    expect(html).toContain('Header');
   });
 });

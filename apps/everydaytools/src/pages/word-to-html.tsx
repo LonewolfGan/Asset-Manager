@@ -1,8 +1,7 @@
 import { AnimatePresence } from 'framer-motion';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
-import { Eye } from 'lucide-react';
-import { CopyButton } from '@/components/ui/copy-button';
+import { useToast } from '@/hooks/use-toast';
 import {
   ConversionDropzone,
   ConversionStaging,
@@ -38,6 +37,16 @@ export default function WordToHtml() {
     handleConvert,
     handleDownload,
   } = useWordToHtmlWorkflow();
+  const { toast } = useToast();
+
+  const handleCopyHtml = () => {
+    if (!result?.textOutput) return;
+    navigator.clipboard.writeText(result.textOutput);
+    toast({
+      title: isFr ? 'Code HTML copié !' : 'HTML code copied!',
+      description: isFr ? 'Le code HTML est dans votre presse-papiers.' : 'HTML code copied to clipboard.',
+    });
+  };
 
   const pageTitle = t.tools['word-to-html']?.title ?? (isFr ? 'Word en HTML' : 'Word to HTML');
   const pageDesc =
@@ -117,34 +126,11 @@ export default function WordToHtml() {
                 resetBtnLabel={tc.convertAnother ?? (isFr ? 'Convertir un autre document' : 'Convert another document')}
                 onDownload={handleDownload}
                 onReset={handleReset}
-                extraActions={
-                  <div className="flex flex-wrap items-center justify-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => setPreviewOpen(true)}
-                      className="h-12 px-6 rounded-full border border-neutral-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-neutral-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-medium text-base active:scale-[0.98] transition-[background-color,border-color,transform] duration-150 flex items-center gap-2.5 shadow-sm cursor-pointer"
-                    >
-                      <Eye size={16} strokeWidth={2.2} />
-                      <span>{isFr ? 'Aperçu du code HTML' : 'Preview HTML code'}</span>
-                    </button>
-
-                    <CopyButton
-                      text={result.textOutput}
-                      label={tc.copyHtml ?? (isFr ? 'Copier le code' : 'Copy code')}
-                      copiedLabel={tc.copiedHtml ?? (isFr ? 'Copié !' : 'Copied!')}
-                      variant="pill"
-                      className="h-12 px-6 text-sm font-sans"
-                    />
-
-                    <button
-                      type="button"
-                      onClick={() => setIsNextActionOpen(true)}
-                      className="h-12 px-6 rounded-full border border-neutral-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-neutral-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-medium text-base active:scale-[0.98] transition-[background-color,border-color,transform] duration-150 flex items-center gap-2.5 shadow-sm cursor-pointer"
-                    >
-                      <span>{isFr ? 'Actions suivantes' : 'Next actions'}</span>
-                    </button>
-                  </div>
-                }
+                onOpenNextAction={() => setIsNextActionOpen(true)}
+                onCopy={handleCopyHtml}
+                copyLabel={tc.copyHtml ?? (isFr ? 'Copier le code' : 'Copy code')}
+                onPreview={() => setPreviewOpen(true)}
+                previewLabel={isFr ? 'Aperçu du code HTML' : 'Preview HTML code'}
               />
             )}
           </AnimatePresence>

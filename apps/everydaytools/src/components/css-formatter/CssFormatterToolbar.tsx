@@ -1,276 +1,183 @@
 import React from 'react';
 import {
-  Code2,
   Minimize2,
   ArrowDownAZ,
   MessageSquareOff,
-  Undo2,
-  Trash2,
   Download,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { ActionTooltip } from '@/components/ui/tooltip';
 import { CopyButton } from '@/components/ui/copy-button';
-import { WrapButton } from '@/components/ui/wrap-button';
+import { useLocale } from '@/hooks/use-locale';
 import { trackToolUsed } from '@/lib/analytics';
 import type { Mode, IndentSize } from '@/lib/css-formatter-logic';
 
 export interface CssFormatterToolbarProps {
   mode: Mode;
-  setMode: (mode: Mode) => void;
   indent: IndentSize;
-  setIndent: (indent: IndentSize) => void;
   sortProperties: boolean;
-  setSortProperties: (sort: boolean) => void;
   stripComments: boolean;
-  setStripComments: (strip: boolean) => void;
-  wordWrap: boolean;
-  setWordWrap: (wrap: boolean) => void;
-  hasHistory: boolean;
   hasContent: boolean;
   output: string;
-  isFr: boolean;
-  onUndo: () => void;
-  onClear: () => void;
+  isFr?: boolean;
+  onSetMode: (mode: Mode) => void;
+  onSetIndent: (indent: IndentSize) => void;
+  onToggleSortProperties: (sort: boolean) => void;
+  onToggleStripComments: (strip: boolean) => void;
   onDownload: () => void;
 }
 
-export const CssFormatterToolbar: React.FC<CssFormatterToolbarProps> = ({
+export function CssFormatterToolbar({
   mode,
-  setMode,
   indent,
-  setIndent,
   sortProperties,
-  setSortProperties,
   stripComments,
-  setStripComments,
-  wordWrap,
-  setWordWrap,
-  hasHistory,
   hasContent,
   output,
-  isFr,
-  onUndo,
-  onClear,
+  isFr: propIsFr,
+  onSetMode,
+  onSetIndent,
+  onToggleSortProperties,
+  onToggleStripComments,
   onDownload,
-}) => {
+}: CssFormatterToolbarProps) {
+  const { isFr: contextIsFr } = useLocale();
+  const isFr = propIsFr ?? contextIsFr;
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-zinc-200 dark:border-white/10">
-      {/* Groupe 1 : Modes de Traitement & Options */}
-      <div className="flex items-center gap-1.5 flex-wrap">
-        <div className="flex items-center gap-1">
+    <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-zinc-200/80 dark:border-white/10">
+      {/* Groupe 1 : Actions de Transformation (Format | 2 4 Tab, Minify, Sort, Strip Comments) */}
+      <div className="flex items-center gap-2 flex-wrap">
+        {/* Capsule Formater fusionnée avec sélection d'indentation */}
+        <div className="inline-flex items-center h-7 rounded-lg border border-zinc-200/80 dark:border-white/10 bg-zinc-100/70 dark:bg-zinc-900/60 p-0.5 shadow-2xs shrink-0">
           <button
             type="button"
-            onClick={() => setMode('format')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg transition-colors cursor-pointer ${
+            onClick={() => onSetMode('format')}
+            className={`px-2.5 h-6 text-xs font-medium rounded-md transition-[color,background-color,box-shadow,transform] duration-150 active:scale-[0.98] cursor-pointer ${
               mode === 'format'
-                ? 'bg-zinc-200/90 dark:bg-zinc-800 text-zinc-950 dark:text-zinc-100 font-semibold'
-                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/50'
+                ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-100 shadow-2xs font-semibold'
+                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
             }`}
           >
-            <Code2 className="w-3.5 h-3.5" />
-            <span>{isFr ? 'Formater' : 'Format'}</span>
+            {isFr ? 'Formater' : 'Format'}
           </button>
-
-          <button
-            type="button"
-            onClick={() => setMode('minify')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg transition-colors cursor-pointer ${
-              mode === 'minify'
-                ? 'bg-zinc-200/90 dark:bg-zinc-800 text-zinc-950 dark:text-zinc-100 font-semibold'
-                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/50'
-            }`}
-          >
-            <Minimize2 className="w-3.5 h-3.5" />
-            <span>{isFr ? 'Minifier' : 'Minify'}</span>
-          </button>
+          <div className="flex items-center gap-0.5 px-1 border-l border-zinc-200 dark:border-zinc-800 ml-1">
+            {([2, 4, 'tab'] as IndentSize[]).map((val) => (
+              <button
+                key={String(val)}
+                type="button"
+                onClick={() => {
+                  onSetMode('format');
+                  onSetIndent(val);
+                }}
+                className={`px-1.5 h-6 text-[11px] font-mono rounded transition-[color,background-color,transform] duration-150 active:scale-[0.98] cursor-pointer ${
+                  indent === val && mode === 'format'
+                    ? 'bg-[var(--accent)] text-white font-bold'
+                    : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+                }`}
+              >
+                {val === 'tab' ? 'Tab' : val}
+              </button>
+            ))}
+          </div>
         </div>
 
-        {/* Sélecteur d'Indentation (uniquement en mode Formater) */}
-        {mode === 'format' && (
-          <div className="flex items-center gap-1 pl-1">
-            <span className="text-xs text-zinc-500 dark:text-zinc-400 select-none">
-              {isFr ? 'Indentation :' : 'Indent:'}
-            </span>
-            <div className="flex items-center gap-0.5 p-0.5 rounded-lg border border-zinc-200 dark:border-white/10 bg-zinc-100/70 dark:bg-zinc-800/50">
-              {([2, 4, 'tab'] as IndentSize[]).map((val) => (
-                <button
-                  key={String(val)}
-                  type="button"
-                  onClick={() => setIndent(val)}
-                  className={`px-2 py-0.5 text-xs rounded transition-colors font-mono cursor-pointer ${
-                    indent === val
-                      ? 'bg-[var(--accent)] text-white font-semibold'
-                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100'
-                  }`}
-                >
-                  {val === 'tab' ? 'Tab' : `${val}`}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
+        {/* Minifier (Toggle d'état) */}
+        <button
+          type="button"
+          onClick={() => onSetMode('minify')}
+          aria-pressed={mode === 'minify'}
+          className={`inline-flex items-center gap-1.5 h-7 px-2.5 text-xs font-medium rounded-lg border transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.98] cursor-pointer shadow-2xs shrink-0 ${
+            mode === 'minify'
+              ? 'bg-zinc-900 text-white border-zinc-900 dark:bg-zinc-100 dark:text-zinc-900 dark:border-zinc-100 font-semibold'
+              : 'border-zinc-200/80 dark:border-white/10 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+          }`}
+        >
+          <Minimize2 className="w-3.5 h-3.5" />
+          <span>{isFr ? 'Minifier' : 'Minify'}</span>
+        </button>
 
         {/* Tri alphabétique des propriétés CSS */}
         {mode === 'format' && (
-          <ActionTooltip
-            label={
-              sortProperties
-                ? isFr
-                  ? 'Désactiver le tri alphabétique'
-                  : 'Disable alphabetical sorting'
-                : isFr
-                  ? 'Trier les propriétés par ordre alphabétique (A-Z)'
-                  : 'Sort properties alphabetically (A-Z)'
-            }
-            side="bottom"
-          >
-            <button
-              type="button"
-              onClick={() => {
-                const next = !sortProperties;
-                setSortProperties(next);
-                toast.info(
-                  next
-                    ? isFr
-                      ? 'Tri alphabétique des propriétés activé'
-                      : 'Alphabetical properties sorting enabled'
-                    : isFr
-                      ? 'Ordre original des propriétés conservé'
-                      : 'Original properties order preserved'
-                );
-              }}
-              className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
-                sortProperties
-                  ? 'bg-zinc-200/90 dark:bg-zinc-800 border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 font-semibold'
-                  : 'border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
-              }`}
-            >
-              <ArrowDownAZ className="w-3.5 h-3.5" />
-              <span>{isFr ? 'Trier A-Z' : 'Sort A-Z'}</span>
-            </button>
-          </ActionTooltip>
-        )}
-
-        {/* Nettoyer commentaires */}
-        <ActionTooltip
-          label={
-            stripComments
-              ? isFr
-                ? 'Conserver les commentaires'
-                : 'Keep comments'
-              : isFr
-                ? 'Masquer / supprimer les commentaires'
-                : 'Strip / remove comments'
-          }
-          side="bottom"
-        >
           <button
             type="button"
+            aria-pressed={sortProperties}
             onClick={() => {
-              const next = !stripComments;
-              setStripComments(next);
+              const next = !sortProperties;
+              onToggleSortProperties(next);
               toast.info(
                 next
                   ? isFr
-                    ? 'Suppression des commentaires activée'
-                    : 'Comments removal enabled'
+                    ? 'Tri alphabétique des propriétés activé'
+                    : 'Alphabetical properties sorting enabled'
                   : isFr
-                    ? 'Conservation des commentaires activée'
-                    : 'Comments preservation enabled'
+                    ? 'Ordre original des propriétés conservé'
+                    : 'Original properties order preserved'
               );
             }}
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
-              stripComments
-                ? 'bg-zinc-200/90 dark:bg-zinc-800 border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 font-semibold'
-                : 'border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+            className={`inline-flex items-center gap-1.5 h-7 px-2.5 text-xs font-medium rounded-lg border transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.98] cursor-pointer shadow-2xs shrink-0 ${
+              sortProperties
+                ? 'bg-zinc-900 text-white border-zinc-900 dark:bg-zinc-100 dark:text-zinc-900 dark:border-zinc-100 font-semibold'
+                : 'border-zinc-200/80 dark:border-white/10 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800'
             }`}
           >
-            <MessageSquareOff className="w-3.5 h-3.5" />
-            <span>{isFr ? 'Nettoyer commentaires' : 'Strip comments'}</span>
+            <ArrowDownAZ className="w-3.5 h-3.5" />
+            <span>{isFr ? 'Trier A-Z' : 'Sort A-Z'}</span>
           </button>
-        </ActionTooltip>
+        )}
 
-        {/* Retour à la ligne global */}
-        <WrapButton
-          wrapped={wordWrap}
-          onToggle={(next) => {
-            setWordWrap(next);
+        {/* Nettoyer commentaires (Toggle d'état) */}
+        <button
+          type="button"
+          aria-pressed={stripComments}
+          onClick={() => {
+            const next = !stripComments;
+            onToggleStripComments(next);
             toast.info(
               next
                 ? isFr
-                  ? 'Retour à la ligne activé'
-                  : 'Line wrap enabled'
+                  ? 'Suppression des commentaires activée'
+                  : 'Comments removal enabled'
                 : isFr
-                  ? 'Retour à la ligne désactivé'
-                  : 'Line wrap disabled'
+                  ? 'Conservation des commentaires activée'
+                  : 'Comments preservation enabled'
             );
           }}
-          label={isFr ? 'Retour à la ligne' : 'Line wrap'}
-          size="sm"
-        />
+          className={`inline-flex items-center gap-1.5 h-7 px-2.5 text-xs font-medium rounded-lg border transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.98] cursor-pointer shadow-2xs shrink-0 ${
+            stripComments
+              ? 'bg-zinc-900 text-white border-zinc-900 dark:bg-zinc-100 dark:text-zinc-900 dark:border-zinc-100 font-semibold'
+              : 'border-zinc-200/80 dark:border-white/10 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+          }`}
+        >
+          <MessageSquareOff className="w-3.5 h-3.5" />
+          <span>{isFr ? 'Nettoyer commentaires' : 'Strip comments'}</span>
+        </button>
       </div>
 
-      {/* Groupe 2 : Actions Globales */}
-      <div className="flex items-center gap-1.5 ml-auto">
-        {hasHistory && (
-          <ActionTooltip
-            label={
-              isFr
-                ? 'Annuler la dernière modification (Ctrl+Z)'
-                : 'Undo last change (Ctrl+Z)'
-            }
-            side="bottom"
-          >
-            <button
-              type="button"
-              onClick={onUndo}
-              className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-            >
-              <Undo2 className="w-3.5 h-3.5" />
-              <span>{isFr ? 'Annuler' : 'Undo'}</span>
-            </button>
-          </ActionTooltip>
-        )}
+      {/* Groupe 2 : Actions de Sortie (Dock Unifié Droit - Exact JsonFormatterToolbar / HtmlFormatterTopBar) */}
+      <div
+        data-testid="css-output-action-dock"
+        className="flex sm:inline-flex items-stretch w-full sm:w-auto h-7 rounded-lg border border-zinc-200/80 dark:border-white/10 overflow-hidden shadow-2xs divide-x divide-zinc-200/80 dark:divide-white/10 sm:ml-auto shrink-0"
+      >
+        <CopyButton
+          text={output}
+          label={isFr ? 'Copier' : 'Copy'}
+          copiedLabel={isFr ? 'Copié !' : 'Copied!'}
+          variant="custom"
+          size="sm"
+          disabled={!output}
+          className="flex-1 sm:flex-initial h-full px-2.5 text-xs font-sans font-medium rounded-none bg-white dark:bg-zinc-900/90 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-[color,background-color] duration-150 active:scale-[0.98]"
+          onCopy={() => trackToolUsed('css-formatter', 'copy')}
+        />
 
-        {hasContent && (
-          <ActionTooltip
-            label={isFr ? 'Effacer le contenu CSS' : 'Clear CSS content'}
-            side="bottom"
-          >
-            <button
-              type="button"
-              onClick={onClear}
-              className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-300 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors cursor-pointer"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-              <span>{isFr ? 'Vider' : 'Clear'}</span>
-            </button>
-          </ActionTooltip>
-        )}
-
-        {hasContent && (
-          <>
-            <CopyButton
-              text={output}
-              label={isFr ? 'Copier' : 'Copy'}
-              copiedLabel={isFr ? 'Copié !' : 'Copied!'}
-              variant="default"
-              size="sm"
-              onCopy={() => trackToolUsed('css-formatter', 'copy')}
-            />
-
-            <button
-              type="button"
-              onClick={onDownload}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)] transition-colors active:scale-[0.98] cursor-pointer"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>{isFr ? 'Télécharger .css' : 'Download .css'}</span>
-            </button>
-          </>
-        )}
+        <button
+          type="button"
+          onClick={onDownload}
+          disabled={!output}
+          className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 h-full px-3 text-xs font-semibold rounded-none bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)] transition-colors active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+        >
+          <Download className="w-3.5 h-3.5" />
+          <span>{isFr ? 'Télécharger' : 'Download'}</span>
+        </button>
       </div>
     </div>
   );
-};
+}

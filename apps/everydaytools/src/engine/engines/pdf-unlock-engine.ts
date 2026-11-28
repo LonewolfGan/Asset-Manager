@@ -1,5 +1,6 @@
 import type { ToolEngineContract, ToolExecuteOptions, ToolResult } from '../tool-contract';
 import { apiUrl } from '@/lib/apiBase';
+import { formatTransformedFilename } from '@/lib/output-naming';
 
 export interface PdfUnlockExecuteOptions extends ToolExecuteOptions {
   password?: string;
@@ -93,8 +94,11 @@ export function createPdfUnlockEngine(
 
       onProgress?.({ percent: 100, stage: 'complete' });
 
-      const rawBase = merged.baseName ?? file.name.replace(/\.pdf$/i, '');
-      const filename = `${rawBase}_unlocked.pdf`;
+      const filename = formatTransformedFilename(
+        merged.baseName || file.name,
+        'unlocked',
+        { extension: 'pdf' }
+      );
 
       const decHeader = res.headers.get('x-decrypted');
       const isDecrypted = decHeader ? decHeader.toLowerCase() === 'true' : true;

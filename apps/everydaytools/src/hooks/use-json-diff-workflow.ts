@@ -1,8 +1,9 @@
-import { useState, useMemo, useRef } from 'react';
+import { useState, useMemo } from 'react';
 import { toast } from 'sonner';
 import { trackToolUsed } from '@/lib/analytics';
 import {
   autoRepairJsonString,
+  canRepairJsonString,
   sortObjectKeysRecursively,
   parseJsonError,
 } from '@/lib/json-repair-logic';
@@ -22,10 +23,7 @@ export function useJsonDiffWorkflow(isFr: boolean) {
   const [inputLeft, setInputLeft] = useState<string>(DEFAULT_LEFT);
   const [inputRight, setInputRight] = useState<string>(DEFAULT_RIGHT);
 
-  const [editorHeight, setEditorHeight] = useState<number>(340);
-  const isDraggingRef = useRef(false);
-  const startYRef = useRef(0);
-  const startHeightRef = useRef(340);
+  const [editorHeight, setEditorHeight] = useState<number>(540);
 
   const hasInputs = Boolean(inputLeft.trim() || inputRight.trim());
   const hasBothInputs = Boolean(inputLeft.trim() && inputRight.trim());
@@ -34,6 +32,10 @@ export function useJsonDiffWorkflow(isFr: boolean) {
   const [normalizeKeys, setNormalizeKeys] = useState(true);
   const [filterOnlyDiffs, setFilterOnlyDiffs] = useState(false);
   const [wordWrap, setWordWrap] = useState(true);
+
+  // Détection de réparabilité automatique intelligente
+  const canRepairLeft = useMemo(() => canRepairJsonString(inputLeft), [inputLeft]);
+  const canRepairRight = useMemo(() => canRepairJsonString(inputRight), [inputRight]);
 
   // Parsing réactif des 2 JSONs
   const parseLeft = useMemo(() => {
@@ -224,35 +226,13 @@ export function useJsonDiffWorkflow(isFr: boolean) {
     reader.readAsText(file);
   };
 
-  const handleMouseDownResize = (e: React.MouseEvent) => {
-    e.preventDefault();
-    isDraggingRef.current = true;
-    startYRef.current = e.clientY;
-    startHeightRef.current = editorHeight;
-
-    const handleMouseMove = (moveEvent: MouseEvent) => {
-      if (!isDraggingRef.current) return;
-      const deltaY = moveEvent.clientY - startYRef.current;
-      const newHeight = Math.max(180, Math.min(800, startHeightRef.current + deltaY));
-      setEditorHeight(newHeight);
-    };
-
-    const handleMouseUp = () => {
-      isDraggingRef.current = false;
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseup', handleMouseUp);
-    };
-
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('mouseup', handleMouseUp);
-  };
-
   return {
     inputLeft,
     setInputLeft,
     inputRight,
     setInputRight,
     editorHeight,
+    setEditorHeight,
     hasInputs,
     hasBothInputs,
     viewMode,
@@ -274,9 +254,10 @@ export function useJsonDiffWorkflow(isFr: boolean) {
     handleLoadSample,
     handleAutoRepairA,
     handleAutoRepairB,
+    canRepairLeft,
+    canRepairRight,
     getDiffSummary,
     handleFileUploadA,
     handleFileUploadB,
-    handleMouseDownResize,
   };
 }

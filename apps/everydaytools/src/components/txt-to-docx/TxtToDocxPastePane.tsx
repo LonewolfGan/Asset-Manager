@@ -1,7 +1,6 @@
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import { CodeWorkspace } from '@/components/ui/code-workspace';
-import { TXT_DOCX_SAMPLE_FR, TXT_DOCX_SAMPLE_EN } from '@/lib/txt-to-docx-logic';
 
 interface TxtToDocxPastePaneProps {
   textInput: string;
@@ -20,8 +19,6 @@ export function TxtToDocxPastePane({
     ? 'Veuillez saisir votre texte ici...'
     : 'Type or paste your text here...';
 
-  const sampleText = isFr ? TXT_DOCX_SAMPLE_FR : TXT_DOCX_SAMPLE_EN;
-
   return (
     <div className="space-y-4">
       <CodeWorkspace
@@ -31,7 +28,6 @@ export function TxtToDocxPastePane({
         format="txt"
         formatLabel={isFr ? 'Document Texte Brut' : 'Plain Text Document'}
         placeholder={placeholder}
-        sampleText={sampleText}
         onSubmit={onSubmit}
         minHeight="380px"
         maxHeight="520px"

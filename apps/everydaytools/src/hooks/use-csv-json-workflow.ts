@@ -218,7 +218,6 @@ export function useCsvJsonWorkflow(
     a.click();
     document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setTimeout(() => setIsNextActionOpen(true), 450);
   }, [result]);
 
   const isStaged =

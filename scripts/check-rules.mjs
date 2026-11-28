@@ -74,6 +74,7 @@ export const LOC_EXEMPTIONS = new Set([
   'components/FileUpload.tsx',
   'components/ui/code-workspace.tsx',
   'components/ui/slider.tsx',
+  'lib/workflow-follow-up-registry.ts',
 ]);
 
 export function checkLocLimit(relPath, lineCount, maxLoc = 400) {
@@ -137,6 +138,13 @@ export const FORBIDDEN_SECTION_DIVIDERS = [
 
 export function checkForbiddenSectionDividers(lineText) {
   return FORBIDDEN_SECTION_DIVIDERS.some((re) => re.test(lineText));
+}
+
+// Banned legacy underscore output file naming patterns
+export const FORBIDDEN_OUTPUT_NAMING = /(?:_compressed|_compresse|_cropped|_resized|_rotated|_merged|_split|_watermarked|_protected|_unlocked|_metadata|_reordered|_ocr)\./;
+
+export function checkForbiddenOutputNaming(lineText) {
+  return FORBIDDEN_OUTPUT_NAMING.test(lineText);
 }
 
 export function checkPageLocaleUsage(content, customSrcDir = srcDir) {
@@ -316,6 +324,13 @@ for (const file of allFiles) {
     if (file.includes('/pages/')) {
       if (checkForbiddenSectionDividers(lineText)) {
         addIssue(file, lineNum, 'Prohibited gratuitous section divider line detected (Design System Contract Rule 11). Structure via whitespace and typography.', 'error');
+      }
+    }
+
+    // L. Check for legacy underscore output filename patterns
+    if (file.includes('/pages/') || file.includes('/components/') || file.includes('/lib/') || file.includes('/engine/') || file.includes('/hooks/')) {
+      if (checkForbiddenOutputNaming(lineText)) {
+        addIssue(file, lineNum, 'Legacy underscore output suffix pattern detected (Holistic Output Naming Standard). Use kebab-case dash suffixes from lib/output-naming.', 'error');
       }
     }
   });

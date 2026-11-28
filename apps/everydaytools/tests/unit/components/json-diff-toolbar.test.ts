@@ -82,7 +82,7 @@ describe('JsonDiffToolbar Component (TDD)', () => {
     expect(props.onViewModeChange).toHaveBeenCalledWith('unified');
   });
 
-  it('calls onSwap and onClear when buttons are clicked', async () => {
+  it('calls onSwap and does not contain destructive clear button', async () => {
     const props = await renderToolbar();
 
     const swapBtn = Array.from(container.querySelectorAll('button')).find((b) =>
@@ -97,10 +97,21 @@ describe('JsonDiffToolbar Component (TDD)', () => {
     const clearBtn = Array.from(container.querySelectorAll('button')).find((b) =>
       b.textContent?.includes('Vider')
     );
-    expect(clearBtn).toBeDefined();
-    await act(async () => {
-      clearBtn?.click();
-    });
-    expect(props.onClear).toHaveBeenCalledTimes(1);
+    expect(clearBtn).toBeUndefined();
+  });
+
+  it('renders segmented view mode control with aria-pressed attributes and responsive action dock', async () => {
+    await renderToolbar();
+
+    const splitBtn = Array.from(container.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Split') || b.textContent?.includes('Côte à côte')
+    );
+    expect(splitBtn).toBeDefined();
+    expect(splitBtn?.getAttribute('aria-pressed')).toBe('true');
+
+    const dock = container.querySelector('[data-testid="json-diff-output-action-dock"]');
+    expect(dock).not.toBeNull();
+    expect(dock?.className).toContain('w-full');
+    expect(dock?.className).toContain('sm:w-auto');
   });
 });

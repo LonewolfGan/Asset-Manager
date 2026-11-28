@@ -62,7 +62,7 @@ export const HASH_SAMPLES: HashSample[] = [
       fr: 'Paragraphe de documentation technique EverydayTools',
       en: 'EverydayTools technical documentation paragraph',
     },
-    text: 'EverydayTools — Modern developer utilities studio running 100% locally in your browser.',
+    text: 'EverydayTools : Modern developer utilities studio running 100% locally in your browser.',
   },
 ];
 

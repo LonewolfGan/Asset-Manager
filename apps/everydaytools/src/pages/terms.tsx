@@ -13,13 +13,13 @@ export default function Terms() {
   return (
     <>
       <Helmet>
-        <title>{isFr ? "Conditions d'utilisation — EverydayTools Hub" : "Terms of Service — EverydayTools Hub"}</title>
+        <title>{isFr ? "Conditions d'utilisation | EverydayTools Hub" : "Terms of Service | EverydayTools Hub"}</title>
         <meta
           name="description"
           content={
             isFr
-              ? "Conditions d'utilisation d'EverydayTools Hub — cadre d'utilisation libre, traitement éphémère et respect absolu de vos données."
-              : "Terms of Service for EverydayTools Hub — free access, ephemeral data processing, and full file sovereignty."
+              ? "Conditions d'utilisation d'EverydayTools Hub : cadre d'utilisation libre, traitement éphémère et respect absolu de vos données."
+              : "Terms of Service for EverydayTools Hub: free access, ephemeral data processing, and full file sovereignty."
           }
         />
         <meta name="robots" content="index, follow" />
@@ -55,8 +55,8 @@ export default function Terms() {
         contactTitle={isFr ? "Une question juridique ou de conformité ?" : "Legal or compliance inquiry?"}
         contactText={
           isFr
-            ? "Pour toute question relative à nos conditions d'utilisation, à la protection des données ou à l'utilisation équitable de notre plateforme, contactez notre équipe légale :"
-            : "For any questions regarding our terms of service, data sovereignty, or acceptable use policies, contact our legal team:"
+            ? "Pour toute question relative à nos conditions d'utilisation, à la protection des données ou à l'utilisation équitable de notre plateforme, contactez notre équipe légale"
+            : "For any questions regarding our terms of service, data sovereignty, or acceptable use policies, contact our legal team"
         }
         contactEmail={SITE_CONFIG.emails.legal}
         lang={isFr ? "fr" : "en"}

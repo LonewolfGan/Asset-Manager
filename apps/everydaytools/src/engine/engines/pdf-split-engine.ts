@@ -1,5 +1,6 @@
 import type { ToolEngineContract, ToolExecuteOptions, ToolResult } from '../tool-contract';
 import { splitPdfFile, type Tranche } from '@/lib/pdf-split-logic';
+import { formatTransformedFilename } from '@/lib/output-naming';
 
 export interface PdfSplitExecuteOptions extends ToolExecuteOptions {
   mode?: 'extract' | 'split';
@@ -71,7 +72,9 @@ export function createPdfSplitEngine(
 
       onProgress?.({ percent: 100, stage: 'complete' });
 
-      const filename = result.isZip ? `${baseName}_split.zip` : `${baseName}_extracted.pdf`;
+      const filename = result.isZip
+        ? formatTransformedFilename(file.name, 'split', { extension: 'zip' })
+        : formatTransformedFilename(file.name, 'split', { extension: 'pdf' });
       const mimeType = result.isZip ? 'application/zip' : 'application/pdf';
 
       return {

@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Stamp, Loader2 } from 'lucide-react';
-import { StudioCommandBar } from '@workspace/ui';
+import { Loader2 } from 'lucide-react';
+import { StudioCommandBar, StudioActionDock } from '@workspace/ui';
 import { getFileFormatIcon } from '@/lib/file-format-icon';
 import { PdfWatermarkControls } from './PdfWatermarkControls';
 import { PdfWatermarkLivePreview } from './PdfWatermarkLivePreview';
@@ -40,6 +40,7 @@ export interface PdfWatermarkWorkbenchProps {
   previewPage: number;
   isLoadingPreview: boolean;
   onPageChange: (newPage: number) => void;
+  onOpenMoreActions?: () => void;
 }
 
 export const PdfWatermarkWorkbench: React.FC<PdfWatermarkWorkbenchProps> = ({
@@ -70,6 +71,7 @@ export const PdfWatermarkWorkbench: React.FC<PdfWatermarkWorkbenchProps> = ({
   previewPage,
   isLoadingPreview,
   onPageChange,
+  onOpenMoreActions,
 }) => {
   const hasText = !!text.trim();
 
@@ -91,14 +93,17 @@ export const PdfWatermarkWorkbench: React.FC<PdfWatermarkWorkbenchProps> = ({
         }}
         onReset={onReset}
         resetLabel={isFr ? 'Changer de document' : 'Change document'}
-        primaryAction={{
-          label: tc.applyBtn ?? (isFr ? 'Appliquer le filigrane' : 'Apply Watermark'),
-          loadingLabel: tc.applying ?? (isFr ? 'Incrustation...' : 'Applying...'),
-          onClick: onConvert,
-          isDisabled: isProcessing || !file || !hasText,
-          isLoading: isProcessing,
-          icon: Stamp,
-        }}
+        actionSlot={
+          <StudioActionDock
+            primaryLabel={tc.applyBtn ?? (isFr ? 'Télécharger le PDF filigrané' : 'Download Watermarked PDF')}
+            processingLabel={tc.applying ?? (isFr ? 'Incrustation...' : 'Applying...')}
+            isProcessing={isProcessing}
+            disabled={isProcessing || !file || !hasText}
+            onPrimaryClick={onConvert}
+            moreActionsLabel={isFr ? "Plus d'actions" : 'More actions'}
+            onMoreActionsClick={onOpenMoreActions}
+          />
+        }
       />
 
       <AnimatePresence>

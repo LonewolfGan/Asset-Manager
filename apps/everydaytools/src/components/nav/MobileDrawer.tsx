@@ -4,6 +4,8 @@ import { useTheme } from "@/hooks/use-theme";
 import { useLocale } from "@/hooks/use-locale";
 import { trackLanguageChanged } from "@/lib/analytics";
 import { GROUPS, SLUG_ICON_MAP } from "@/config/top-nav-groups";
+import { BrandLogo } from "@/components/brand/BrandLogo";
+import { KofiButton } from "@/components/KofiButton";
 
 export interface MobileDrawerProps {
   open: boolean;
@@ -33,16 +35,11 @@ export function MobileDrawer({ open, onClose, onOpenSearch, currentPath }: Mobil
 
   return (
     <>
-      <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.4)", zIndex: 200 }} />
-      <div style={{ position: "fixed", top: 0, right: 0, bottom: 0, width: "min(300px, 88vw)", background: "var(--bg-surface)", zIndex: 201, overflowY: "auto", display: "flex", flexDirection: "column" }}>
+      <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.4)", zIndex: 100000001 }} />
+      <div style={{ position: "fixed", top: 0, right: 0, bottom: 0, width: "min(300px, 88vw)", background: "var(--bg-surface)", zIndex: 100000002, overflowY: "auto", display: "flex", flexDirection: "column" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 20px", borderBottom: "1px solid var(--border)" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <svg width="22" height="22" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <rect width="64" height="64" rx="11" fill="var(--bg-elevated)"/>
-              <rect x="14" y="15" width="36" height="7" rx="2" fill="var(--accent)"/>
-              <rect x="14" y="28" width="28" height="7" rx="2" fill="var(--text-primary)"/>
-              <rect x="14" y="41" width="36" height="7" rx="2" fill="var(--text-primary)"/>
-            </svg>
+            <BrandLogo size={22} />
             <span style={{ fontFamily: "var(--font-display)", fontSize: "var(--text-sm)", fontWeight: 600, color: "var(--text-primary)", letterSpacing: "-0.02em" }}>EverydayTools</span>
           </div>
           <button onClick={onClose} aria-label="Close menu" style={{ background: "none", border: "none", cursor: "pointer", padding: 4, color: "var(--text-secondary)", transition: "color 120ms ease" }}>
@@ -119,16 +116,88 @@ export function MobileDrawer({ open, onClose, onOpenSearch, currentPath }: Mobil
           </div>
         </div>
 
-        <div style={{ padding: "16px 20px", borderTop: "1px solid var(--border)", display: "flex", gap: 8 }}>
-          <button onClick={toggle} style={{ padding: "6px 12px", border: "1px solid var(--border)", borderRadius: "var(--radius-card)", background: "transparent", color: "var(--text-secondary)", fontFamily: "var(--font-ui)", fontSize: "var(--text-sm)", cursor: "pointer" }}>
-            {theme === "dark" ? t.ui.lightMode : t.ui.darkMode}
-          </button>
-          <div style={{ display: "flex", border: "1px solid var(--border)", borderRadius: "var(--radius-card)", overflow: "hidden" }}>
-            {(["EN", "FR"] as const).map((lang, i) => (
-              <button key={lang} onClick={() => { setLocale(lang); trackLanguageChanged(lang.toLowerCase()); }} style={{ background: lang === locale ? "var(--bg-subtle)" : "transparent", color: lang === locale ? "var(--text-primary)" : "var(--text-secondary)", border: "none", borderLeft: i === 1 ? "1px solid var(--border)" : "none", padding: "6px 12px", fontFamily: "var(--font-mono)", fontSize: "var(--text-xs)", fontWeight: 500, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                {lang}
-              </button>
-            ))}
+        <div style={{ padding: "16px 20px", borderTop: "1px solid var(--border)", display: "flex", flexDirection: "column", gap: 10 }}>
+          {/* Ligne 1: Bouton Ko-fi toute la largeur */}
+          <div style={{ width: "100%", display: "flex", justifyContent: "center" }}>
+            <KofiButton forceFull={true} className="w-full !flex justify-center" />
+          </div>
+
+          {/* Ligne 2: Thème et Langue partagent la largeur (50% / 50%) */}
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, width: "100%" }}>
+            {/* Bouton Thème avec icône adaptée */}
+            <button
+              onClick={toggle}
+              aria-label={theme === "dark" ? t.ui.lightMode : t.ui.darkMode}
+              style={{
+                width: "100%",
+                height: 38,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 7,
+                padding: "0 8px",
+                border: "1px solid var(--border)",
+                borderRadius: "var(--radius-card)",
+                background: "transparent",
+                color: "var(--text-secondary)",
+                fontFamily: "var(--font-ui)",
+                fontSize: "var(--text-xs)",
+                fontWeight: 500,
+                cursor: "pointer",
+                transition: "background 150ms ease, color 150ms ease, border-color 150ms ease",
+                boxSizing: "border-box",
+                whiteSpace: "nowrap",
+              }}
+              onMouseEnter={(e) => {
+                (e.currentTarget as HTMLElement).style.background = "var(--bg-elevated)";
+                (e.currentTarget as HTMLElement).style.color = "var(--text-primary)";
+                (e.currentTarget as HTMLElement).style.borderColor = "var(--border-strong)";
+              }}
+              onMouseLeave={(e) => {
+                (e.currentTarget as HTMLElement).style.background = "transparent";
+                (e.currentTarget as HTMLElement).style.color = "var(--text-secondary)";
+                (e.currentTarget as HTMLElement).style.borderColor = "var(--border)";
+              }}
+            >
+              {theme === "dark" ? (
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}>
+                  <circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                </svg>
+              ) : (
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}>
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+              )}
+              <span>{theme === "dark" ? t.ui.lightMode : t.ui.darkMode}</span>
+            </button>
+
+            {/* Switch Langue 50% / 50% */}
+            <div style={{ width: "100%", height: 38, display: "flex", border: "1px solid var(--border)", borderRadius: "var(--radius-card)", overflow: "hidden", boxSizing: "border-box" }}>
+              {(["EN", "FR"] as const).map((lang, i) => (
+                <button
+                  key={lang}
+                  onClick={() => { setLocale(lang); trackLanguageChanged(lang.toLowerCase()); }}
+                  style={{
+                    flex: 1,
+                    height: "100%",
+                    background: lang === locale ? "var(--bg-subtle)" : "transparent",
+                    color: lang === locale ? "var(--text-primary)" : "var(--text-secondary)",
+                    border: "none",
+                    borderLeft: i === 1 ? "1px solid var(--border)" : "none",
+                    fontFamily: "var(--font-mono)",
+                    fontSize: "var(--text-xs)",
+                    fontWeight: 500,
+                    cursor: "pointer",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    transition: "background 120ms ease, color 120ms ease",
+                  }}
+                >
+                  {lang}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>

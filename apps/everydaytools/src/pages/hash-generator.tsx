@@ -28,7 +28,6 @@ export default function HashGenerator() {
     setInputMode,
     inputText,
     handleTextChange,
-    handleLoadSample,
     history,
     handleUndo,
     fileInfo,
@@ -95,7 +94,6 @@ export default function HashGenerator() {
                 textareaRef={textareaRef}
                 fileInputRef={fileInputRef}
                 onTextChange={handleTextChange}
-                onLoadSample={handleLoadSample}
                 onProcessFile={handleProcessFile}
                 onClearFile={() => setFileInfo(null)}
                 setIsDragOver={setIsDragOver}

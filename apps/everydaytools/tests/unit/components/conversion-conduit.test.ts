@@ -31,12 +31,35 @@ describe('ConversionConduit Component (Synchronized Central Hub & Continuous Flu
       })
     );
 
-    // Cards and conduit must share a dedicated row matching card height (h-32 sm:h-40)
+    // Cards and conduit must share a dedicated row matching card height across responsive breakpoints
     expect(html).toContain('data-testid="cards-conduit-row"');
     expect(html).toContain('data-testid="format-labels-row"');
-    expect(html).toMatch(/h-32 sm:h-40/);
+    expect(html).toMatch(/h-20 sm:h-32 md:h-40/);
     expect(html).toContain('contract_final.pdf');
     expect(html).toContain('Conversion en cours...');
+  });
+
+  it('applies fluid 3-tier responsive scaling to cards, conduit, central hub, and format labels', () => {
+    const html = renderToString(
+      React.createElement(ConversionConduit, {
+        sourceFormat: mockSource,
+        targetFormat: mockTarget,
+        statusLabel: 'Conversion en cours...',
+      })
+    );
+
+    // Fluid card scaling
+    expect(html).toContain('w-20 h-20 sm:w-32 sm:h-32 md:w-40 md:h-40');
+    // Fluid conduit minimum width
+    expect(html).toContain('min-w-[70px] sm:min-w-[140px] md:min-w-[200px]');
+    // Fluid central hub scaling
+    expect(html).toContain('w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12');
+    // Format labels aligned with card width
+    expect(html).toContain('w-20 sm:w-32 md:w-40');
+    // Container vertical breathing space
+    expect(html).toContain('py-8 sm:py-14 md:py-20');
+    // Responsive status heading
+    expect(html).toContain('text-xl sm:text-2xl md:text-3xl');
   });
 
   it('renders multi-wire synchronized harness with source coloration on left and target on right', () => {

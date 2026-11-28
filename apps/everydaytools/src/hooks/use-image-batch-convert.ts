@@ -5,6 +5,7 @@ import { toast } from '@/hooks/use-toast';
 import { downloadBlob } from '@/lib/download';
 import { consumeHandoffFile } from '@/lib/file-handoff';
 import { safeRevokeObjectUrl } from '@/lib/object-url';
+import { formatConvertedFilename, formatBatchZipFilename } from '@/lib/output-naming';
 import {
   type FileResult,
   extForMime,
@@ -245,7 +246,7 @@ export function useImageBatchConvert({
     if (trackUsed) trackUsed(slug, 'images');
     else trackToolUsed(slug, 'images');
 
-    const filename = `${entry.file.name.replace(/\.[^.]+$/, '')}.${toExt}`;
+    const filename = formatConvertedFilename(entry.file.name, toExt);
     downloadBlob(entry.blob, filename);
 
     if (isPdfOutput) {
@@ -270,7 +271,7 @@ export function useImageBatchConvert({
     }
 
     const zipBlob = await createZipPackage(done, toExt);
-    const filename = `${fromLabel.toLowerCase()}_to_${toExt}_converted.zip`;
+    const filename = formatBatchZipFilename(`${fromLabel.toLowerCase()}-to-${toExt}`, 'converted');
     downloadBlob(zipBlob, filename);
   }, [files, fromLabel, toExt, trackUsed, slug, downloadOne]);
 

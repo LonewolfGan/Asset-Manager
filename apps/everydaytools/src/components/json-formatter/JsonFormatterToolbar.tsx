@@ -1,6 +1,5 @@
 import React from 'react';
-import { Upload, RotateCcw, Trash2, Download } from 'lucide-react';
-import { ActionTooltip } from '@/components/ui/tooltip';
+import { Download } from 'lucide-react';
 import { CopyButton } from '@/components/ui/copy-button';
 import { trackToolUsed } from '@/lib/analytics';
 import type { ViewTab, IndentSize } from '@/lib/json-repair-logic';
@@ -17,16 +16,13 @@ export interface JsonFormatterToolbarProps {
   isArrayRoot: boolean;
   arrayLength: number;
   isMinified: boolean;
+  isSorted: boolean;
   indentSize: IndentSize;
   onFormat: (indent?: IndentSize) => void;
   onMinify: () => void;
   onSortKeys: () => void;
-  onEscapeToggle: () => void;
-  onFileUpload: (file: File) => void;
-  canUndo: boolean;
-  onUndo: () => void;
-  canClear: boolean;
-  onClear: () => void;
+  canClear?: boolean;
+  onClear?: () => void;
   outputCode: string;
   onDownload: () => void;
   isFr: boolean;
@@ -42,16 +38,11 @@ export function JsonFormatterToolbar({
   isArrayRoot,
   arrayLength,
   isMinified,
+  isSorted,
   indentSize,
   onFormat,
   onMinify,
   onSortKeys,
-  onEscapeToggle,
-  onFileUpload,
-  canUndo,
-  onUndo,
-  canClear,
-  onClear,
   outputCode,
   onDownload,
   isFr,
@@ -59,107 +50,57 @@ export function JsonFormatterToolbar({
   const isActionDisabled = !isParseOk || !hasData;
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-zinc-200 dark:border-white/10">
-      <JsonViewModeSelector
-        viewTab={viewTab}
-        onViewTabChange={onViewTabChange}
-        yamlMode={yamlMode}
-        onToggleYamlMode={onToggleYamlMode}
-        isActionDisabled={isActionDisabled}
-        isArrayRoot={isArrayRoot}
-        arrayLength={arrayLength}
-        isFr={isFr}
-      />
+    <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-zinc-200/80 dark:border-white/10">
+      <div className="flex items-center gap-2.5 flex-wrap">
+        <JsonViewModeSelector
+          viewTab={viewTab}
+          onViewTabChange={onViewTabChange}
+          yamlMode={yamlMode}
+          onToggleYamlMode={onToggleYamlMode}
+          isActionDisabled={isActionDisabled}
+          isArrayRoot={isArrayRoot}
+          arrayLength={arrayLength}
+          isFr={isFr}
+        />
 
-      <JsonTransformActions
-        isMinified={isMinified}
-        yamlMode={yamlMode}
-        indentSize={indentSize}
-        isActionDisabled={isActionDisabled}
-        onFormat={onFormat}
-        onMinify={onMinify}
-        onSortKeys={onSortKeys}
-        onEscapeToggle={onEscapeToggle}
-        isFr={isFr}
-      />
+        <div className="hidden sm:block h-4 w-px bg-zinc-200 dark:border-white/10 shrink-0" />
 
-      {/* Groupe Droite : Fichiers, Historique & Export */}
-      <div className="flex items-center gap-1.5 ml-auto">
-        <ActionTooltip
-          label={isFr ? 'Importer un fichier .json' : 'Import a .json file'}
-          side="bottom"
-        >
-          <label className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer">
-            <Upload className="w-3.5 h-3.5" />
-            <span>{isFr ? 'Importer' : 'Import'}</span>
-            <input
-              type="file"
-              accept=".json,.txt,application/json"
-              className="hidden"
-              onChange={(e) => {
-                if (e.target.files && e.target.files[0]) {
-                  onFileUpload(e.target.files[0]);
-                }
-              }}
-            />
-          </label>
-        </ActionTooltip>
+        <JsonTransformActions
+          isMinified={isMinified}
+          isSorted={isSorted}
+          yamlMode={yamlMode}
+          indentSize={indentSize}
+          isActionDisabled={isActionDisabled}
+          onFormat={onFormat}
+          onMinify={onMinify}
+          onSortKeys={onSortKeys}
+          isFr={isFr}
+        />
+      </div>
 
-        {canUndo && (
-          <ActionTooltip
-            label={isFr ? 'Annuler la dernière modification' : 'Undo last change'}
-            side="bottom"
-          >
-            <button
-              onClick={onUndo}
-              className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>{isFr ? 'Annuler' : 'Undo'}</span>
-            </button>
-          </ActionTooltip>
-        )}
-
-        {canClear && (
-          <ActionTooltip
-            label={isFr ? "Effacer le contenu de l'atelier" : 'Clear workspace content'}
-            side="bottom"
-          >
-            <button
-              onClick={onClear}
-              className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-300 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors cursor-pointer"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-              <span>{isFr ? 'Vider' : 'Clear'}</span>
-            </button>
-          </ActionTooltip>
-        )}
-
+      {/* Groupe Droite : Dock Unifié d'Actions de Sortie (Bords arrondis uniquement aux extrémités) */}
+      <div
+        data-testid="json-output-action-dock"
+        className="flex sm:inline-flex items-stretch w-full sm:w-auto h-7 rounded-lg border border-zinc-200/80 dark:border-white/10 overflow-hidden shadow-2xs divide-x divide-zinc-200/80 dark:divide-white/10 sm:ml-auto shrink-0"
+      >
         <CopyButton
           text={outputCode}
           label={isFr ? 'Copier' : 'Copy'}
           copiedLabel={isFr ? 'Copié !' : 'Copied!'}
-          variant="default"
+          variant="custom"
           size="sm"
           disabled={!outputCode}
+          className="flex-1 sm:flex-initial h-full px-2.5 text-xs font-sans font-medium rounded-none bg-white dark:bg-zinc-900/90 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-[color,background-color] duration-150 active:scale-[0.98]"
           onCopy={() => trackToolUsed('json-formatter', 'copy')}
         />
 
         <button
           onClick={onDownload}
           disabled={!outputCode}
-          className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)] transition-colors active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 h-full px-3 text-xs font-semibold rounded-none bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)] transition-[background-color] duration-150 active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
         >
           <Download className="w-3.5 h-3.5" />
-          <span>
-            {yamlMode
-              ? isFr
-                ? 'Télécharger .yaml'
-                : 'Download .yaml'
-              : isFr
-                ? 'Télécharger .json'
-                : 'Download .json'}
-          </span>
+          <span>{isFr ? 'Télécharger' : 'Download'}</span>
         </button>
       </div>
     </div>

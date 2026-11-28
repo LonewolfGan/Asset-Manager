@@ -51,7 +51,7 @@ describe('PDF Split Engine Contract (TDD RED)', () => {
 
     expect(result.data).toBeInstanceOf(Blob);
     expect(result.data.type).toBe('application/pdf');
-    expect(result.filename).toBe('multi_page_extracted.pdf');
+    expect(result.filename).toBe('multi-page-split.pdf');
     expect((result.metadata as any)?.isZip).toBe(false);
     expect((result.metadata as any)?.segmentCount).toBe(1);
     expect(onProgress).toHaveBeenCalled();
@@ -71,7 +71,7 @@ describe('PDF Split Engine Contract (TDD RED)', () => {
 
     expect(result.data).toBeInstanceOf(Blob);
     expect(result.data.type).toBe('application/zip');
-    expect(result.filename).toBe('document_split.zip');
+    expect(result.filename).toBe('document-split.zip');
     expect((result.metadata as any)?.isZip).toBe(true);
     expect((result.metadata as any)?.segmentCount).toBe(3);
   });
