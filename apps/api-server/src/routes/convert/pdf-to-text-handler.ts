@@ -17,6 +17,12 @@ export interface ConvertPdfToTextOptions {
   pool?: ProcessPool;
 }
 
+export interface ConvertedPdfToTextBuffer extends Buffer {
+  pageCount?: number;
+  originalSize?: number;
+  convertedSize?: number;
+}
+
 /**
  * Validates whether the given buffer has valid PDF magic header (%PDF-).
  */
@@ -38,7 +44,7 @@ function isValidPdfHeader(buffer: Buffer): boolean {
 export async function convertPdfToText(
   inputBuffer: Buffer,
   options?: ConvertPdfToTextOptions
-): Promise<Buffer> {
+): Promise<ConvertedPdfToTextBuffer> {
   if (!inputBuffer || inputBuffer.length === 0) {
     throw new Error("Invalid or empty PDF input buffer");
   }
@@ -60,8 +66,10 @@ export async function convertPdfToText(
       const scriptPath = getPythonScriptPath("pdf_to_text.py");
       const args = ["--pdf", inputPdfPath, "--output", outputTxtPath];
 
+      let stdout = "";
+
       try {
-        await execFileAsync(
+        const result = await execFileAsync(
           BIN.python3,
           [scriptPath, ...args],
           {
@@ -70,6 +78,7 @@ export async function convertPdfToText(
             maxBuffer: 50 * 1024 * 1024,
           }
         );
+        stdout = result.stdout || "";
       } catch (err: unknown) {
         const stderr = (err as { stderr?: string })?.stderr || "";
         const message = err instanceof Error ? err.message : "Unknown Python error";
@@ -82,7 +91,20 @@ export async function convertPdfToText(
         throw new Error(`PDF to Text extraction failed: ${stderr || message}`);
       }
 
-      const txtBuffer = await readFile(outputTxtPath);
+      let metadata: { pageCount?: number; convertedSize?: number } = {};
+      try {
+        metadata = JSON.parse(stdout.trim());
+      } catch {
+        metadata = {};
+      }
+
+      const txtBuffer = (await readFile(outputTxtPath)) as ConvertedPdfToTextBuffer;
+      Object.assign(txtBuffer, {
+        pageCount: metadata.pageCount || 1,
+        originalSize: inputBuffer.length,
+        convertedSize: txtBuffer.length,
+      });
+
       return txtBuffer;
     },
     { timeoutMs }
@@ -95,6 +117,11 @@ export async function convertPdfToText(
 export async function handlePdfToText(req: Request, res: Response): Promise<void> {
   if (!req.file) {
     apiError(res, 400, "NO_FILE", "No file uploaded");
+    return;
+  }
+
+  if (req.file.buffer.length > 50 * 1024 * 1024) {
+    apiError(res, 413, "PAYLOAD_TOO_LARGE", "File size exceeds maximum allowed limit of 50 MB");
     return;
   }
 
@@ -114,18 +141,27 @@ export async function handlePdfToText(req: Request, res: Response): Promise<void
     res.set("Content-Type", TEXT_MIME_TYPE);
     res.set("Content-Disposition", buildContentDisposition(`${baseName}.txt`, "txt"));
     res.set("Cache-Control", "no-store");
+    res.set("X-Original-Size", String(textBuffer.originalSize ?? req.file.buffer.length));
+    res.set("X-Converted-Size", String(textBuffer.convertedSize ?? textBuffer.length));
+    res.set("X-Conversion-Engine", "pymupdf-text-engine");
+    res.set("X-Page-Count", String(textBuffer.pageCount ?? 1));
     res.send(textBuffer);
   } catch (err) {
-    const msg = err instanceof Error ? err.message : "PDF to Text extraction failed";
+    const rawError = err instanceof Error ? err.message : String(err);
+    const sanitizedError = rawError
+      .replace(/(\/[\w.-]+)+/g, "[path]")
+      .replace(/\b(libreoffice|soffice|impress|pymupdf|pdf2docx|fitz|python|processpool|docker|oracle|vm)\b/gi, "engine")
+      .trim();
+
     const isBadInput =
       /invalid|corrupt|empty|encrypted|password|zero pages|syntax error|damaged|broken|failed to open|no objects|filedataerror/i.test(
-        msg
+        rawError
       );
     apiError(
       res,
       isBadInput ? 400 : 500,
       isBadInput ? "INVALID_PDF" : "CONVERSION_FAILED",
-      msg
+      sanitizedError || "PDF to Text extraction failed"
     );
   }
 }

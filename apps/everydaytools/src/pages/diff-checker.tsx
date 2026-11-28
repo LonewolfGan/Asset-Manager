@@ -1,7 +1,7 @@
 import React from 'react';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { useLocale } from '@/hooks/use-locale';
-import { useDiffCheckerWorkflow } from '@/hooks/use-diff-checker-workflow';
+import { useDiffCheckerState } from '@/hooks/use-diff-checker-state';
 import { DiffCheckerTopBar } from '@/components/diff-checker/DiffCheckerTopBar';
 import { DiffCheckerTelemetry } from '@/components/diff-checker/DiffCheckerTelemetry';
 import { DiffWorkbench } from '@/components/diff-checker/DiffWorkbench';
@@ -52,7 +52,7 @@ export default function DiffChecker() {
     handleDownloadModified,
     hasContent,
     hasDiffs,
-  } = useDiffCheckerWorkflow(isFr);
+  } = useDiffCheckerState({ isFr });
 
   const activeLineIndex = changedLineIndices[activeChangeIndex] ?? -1;
   const handleSelectLine = (lineIdx: number) => {

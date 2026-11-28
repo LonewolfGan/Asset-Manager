@@ -56,6 +56,10 @@ describe('unit-converter-logic', () => {
       // Multiple commas "1,234,567"
       const millionRes = convertUnits('1,000,000', 'millimeter', 'kilometer', lengthCategory.units, 'en-US');
       expect(millionRes).toBe('1');
+
+      // Negative numbers with thousand separator "-1,000"
+      const negRes = convertUnits('-1,000', 'meter', 'kilometer', lengthCategory.units, 'en-US');
+      expect(negRes).toBe('-1');
     });
 
     it('returns "0" when result value is 0', () => {

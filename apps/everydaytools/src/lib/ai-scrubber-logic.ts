@@ -3,6 +3,12 @@
  * Removes invisible zero-width unicode characters and humanizes recognizable AI clichés.
  */
 
+export const MAX_SCRUBBER_TEXT_CHARS = 100_000;
+export const MAX_SCRUBBER_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
+export const ALLOWED_SCRUBBER_EXTENSIONS = [
+  '.txt', '.md', '.markdown', '.json', '.csv', '.html', '.htm', '.log',
+];
+
 // Comprehensive zero-width and bidirectional control characters often used for watermarking
 export const INVISIBLE_CHARS_REGEX =
   /[\u200B-\u200D\u200E\u200F\u202A-\u202E\u2060-\u2064\uFEFF\u00AD\u180E]/g;
@@ -17,6 +23,21 @@ export interface ScrubInvisibleResult {
   cleanedText: string;
   count: number;
   detections: DetectedInvisible[];
+}
+
+const UNICODE_NAMES: Record<string, string> = {
+  '200B': 'Zero Width Space',
+  '200C': 'Zero Width Non-Joiner',
+  '200D': 'Zero Width Joiner',
+  '2060': 'Word Joiner',
+  'FEFF': 'Zero Width No-Break Space (BOM)',
+  '00AD': 'Soft Hyphen',
+  '200E': 'Left-to-Right Mark',
+  '200F': 'Right-to-Left Mark',
+};
+
+function getUnicodeName(hex: string): string {
+  return UNICODE_NAMES[hex] ?? `Invisible Char U+${hex}`;
 }
 
 export function detectAndScrubInvisibles(text: string): ScrubInvisibleResult {
@@ -34,25 +55,7 @@ export function detectAndScrubInvisibles(text: string): ScrubInvisibleResult {
   }
 
   const cleanedText = text.replace(INVISIBLE_CHARS_REGEX, '');
-  return {
-    cleanedText,
-    count: detections.length,
-    detections,
-  };
-}
-
-function getUnicodeName(hex: string): string {
-  switch (hex) {
-    case '200B': return 'Zero Width Space';
-    case '200C': return 'Zero Width Non-Joiner';
-    case '200D': return 'Zero Width Joiner';
-    case '2060': return 'Word Joiner';
-    case 'FEFF': return 'Zero Width No-Break Space (BOM)';
-    case '00AD': return 'Soft Hyphen';
-    case '200E': return 'Left-to-Right Mark';
-    case '200F': return 'Right-to-Left Mark';
-    default: return `Invisible Char U+${hex}`;
-  }
+  return { cleanedText, count: detections.length, detections };
 }
 
 export interface ClichéReplacement {
@@ -97,7 +100,7 @@ export function scrubStylisticPatterns(text: string): ScrubStylisticResult {
 
   for (const item of AI_PATTERNS) {
     if (item.pattern.test(cleaned)) {
-      item.pattern.lastIndex = 0; // reset regex
+      item.pattern.lastIndex = 0;
       cleaned = cleaned.replace(item.pattern, (match) => {
         replacedCount++;
         replacedPhrases.push(match);
@@ -109,14 +112,8 @@ export function scrubStylisticPatterns(text: string): ScrubStylisticResult {
     }
   }
 
-  // Normalize horizontal spaces without destroying line breaks and paragraph structure
   cleaned = cleaned.replace(/[ \t]{2,}/g, ' ');
-
-  return {
-    cleanedText: cleaned,
-    replacedCount,
-    replacedPhrases: Array.from(new Set(replacedPhrases)),
-  };
+  return { cleanedText: cleaned, replacedCount, replacedPhrases: Array.from(new Set(replacedPhrases)) };
 }
 
 export function scrubWhitespace(text: string): { cleanedText: string; count: number } {
@@ -137,20 +134,9 @@ export function scrubEmDashes(text: string): { cleanedText: string; count: numbe
   if (count === 0) return { cleanedText: text, count: 0 };
 
   let cleaned = text;
-
-  // 1. Replace list bullet dashes at start of line:
-  // e.g. "— Item" -> "- Item"
   cleaned = cleaned.replace(/^([ \t]*)[—–―]\s*/gm, '$1- ');
-
-  // 2. Replace paired em-dashes used for parenthetical incisions:
-  // e.g. "L'innovation — souvent perçue comme un défi — reste essentielle"
-  // -> "L'innovation, souvent perçue comme un défi, reste essentielle"
   cleaned = cleaned.replace(/(\S)[ \t]*[—–―][ \t]*([^—–―\n]+?)[ \t]*[—–―][ \t]*(\S)/g, '$1, $2, $3');
-
-  // 3. Replace remaining em-dashes between words before lowercase continuation
   cleaned = cleaned.replace(/([A-Za-z0-9à-ÿÀ-Ý])[ \t]*[—–―][ \t]*([a-zà-ÿ])/g, '$1, $2');
-
-  // 4. Any other standalone em-dash: convert to clean standard spaced hyphen " - "
   cleaned = cleaned.replace(/[ \t]*[—–―][ \t]*/g, ' - ');
 
   return { cleanedText: cleaned, count };
@@ -160,19 +146,16 @@ export function scrubAiSymbolsAndQuotes(text: string): { cleanedText: string; co
   let count = 0;
   let cleaned = text;
 
-  // 1. Replace AI decorative bullets at line starts
   cleaned = cleaned.replace(/^([ \t]*)[✦✧❖➢➤►●■◆★✪][ \t]*/gm, (match, indent) => {
     count++;
     return `${indent}- `;
   });
 
-  // Any remaining decorative symbols in text
   cleaned = cleaned.replace(/[✦✧❖➢➤►●■◆★✪]/g, () => {
     count++;
     return '';
   });
 
-  // 2. Normalize curly quotes to standard quotes
   cleaned = cleaned.replace(/[“”]/g, () => {
     count++;
     return '"';
@@ -211,18 +194,13 @@ export function analyzeText(text: string): TextAnalysis {
   }
 
   const invRes = detectAndScrubInvisibles(text);
-
   const emMatches = text.match(/[—–―]/g);
-  const emDashesCount = emMatches ? emMatches.length : 0;
-
   const symMatches = text.match(/[✦✧❖➢➤►●■◆★✪“”‘’]/g);
-  const symbolsCount = symMatches ? symMatches.length : 0;
 
   let stylisticCount = 0;
   const stylisticMatches: string[] = [];
   for (const item of AI_PATTERNS) {
-    const regex = new RegExp(item.pattern.source, 'gi');
-    const matches = text.match(regex);
+    const matches = text.match(new RegExp(item.pattern.source, 'gi'));
     if (matches) {
       stylisticCount += matches.length;
       stylisticMatches.push(item.phrase);
@@ -230,18 +208,80 @@ export function analyzeText(text: string): TextAnalysis {
   }
 
   const words = text.trim() ? text.trim().split(/\s+/).length : 0;
-  const chars = text.length;
-
   return {
     wordCount: words,
-    charCount: chars,
+    charCount: text.length,
     invisiblesCount: invRes.count,
     invisiblesDetections: invRes.detections,
-    emDashesCount,
+    emDashesCount: emMatches ? emMatches.length : 0,
     stylisticCount,
     stylisticMatches: Array.from(new Set(stylisticMatches)),
-    symbolsCount,
+    symbolsCount: symMatches ? symMatches.length : 0,
   };
+}
+
+export function validateScrubberInput(
+  input: string | File,
+  isFr: boolean
+): { isValid: boolean; error?: string } {
+  if (typeof input === 'string') {
+    if (!input.trim()) {
+      return {
+        isValid: false,
+        error: isFr ? 'Le texte source est vide.' : 'Source text is empty.',
+      };
+    }
+    if (input.length > MAX_SCRUBBER_TEXT_CHARS) {
+      return {
+        isValid: false,
+        error: isFr
+          ? 'Le texte dépasse la limite autorisée de 100 000 caractères.'
+          : 'Text exceeds maximum limit of 100,000 characters.',
+      };
+    }
+    return { isValid: true };
+  }
+
+  if (input instanceof File) {
+    if (input.size > MAX_SCRUBBER_FILE_BYTES) {
+      return {
+        isValid: false,
+        error: isFr ? 'Fichier trop volumineux (max 5 Mo).' : 'File too large (max 5MB).',
+      };
+    }
+    const ext = '.' + (input.name.split('.').pop() ?? '').toLowerCase();
+    const isAllowed = ALLOWED_SCRUBBER_EXTENSIONS.includes(ext) || input.type.startsWith('text/');
+    if (!isAllowed) {
+      return {
+        isValid: false,
+        error: isFr ? 'Format de fichier non pris en charge.' : 'Unsupported file format.',
+      };
+    }
+    return { isValid: true };
+  }
+
+  return { isValid: false, error: isFr ? 'Entrée invalide.' : 'Invalid input.' };
+}
+
+export function cleanErrorMessage(err: unknown, isFr: boolean): string {
+  if (err instanceof DOMException && err.name === 'AbortError') {
+    return isFr ? 'Opération de nettoyage annulée.' : 'Scrubbing operation cancelled.';
+  }
+  const rawMsg = err instanceof Error ? err.message : String(err ?? '');
+  if (/PAYLOAD_TOO_LARGE|100[, ]?000/i.test(rawMsg)) {
+    return isFr
+      ? 'Le texte dépasse la limite maximale de 100 000 caractères.'
+      : 'Text exceeds maximum limit of 100,000 characters.';
+  }
+  if (/\/(home|tmp|usr|var|etc)\//i.test(rawMsg) || /api-server/i.test(rawMsg)) {
+    return isFr
+      ? 'Une erreur interne est survenue lors du nettoyage.'
+      : 'An internal error occurred during text scrubbing.';
+  }
+  const sanitized = rawMsg.replace(/\s*\(?(?:at\s+[^\n]+|\/[^\s:]+:\d+:\d+)\)?/g, '').trim();
+  return isFr
+    ? `Erreur de nettoyage du texte : ${sanitized}`
+    : `Text scrubbing error: ${sanitized}`;
 }
 
 export const SAMPLE_AI_TEXT_FR = `Dans un monde en constante évolution, l'intelligence artificielle — souvent présentée comme une révolution sans précédent — transforme la création de contenu.\u200B De surcroît, force est de constater que ces technologies redéfinissent nos méthodes de travail — ouvrant la voie à une nouvelle ère.\uFEFF
@@ -257,4 +297,3 @@ export const SAMPLE_AI_TEXT_EN = `In today's fast-paced world, artificial intell
 ✦ Core advantage: elimination of “invisible” tracking markers
 
 In conclusion, this progress stands as a testament to human innovation.`;
-

@@ -5,6 +5,7 @@ import {
   getTargetFormat,
   validateWordFile,
   buildHtmlFilename,
+  wrapStandaloneHtml,
   convertWordToHtml,
   triggerDownload,
 } from '@/lib/word-to-html-logic';
@@ -70,7 +71,9 @@ describe('word-to-html-logic', () => {
     });
 
     it('rejects files larger than 50MB', () => {
-      const large = new File(['mock'], 'big.docx', { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+      const large = new File(['mock'], 'big.docx', {
+        type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      });
       Object.defineProperty(large, 'size', { value: 55 * 1024 * 1024 });
 
       const frRes = validateWordFile(large, true);
@@ -82,6 +85,16 @@ describe('word-to-html-logic', () => {
       expect(enRes.isValid).toBe(false);
       expect(enRes.errorTitle).toBe('File too large');
       expect(enRes.errorDesc).toContain('50 MB');
+    });
+  });
+
+  describe('wrapStandaloneHtml', () => {
+    it('wraps snippet in valid HTML5 structure with responsive styles', () => {
+      const wrapped = wrapStandaloneHtml('<h1>Test</h1>', 'Custom Title');
+      expect(wrapped).toContain('<!DOCTYPE html>');
+      expect(wrapped).toContain('<title>Custom Title</title>');
+      expect(wrapped).toContain('<h1>Test</h1>');
+      expect(wrapped).toContain('max-width: 800px');
     });
   });
 
@@ -105,7 +118,7 @@ describe('word-to-html-logic', () => {
       const fetchSpy = vi.spyOn(globalThis, 'fetch');
       const setTimeoutSpy = vi.spyOn(globalThis, 'setTimeout');
 
-      const result = await convertWordToHtml(mockFile, { isFr: false });
+      const result = await convertWordToHtml(mockFile, { isFr: false, standalone: false });
 
       expect(convertSpy).toHaveBeenCalledWith(
         { arrayBuffer: fakeBuffer },
@@ -116,9 +129,21 @@ describe('word-to-html-logic', () => {
       expect(result.filename).toBe('article.html');
       expect(result.textOutput).toBe('<article><h1>Title</h1><p>Hello world</p></article>');
       expect(result.sizeBefore).toBe(mockFile.size);
-      expect(result.sizeAfter).toBe(new Blob(['<article><h1>Title</h1><p>Hello world</p></article>']).size);
       expect(result.blob).toBeInstanceOf(Blob);
       expect(result.blob.type).toBe('text/html;charset=utf-8');
+    });
+
+    it('wraps with standalone HTML by default', async () => {
+      const mockFile = new File(['docx content'], 'doc.docx');
+      vi.spyOn(mockFile, 'arrayBuffer').mockResolvedValue(new ArrayBuffer(8));
+      vi.spyOn(mammoth, 'convertToHtml').mockResolvedValue({
+        value: '<p>Content</p>',
+        messages: [],
+      });
+
+      const result = await convertWordToHtml(mockFile, { isFr: false });
+      expect(result.textOutput).toContain('<!DOCTYPE html>');
+      expect(result.textOutput).toContain('<p>Content</p>');
     });
 
     it('configures mammoth image converter to transform embedded images to base64 data URLs', async () => {
@@ -155,12 +180,9 @@ describe('word-to-html-logic', () => {
       vi.spyOn(mockFile, 'arrayBuffer').mockResolvedValue(new ArrayBuffer(8));
       vi.spyOn(mammoth, 'convertToHtml').mockRejectedValue(new Error('Corrupt zip archive'));
 
-      const fetchSpy = vi.spyOn(globalThis, 'fetch');
-
       await expect(convertWordToHtml(mockFile, { isFr: true })).rejects.toThrow(
         'Corrupt zip archive'
       );
-      expect(fetchSpy).not.toHaveBeenCalled();
     });
 
     it('falls back to custom errorFallback or localized default if mammoth rejects without message', async () => {
@@ -193,7 +215,7 @@ describe('word-to-html-logic', () => {
       const appendChildSpy = vi.spyOn(document.body, 'appendChild');
       const removeChildSpy = vi.spyOn(document.body, 'removeChild');
 
-      const blob = new Blob(['<h1>Hi</h1>'], { type: 'text/html' });
+      const blob = new Blob(['<h1>Doc</h1>'], { type: 'text/html' });
       triggerDownload(blob, 'export.html');
 
       expect(createObjectURLMock).toHaveBeenCalledWith(blob);

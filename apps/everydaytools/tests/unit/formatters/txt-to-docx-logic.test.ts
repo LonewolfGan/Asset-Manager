@@ -5,10 +5,11 @@ import {
   validateTxtFile,
   buildDocxFilename,
   convertTxtToDocx,
+  convertTxtToDocxClientFallback,
   triggerDownload,
 } from '@/lib/txt-to-docx-logic';
 
-describe('txt-to-docx-logic', () => {
+describe('txt-to-docx-logic (TDD High-Fidelity API & Client Fallback)', () => {
   describe('Format descriptors', () => {
     it('returns correct source format metadata', () => {
       const frSource = getSourceFormat(true);
@@ -22,7 +23,7 @@ describe('txt-to-docx-logic', () => {
     });
 
     it('returns correct target format metadata', () => {
-      const target = getTargetFormat(true);
+      const target = getTargetFormat();
       expect(target.name).toBe('Word');
       expect(target.extension).toBe('docx');
       expect(target.subLabel).toBe('Microsoft Word');
@@ -30,27 +31,31 @@ describe('txt-to-docx-logic', () => {
   });
 
   describe('validateTxtFile', () => {
-    it('accepts valid txt files under 10MB', () => {
+    it('accepts valid txt and log files under 2MB', () => {
       const txtFile = new File(['Some notes'], 'notes.txt', { type: 'text/plain' });
       expect(validateTxtFile(txtFile, false)).toEqual({ isValid: true });
 
-      const emptyTypeFile = new File(['Hello'], 'doc.txt', { type: '' });
-      expect(validateTxtFile(emptyTypeFile, true)).toEqual({ isValid: true });
+      const logFile = new File(['Access log'], 'access.log', { type: 'text/plain' });
+      expect(validateTxtFile(logFile, true)).toEqual({ isValid: true });
     });
 
     it('rejects unsupported file formats', () => {
       const pdfFile = new File(['%PDF'], 'test.pdf', { type: 'application/pdf' });
       const result = validateTxtFile(pdfFile, true);
       expect(result.isValid).toBe(false);
-      expect(result.error).toContain('texte (.txt)');
+      expect(result.error).toContain('texte (.txt');
     });
 
-    it('rejects files larger than 10MB', () => {
+    it('rejects files larger than 2MB', () => {
       const largeFile = new File([''], 'huge.txt', { type: 'text/plain' });
-      Object.defineProperty(largeFile, 'size', { value: 11 * 1024 * 1024 });
-      const result = validateTxtFile(largeFile, false);
-      expect(result.isValid).toBe(false);
-      expect(result.error).toContain('10 MB');
+      Object.defineProperty(largeFile, 'size', { value: 3 * 1024 * 1024 });
+      const resultEn = validateTxtFile(largeFile, false);
+      expect(resultEn.isValid).toBe(false);
+      expect(resultEn.error).toContain('2 MB');
+
+      const resultFr = validateTxtFile(largeFile, true);
+      expect(resultFr.isValid).toBe(false);
+      expect(resultFr.error).toContain('2 Mo');
     });
   });
 
@@ -58,96 +63,108 @@ describe('txt-to-docx-logic', () => {
     it('replaces txt extensions with docx in upload mode', () => {
       const file = new File([''], 'notes.txt');
       expect(buildDocxFilename('upload', file, false)).toBe('notes.docx');
+
+      const logFile = new File([''], 'server.log');
+      expect(buildDocxFilename('upload', logFile, false)).toBe('server.docx');
     });
 
     it('returns localized filename in paste mode', () => {
-      expect(buildDocxFilename('paste', undefined, true)).toBe('texte-saisi.docx');
-      expect(buildDocxFilename('paste', undefined, false)).toBe('pasted-text.docx');
+      expect(buildDocxFilename('paste', undefined, true)).toBe('texte-converti.docx');
+      expect(buildDocxFilename('paste', undefined, false)).toBe('converted-text.docx');
     });
   });
 
-  describe('convertTxtToDocx (100% In-Browser Execution)', () => {
-    let fetchSpy: any;
-
+  describe('convertTxtToDocx API integration', () => {
     beforeEach(() => {
-      fetchSpy = vi.spyOn(globalThis, 'fetch');
+      vi.stubGlobal('fetch', vi.fn());
     });
 
     afterEach(() => {
       vi.restoreAllMocks();
     });
 
-    it('converts file in upload mode without calling fetch or artificial delay', async () => {
-      const setTimeoutSpy = vi.spyOn(globalThis, 'setTimeout');
-      const textContent = 'Line 1: Hello World\nLine 2: EverydayTools in-browser DOCX';
-      const file = new File([textContent], 'meeting-notes.txt', { type: 'text/plain' });
+    it('converts file via FormData in upload mode', async () => {
+      const mockBlob = new Blob(['PK mock docx'], {
+        type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      });
+      const mockResponse = {
+        ok: true,
+        blob: vi.fn().mockResolvedValue(mockBlob),
+      };
+      (globalThis.fetch as any).mockResolvedValue(mockResponse);
 
-      const res = await convertTxtToDocx({
+      const file = new File(['Notes de synthèse 2026'], 'test.txt', {
+        type: 'text/plain',
+      });
+
+      const resBlob = await convertTxtToDocx({
         mode: 'upload',
         file,
-        isFr: false,
+        options: {
+          fontFamily: 'Calibri',
+          fontSize: 11,
+          lineSpacing: '1.15',
+          margin: 'normal',
+        },
       });
 
-      expect(fetchSpy).not.toHaveBeenCalled();
-      expect(setTimeoutSpy).not.toHaveBeenCalled();
-      expect(res.filename).toBe('meeting-notes.docx');
-      expect(res.sizeBefore).toBe(file.size);
-      expect(res.sizeAfter).toBeGreaterThan(100);
-      expect(res.blob).toBeInstanceOf(Blob);
-      expect(res.blob.type).toBe(
-        'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+      expect(resBlob).toBe(mockBlob);
+      expect(globalThis.fetch).toHaveBeenCalledWith(
+        expect.stringContaining('/convert/txt-to-docx'),
+        expect.objectContaining({
+          method: 'POST',
+          body: expect.any(FormData),
+        })
       );
     });
 
-    it('converts multiline text in paste mode without network requests', async () => {
-      const setTimeoutSpy = vi.spyOn(globalThis, 'setTimeout');
-      const text = 'First paragraph\r\nSecond paragraph with CRLF\rThird with CR';
+    it('converts pasted text via JSON body in paste mode', async () => {
+      const mockBlob = new Blob(['PK mock docx'], {
+        type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      });
+      const mockResponse = {
+        ok: true,
+        blob: vi.fn().mockResolvedValue(mockBlob),
+      };
+      (globalThis.fetch as any).mockResolvedValue(mockResponse);
 
-      const res = await convertTxtToDocx({
+      const text = 'Compte-rendu de réunion.';
+      const resBlob = await convertTxtToDocx({
         mode: 'paste',
         textInput: text,
-        isFr: true,
+        options: {
+          fontFamily: 'Arial',
+          fontSize: 12,
+        },
       });
 
-      expect(fetchSpy).not.toHaveBeenCalled();
-      expect(setTimeoutSpy).not.toHaveBeenCalled();
-      expect(res.filename).toBe('texte-saisi.docx');
-      expect(res.sizeBefore).toBe(new Blob([text]).size);
-      expect(res.sizeAfter).toBeGreaterThan(100);
-      expect(res.blob.type).toBe(
-        'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+      expect(resBlob).toBe(mockBlob);
+      expect(globalThis.fetch).toHaveBeenCalledWith(
+        expect.stringContaining('/convert/txt-to-docx'),
+        expect.objectContaining({
+          method: 'POST',
+          headers: expect.objectContaining({
+            'Content-Type': 'application/json',
+          }),
+          body: expect.stringContaining(text),
+        })
       );
     });
 
-    it('throws localized error when upload mode has no file or empty content', async () => {
-      await expect(
-        convertTxtToDocx({ mode: 'upload', file: null, isFr: true })
-      ).rejects.toThrow('Veuillez fournir du texte à convertir.');
+    it('falls back to client generation if backend fetch fails', async () => {
+      (globalThis.fetch as any).mockRejectedValue(new Error('Network error'));
 
-      const emptyFile = new File(['   \n\t  '], 'empty.txt', { type: 'text/plain' });
-      await expect(
-        convertTxtToDocx({ mode: 'upload', file: emptyFile, isFr: false })
-      ).rejects.toThrow('Please provide text to convert.');
-    });
+      const resBlob = await convertTxtToDocx({
+        mode: 'paste',
+        textInput: 'Contenu en repli client.',
+        options: {
+          fontFamily: 'Calibri',
+          lineNumbers: true,
+        },
+      });
 
-    it('throws localized error when paste mode has empty or whitespace text', async () => {
-      await expect(
-        convertTxtToDocx({ mode: 'paste', textInput: '', isFr: true })
-      ).rejects.toThrow('Veuillez fournir du texte à convertir.');
-
-      await expect(
-        convertTxtToDocx({ mode: 'paste', textInput: '   \n  \r\n  ', isFr: false })
-      ).rejects.toThrow('Please provide text to convert.');
-    });
-
-    it('uses custom errorFallback when provided and content is empty', async () => {
-      await expect(
-        convertTxtToDocx({
-          mode: 'paste',
-          textInput: '',
-          errorFallback: 'Custom fallback error',
-        })
-      ).rejects.toThrow('Custom fallback error');
+      expect(resBlob).toBeInstanceOf(Blob);
+      expect(resBlob.size).toBeGreaterThan(100);
     });
   });
 

@@ -2,7 +2,7 @@ import React from 'react';
 import { CopyButton } from '@/components/ui/copy-button';
 import { WrapButton } from '@/components/ui/wrap-button';
 import { StudioCodeEditor } from '@/components/ui/studio-code-editor';
-import { UrlMode } from '@/hooks/use-url-encoder-workflow';
+import { UrlMode } from '@/hooks/use-url-encoder-state';
 import { UrlEncodeMode } from '@/lib/url-logic';
 import { UrlByteStats } from '@/lib/url-export-logic';
 

@@ -24,6 +24,8 @@ export function ImageCropInspector({
   setCrop,
   origW = 1920,
   origH = 1080,
+  croppedRatioLabel,
+  surfaceRetainedPct,
 }: ImageCropInspectorProps) {
   const { isFr } = useLocale();
   const [isRatioLocked, setIsRatioLocked] = useState(aspectRatio !== null);

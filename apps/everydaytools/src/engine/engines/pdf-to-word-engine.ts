@@ -1,39 +1,115 @@
 import type { ToolEngineContract, ToolExecuteOptions, ToolResult } from '../tool-contract';
-import { apiUrl } from '@/lib/apiBase';
-import { formatConvertedFilename } from '@/lib/output-naming';
+import {
+  convertPdfToWord,
+  buildDocxFilename,
+  validatePdfFile,
+  type PdfToWordExecuteOptions,
+} from '@/lib/pdf-to-word-logic';
 
-/**
- * High-fidelity PDF to Word Engine contract adapter connecting the unified
- * reactive workflow hook with the dedicated server conversion pipeline.
- */
-export const pdfToWordEngine: ToolEngineContract<File, ToolExecuteOptions, Blob> = {
-  id: 'pdf-to-word',
-  name: 'PDF to Word Engine',
+export interface PdfToWordExecuteEngineOptions
+  extends ToolExecuteOptions,
+    Partial<PdfToWordExecuteOptions> {
+  baseName?: string;
+  isFr?: boolean;
+}
 
-  async execute(file: File, options?: ToolExecuteOptions): Promise<ToolResult<Blob>> {
-    const fd = new FormData();
-    fd.append('file', file);
+export interface PdfToWordMetadata extends Record<string, unknown> {
+  originalSize: number;
+  resultSize: number;
+  pageCount?: number;
+}
 
-    const res = await fetch(apiUrl('/api/convert/pdf-to-word'), {
-      method: 'POST',
-      body: fd,
-      signal: options?.signal,
-    });
+export function createPdfToWordEngine(
+  defaultOptions?: Partial<PdfToWordExecuteEngineOptions>
+): ToolEngineContract<File, PdfToWordExecuteEngineOptions, Blob> {
+  return {
+    id: 'pdf-to-word',
+    name: 'PDF to Word Engine',
 
-    if (!res.ok) {
-      const err = (await res.json().catch(() => ({}))) as { error?: string };
-      throw new Error(err.error ?? 'PDF to Word conversion failed');
-    }
+    async execute(
+      file: File,
+      options?: PdfToWordExecuteEngineOptions
+    ): Promise<ToolResult<Blob>> {
+      const merged = { ...defaultOptions, ...options };
+      const signal = merged.signal;
+      const onProgress = merged.onProgress;
+      const isFr = merged.isFr ?? false;
 
-    const blob = await res.blob();
-    const filename = formatConvertedFilename(file.name, 'docx');
+      if (signal?.aborted) {
+        throw new DOMException('Operation aborted', 'AbortError');
+      }
 
-    return {
-      data: blob,
-      filename,
-      originalSize: file.size,
-      resultSize: blob.size,
-      mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-    };
-  },
-};
+      const validation = validatePdfFile(file, isFr);
+      if (!validation.isValid) {
+        throw new Error(validation.errorDesc ?? 'Invalid PDF file');
+      }
+
+      onProgress?.({
+        percent: 20,
+        stage: 'reading',
+        message: isFr
+          ? 'Lecture et analyse du document PDF...'
+          : 'Reading and analyzing PDF document...',
+      });
+
+      if (signal?.aborted) {
+        throw new DOMException('Operation aborted', 'AbortError');
+      }
+
+      onProgress?.({
+        percent: 50,
+        stage: 'converting',
+        message: isFr
+          ? 'Reconstruction sémantique du texte, styles et tableaux...'
+          : 'Reconstructing text, styles, and tables in Word format...',
+      });
+
+      const conversionResult = await convertPdfToWord(
+        file,
+        { isFr },
+        isFr,
+        signal
+      );
+
+      if (signal?.aborted) {
+        throw new DOMException('Operation aborted', 'AbortError');
+      }
+
+      onProgress?.({
+        percent: 85,
+        stage: 'formatting',
+        message: isFr
+          ? 'Finalisation du document OpenXML (.docx)...'
+          : 'Finalizing OpenXML document (.docx)...',
+      });
+
+      onProgress?.({
+        percent: 100,
+        stage: 'done',
+        message: isFr
+          ? 'Document Word généré avec succès.'
+          : 'Word document generated successfully.',
+      });
+
+      const filename = merged.baseName
+        ? merged.baseName
+        : conversionResult.filename || buildDocxFilename(file.name);
+
+      return {
+        data: conversionResult.blob,
+        filename,
+        originalSize: conversionResult.sizeBefore,
+        resultSize: conversionResult.sizeAfter,
+        mimeType:
+          'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        metadata: {
+          originalSize: conversionResult.sizeBefore,
+          resultSize: conversionResult.sizeAfter,
+          pageCount: conversionResult.pageCount,
+        } as PdfToWordMetadata,
+      };
+    },
+  };
+}
+
+export const pdfToWordEngine = createPdfToWordEngine();

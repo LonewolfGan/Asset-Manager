@@ -58,3 +58,23 @@ export function buildJsonStatisticsPayload(stats: DetailedTextStats): string {
 export function downloadTextFile(content: string, filename: string): void {
   downloadText(content, filename, 'text/plain;charset=utf-8');
 }
+
+export async function copyTextToClipboard(text: string): Promise<boolean> {
+  if (!text) return false;
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function copyStatisticalReport(stats: DetailedTextStats, isFr: boolean): Promise<boolean> {
+  const report = buildStatisticalReport(stats, isFr);
+  return copyTextToClipboard(report);
+}
+
+export async function copyJsonStatistics(stats: DetailedTextStats): Promise<boolean> {
+  const jsonStr = buildJsonStatisticsPayload(stats);
+  return copyTextToClipboard(jsonStr);
+}

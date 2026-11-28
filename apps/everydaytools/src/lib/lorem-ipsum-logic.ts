@@ -12,28 +12,27 @@ export const VOCABULARY: Record<LoremFlavor, string[]> = {
     'ad', 'minim', 'veniam', 'quis', 'nostrud', 'exercitation', 'ullamco', 'laboris', 'nisi', 'aliquip',
     'ex', 'ea', 'commodo', 'consequat', 'duis', 'aute', 'irure', 'in', 'reprehenderit', 'voluptate',
     'velit', 'esse', 'cillum', 'fugiat', 'nulla', 'pariatur', 'excepteur', 'sint', 'occaecat',
-    'cupidatat', 'non', 'proident', 'sunt', 'culpa', 'qui', 'officia', 'deserunt', 'mollit', 'anim',
-    'id', 'est', 'laborum'
+    'cupidatat', 'non', 'proident', 'sunt', 'culpa', 'qui', 'officia', 'deserunt', 'mollit', 'anim', 'id', 'est', 'laborum',
   ],
   tech: [
     'blockchain', 'kubernetes', 'microservices', 'cloud-native', 'serverless', 'agile', 'docker',
     'scalable', 'latency', 'bandwidth', 'encryption', 'zero-trust', 'neural-network', 'pipeline',
     'continuous-deployment', 'fullstack', 'react', 'typescript', 'architecture', 'database',
     'nosql', 'graphql', 'rest-api', 'open-source', 'framework', 'asynchronous', 'optimization',
-    'distributed', 'cluster', 'cache', 'observability', 'telemetry', 'containerization', 'devops'
+    'distributed', 'cluster', 'cache', 'observability', 'telemetry', 'containerization', 'devops',
   ],
   culinary: [
     'croissant', 'baguette', 'bistrot', 'fromage', 'terroir', 'degustation', 'bouillon', 'veloute',
     'epice', 'vanille', 'chocolat', 'patisserie', 'marmite', 'fondant', 'caramel', 'brioche',
     'saveur', 'gourmand', 'arome', 'sommelier', 'millesime', 'cepage', 'effervescent', 'truffe',
-    'reduction', 'emulsion', 'grille', 'vinaigrette', 'pistache', 'fines-herbes', 'croustillant'
+    'reduction', 'emulsion', 'grille', 'vinaigrette', 'pistache', 'fines-herbes', 'croustillant',
   ],
   business: [
     'synergie', 'strategie', 'roadmap', 'livrables', 'alignement', 'ecosysteme', 'actionnable',
     'croissance', 'indicateurs', 'rentabilite', 'proposition', 'innovation', 'optimisation',
     'scalabilite', 'benchmark', 'disruptif', 'actionnaires', 'agilite', 'gouvernance', 'capitalisation',
-    'perennite', 'pilotage', 'vecteur', 'transformation', 'catalyseur', 'performances', 'levier'
-  ]
+    'perennite', 'pilotage', 'vecteur', 'transformation', 'catalyseur', 'performances', 'levier',
+  ],
 };
 
 export function getRandomWord(flavor: LoremFlavor): string {
@@ -79,7 +78,7 @@ export function generateLoremBlocks(options: LoremOptions = {}): string[] {
     startWithClassic = true,
   } = options;
 
-  const validCount = Math.max(1, Math.min(100, count));
+  const validCount = clampLoremCount(count, unit);
 
   switch (unit) {
     case 'paragraphs': {
@@ -139,40 +138,28 @@ export function generateLoremText(options: LoremOptions = {}): string {
 
   if (format === 'html' || wrapWithHtml) {
     switch (unit) {
-      case 'paragraphs':
-        return blocks.map((p) => `<p>${p}</p>`).join('\n\n');
-      case 'sentences':
-        return blocks.map((s) => `<p>${s}</p>`).join('\n');
-      case 'words':
-        return `<span>${blocks[0] ?? ''}</span>`;
-      case 'lists':
-        return `<ul>\n${blocks.map((item) => `  <li>${item}</li>`).join('\n')}\n</ul>`;
+      case 'paragraphs': return blocks.map((p) => `<p>${p}</p>`).join('\n\n');
+      case 'sentences': return blocks.map((s) => `<p>${s}</p>`).join('\n');
+      case 'words': return `<span>${blocks[0] ?? ''}</span>`;
+      case 'lists': return `<ul>\n${blocks.map((item) => `  <li>${item}</li>`).join('\n')}\n</ul>`;
     }
   }
 
   if (format === 'markdown') {
     switch (unit) {
       case 'paragraphs':
-        return blocks.join('\n\n');
-      case 'sentences':
-        return blocks.join('\n\n');
-      case 'words':
-        return blocks[0] ?? '';
-      case 'lists':
-        return blocks.map((item) => `- ${item}`).join('\n');
+      case 'sentences': return blocks.join('\n\n');
+      case 'words': return blocks[0] ?? '';
+      case 'lists': return blocks.map((item) => `- ${item}`).join('\n');
     }
   }
 
   // Plain text
   switch (unit) {
-    case 'paragraphs':
-      return blocks.join('\n\n');
-    case 'sentences':
-      return blocks.join(' ');
-    case 'words':
-      return blocks[0] ?? '';
-    case 'lists':
-      return blocks.map((item) => `• ${item}`).join('\n');
+    case 'paragraphs': return blocks.join('\n\n');
+    case 'sentences': return blocks.join(' ');
+    case 'words': return blocks[0] ?? '';
+    case 'lists': return blocks.map((item) => `• ${item}`).join('\n');
   }
 }
 
@@ -206,35 +193,16 @@ export interface LoremFlavorConfig {
 }
 
 export const FLAVORS: LoremFlavorConfig[] = [
-  {
-    id: 'classic',
-    labelFr: 'Latin classique',
-    labelEn: 'Classic Latin',
-    descFr: 'Cicéron · De Finibus',
-    descEn: 'Cicero · De Finibus',
-  },
-  {
-    id: 'tech',
-    labelFr: 'Tech & Cloud',
-    labelEn: 'Tech & Cloud',
-    descFr: 'DevOps, Containers, APIs',
-    descEn: 'DevOps, Containers, APIs',
-  },
-  {
-    id: 'culinary',
-    labelFr: 'Gastronomie',
-    labelEn: 'Gastronomy',
-    descFr: 'Saveurs & Terroir',
-    descEn: 'Flavors & Gourmet',
-  },
-  {
-    id: 'business',
-    labelFr: 'Business & Startup',
-    labelEn: 'Business & Startup',
-    descFr: 'Stratégie & KPIs',
-    descEn: 'Strategy & KPIs',
-  },
+  { id: 'classic', labelFr: 'Latin classique', labelEn: 'Classic Latin', descFr: 'Cicéron · De Finibus', descEn: 'Cicero · De Finibus' },
+  { id: 'tech', labelFr: 'Tech & Cloud', labelEn: 'Tech & Cloud', descFr: 'DevOps, Containers, APIs', descEn: 'DevOps, Containers, APIs' },
+  { id: 'culinary', labelFr: 'Gastronomie', labelEn: 'Gastronomy', descFr: 'Saveurs & Terroir', descEn: 'Flavors & Gourmet' },
+  { id: 'business', labelFr: 'Business & Startup', labelEn: 'Business & Startup', descFr: 'Stratégie & KPIs', descEn: 'Strategy & KPIs' },
 ];
+
+export const MAX_LOREM_PARAGRAPHS = 20;
+export const MAX_LOREM_SENTENCES = 30;
+export const MAX_LOREM_WORDS = 300;
+export const MAX_LOREM_LISTS = 20;
 
 export function clampLoremCount(count: number, unit: LoremUnit): number {
   const max = UNITS.find((u) => u.id === unit)?.max ?? 50;
@@ -247,6 +215,80 @@ export function calculateLoremStats(fullText: string): { words: number; chars: n
   const chars = cleanText.length;
   const lines = fullText.trim() ? fullText.trim().split(/\r\n|\r|\n/).length : 0;
   return { words, chars, lines };
+}
+
+export function validateLoremIpsumInput(
+  options: LoremOptions = {},
+  isFr = false
+): { isValid: boolean; error?: string } {
+  const { count, unit = 'paragraphs', flavor = 'classic', format = 'plain' } = options;
+
+  if (count !== undefined) {
+    if (typeof count !== 'number' || Number.isNaN(count) || count < 1) {
+      return {
+        isValid: false,
+        error: isFr
+          ? 'La quantité doit être un nombre positif supérieur à 0.'
+          : 'Count must be a positive number greater than 0.',
+      };
+    }
+
+    const maxLimit =
+      unit === 'words'
+        ? MAX_LOREM_WORDS
+        : unit === 'sentences'
+        ? MAX_LOREM_SENTENCES
+        : unit === 'lists'
+        ? MAX_LOREM_LISTS
+        : MAX_LOREM_PARAGRAPHS;
+
+    if (count > maxLimit) {
+      return {
+        isValid: false,
+        error: isFr
+          ? `La quantité maximale pour "${unit}" est de ${maxLimit}.`
+          : `The maximum count for "${unit}" is ${maxLimit}.`,
+      };
+    }
+  }
+
+  if (unit && !['paragraphs', 'sentences', 'words', 'lists'].includes(unit)) {
+    return {
+      isValid: false,
+      error: isFr ? 'Unité de texte non reconnue.' : 'Unrecognized text unit.',
+    };
+  }
+
+  if (flavor && !['classic', 'tech', 'culinary', 'business'].includes(flavor)) {
+    return {
+      isValid: false,
+      error: isFr ? 'Thème lexical non reconnu.' : 'Unrecognized lexical flavor.',
+    };
+  }
+
+  if (format && !['plain', 'html', 'markdown', 'json'].includes(format)) {
+    return {
+      isValid: false,
+      error: isFr ? 'Format de sortie non reconnu.' : 'Unrecognized output format.',
+    };
+  }
+
+  return { isValid: true };
+}
+
+export function cleanErrorMessage(err: unknown, isFr: boolean): string {
+  let msg = 'Unknown error';
+  if (err instanceof Error) {
+    msg = err.message;
+  } else if (typeof err === 'string') {
+    msg = err;
+  }
+
+  msg = msg.replace(/\/home\/[^\s:]+/g, '[file]');
+  msg = msg.replace(/\/tmp\/[^\s:]+/g, '[file]');
+  msg = msg.replace(/api-server[^\s:]*/g, '[server]');
+
+  return isFr ? `Erreur : ${msg}` : `Error: ${msg}`;
 }
 
 

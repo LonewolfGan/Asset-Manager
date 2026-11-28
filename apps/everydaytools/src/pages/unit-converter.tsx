@@ -1,15 +1,15 @@
 import ToolPageLayout from '@/components/ToolPageLayout';
 import UnitPickerModal from '@/components/UnitPickerModal';
-import { useUnitConverterWorkflow } from '@/hooks/use-unit-converter-workflow';
+import { useLocale } from '@/hooks/use-locale';
+import { useUnitConverterState } from '@/hooks/use-unit-converter-state';
 import {
   UnitCategoryNav,
   UnitConverterConsole,
 } from '@/components/unit-converter';
 
 export default function UnitConverter() {
+  const { t, isFr } = useLocale();
   const {
-    t,
-    isFr,
     activeCategory,
     setActiveCategory,
     category,
@@ -30,7 +30,7 @@ export default function UnitConverter() {
     handleSelectUnit,
     openPickerModal,
     closePickerModal,
-  } = useUnitConverterWorkflow();
+  } = useUnitConverterState();
 
   const pageTitle =
     t.tools['unit-converter']?.title ??

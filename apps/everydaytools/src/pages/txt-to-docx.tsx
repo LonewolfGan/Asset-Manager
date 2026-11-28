@@ -1,64 +1,138 @@
-import React from 'react';
-import { AnimatePresence } from 'framer-motion';
+import { useState, useMemo, useCallback } from 'react';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
 import {
-  ConversionDropzone,
-  ConversionStaging,
-  ConversionConduit,
-  ConversionResult,
-  DocumentNextActionModal,
   ReciprocalTitle,
+  NextActionModal,
 } from '@/components/conversion';
+import { useLocale } from '@/hooks/use-locale';
+import { useToolWorkflow } from '@/engine/use-tool-workflow';
+import { createTxtToDocxEngine } from '@/engine/engines/txt-to-docx-engine';
+import {
+  getSourceFormat,
+  getTargetFormat,
+  validateTxtFile,
+  defaultTxtToDocxOptions,
+  type TxtToDocxOptions as ConversionOptions,
+  type TxtToDocxMode,
+} from '@/lib/txt-to-docx-logic';
 import {
   TxtToDocxModeSelector,
-  TxtToDocxPastePane,
+  TxtToDocxOptions,
+  TxtToDocxScenes,
 } from '@/components/txt-to-docx';
-import { useTxtToDocxWorkflow } from '@/hooks/use-txt-to-docx-workflow';
+import { downloadBlob } from '@/lib/download';
+import { toast } from '@/hooks/use-toast';
 
 export default function TxtToDocx() {
+  const { t, isFr } = useLocale();
+  const sourceFormat = useMemo(() => getSourceFormat(isFr), [isFr]);
+  const targetFormat = useMemo(() => getTargetFormat(), []);
+
+  const [mode, setMode] = useState<TxtToDocxMode>('upload');
+  const [textInput, setTextInput] = useState('');
+  const [pastedFile, setPastedFile] = useState<File | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const [isNextActionOpen, setIsNextActionOpen] = useState(false);
+
+  const [options, setOptions] = useState<ConversionOptions>(defaultTxtToDocxOptions);
+
+  const engine = useMemo(
+    () =>
+      createTxtToDocxEngine({
+        ...options,
+        isFr,
+      }),
+    [options, isFr]
+  );
+
   const {
-    t,
-    tc,
-    isFr,
-    sourceFormat,
-    targetFormat,
-    mode,
-    setMode,
-    file,
-    textInput,
-    setTextInput,
-    isPastedStaged,
-    setIsPastedStaged,
+    inputFile,
     result,
     isProcessing,
-    isDragging,
-    isNextActionOpen,
-    setIsNextActionOpen,
-    isStaged,
-    stagedFile,
-    validateAndSetFile,
-    handleDragOver,
-    handleDragLeave,
-    handleDrop,
-    handleReset,
-    handleConvert,
-    handleDownload,
-  } = useTxtToDocxWorkflow();
+    handleFileSelect,
+    handleExecute,
+    handleReset: handleWorkflowReset,
+  } = useToolWorkflow<File, Blob>({
+    engine,
+    toolSlug: 'txt-to-docx',
+    category: 'documents',
+    acceptedMimeTypes: ['.txt', '.text', '.log', '.conf', '.ini', '.asc', 'text/plain'],
+    maxFileSizeBytes: 2 * 1024 * 1024,
+    autoConsumeHandoff: true,
+  });
 
-  const pageTitle = t.tools['txt-to-docx']?.title ?? 'Text to Word';
+  const activeStagedFile = mode === 'paste' ? pastedFile : inputFile;
+  const isCompleted = Boolean(result);
+  const isStaged = (Boolean(inputFile) || Boolean(pastedFile)) && !isCompleted;
+
+  const handleFileSelected = useCallback(
+    (selected: File) => {
+      const validation = validateTxtFile(selected, isFr);
+      if (!validation.isValid) {
+        toast({
+          title: isFr ? 'Format ou taille invalide' : 'Invalid format or size',
+          description: validation.error,
+          variant: 'destructive',
+        });
+        return;
+      }
+      setPastedFile(null);
+      setMode('upload');
+      handleFileSelect(selected);
+    },
+    [handleFileSelect, isFr]
+  );
+
+  const handleSubmitPaste = useCallback(() => {
+    if (!textInput.trim()) return;
+    const blob = new Blob([textInput], { type: 'text/plain;charset=utf-8' });
+    const virtualFile = new File([blob], isFr ? 'texte-saisi.txt' : 'pasted-text.txt', { type: 'text/plain' });
+    setPastedFile(virtualFile);
+    handleFileSelect(virtualFile);
+  }, [textInput, handleFileSelect, isFr]);
+
+  const handleConvert = useCallback(() => {
+    handleExecute();
+  }, [handleExecute]);
+
+  const handleReset = useCallback(() => {
+    handleWorkflowReset();
+    setPastedFile(null);
+    if (mode === 'upload') {
+      setTextInput('');
+    }
+    setIsNextActionOpen(false);
+  }, [handleWorkflowReset, mode]);
+
+  const handleDownload = useCallback(() => {
+    if (result?.data && result?.filename) {
+      downloadBlob(result.data, result.filename);
+      setIsNextActionOpen(true);
+    }
+  }, [result]);
+
+  const pageTitle =
+    (t as any).tools?.['txt-to-docx']?.title ??
+    (isFr ? 'Texte en Word' : 'Text to Word');
   const pageDesc =
-    t.tools['txt-to-docx']?.description ??
-    'Convert plain text into an editable Microsoft Word document.';
+    (t as any).tools?.['txt-to-docx']?.description ??
+    (isFr
+      ? 'Convertissez vos fichiers texte ou extraits en documents Word (.docx) modifiables.'
+      : 'Convert plain text files or snippets into editable Microsoft Word (.docx) documents.');
 
   return (
     <ToolPageLayout
-      breadcrumb={[t.nav.breadcrumb.home, t.nav.breadcrumb.documents, pageTitle]}
+      breadcrumb={[
+        (t as any).nav?.breadcrumb?.home ?? 'Home',
+        (t as any).nav?.breadcrumb?.documents ?? 'Documents',
+        pageTitle,
+      ]}
       title={
         <ReciprocalTitle
           currentSlug="txt-to-docx"
           isFr={isFr}
-          getCurrentFile={() => file}
+          getCurrentFile={() => activeStagedFile}
           getCurrentText={() => textInput}
           fallbackTitle={pageTitle}
         />
@@ -68,98 +142,55 @@ export default function TxtToDocx() {
     >
       <ToolWorkspace noGrid>
         <div className="w-full max-w-5xl mx-auto">
-          {/* Mode Switcher Tabs (Upload vs Paste) */}
-          {!result && !isProcessing && !isStaged && (
-            <TxtToDocxModeSelector
-              mode={mode}
-              onModeChange={setMode}
-              uploadLabel={tc.tabUpload ?? (isFr ? 'Importer un fichier (.txt)' : 'Upload file (.txt)')}
-              pasteLabel={tc.tabPaste ?? (isFr ? 'Coller du texte' : 'Paste text')}
-            />
+          {!isStaged && !isCompleted && !isProcessing && (
+            <div className="mb-6">
+              <TxtToDocxModeSelector
+                mode={mode}
+                onModeChange={(m) => {
+                  setMode(m);
+                  handleReset();
+                }}
+                uploadLabel={isFr ? 'Importer un fichier (.txt)' : 'Upload file (.txt)'}
+                pasteLabel={isFr ? 'Saisir ou coller du texte' : 'Type or paste text'}
+              />
+            </div>
           )}
 
-          {/* Unified 4-Scene Conversion Flow */}
-          <AnimatePresence mode="wait">
-            {/* ─── SCENE 1A : ARCHITECTURAL DOUBLE-BEZEL UPLOAD BOX ─── */}
-            {mode === 'upload' && !file && !result && !isProcessing && (
-              <ConversionDropzone
-                sourceFormat={sourceFormat}
-                title={isFr ? 'Glissez-déposez votre fichier texte' : 'Drag & drop your text file'}
-                description={
-                  isFr
-                    ? 'ou cliquez pour parcourir vos dossiers et convertir en document Microsoft Word (.docx).'
-                    : 'or click to browse your files and convert to Microsoft Word (.docx).'
-                }
-                buttonLabel={isFr ? 'Sélectionner un fichier texte' : 'Select a text file'}
-                isDragging={isDragging}
-                onFileSelected={validateAndSetFile}
-                onDragOver={handleDragOver}
-                onDragLeave={handleDragLeave}
-                onDrop={handleDrop}
-              />
-            )}
-
-            {/* ─── SCENE 1B : CODEWORKSPACE FOR PASTE MODE ─── */}
-            {mode === 'paste' && !isPastedStaged && !result && !isProcessing && (
-              <TxtToDocxPastePane
-                textInput={textInput}
-                onTextInputChange={setTextInput}
-                onSubmit={() => setIsPastedStaged(true)}
+          <TxtToDocxScenes
+            mode={mode}
+            isStaged={isStaged}
+            isCompleted={isCompleted}
+            isProcessing={isProcessing}
+            sourceFormat={sourceFormat}
+            targetFormat={targetFormat}
+            stagedFile={activeStagedFile}
+            textInput={textInput}
+            onTextInputChange={setTextInput}
+            onSubmitPaste={handleSubmitPaste}
+            isDragging={isDragging}
+            setIsDragging={setIsDragging}
+            onFileSelected={handleFileSelected}
+            optionsSlot={
+              <TxtToDocxOptions
+                options={options}
+                onOptionsChange={setOptions}
                 isFr={isFr}
               />
-            )}
+            }
+            onConvert={handleConvert}
+            onReset={handleReset}
+            result={result}
+            onDownload={handleDownload}
+            onOpenNextActions={() => setIsNextActionOpen(true)}
+            isFr={isFr}
+          />
 
-            {/* ─── SCENE 2 : STANDARDIZED ARCHITECTURAL STAGING ─── */}
-            {isStaged && stagedFile && !result && !isProcessing && (
-              <ConversionStaging
-                sourceFormat={sourceFormat}
-                targetFormat={targetFormat}
-                sourceFile={stagedFile}
-                convertBtnLabel={tc.convertBtn ?? (isFr ? 'Convertir en Word' : 'Convert to Word')}
-                changeFileBtnLabel={tc.convertAnother ?? (isFr ? 'Changer de texte / fichier' : 'Change text / file')}
-                onConvert={handleConvert}
-                onReset={handleReset}
-              />
-            )}
-
-            {/* ─── SCENE 3 : UNIFIED KINETIC CONDUIT ─── */}
-            {isProcessing && (
-              <ConversionConduit
-                sourceFormat={sourceFormat}
-                targetFormat={targetFormat}
-                fileName={mode === 'upload' ? file?.name : (isFr ? 'texte-saisi.txt' : 'pasted-text.txt')}
-                statusLabel={
-                  tc.converting ??
-                  (isFr
-                    ? 'Génération du document Microsoft Word (.docx)...'
-                    : 'Generating Microsoft Word document (.docx)...')
-                }
-              />
-            )}
-
-            {/* ─── SCENE 4 : HEROIC UNBOXED RESULT ─── */}
-            {result && !isProcessing && (
-              <ConversionResult
-                targetFormat={targetFormat}
-                resultFileName={result.filename}
-                resultFileSize={result.sizeAfter}
-                downloadBtnLabel={tc.downloadDocx ?? (isFr ? 'Télécharger le document Word' : 'Download Word document')}
-                resetBtnLabel={tc.convertAnother ?? (isFr ? 'Convertir un autre document' : 'Convert another document')}
-                onDownload={handleDownload}
-                onReset={handleReset}
-                onOpenNextAction={() => setIsNextActionOpen(true)}
-              />
-            )}
-          </AnimatePresence>
-
-          {/* Post-Conversion Document Continuum Modal */}
-          <DocumentNextActionModal
+          <NextActionModal
             toolId="txt-to-docx"
             isOpen={isNextActionOpen}
             onClose={() => setIsNextActionOpen(false)}
-            resultBlob={result?.blob}
+            resultBlob={result?.data}
             resultFilename={result?.filename}
-            formatType="docx"
           />
         </div>
       </ToolWorkspace>

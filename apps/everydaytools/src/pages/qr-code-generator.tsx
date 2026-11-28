@@ -2,7 +2,7 @@ import React from 'react';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { useLocale } from '@/hooks/use-locale';
 import { Globe, FileText, Wifi, Contact, Undo2, Redo2 } from 'lucide-react';
-import { useQrCodeGenerator } from '@/hooks/use-qr-code-generator';
+import { useQrCodeGeneratorState } from '@/hooks/use-qr-code-generator-state';
 import { InputMode } from '@/lib/qr-code-logic';
 import { QrViewport } from '@/components/qr/QrViewport';
 import { QrInputForms } from '@/components/qr/QrInputForms';
@@ -11,7 +11,7 @@ import { QrColorPalette } from '@/components/qr/QrColorPalette';
 import { QrIconPickerModal } from '@/components/qr/QrIconPickerModal';
 
 export default function QrCodeGenerator() {
-  const qr = useQrCodeGenerator();
+  const qr = useQrCodeGeneratorState();
   const { t, isFr, tq } = qr;
 
   return (

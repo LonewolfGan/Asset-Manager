@@ -85,6 +85,7 @@ export function FlipRotateCanvas({
               <div
                 role="slider"
                 data-testid="flip-rotate-handle"
+                tabIndex={0}
                 aria-label={isFr ? 'Faire pivoter manuellement' : 'Rotate manually'}
                 aria-valuenow={normRot}
                 aria-valuemin={-180}

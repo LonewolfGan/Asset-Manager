@@ -2,7 +2,7 @@ import React from 'react';
 import { Upload, AlertCircle } from 'lucide-react';
 import { WrapButton } from '@/components/ui/wrap-button';
 import { StudioCodeEditor } from '@/components/ui/studio-code-editor';
-import { UrlMode } from '@/hooks/use-url-encoder-workflow';
+import { UrlMode } from '@/hooks/use-url-encoder-state';
 import { UrlByteStats, getConversionPlaceholder } from '@/lib/url-export-logic';
 
 interface UrlInputPaneProps {

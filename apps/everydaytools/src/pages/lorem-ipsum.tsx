@@ -1,6 +1,6 @@
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { useLocale } from '@/hooks/use-locale';
-import { useLoremIpsumWorkflow } from '@/hooks/use-lorem-ipsum-workflow';
+import { useLoremIpsumState } from '@/hooks/use-lorem-ipsum-state';
 import {
   LoremCommandBar,
   LoremReadingCanvas,
@@ -35,7 +35,7 @@ export default function LoremIpsum() {
     handleCountChange,
     handleUnitSelect,
     handleDownload,
-  } = useLoremIpsumWorkflow();
+  } = useLoremIpsumState();
 
   return (
     <ToolPageLayout

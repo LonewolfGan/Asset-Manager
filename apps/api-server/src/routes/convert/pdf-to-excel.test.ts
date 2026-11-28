@@ -23,84 +23,51 @@ async function createSamplePdfWithSpreadsheetTable(): Promise<Buffer> {
   const boldFont = await doc.embedFont(StandardFonts.HelveticaBold);
   const page = doc.addPage([595.28, 841.89]); // Standard A4
 
-  // Title / Heading
   page.drawText("Quarterly Financial Balance Sheet", {
-    x: 50,
-    y: 780,
-    size: 18,
-    font: boldFont,
-    color: rgb(0.1, 0.1, 0.1),
+    x: 50, y: 780, size: 18, font: boldFont, color: rgb(0.1, 0.1, 0.1),
   });
-
-  // Body description
   page.drawText("Audited financial reporting across global subsidiaries.", {
-    x: 50,
-    y: 755,
-    size: 10,
-    font,
-    color: rgb(0.3, 0.3, 0.3),
+    x: 50, y: 755, size: 10, font, color: rgb(0.3, 0.3, 0.3),
   });
 
-  // Draw table grid lines
-  const startX = 50;
-  const startY = 730;
-  const colWidths = [130, 80, 80, 100, 70];
-  const rowHeight = 25;
+  const startX = 50, startY = 730, colWidths = [130, 80, 80, 100, 70], rowHeight = 25;
   const rows = [
     ["Entity", "Item Code", "Revenue", "Expenses", "Margin"],
     ["North America", "Item 1", "1250000", "(840,000.00)", "32.8%"],
     ["European Operations", "Unit 42", "980000", "650000", "33.6%"],
     ["Asia-Pacific", "Batch 100", "640000", "410000", "35.9%"],
   ];
-
   const totalWidth = colWidths.reduce((a, b) => a + b, 0);
   const totalHeight = rows.length * rowHeight;
 
-  // Outer border & horizontal lines
   for (let r = 0; r <= rows.length; r++) {
     const y = startY - r * rowHeight;
-    page.drawLine({
-      start: { x: startX, y },
-      end: { x: startX + totalWidth, y },
-      thickness: 1,
-      color: rgb(0.7, 0.7, 0.7),
-    });
+    page.drawLine({ start: { x: startX, y }, end: { x: startX + totalWidth, y }, thickness: 1, color: rgb(0.7, 0.7, 0.7) });
   }
 
-  // Vertical lines
   let curX = startX;
   for (let c = 0; c <= colWidths.length; c++) {
-    page.drawLine({
-      start: { x: curX, y: startY },
-      end: { x: curX, y: startY - totalHeight },
-      thickness: 1,
-      color: rgb(0.7, 0.7, 0.7),
-    });
+    page.drawLine({ start: { x: curX, y: startY }, end: { x: curX, y: startY - totalHeight }, thickness: 1, color: rgb(0.7, 0.7, 0.7) });
     if (c < colWidths.length) curX += colWidths[c];
   }
 
-  // Cell texts
   for (let r = 0; r < rows.length; r++) {
     const row = rows[r];
     const isHeader = r === 0;
-    const curFont = isHeader ? boldFont : font;
     let cellX = startX;
-    const cellY = startY - r * rowHeight - 16;
-
     for (let c = 0; c < row.length; c++) {
       page.drawText(row[c], {
         x: cellX + 8,
-        y: cellY,
+        y: startY - r * rowHeight - 16,
         size: 9,
-        font: curFont,
+        font: isHeader ? boldFont : font,
         color: isHeader ? rgb(0, 0, 0) : rgb(0.2, 0.2, 0.2),
       });
       cellX += colWidths[c];
     }
   }
 
-  const pdfBytes = await doc.save();
-  return Buffer.from(pdfBytes);
+  return Buffer.from(await doc.save());
 }
 
 describe("PDF to Excel High-Fidelity Engine — Unit & Integration (TDD RED)", () => {
@@ -174,7 +141,7 @@ describe("PDF to Excel High-Fidelity Engine — Unit & Integration (TDD RED)", (
   });
 
   // =========================================================================
-  // 3. Error Handling: Empty & Corrupted Buffers
+  // 3. Error Handling & HTTP Handler Tests
   // =========================================================================
   it("rejects cleanly with a descriptive error when input buffer is empty", async () => {
     const emptyBuffer = Buffer.alloc(0);
@@ -192,6 +159,34 @@ describe("PDF to Excel High-Fidelity Engine — Unit & Integration (TDD RED)", (
       /invalid|corrupt|failed|pdf/i,
       "Should reject corrupted PDF with descriptive error"
     );
+  });
+
+  it("handlePdfToExcel returns 400 when no file is uploaded", async () => {
+    let statusCode = 0;
+    let jsonPayload: any = null;
+    const req = {} as any;
+    const res = {
+      status(c: number) { statusCode = c; return this; },
+      json(p: any) { jsonPayload = p; return this; },
+    } as any;
+    await handlePdfToExcel(req, res);
+    assert.strictEqual(statusCode, 400);
+    assert.strictEqual(jsonPayload?.code, "NO_FILE");
+  });
+
+  it("handlePdfToExcel returns 413 when file exceeds 50MB ceiling", async () => {
+    let statusCode = 0;
+    let jsonPayload: any = null;
+    const req = {
+      file: { buffer: Buffer.alloc(51 * 1024 * 1024), originalname: "huge.pdf" },
+    } as any;
+    const res = {
+      status(c: number) { statusCode = c; return this; },
+      json(p: any) { jsonPayload = p; return this; },
+    } as any;
+    await handlePdfToExcel(req, res);
+    assert.strictEqual(statusCode, 413);
+    assert.strictEqual(jsonPayload?.code, "PAYLOAD_TOO_LARGE");
   });
 
   it("handlePdfToExcel returns 400 with INVALID_PDF for corrupted file upload", async () => {
@@ -223,6 +218,30 @@ describe("PDF to Excel High-Fidelity Engine — Unit & Integration (TDD RED)", (
     await handlePdfToExcel(req, res);
     assert.strictEqual(statusCode, 400);
     assert.strictEqual(jsonPayload?.code, "INVALID_PDF");
+  });
+
+  it("sets required telemetry headers on successful HTTP conversion", async () => {
+    const pdfBuffer = await createSamplePdfWithSpreadsheetTable();
+    const headers: Record<string, string> = {};
+    let sentBuffer: any = null;
+    const req = {
+      file: { buffer: pdfBuffer, originalname: "financial-report.pdf" },
+    } as any;
+    const res = {
+      set(k: string, v: string) { headers[k] = v; return this; },
+      send(b: Buffer) { sentBuffer = b; return this; },
+      status() { return this; },
+      json() { return this; },
+    } as any;
+
+    await handlePdfToExcel(req, res);
+    assert.ok(sentBuffer && sentBuffer.length > 0);
+    assert.strictEqual(headers["Content-Type"], EXCEL_MIME_TYPE);
+    assert.strictEqual(headers["X-Conversion-Engine"], "document-pdf-excel-engine");
+    assert.ok(headers["X-Original-Size"]);
+    assert.ok(headers["X-Converted-Size"]);
+    assert.strictEqual(headers["X-Page-Count"], "1");
+    assert.ok(Number(headers["X-Table-Count"]) >= 1);
   });
 
   // =========================================================================

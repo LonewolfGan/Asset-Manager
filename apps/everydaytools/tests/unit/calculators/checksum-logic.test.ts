@@ -6,6 +6,8 @@ import {
   buildChecksumReportText,
   buildSingleChecksumFile,
   getSourceDropzoneFormat,
+  validateChecksumFile,
+  cleanErrorMessage,
 } from '@/lib/checksum-logic';
 
 describe('Checksum Logic', () => {
@@ -73,5 +75,67 @@ describe('Checksum Logic', () => {
 
     const fmtEn = getSourceDropzoneFormat(false);
     expect(fmtEn.name).toBe('File');
+  });
+
+  describe('validateChecksumFile', () => {
+    it('validates a standard file', () => {
+      const file = new File(['valid content'], 'file.txt');
+      expect(validateChecksumFile(file, true).isValid).toBe(true);
+    });
+
+    it('rejects non-file or null input', () => {
+      expect(validateChecksumFile(null, true).isValid).toBe(false);
+      expect(validateChecksumFile(null, true).error).toContain('sélectionné');
+      expect(validateChecksumFile(null, false).error).toContain('selected');
+    });
+
+    it('rejects empty files (0 bytes)', () => {
+      const emptyFile = new File([], 'empty.txt');
+      const resFr = validateChecksumFile(emptyFile, true);
+      expect(resFr.isValid).toBe(false);
+      expect(resFr.error).toContain('vide');
+
+      const resEn = validateChecksumFile(emptyFile, false);
+      expect(resEn.isValid).toBe(false);
+      expect(resEn.error).toContain('empty');
+    });
+
+    it('rejects files exceeding 500MB', () => {
+      const hugeFile = new File([''], 'huge.iso');
+      Object.defineProperty(hugeFile, 'size', { value: 600 * 1024 * 1024 });
+
+      const resFr = validateChecksumFile(hugeFile, true);
+      expect(resFr.isValid).toBe(false);
+      expect(resFr.error).toContain('500 Mo');
+
+      const resEn = validateChecksumFile(hugeFile, false);
+      expect(resEn.isValid).toBe(false);
+      expect(resEn.error).toContain('500MB');
+    });
+  });
+
+  describe('cleanErrorMessage', () => {
+    it('sanitizes system paths and stack traces', () => {
+      const err = new Error('Error at /home/user/workspace/node_modules/v8: memory crash');
+      const msgFr = cleanErrorMessage(err, true);
+      expect(msgFr).not.toContain('/home/');
+      expect(msgFr).toContain('calcul');
+
+      const msgEn = cleanErrorMessage(err, false);
+      expect(msgEn).not.toContain('/home/');
+      expect(msgEn).toContain('checksum');
+    });
+
+    it('handles aborted errors gracefully', () => {
+      const abortErr = new DOMException('User aborted', 'AbortError');
+      expect(cleanErrorMessage(abortErr, true)).toContain('annulé');
+      expect(cleanErrorMessage(abortErr, false)).toContain('cancelled');
+    });
+
+    it('handles out of memory allocation errors', () => {
+      const oomErr = new RangeError('ArrayBuffer allocation failed');
+      expect(cleanErrorMessage(oomErr, true)).toContain('mémoire');
+      expect(cleanErrorMessage(oomErr, false)).toContain('memory');
+    });
   });
 });

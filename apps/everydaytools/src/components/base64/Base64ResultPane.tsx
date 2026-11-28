@@ -3,7 +3,7 @@ import { Binary, Eye, Image as ImageIcon } from 'lucide-react';
 import { WrapButton } from '@/components/ui/wrap-button';
 import { StudioCodeEditor } from '@/components/ui/studio-code-editor';
 import { formatBytes, type DetectedBase64Binary } from '@/lib/base64-logic';
-import type { Mode } from '@/hooks/use-base64-workflow';
+import type { Mode } from '@/hooks/use-base64-state';
 
 export interface Base64ResultPaneProps {
   mode: Mode;

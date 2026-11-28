@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Settings2, ChevronDown, Download, Copy, Check } from 'lucide-react';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { toast } from 'sonner';
-import type { Mode } from '@/hooks/use-base64-workflow';
+import type { Mode } from '@/hooks/use-base64-state';
 import type { ChunkSize, DetectedBase64Binary } from '@/lib/base64-logic';
 
 export interface Base64TopBarProps {
@@ -35,6 +35,7 @@ export function Base64TopBar({
   onDataUriPrefixChange,
   chunkSize,
   onChunkSizeChange,
+  detectedBinary,
   output,
   onDownload,
   isFr,
@@ -202,15 +203,19 @@ export function Base64TopBar({
           <span>{copied ? (isFr ? 'Copié !' : 'Copied!') : (isFr ? 'Copier' : 'Copy')}</span>
         </button>
 
-        {/* Bouton Télécharger (Orange signature sans extension de format) */}
+        {/* Bouton Télécharger */}
         <button
           type="button"
-          disabled={!output}
+          disabled={!output && !(mode === 'decode' && detectedBinary?.dataUrl)}
           onClick={onDownload}
           className="flex flex-1 sm:flex-initial items-center justify-center gap-1.5 px-3.5 text-xs font-semibold bg-[var(--accent)] text-white hover:opacity-90 active:scale-[0.98] transition-opacity cursor-pointer outline-none disabled:opacity-35 disabled:cursor-not-allowed"
         >
           <Download className="w-3.5 h-3.5 text-white" />
-          <span>{isFr ? 'Télécharger' : 'Download'}</span>
+          <span>
+            {mode === 'decode' && detectedBinary?.dataUrl
+              ? (isFr ? `Télécharger (${detectedBinary.extension.toUpperCase()})` : `Download (${detectedBinary.extension.toUpperCase()})`)
+              : (isFr ? 'Télécharger' : 'Download')}
+          </span>
         </button>
       </div>
     </div>

@@ -1,5 +1,4 @@
 import type { ConversionFormat } from '@/components/conversion';
-import { formatConvertedFilename } from './output-naming';
 
 export const getSourceFormat = (isFr: boolean): ConversionFormat => ({
   name: 'HTML',
@@ -31,8 +30,8 @@ export function validateHtmlInputFile(file: File, isFr: boolean): FileValidation
     return {
       isValid: false,
       error: isFr
-        ? 'Veuillez sélectionner un fichier HTML (.html, .htm) valide.'
-        : 'Please select a valid HTML file (.html, .htm).',
+        ? 'Veuillez sélectionner un fichier HTML (.html, .htm, .xhtml) valide.'
+        : 'Please select a valid HTML file (.html, .htm, .xhtml).',
     };
   }
 
@@ -49,20 +48,118 @@ export function validateHtmlInputFile(file: File, isFr: boolean): FileValidation
 }
 
 export function buildMarkdownFilename(originalName?: string): string {
-  return formatConvertedFilename(originalName || 'document', 'md');
+  if (!originalName || typeof originalName !== 'string') {
+    return 'document.md';
+  }
+  const clean = originalName.replace(/^.*[/\\]/, '').trim();
+  const base = clean.replace(/\.(html?|xhtml)$/i, '').trim();
+  return `${base || 'document'}.md`;
 }
 
-export async function convertHtmlToMarkdown(rawHtml: string): Promise<string> {
+export interface HtmlToMarkdownOptions {
+  headingStyle?: 'atx' | 'setext';
+  bulletListMarker?: '-' | '*' | '+';
+  codeBlockStyle?: 'fenced' | 'indented';
+  emDelimiter?: '_' | '*';
+  strongDelimiter?: '**' | '__';
+  gfmTables?: boolean;
+  strikethrough?: boolean;
+}
+
+export interface MarkdownStats {
+  words: number;
+  characters: number;
+  charactersNoSpaces: number;
+  lines: number;
+  headings: number;
+  tables: number;
+}
+
+export function computeMarkdownStats(markdown: string): MarkdownStats {
+  const characters = markdown.length;
+  const charactersNoSpaces = markdown.replace(/\s/g, '').length;
+  const trimmed = markdown.trim();
+  const words = trimmed ? trimmed.split(/\s+/).length : 0;
+  const lines = markdown ? markdown.split('\n').length : 0;
+  const headings = (markdown.match(/^#{1,6}\s+/gm) || []).length;
+  const tableMatches = markdown.match(/^\s*\|(?:\s*:?-+:?\s*\|)+\s*$/gm);
+  const tables = tableMatches ? tableMatches.length : 0;
+
+  return { words, characters, charactersNoSpaces, lines, headings, tables };
+}
+
+export function addGfmRules(turndown: any, options?: HtmlToMarkdownOptions): void {
+  if (options?.strikethrough !== false) {
+    turndown.addRule('strikethrough', {
+      filter: ['del', 's', 'strike'],
+      replacement: (content: string) => `~~${content}~~`,
+    });
+  }
+
+  if (options?.gfmTables !== false) {
+    turndown.addRule('table', {
+      filter: 'table',
+      replacement: (content: string) => `\n\n${content.trim()}\n\n`,
+    });
+
+    turndown.addRule('tableRow', {
+      filter: 'tr',
+      replacement: (content: string, node: any) => {
+        const parent = node?.parentNode;
+        const isFirstRow = parent && node === parent.firstElementChild;
+        let border = '';
+        if (isFirstRow) {
+          const cells = Array.from(node?.children || []);
+          border = '\n|' + cells.map(() => ' --- |').join('');
+        }
+        return '\n|' + content + border;
+      },
+    });
+
+    turndown.addRule('tableCell', {
+      filter: ['th', 'td'],
+      replacement: (content: string) => {
+        const clean = content.replace(/[\r\n]+/g, ' ').trim().replace(/\|/g, '\\|');
+        return ` ${clean || ' '} |`;
+      },
+    });
+  }
+
+  turndown.remove([
+    'script',
+    'style',
+    'noscript',
+    'meta',
+    'link',
+    'iframe',
+    'frame',
+    'object',
+    'embed',
+    'applet',
+    'base',
+  ]);
+}
+
+export async function convertHtmlToMarkdown(
+  rawHtml: string,
+  options?: HtmlToMarkdownOptions
+): Promise<string> {
+  if (!rawHtml || !rawHtml.trim()) {
+    throw new Error('Le contenu HTML est vide / HTML content is empty');
+  }
+
   const TurndownModule = await import('turndown');
   const TurndownService = TurndownModule.default ?? TurndownModule;
 
   const turndown = new TurndownService({
-    headingStyle: 'atx',
-    codeBlockStyle: 'fenced',
-    bulletListMarker: '-',
-    emDelimiter: '*',
+    headingStyle: options?.headingStyle ?? 'atx',
+    bulletListMarker: options?.bulletListMarker ?? '-',
+    codeBlockStyle: options?.codeBlockStyle ?? 'fenced',
+    emDelimiter: options?.emDelimiter ?? '*',
+    strongDelimiter: options?.strongDelimiter ?? '**',
   });
 
+  addGfmRules(turndown, options);
   return turndown.turndown(rawHtml);
 }
 

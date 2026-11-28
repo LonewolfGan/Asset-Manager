@@ -1,64 +1,145 @@
-import React from 'react';
-import { AnimatePresence } from 'framer-motion';
+import { useState, useMemo, useCallback } from 'react';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
 import {
-  ConversionDropzone,
-  ConversionStaging,
-  ConversionConduit,
-  ConversionResult,
-  NextActionModal,
   ReciprocalTitle,
+  NextActionModal,
 } from '@/components/conversion';
+import { useLocale } from '@/hooks/use-locale';
+import { useToolWorkflow } from '@/engine/use-tool-workflow';
+import { createTxtToPdfEngine } from '@/engine/engines/txt-to-pdf-engine';
+import {
+  getSourceFormat,
+  getTargetFormat,
+  validateTxtFile,
+  openPdfPreview,
+  defaultTxtToPdfOptions,
+  type TxtToPdfOptions as ConversionOptions,
+  type TxtToPdfMode,
+} from '@/lib/txt-to-pdf-logic';
 import {
   TxtToPdfModeSelector,
-  TxtToPdfPastePane,
+  TxtToPdfOptions,
+  TxtToPdfScenes,
 } from '@/components/txt-to-pdf';
-import { useTxtToPdfWorkflow } from '@/hooks/use-txt-to-pdf-workflow';
+import { downloadBlob } from '@/lib/download';
+import { toast } from '@/hooks/use-toast';
 
 export default function TxtToPdf() {
+  const { t, isFr } = useLocale();
+  const sourceFormat = useMemo(() => getSourceFormat(isFr), [isFr]);
+  const targetFormat = useMemo(() => getTargetFormat(), []);
+
+  const [mode, setMode] = useState<TxtToPdfMode>('upload');
+  const [textInput, setTextInput] = useState('');
+  const [pastedFile, setPastedFile] = useState<File | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const [isNextActionOpen, setIsNextActionOpen] = useState(false);
+
+  const [options, setOptions] = useState<ConversionOptions>(defaultTxtToPdfOptions);
+
+  const engine = useMemo(
+    () =>
+      createTxtToPdfEngine({
+        ...options,
+        isFr,
+      }),
+    [options, isFr]
+  );
+
   const {
-    t,
-    tc,
-    isFr,
-    sourceFormat,
-    targetFormat,
-    mode,
-    setMode,
-    file,
-    textInput,
-    setTextInput,
-    setIsPastedStaged,
+    inputFile,
     result,
     isProcessing,
-    isDragging,
-    isNextActionOpen,
-    setIsNextActionOpen,
-    isStaged,
-    stagedFile,
-    validateAndSetFile,
-    handleDragOver,
-    handleDragLeave,
-    handleDrop,
-    handleReset,
-    handleConvert,
-    handleDownload,
-    handleOpenPreview,
-  } = useTxtToPdfWorkflow();
+    handleFileSelect,
+    handleExecute,
+    handleReset: handleWorkflowReset,
+  } = useToolWorkflow<File, Blob>({
+    engine,
+    toolSlug: 'txt-to-pdf',
+    category: 'documents',
+    acceptedMimeTypes: ['.txt', '.text', '.log', '.conf', '.ini', '.asc', 'text/plain'],
+    maxFileSizeBytes: 2 * 1024 * 1024,
+    autoConsumeHandoff: true,
+  });
 
-  const pageTitle = t.tools['txt-to-pdf']?.title ?? 'Text to PDF';
+  const activeStagedFile = mode === 'paste' ? pastedFile : inputFile;
+  const isCompleted = Boolean(result);
+  const isStaged = (Boolean(inputFile) || Boolean(pastedFile)) && !isCompleted;
+
+  const handleFileSelected = useCallback(
+    (selected: File) => {
+      const validation = validateTxtFile(selected, isFr);
+      if (!validation.isValid) {
+        toast({
+          title: isFr ? 'Format ou taille invalide' : 'Invalid format or size',
+          description: validation.error,
+          variant: 'destructive',
+        });
+        return;
+      }
+      setPastedFile(null);
+      setMode('upload');
+      handleFileSelect(selected);
+    },
+    [handleFileSelect, isFr]
+  );
+
+  const handleSubmitPaste = useCallback(() => {
+    if (!textInput.trim()) return;
+    const blob = new Blob([textInput], { type: 'text/plain;charset=utf-8' });
+    const virtualFile = new File([blob], isFr ? 'texte-saisi.txt' : 'pasted-text.txt', { type: 'text/plain' });
+    setPastedFile(virtualFile);
+    handleFileSelect(virtualFile);
+  }, [textInput, handleFileSelect, isFr]);
+
+  const handleConvert = useCallback(() => {
+    handleExecute();
+  }, [handleExecute]);
+
+  const handleReset = useCallback(() => {
+    handleWorkflowReset();
+    setPastedFile(null);
+    if (mode === 'upload') {
+      setTextInput('');
+    }
+    setIsNextActionOpen(false);
+  }, [handleWorkflowReset, mode]);
+
+  const handleDownload = useCallback(() => {
+    if (result?.data && result?.filename) {
+      downloadBlob(result.data, result.filename);
+      setIsNextActionOpen(true);
+    }
+  }, [result]);
+
+  const handleOpenPreview = useCallback(() => {
+    if (result?.data) {
+      openPdfPreview(result.data);
+    }
+  }, [result]);
+
+  const pageTitle =
+    (t as any).tools?.['txt-to-pdf']?.title ??
+    (isFr ? 'Texte en PDF' : 'Text to PDF');
   const pageDesc =
-    t.tools['txt-to-pdf']?.description ??
-    'Convert plain text into a cleanly formatted, paginated PDF document.';
+    (t as any).tools?.['txt-to-pdf']?.description ??
+    (isFr
+      ? 'Convertissez vos fichiers texte ou extraits en documents PDF haute fidélité.'
+      : 'Convert plain text files or snippets into clean, paginated PDF documents.');
 
   return (
     <ToolPageLayout
-      breadcrumb={[t.nav.breadcrumb.home, t.nav.breadcrumb.documents, pageTitle]}
+      breadcrumb={[
+        (t as any).nav?.breadcrumb?.home ?? 'Home',
+        (t as any).nav?.breadcrumb?.documents ?? 'Documents',
+        pageTitle,
+      ]}
       title={
         <ReciprocalTitle
           currentSlug="txt-to-pdf"
           isFr={isFr}
-          getCurrentFile={() => file}
+          getCurrentFile={() => activeStagedFile}
           getCurrentText={() => textInput}
           fallbackTitle={pageTitle}
         />
@@ -67,94 +148,56 @@ export default function TxtToPdf() {
       seoSlug="txt-to-pdf"
     >
       <ToolWorkspace noGrid>
-        <div className="w-full max-w-5xl mx-auto space-y-6">
-          {/* Mode Switcher Pills */}
-          {!isStaged && !result && !isProcessing && (
-            <TxtToPdfModeSelector
-              mode={mode}
-              onModeChange={setMode}
-              uploadLabel={tc.tabUpload ?? (isFr ? 'Importer un fichier .txt' : 'Upload .txt file')}
-              pasteLabel={tc.tabPaste ?? (isFr ? 'Saisir ou coller du texte' : 'Type or paste text')}
-            />
+        <div className="w-full max-w-5xl mx-auto">
+          {!isStaged && !isCompleted && !isProcessing && (
+            <div className="mb-6">
+              <TxtToPdfModeSelector
+                mode={mode}
+                onModeChange={(m) => {
+                  setMode(m);
+                  handleReset();
+                }}
+                uploadLabel={isFr ? 'Importer un fichier (.txt)' : 'Upload file (.txt)'}
+                pasteLabel={isFr ? 'Saisir ou coller du texte' : 'Type or paste text'}
+              />
+            </div>
           )}
 
-          {/* Unified 4-Scene Conversion Flow */}
-          <AnimatePresence mode="wait">
-            {/* ─── SCENE 1A : ARCHITECTURAL DOUBLE-BEZEL UPLOAD BOX ─── */}
-            {mode === 'upload' && !file && !result && !isProcessing && (
-              <ConversionDropzone
-                sourceFormat={sourceFormat}
-                title={isFr ? 'Glissez-déposez votre fichier texte' : 'Drag & drop your text file'}
-                description={
-                  isFr
-                    ? 'ou cliquez pour parcourir vos dossiers et convertir en document PDF mis en page (.pdf).'
-                    : 'or click to browse your files and convert to paginated PDF (.pdf).'
-                }
-                buttonLabel={isFr ? 'Sélectionner un fichier texte' : 'Select a text file'}
-                isDragging={isDragging}
-                onFileSelected={validateAndSetFile}
-                onDragOver={handleDragOver}
-                onDragLeave={handleDragLeave}
-                onDrop={handleDrop}
-              />
-            )}
-
-            {/* ─── SCENE 1B : CODEWORKSPACE FOR PASTE MODE ─── */}
-            {mode === 'paste' && !isStaged && !result && !isProcessing && (
-              <TxtToPdfPastePane
-                textInput={textInput}
-                onTextInputChange={setTextInput}
-                onSubmit={() => setIsPastedStaged(true)}
+          <TxtToPdfScenes
+            mode={mode}
+            isStaged={isStaged}
+            isCompleted={isCompleted}
+            isProcessing={isProcessing}
+            sourceFormat={sourceFormat}
+            targetFormat={targetFormat}
+            stagedFile={activeStagedFile}
+            textInput={textInput}
+            onTextInputChange={setTextInput}
+            onSubmitPaste={handleSubmitPaste}
+            isDragging={isDragging}
+            setIsDragging={setIsDragging}
+            onFileSelected={handleFileSelected}
+            optionsSlot={
+              <TxtToPdfOptions
+                options={options}
+                onOptionsChange={setOptions}
                 isFr={isFr}
               />
-            )}
+            }
+            onConvert={handleConvert}
+            onReset={handleReset}
+            result={result}
+            onDownload={handleDownload}
+            onOpenPreview={handleOpenPreview}
+            onOpenNextActions={() => setIsNextActionOpen(true)}
+            isFr={isFr}
+          />
 
-            {/* ─── SCENE 2 : STANDARDIZED ARCHITECTURAL STAGING ─── */}
-            {isStaged && stagedFile && !result && !isProcessing && (
-              <ConversionStaging
-                sourceFormat={sourceFormat}
-                targetFormat={targetFormat}
-                sourceFile={stagedFile}
-                convertBtnLabel={tc.convertBtn ?? (isFr ? 'Convertir en PDF' : 'Convert to PDF')}
-                changeFileBtnLabel={tc.convertAnother ?? (isFr ? 'Changer de texte / fichier' : 'Change text / file')}
-                onConvert={handleConvert}
-                onReset={handleReset}
-              />
-            )}
-
-            {/* ─── SCENE 3 : UNIFIED KINETIC CONDUIT ─── */}
-            {isProcessing && (
-              <ConversionConduit
-                sourceFormat={sourceFormat}
-                targetFormat={targetFormat}
-                fileName={mode === 'upload' ? file?.name : (isFr ? 'texte-saisi.txt' : 'pasted-text.txt')}
-                statusLabel={tc.converting ?? (isFr ? 'Génération du document PDF paginé en cours...' : 'Generating paginated PDF...')}
-              />
-            )}
-
-            {/* ─── SCENE 4 : HEROIC UNBOXED RESULT ─── */}
-            {result && !isProcessing && (
-              <ConversionResult
-                targetFormat={targetFormat}
-                resultFileName={result.filename}
-                resultFileSize={result.sizeAfter}
-                downloadBtnLabel={tc.downloadPdf ?? (isFr ? 'Télécharger le document PDF' : 'Download PDF document')}
-                resetBtnLabel={tc.convertAnother ?? (isFr ? 'Convertir un autre texte' : 'Convert another text')}
-                onDownload={handleDownload}
-                onReset={handleReset}
-                onOpenNextAction={() => setIsNextActionOpen(true)}
-                onPreview={handleOpenPreview}
-                previewLabel={isFr ? "Ouvrir l'aperçu PDF" : 'Open PDF preview'}
-              />
-            )}
-          </AnimatePresence>
-
-          {/* Post-Download Action Continuum Modal */}
           <NextActionModal
             toolId="txt-to-pdf"
             isOpen={isNextActionOpen}
             onClose={() => setIsNextActionOpen(false)}
-            resultBlob={result?.blob}
+            resultBlob={result?.data}
             resultFilename={result?.filename}
           />
         </div>

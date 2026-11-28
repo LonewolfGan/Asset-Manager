@@ -5,6 +5,10 @@ import {
   base64ToBlob,
   applyLineBreaks,
   detectBase64Binary,
+  validateBase64File,
+  cleanErrorMessage,
+  MAX_BASE64_FILE_BYTES,
+  MAX_BASE64_TEXT_CHARS,
 } from '@/lib/base64-logic';
 
 describe('Base64 Encoder & Decoder Logic', () => {
@@ -75,5 +79,55 @@ describe('Base64 Line Breaks & Binary Detection (Phase RED)', () => {
     const decoded = decodeBase64(chunked);
     expect(decoded.output).toBe('Hello World');
     expect(decoded.error).toBeUndefined();
+  });
+});
+
+describe('Base64 File Validation & Error Sanitization (TDD)', () => {
+  it('validates a normal file within the 50MB ceiling', () => {
+    const file = new File(['valid content'], 'doc.txt', { type: 'text/plain' });
+    const res = validateBase64File(file, true);
+    expect(res.isValid).toBe(true);
+  });
+
+  it('rejects empty 0-byte files with bilingual errors', () => {
+    const emptyFile = new File([], 'empty.txt', { type: 'text/plain' });
+    const resFr = validateBase64File(emptyFile, true);
+    expect(resFr.isValid).toBe(false);
+    expect(resFr.error).toContain('0 octet');
+
+    const resEn = validateBase64File(emptyFile, false);
+    expect(resEn.isValid).toBe(false);
+    expect(resEn.error).toContain('0 bytes');
+  });
+
+  it('rejects files exceeding MAX_BASE64_FILE_BYTES (50MB)', () => {
+    const hugeFile = {
+      name: 'large.iso',
+      size: MAX_BASE64_FILE_BYTES + 1,
+      type: 'application/octet-stream',
+    } as unknown as File;
+    const res = validateBase64File(hugeFile, true);
+    expect(res.isValid).toBe(false);
+    expect(res.error).toContain('50 Mo');
+  });
+
+  it('sanitizes AbortError into clean localized message', () => {
+    const abortErr = new DOMException('Operation was aborted', 'AbortError');
+    expect(cleanErrorMessage(abortErr, true)).toBe('Opération Base64 annulée.');
+    expect(cleanErrorMessage(abortErr, false)).toBe('Base64 operation cancelled.');
+  });
+
+  it('sanitizes memory allocation / RangeError errors', () => {
+    const oomErr = new RangeError('ArrayBuffer allocation failed');
+    expect(cleanErrorMessage(oomErr, true)).toContain('mémoire vive');
+    expect(cleanErrorMessage(oomErr, false)).toContain('browser memory');
+  });
+
+  it('redacts OS paths and internal infrastructure names', () => {
+    const leakedErr = new Error('Failed at /home/lonewolf/orca/workspaces/api-server/temp.bin');
+    const cleaned = cleanErrorMessage(leakedErr, true);
+    expect(cleaned).not.toContain('/home/');
+    expect(cleaned).not.toContain('api-server');
+    expect(cleaned.toLowerCase()).toContain('erreur');
   });
 });

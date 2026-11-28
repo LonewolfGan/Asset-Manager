@@ -139,8 +139,12 @@ export async function convertWithLibreOffice(
 
     if (normInput === "pdf" && normTarget === "pptx") {
       args.push("--infilter=impress_pdf_import", "--convert-to", "pptx:Impress MS PowerPoint 2007 XML");
+    } else if (normInput === "pdf" && (normTarget === "odt" || normTarget === "fodt" || normTarget === "rtf")) {
+      args.push("--infilter=writer_pdf_import", "--convert-to", normTarget);
     } else if (normTarget === "pdf") {
       args.push("--convert-to", getLibreOfficePdfExportFilter(normInput, options?.pdfa));
+    } else if (normTarget === "docx" && (normInput === "html" || normInput === "htm")) {
+      args.push("--convert-to", "docx:MS Word 2007 XML");
     } else {
       args.push("--convert-to", normTarget);
     }

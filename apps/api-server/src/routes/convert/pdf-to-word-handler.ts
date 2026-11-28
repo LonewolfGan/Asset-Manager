@@ -60,9 +60,10 @@ export async function convertPdfToWord(
       await writeFile(inputPdfPath, inputBuffer);
 
       const scriptPath = getPythonScriptPath("pdf_to_word.py");
+      let stdout = "";
 
       try {
-        await execFileAsync(
+        const result = await execFileAsync(
           BIN.python3,
           [scriptPath, "--pdf", inputPdfPath, "--docx", outputDocxPath],
           {
@@ -71,18 +72,32 @@ export async function convertPdfToWord(
             maxBuffer: 50 * 1024 * 1024,
           }
         );
+        stdout = result.stdout || "";
       } catch (err) {
         const errorMsg =
           err instanceof Error
             ? (err as { stderr?: string }).stderr || err.message
-            : "Unknown Python execution error";
+            : "Unknown conversion execution error";
         throw new Error(`PDF to Word conversion failed: ${errorMsg}`);
+      }
+
+      let metadata: { pageCount?: number; convertedSize?: number } = {};
+      try {
+        metadata = JSON.parse(stdout.trim());
+      } catch {
+        metadata = {};
       }
 
       const docxBuffer = await readFile(outputDocxPath);
       if (!docxBuffer || docxBuffer.length === 0) {
         throw new Error("Conversion failed to produce a valid DOCX output buffer");
       }
+
+      Object.assign(docxBuffer, {
+        pageCount: metadata.pageCount || 1,
+        originalSize: inputBuffer.length,
+        convertedSize: docxBuffer.length,
+      });
 
       return docxBuffer;
     },
@@ -99,22 +114,37 @@ export async function handlePdfToWord(req: Request, res: Response): Promise<void
     return;
   }
 
+  if (req.file.buffer.length > 50 * 1024 * 1024) {
+    apiError(res, 413, "PAYLOAD_TOO_LARGE", "File size exceeds maximum allowed limit of 50 MB");
+    return;
+  }
+
   const originalName = req.file.originalname ?? "document.pdf";
   const baseName = originalName.replace(/\.pdf$/i, "");
 
   try {
-    const docxBuffer = await convertPdfToWord(req.file.buffer);
+    const docxBuffer = (await convertPdfToWord(req.file.buffer)) as any;
 
     res.set("Content-Type", DOCX_MIME_TYPE);
     res.set("Content-Disposition", buildContentDisposition(`${baseName}.docx`, "docx"));
     res.set("Cache-Control", "no-store");
+    res.set("X-Original-Size", String(docxBuffer.originalSize ?? req.file.buffer.length));
+    res.set("X-Converted-Size", String(docxBuffer.convertedSize ?? docxBuffer.length));
+    res.set("X-Conversion-Engine", "document-pdf-word-engine");
+    res.set("X-Page-Count", String(docxBuffer.pageCount ?? 1));
     res.send(docxBuffer);
   } catch (err) {
+    const rawError = err instanceof Error ? err.message : String(err);
+    const sanitizedError = rawError
+      .replace(/(\/[\w.-]+)+/g, "[path]")
+      .replace(/\b(libreoffice|soffice|impress|pymupdf|pdf2docx|python|processpool|docker|oracle|vm)\b/gi, "engine")
+      .trim();
+    const isBadInput = /invalid|corrupt|empty/i.test(sanitizedError);
     apiError(
       res,
-      500,
-      "CONVERSION_FAILED",
-      err instanceof Error ? err.message : "PDF to Word conversion failed"
+      isBadInput ? 400 : 500,
+      isBadInput ? "INVALID_PDF" : "CONVERSION_FAILED",
+      sanitizedError
     );
   }
 }

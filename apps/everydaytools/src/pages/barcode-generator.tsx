@@ -1,7 +1,7 @@
 import React from 'react';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { useLocale } from '@/hooks/use-locale';
-import { useBarcodeWorkflow } from '@/hooks/use-barcode-workflow';
+import { useBarcodeGeneratorState } from '@/hooks/use-barcode-generator-state';
 import { BarcodeTopBar } from '@/components/barcode-generator/BarcodeTopBar';
 import { BarcodeDataInput } from '@/components/barcode-generator/BarcodeDataInput';
 import { BarcodeCanvasViewport } from '@/components/barcode-generator/BarcodeCanvasViewport';
@@ -53,7 +53,7 @@ export default function BarcodeGenerator() {
     handleCopyPng,
     handlePrint,
     getSvgString,
-  } = useBarcodeWorkflow(isFr);
+  } = useBarcodeGeneratorState(isFr);
 
   return (
     <ToolPageLayout

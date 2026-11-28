@@ -5,7 +5,10 @@ import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
 import { useLocale } from '@/hooks/use-locale';
 import { ConversionDropzone, ImageNextActionModal } from '@/components/conversion';
-import { IMAGE_FORMAT, getStandardPresets } from '@/lib/image-resize-logic';
+import {
+  IMAGE_FORMAT,
+  getStandardPresets,
+} from '@/lib/image-resize-logic';
 import { useImageResizeWorkflow } from '@/hooks/use-image-resize-workflow';
 import { ImageResizeWorkbench } from '@/components/image-resize/ImageResizeWorkbench';
 
@@ -16,7 +19,6 @@ export default function ImageResize() {
   const {
     file,
     previewUrl,
-    resultPreviewUrl,
     origW,
     origH,
     isDragging,
@@ -32,27 +34,18 @@ export default function ImageResize() {
     handleDragLeave,
     handleDrop,
     handleProcessResize,
-    handleDownload,
     handleOpenMoreActions,
     handleFullReset,
-    handleBackToEditor,
   } = useImageResizeWorkflow(isFr);
 
-  const titleText =
-    t.tools?.['image-resize']?.title ?? (isFr ? 'Redimensionner une image' : 'Resize Image');
-  const descText =
-    t.tools?.['image-resize']?.description ??
-    (isFr
-      ? 'Redimensionnez vos images en pixels ou en pourcentage avec un atelier visuel réactif en direct.'
-      : 'Resize your images in pixels or percentage with a live reactive visual workbench.');
+  const titleText = t.tools?.['image-resize']?.title ?? (isFr ? 'Redimensionner une image' : 'Resize Image');
+  const descText = t.tools?.['image-resize']?.description ?? (isFr
+    ? 'Redimensionnez vos images en pixels ou en pourcentage avec un atelier visuel réactif en direct.'
+    : 'Resize your images in pixels or percentage with a live reactive visual workbench.');
 
   return (
     <ToolPageLayout
-      breadcrumb={[
-        t.nav?.breadcrumb?.home ?? (isFr ? 'Accueil' : 'Home'),
-        isFr ? 'Outils Image' : 'Image Tools',
-        titleText,
-      ]}
+      breadcrumb={[t.nav?.breadcrumb?.home ?? (isFr ? 'Accueil' : 'Home'), isFr ? 'Outils Image' : 'Image Tools', titleText]}
       title={titleText}
       description={descText}
       seoSlug="image-resize"
@@ -63,9 +56,7 @@ export default function ImageResize() {
           <AnimatePresence>
             {error && (
               <motion.div
-                initial={{ opacity: 0, y: -8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
+                initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.2, ease: [0.32, 0.72, 0, 1] }}
                 className="mb-6 p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 flex items-center justify-between gap-3 text-sm max-w-5xl mx-auto shadow-xs"
               >
@@ -74,8 +65,7 @@ export default function ImageResize() {
                   <span className="font-medium">{error}</span>
                 </div>
                 <button
-                  type="button"
-                  onClick={() => setError(null)}
+                  type="button" onClick={() => setError(null)}
                   className="text-xs font-semibold uppercase tracking-wider opacity-70 hover:opacity-100 transition-opacity px-2 py-1 cursor-pointer"
                 >
                   {isFr ? 'Fermer' : 'Close'}
@@ -88,28 +78,15 @@ export default function ImageResize() {
             {/* SCÈNE 1 : DROPZONE CANONIQUE */}
             {!file && (
               <motion.div
-                key="dropzone-scene"
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -12 }}
-                transition={{ duration: 0.25, ease: [0.32, 0.72, 0, 1] }}
-                className="w-full max-w-5xl mx-auto"
+                key="dropzone-scene" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.25, ease: [0.32, 0.72, 0, 1] }} className="w-full max-w-5xl mx-auto"
               >
                 <ConversionDropzone
-                  sourceFormat={IMAGE_FORMAT}
-                  title={titleText}
-                  description={
-                    isFr
-                      ? 'Glissez-déposez votre image ici (JPEG, PNG, WebP, AVIF) ou cliquez pour parcourir votre appareil.'
-                      : 'Drag and drop your image here (JPEG, PNG, WebP, AVIF) or click to browse your device.'
-                  }
+                  sourceFormat={IMAGE_FORMAT} title={titleText}
+                  description={isFr ? 'Glissez-déposez votre image ici (JPEG, PNG, WebP, AVIF) ou cliquez pour parcourir votre appareil.' : 'Drag and drop your image here (JPEG, PNG, WebP, AVIF) or click to browse your device.'}
                   buttonLabel={isFr ? 'Sélectionner une image' : 'Select an image'}
-                  accept="image/jpeg,image/png,image/webp,image/avif"
-                  isDragging={isDragging}
-                  onFileSelected={validateAndSetFile}
-                  onDragOver={handleDragOver}
-                  onDragLeave={handleDragLeave}
-                  onDrop={handleDrop}
+                  accept="image/jpeg,image/png,image/webp,image/avif" isDragging={isDragging}
+                  onFileSelected={validateAndSetFile} onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop}
                 />
               </motion.div>
             )}
@@ -153,11 +130,8 @@ export default function ImageResize() {
       </ToolWorkspace>
 
       <ImageNextActionModal
-        toolId="image-resize"
-        isOpen={isNextActionOpen}
-        onClose={() => setIsNextActionOpen(false)}
-        resultBlob={result?.blob}
-        resultFilename={result?.filename}
+        toolId="image-resize" isOpen={isNextActionOpen} onClose={() => setIsNextActionOpen(false)}
+        resultBlob={result?.blob} resultFilename={result?.filename}
       />
     </ToolPageLayout>
   );

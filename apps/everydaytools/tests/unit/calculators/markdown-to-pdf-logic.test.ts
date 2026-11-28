@@ -46,17 +46,17 @@ describe('markdown-to-pdf-logic (TDD)', () => {
       expect(resFr.error).toContain('Veuillez sélectionner un fichier Markdown');
     });
 
-    it('rejects files larger than 20MB with localized error messages', () => {
+    it('rejects files larger than 2MB with localized error messages', () => {
       const largeFile = new File([''], 'huge.md', { type: 'text/markdown' });
-      Object.defineProperty(largeFile, 'size', { value: 21 * 1024 * 1024 });
+      Object.defineProperty(largeFile, 'size', { value: 3 * 1024 * 1024 });
 
       const resEn = validateMarkdownFile(largeFile, false);
       expect(resEn.isValid).toBe(false);
-      expect(resEn.error).toContain('20 MB');
+      expect(resEn.error).toContain('2 MB');
 
       const resFr = validateMarkdownFile(largeFile, true);
       expect(resFr.isValid).toBe(false);
-      expect(resFr.error).toContain('20 Mo');
+      expect(resFr.error).toContain('2 Mo');
     });
   });
 
@@ -135,7 +135,7 @@ describe('markdown-to-pdf-logic (TDD)', () => {
       expect(result.filename).toBe('project-readme.pdf');
       expect(result.sizeBefore).toBe(file.size);
       expect(fetchSpy).toHaveBeenCalledWith(
-        expect.stringContaining('/api/tools/markdown-to-pdf'),
+        expect.stringMatching(/\/api\/(convert|tools)\/markdown-to-pdf/),
         expect.objectContaining({ method: 'POST' })
       );
     });

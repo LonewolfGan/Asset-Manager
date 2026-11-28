@@ -1,7 +1,7 @@
 import React from 'react';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { useLocale } from '@/hooks/use-locale';
-import { useJwtDecoderWorkflow } from '@/hooks/use-jwt-decoder-workflow';
+import { useJwtDecoderState } from '@/hooks/use-jwt-decoder-state';
 import { JwtCommandBar, JwtWorkbench } from '@/components/jwt-decoder';
 
 export default function JwtDecoder() {
@@ -32,7 +32,7 @@ export default function JwtDecoder() {
     handleUpdateToken,
     handleFileUpload,
     handleDownload,
-  } = useJwtDecoderWorkflow(isFr);
+  } = useJwtDecoderState(isFr);
 
   return (
     <ToolPageLayout

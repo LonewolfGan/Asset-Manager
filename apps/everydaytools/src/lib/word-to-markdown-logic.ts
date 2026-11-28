@@ -73,6 +73,37 @@ export function validateWordFile(
   return { isValid: true };
 }
 
+export function addGfmTableRule(turndown: any): void {
+  turndown.addRule('table', {
+    filter: 'table',
+    replacement: function (content: string) {
+      return '\n\n' + content.trim() + '\n\n';
+    },
+  });
+
+  turndown.addRule('tableRow', {
+    filter: 'tr',
+    replacement: function (content: string, node: any) {
+      const parent = node.parentNode;
+      const isFirstRow = parent && node === parent.firstElementChild;
+      let border = '';
+      if (isFirstRow) {
+        const cells = Array.from(node.children);
+        border = '\n|' + cells.map(() => ' --- |').join('');
+      }
+      return '\n|' + content + border;
+    },
+  });
+
+  turndown.addRule('tableCell', {
+    filter: ['th', 'td'],
+    replacement: function (content: string) {
+      const clean = content.replace(/[\r\n]+/g, ' ').trim().replace(/\|/g, '\\|');
+      return ' ' + (clean || ' ') + ' |';
+    },
+  });
+}
+
 export async function convertWordToMarkdown(
   file: File,
   options: { isFr: boolean; errorFallback?: string }
@@ -103,6 +134,7 @@ export async function convertWordToMarkdown(
       bulletListMarker: '-',
       emDelimiter: '*',
     });
+    addGfmTableRule(turndown);
     const markdown = turndown.turndown(htmlContent ?? '');
 
     const blob = new Blob([markdown], { type: 'text/markdown;charset=utf-8' });

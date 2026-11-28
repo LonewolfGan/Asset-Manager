@@ -1,67 +1,142 @@
-import React from 'react';
-import { AnimatePresence } from 'framer-motion';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
 import {
-  ConversionDropzone,
-  ConversionStaging,
-  ConversionConduit,
-  ConversionResult,
-  DocumentNextActionModal,
   ReciprocalTitle,
+  DocumentNextActionModal,
 } from '@/components/conversion';
+import { useLocale } from '@/hooks/use-locale';
+import { useToolWorkflow } from '@/engine/use-tool-workflow';
+import {
+  createMarkdownToDocxEngine,
+  type MarkdownToDocxExecuteOptions,
+} from '@/engine/engines/markdown-to-docx-engine';
+import {
+  getSourceFormat,
+  getTargetFormat,
+  validateMarkdownFile,
+  type MarkdownToDocxOptions as ConversionOptions,
+  type MarkdownToDocxMode,
+} from '@/lib/markdown-to-docx-logic';
 import {
   MarkdownToDocxModeSelector,
-  MarkdownToDocxPastePane,
+  MarkdownToDocxOptions,
+  MarkdownToDocxScenes,
 } from '@/components/markdown-to-docx';
-import { useMarkdownToDocxWorkflow } from '@/hooks/use-markdown-to-docx-workflow';
+import { downloadBlob } from '@/lib/download';
+import { toast } from '@/hooks/use-toast';
 
 export default function MarkdownToDocx() {
+  const { t, isFr } = useLocale();
+  const sourceFormat = useMemo(() => getSourceFormat(isFr), [isFr]);
+  const targetFormat = useMemo(() => getTargetFormat(isFr), [isFr]);
+
+  const [mode, setMode] = useState<MarkdownToDocxMode>('upload');
+  const [markdownInput, setMarkdownInput] = useState('');
+  const [pastedFile, setPastedFile] = useState<File | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const [isNextActionOpen, setIsNextActionOpen] = useState(false);
+
+  const [options, setOptions] = useState<ConversionOptions>({
+    font: 'Calibri',
+    fontSize: 11,
+    tableBorders: true,
+  });
+
+  const engine = useMemo(
+    () =>
+      createMarkdownToDocxEngine({
+        ...options,
+        isFr,
+      }),
+    [options, isFr]
+  );
+
   const {
-    t,
-    tc,
-    isFr,
-    sourceFormat,
-    targetFormat,
-    mode,
-    setMode,
-    file,
-    markdownInput,
-    setMarkdownInput,
-    setIsPastedStaged,
+    inputFile,
     result,
     isProcessing,
-    isDragging,
-    isNextActionOpen,
-    setIsNextActionOpen,
-    isStaged,
-    stagedFile,
-    validateAndSetFile,
-    handleDragOver,
-    handleDragLeave,
-    handleDrop,
-    handleReset,
-    handleConvert,
-    handleDownload,
-  } = useMarkdownToDocxWorkflow();
+    handleFileSelect,
+    handleExecute,
+    handleReset: handleWorkflowReset,
+  } = useToolWorkflow<File, Blob>({
+    engine,
+    toolSlug: 'markdown-to-docx',
+    category: 'documents',
+    acceptedMimeTypes: ['.md', '.markdown', '.txt', 'text/markdown', 'text/plain'],
+    maxFileSizeBytes: 10 * 1024 * 1024,
+    autoConsumeHandoff: true,
+  });
+
+  const activeStagedFile = mode === 'paste' ? pastedFile : inputFile;
+  const isCompleted = Boolean(result);
+  const isStaged = (Boolean(inputFile) || Boolean(pastedFile)) && !isCompleted;
+
+  const handleFileSelected = useCallback(
+    (selected: File) => {
+      const validation = validateMarkdownFile(selected, isFr);
+      if (!validation.isValid) {
+        toast({
+          title: isFr ? 'Format non valide' : 'Invalid format',
+          description: validation.error,
+          variant: 'destructive',
+        });
+        return;
+      }
+      setPastedFile(null);
+      setMode('upload');
+      handleFileSelect(selected);
+    },
+    [handleFileSelect, isFr]
+  );
+
+  const handleSubmitPaste = useCallback(() => {
+    if (!markdownInput.trim()) return;
+    const blob = new Blob([markdownInput], { type: 'text/markdown;charset=utf-8' });
+    const virtualFile = new File([blob], 'snippet.md', { type: 'text/markdown' });
+    setPastedFile(virtualFile);
+    handleFileSelect(virtualFile);
+  }, [markdownInput, handleFileSelect]);
+
+  const handleConvert = useCallback(() => {
+    handleExecute();
+  }, [handleExecute]);
+
+  const handleReset = useCallback(() => {
+    handleWorkflowReset();
+    setPastedFile(null);
+    setMarkdownInput('');
+    setIsNextActionOpen(false);
+  }, [handleWorkflowReset]);
+
+  const handleDownload = useCallback(() => {
+    if (result?.data && result?.filename) {
+      downloadBlob(result.data, result.filename);
+      setIsNextActionOpen(true);
+    }
+  }, [result]);
 
   const pageTitle =
-    t.tools?.['markdown-to-docx']?.title ??
+    (t as any).tools?.['markdown-to-docx']?.title ??
     (isFr ? 'Markdown en Word' : 'Markdown to Word');
   const pageDesc =
-    t.tools?.['markdown-to-docx']?.description ??
+    (t as any).tools?.['markdown-to-docx']?.description ??
     (isFr
       ? 'Convertissez du Markdown en un vrai document Word.'
       : 'Convert Markdown files to Microsoft Word (.docx) format.');
 
   return (
     <ToolPageLayout
-      breadcrumb={[t.nav.breadcrumb.home, t.nav.breadcrumb.documents, pageTitle]}
+      breadcrumb={[
+        (t as any).nav?.breadcrumb?.home ?? 'Home',
+        (t as any).nav?.breadcrumb?.documents ?? 'Documents',
+        pageTitle,
+      ]}
       title={
         <ReciprocalTitle
           currentSlug="markdown-to-docx"
           isFr={isFr}
-          getCurrentFile={() => file}
+          getCurrentFile={() => activeStagedFile}
           getCurrentText={() => markdownInput}
           fallbackTitle={pageTitle}
         />
@@ -71,101 +146,51 @@ export default function MarkdownToDocx() {
     >
       <ToolWorkspace noGrid>
         <div className="w-full max-w-5xl mx-auto">
-          {/* Mode Switcher Tabs (Upload vs Paste) */}
-          {!result && !isProcessing && !isStaged && (
+          {!isStaged && !isCompleted && !isProcessing && (
             <MarkdownToDocxModeSelector
               mode={mode}
-              onModeChange={setMode}
+              onModeChange={(m) => {
+                setMode(m);
+                handleReset();
+              }}
               uploadLabel={isFr ? 'Importer un fichier (.md)' : 'Upload file (.md)'}
               pasteLabel={isFr ? 'Coller du Markdown' : 'Paste Markdown'}
             />
           )}
 
-          {/* Unified 4-Scene Conversion Flow */}
-          <AnimatePresence mode="wait">
-            {/* ─── SCENE 1A : ARCHITECTURAL DOUBLE-BEZEL UPLOAD BOX ─── */}
-            {mode === 'upload' && !file && !result && !isProcessing && (
-              <ConversionDropzone
-                key="dropzone"
-                sourceFormat={sourceFormat}
-                title={isFr ? 'Glissez-déposez votre fichier Markdown' : 'Drag and drop your Markdown file'}
-                description={
-                  isFr
-                    ? 'ou cliquez pour parcourir vos dossiers et convertir en document Microsoft Word (.docx).'
-                    : 'or click to browse your folders and convert to Microsoft Word (.docx).'
-                }
-                buttonLabel={isFr ? 'Sélectionner un fichier Markdown' : 'Select a Markdown file'}
-                isDragging={isDragging}
-                onFileSelected={validateAndSetFile}
-                onDragOver={handleDragOver}
-                onDragLeave={handleDragLeave}
-                onDrop={handleDrop}
-              />
-            )}
-
-            {/* ─── SCENE 1B : CODEWORKSPACE FOR PASTE MODE ─── */}
-            {mode === 'paste' && !isStaged && !result && !isProcessing && (
-              <MarkdownToDocxPastePane
-                key="paste"
-                markdownInput={markdownInput}
-                onMarkdownInputChange={setMarkdownInput}
-                onSubmit={() => setIsPastedStaged(true)}
+          <MarkdownToDocxScenes
+            mode={mode}
+            isStaged={isStaged}
+            isCompleted={isCompleted}
+            isProcessing={isProcessing}
+            sourceFormat={sourceFormat}
+            targetFormat={targetFormat}
+            stagedFile={activeStagedFile}
+            markdownInput={markdownInput}
+            onMarkdownInputChange={setMarkdownInput}
+            onSubmitPaste={handleSubmitPaste}
+            isDragging={isDragging}
+            setIsDragging={setIsDragging}
+            onFileSelected={handleFileSelected}
+            optionsSlot={
+              <MarkdownToDocxOptions
+                options={options}
+                onOptionsChange={setOptions}
                 isFr={isFr}
               />
-            )}
+            }
+            onConvert={handleConvert}
+            onReset={handleReset}
+            result={result}
+            onDownload={handleDownload}
+            isFr={isFr}
+          />
 
-            {/* ─── SCENE 2 : STANDARDIZED ARCHITECTURAL STAGING ─── */}
-            {isStaged && stagedFile && !result && !isProcessing && (
-              <ConversionStaging
-                key="staging"
-                sourceFormat={sourceFormat}
-                targetFormat={targetFormat}
-                sourceFile={stagedFile}
-                convertBtnLabel={tc.convertBtn ?? (isFr ? 'Convertir en Word' : 'Convert to Word')}
-                changeFileBtnLabel={tc.convertAnother ?? (isFr ? 'Changer de texte / fichier' : 'Change text / file')}
-                onConvert={handleConvert}
-                onReset={handleReset}
-              />
-            )}
-
-            {/* ─── SCENE 3 : UNIFIED KINETIC CONDUIT ─── */}
-            {isProcessing && (
-              <ConversionConduit
-                key="conduit"
-                sourceFormat={sourceFormat}
-                targetFormat={targetFormat}
-                fileName={mode === 'upload' ? file?.name : 'saisie-markdown.md'}
-                statusLabel={
-                  tc.converting ??
-                  (isFr
-                    ? 'Génération du document Word DOCX en cours...'
-                    : 'Generating Word DOCX document...')
-                }
-              />
-            )}
-
-            {/* ─── SCENE 4 : HEROIC UNBOXED RESULT ─── */}
-            {result && !isProcessing && (
-              <ConversionResult
-                key="result"
-                targetFormat={targetFormat}
-                resultFileName={result.filename}
-                resultFileSize={result.sizeAfter}
-                downloadBtnLabel={tc.downloadDocx ?? (isFr ? 'Télécharger le document Word' : 'Download Word document')}
-                resetBtnLabel={tc.convertAnother ?? (isFr ? 'Convertir un autre fichier' : 'Convert another file')}
-                onDownload={handleDownload}
-                onReset={handleReset}
-                onOpenNextAction={() => setIsNextActionOpen(true)}
-              />
-            )}
-          </AnimatePresence>
-
-          {/* Post-Conversion Document Continuum Modal */}
           <DocumentNextActionModal
             toolId="markdown-to-docx"
             isOpen={isNextActionOpen}
             onClose={() => setIsNextActionOpen(false)}
-            resultBlob={result?.blob}
+            resultBlob={result?.data}
             resultFilename={result?.filename}
             formatType="docx"
           />

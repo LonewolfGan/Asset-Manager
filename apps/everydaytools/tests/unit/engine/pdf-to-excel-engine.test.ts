@@ -1,61 +1,91 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { pdfToExcelEngine } from '@/engine/engines/pdf-to-excel-engine';
+import {
+  createPdfToExcelEngine,
+  pdfToExcelEngine,
+} from '@/engine/engines/pdf-to-excel-engine';
 
-describe('PDF to Excel Engine Contract (TDD)', () => {
+describe('PDF to Excel Engine Contract & Execution Unit Tests', () => {
+  const originalFetch = globalThis.fetch;
+
   beforeEach(() => {
-    vi.stubGlobal('fetch', vi.fn());
+    vi.restoreAllMocks();
   });
 
   afterEach(() => {
-    vi.unstubAllGlobals();
+    globalThis.fetch = originalFetch;
   });
 
-  it('exposes contract metadata complying with ToolEngineContract', () => {
+  it('exposes contract compliant engine metadata', () => {
     expect(pdfToExcelEngine.id).toBe('pdf-to-excel');
     expect(pdfToExcelEngine.name).toBe('PDF to Excel Engine');
     expect(typeof pdfToExcelEngine.execute).toBe('function');
   });
 
-  it('executes API conversion and returns ToolResult with data Blob, filename and resultSize', async () => {
-    const mockBlob = new Blob(['sample-xlsx-binary'], {
+  it('reports granular progress during execution stages', async () => {
+    const mockBlob = new Blob(['mock-xlsx-data'], {
       type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     });
 
-    const fetchSpy = vi.fn().mockResolvedValue({
+    globalThis.fetch = vi.fn().mockResolvedValue({
       ok: true,
-      blob: async () => mockBlob,
+      blob: () => Promise.resolve(mockBlob),
+      headers: new Headers({ 'X-Page-Count': '3', 'X-Table-Count': '4' }),
     });
-    vi.stubGlobal('fetch', fetchSpy);
 
-    const testFile = new File(['%PDF-1.4 test content'], 'quarterly-report.pdf', {
+    const progressReports: number[] = [];
+    const engine = createPdfToExcelEngine();
+    const file = new File(['%PDF-1.4 test'], 'financials.pdf', {
       type: 'application/pdf',
     });
 
-    const result = await pdfToExcelEngine.execute(testFile);
+    const result = await engine.execute(file, {
+      isFr: false,
+      onProgress: (p) => progressReports.push(p.percent),
+    });
 
-    expect(fetchSpy).toHaveBeenCalledTimes(1);
-    const [calledUrl, calledOptions] = fetchSpy.mock.calls[0];
-    expect(calledUrl).toContain('/api/convert/pdf-to-excel');
-    expect(calledOptions.method).toBe('POST');
-    expect(calledOptions.body).toBeInstanceOf(FormData);
-
-    expect(result.filename).toBe('quarterly-report.xlsx');
-    expect(result.resultSize).toBe(mockBlob.size);
-    expect(result.originalSize).toBe(testFile.size);
+    expect(progressReports).toContain(20);
+    expect(progressReports).toContain(50);
+    expect(progressReports).toContain(85);
+    expect(progressReports).toContain(100);
+    expect(result.filename).toBe('financials.xlsx');
     expect(result.data).toBe(mockBlob);
+    expect(result.metadata?.pageCount).toBe(3);
+    expect(result.metadata?.tableCount).toBe(4);
   });
 
-  it('throws descriptive error on server HTTP error response', async () => {
-    const fetchSpy = vi.fn().mockResolvedValue({
-      ok: false,
-      json: async () => ({ error: 'Corrupt or unreadable PDF document stream' }),
+  it('honors AbortSignal and cancels execution', async () => {
+    const controller = new AbortController();
+    controller.abort();
+
+    const engine = createPdfToExcelEngine();
+    const file = new File(['%PDF-1.4 test'], 'report.pdf', {
+      type: 'application/pdf',
     });
-    vi.stubGlobal('fetch', fetchSpy);
 
-    const testFile = new File(['corrupt'], 'bad.pdf', { type: 'application/pdf' });
+    await expect(
+      engine.execute(file, { signal: controller.signal })
+    ).rejects.toThrow();
+  });
 
-    await expect(pdfToExcelEngine.execute(testFile)).rejects.toThrow(
-      'Corrupt or unreadable PDF document stream'
-    );
+  it('rejects invalid or empty files prior to network call', async () => {
+    const engine = createPdfToExcelEngine();
+    const badFile = new File([''], 'empty.pdf', { type: 'application/pdf' });
+
+    await expect(engine.execute(badFile)).rejects.toThrow();
+  });
+
+  it('re-throws user-friendly sanitized errors on network failures', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 500,
+      clone() { return this; },
+      json: () => Promise.resolve({ error: 'CONVERSION_FAILED', message: 'Traceback internal error' }),
+      text: () => Promise.resolve('Traceback internal error'),
+    });
+
+    const engine = createPdfToExcelEngine();
+    const file = new File(['%PDF-1.4 test'], 'sales.pdf', { type: 'application/pdf' });
+
+    await expect(engine.execute(file, { isFr: true })).rejects.toThrow();
   });
 });

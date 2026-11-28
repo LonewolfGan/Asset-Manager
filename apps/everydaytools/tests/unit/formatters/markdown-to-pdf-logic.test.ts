@@ -56,12 +56,12 @@ describe('markdown-to-pdf-logic', () => {
       expect(binResult.error).toContain('Markdown');
     });
 
-    it('rejects files larger than 20MB', () => {
+    it('rejects files larger than 2MB', () => {
       const largeFile = new File([''], 'huge.md', { type: 'text/markdown' });
-      Object.defineProperty(largeFile, 'size', { value: 21 * 1024 * 1024 });
+      Object.defineProperty(largeFile, 'size', { value: 3 * 1024 * 1024 });
       const result = validateMarkdownFile(largeFile, false);
       expect(result.isValid).toBe(false);
-      expect(result.error).toContain('20 MB');
+      expect(result.error).toContain('2 MB');
     });
   });
 
@@ -105,7 +105,7 @@ describe('markdown-to-pdf-logic', () => {
       expect(res.filename).toBe('readme.pdf');
       expect(setTimeoutSpy).not.toHaveBeenCalled();
       expect(globalThis.fetch).toHaveBeenCalledWith(
-        expect.stringContaining('/api/tools/markdown-to-pdf'),
+        expect.stringMatching(/\/api\/(convert|tools)\/markdown-to-pdf/),
         expect.objectContaining({
           method: 'POST',
           body: expect.any(FormData),
@@ -126,11 +126,11 @@ describe('markdown-to-pdf-logic', () => {
       expect(res.blob).toBe(mockBlob);
       expect(res.filename).toBe('document-markdown.pdf');
       expect(globalThis.fetch).toHaveBeenCalledWith(
-        expect.stringContaining('/api/tools/markdown-to-pdf'),
+        expect.stringMatching(/\/api\/(convert|tools)\/markdown-to-pdf/),
         expect.objectContaining({
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ markdown: '# Raw Title' }),
+          body: expect.stringContaining('# Raw Title'),
         })
       );
     });

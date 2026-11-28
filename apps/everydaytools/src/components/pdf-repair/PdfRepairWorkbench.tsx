@@ -2,8 +2,15 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { StudioCommandBar, StudioActionDock } from '@workspace/ui';
 import { getFileFormatIcon } from '@/lib/file-format-icon';
-import type { PdfRepairWorkflow } from '@/hooks/use-pdf-repair-workflow';
 import { PdfRepairDiagnostics } from './PdfRepairDiagnostics';
+
+export interface PdfRepairWorkflow {
+  file: File | null;
+  isProcessing: boolean;
+  handleReset: () => void;
+  handleRepair: () => void;
+  [key: string]: unknown;
+}
 
 interface PdfRepairWorkbenchProps {
   workflow: PdfRepairWorkflow;

@@ -1,13 +1,20 @@
-import React from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AlertCircle } from 'lucide-react';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
 import { useLocale } from '@/hooks/use-locale';
 import { ConversionDropzone, ImageNextActionModal } from '@/components/conversion';
-import { IMAGE_FORMAT } from '@/lib/image-upscale-logic';
+import {
+  IMAGE_FORMAT,
+  ACCEPTED_IMAGE_UPSCALE_MIMES,
+  MAX_IMAGE_UPSCALE_BYTES,
+} from '@/lib/image-upscale-logic';
 import { useImageUpscaleLoupe } from '@/hooks/use-image-upscale-loupe';
-import { useImageUpscaleWorkflow } from '@/hooks/use-image-upscale-workflow';
+import { useImageUpscaleState } from '@/hooks/use-image-upscale-state';
+import { createImageUpscaleEngine } from '@/engine/engines/image-upscale-engine';
+import { useToolWorkflow } from '@/engine/use-tool-workflow';
+import { useFileDrop } from '@/hooks/use-file-drop';
 import { ImageUpscaleWorkbench } from '@/components/image-upscale';
 
 export default function ImageUpscalePage() {
@@ -23,32 +30,93 @@ export default function ImageUpscalePage() {
     handleStagePointerLeave,
   } = useImageUpscaleLoupe();
 
+  // 1. Initialisation de l'état interactif
+  const [stagedFile, setStagedFile] = React.useState<File | null>(null);
+
   const {
-    file,
     previewUrl,
     resultUrl,
     resultBlob,
     origDims,
-    isDragging,
     scale,
     setScale,
-    isProcessing,
-    error,
-    setError,
-    isNextActionOpen,
-    setIsNextActionOpen,
-    validateAndSetFile,
-    handleDragOver,
-    handleDragLeave,
-    handleDrop,
-    handleUpscale,
-    handleDownload,
-    handleFullReset,
-    handleBackToEditor,
-    outputFilename,
+    sharpen,
+    setSharpen,
     targetDims,
     sourceMp,
-  } = useImageUpscaleWorkflow({ isFr, onResetLoupe: resetLoupe });
+    outputFilename,
+    isNextActionOpen,
+    setIsNextActionOpen,
+    handleResultReceived,
+    handleDownload,
+    handleBackToEditor,
+    handleResetState,
+  } = useImageUpscaleState({ inputFile: stagedFile, onResetLoupe: resetLoupe, isFr });
+
+  // 2. Moteur client typé
+  const engine = useMemo(
+    () =>
+      createImageUpscaleEngine({
+        scale,
+        sharpen,
+        dimensions: origDims ? { width: origDims.w, height: origDims.h } : undefined,
+        isFr,
+      }),
+    [scale, sharpen, origDims, isFr]
+  );
+
+  // 3. Cycle de vie universel useToolWorkflow
+  const {
+    inputFile,
+    isProcessing,
+    error,
+    handleFileSelect: handleWorkflowFileSelect,
+    handleExecute,
+    handleReset: resetWorkflow,
+    setError,
+  } = useToolWorkflow<File, Blob>({
+    engine,
+    toolSlug: 'image-upscale',
+    category: 'image',
+    acceptedMimeTypes: ACCEPTED_IMAGE_UPSCALE_MIMES as string[],
+    maxFileSizeBytes: MAX_IMAGE_UPSCALE_BYTES,
+    autoConsumeHandoff: true,
+    onSuccess: (res) => {
+      if (res?.data) {
+        handleResultReceived(res.data);
+      }
+    },
+  });
+
+  const handleFileSelect = useCallback(
+    (file: File) => {
+      setStagedFile(file);
+      handleWorkflowFileSelect(file);
+    },
+    [handleWorkflowFileSelect]
+  );
+
+  const { isDragging, handleDragOver, handleDragLeave, handleDrop } = useFileDrop({
+    onFileSelected: handleFileSelect,
+    accept: ACCEPTED_IMAGE_UPSCALE_MIMES as string[],
+  });
+
+  const handleFullReset = useCallback(() => {
+    setStagedFile(null);
+    resetWorkflow();
+    handleResetState();
+    resetLoupe();
+  }, [resetWorkflow, handleResetState, resetLoupe]);
+
+  const activeFile = stagedFile ?? inputFile;
+
+  const handleUpscale = useCallback(async () => {
+    if (!activeFile) return;
+    const res = await handleExecute();
+    if (res?.data) {
+      handleResultReceived(res.data);
+    }
+  }, [activeFile, handleExecute, handleResultReceived]);
 
   const titleText =
     t.tools?.['image-upscale']?.title ?? (isFr ? 'Agrandir une image' : 'Upscale Image');
@@ -98,7 +166,7 @@ export default function ImageUpscalePage() {
 
           <AnimatePresence mode="wait">
             {/* ─── SCÈNE 1 : DROPZONE CANONIQUE (max-w-5xl mx-auto) ─── */}
-            {!file ? (
+            {!activeFile ? (
               <motion.div
                 key="dropzone-scene"
                 initial={{ opacity: 0, y: 12 }}
@@ -116,9 +184,9 @@ export default function ImageUpscalePage() {
                       : 'Multiply resolution by 2x or 4x without quality loss.'
                   }
                   buttonLabel={isFr ? 'Sélectionner une image' : 'Select an image'}
-                  accept="image/jpeg,image/png,image/webp,image/avif,image/tiff"
+                  accept={ACCEPTED_IMAGE_UPSCALE_MIMES.join(',')}
                   isDragging={isDragging}
-                  onFileSelected={validateAndSetFile}
+                  onFileSelected={handleFileSelect}
                   onDragOver={handleDragOver}
                   onDragLeave={handleDragLeave}
                   onDrop={handleDrop}
@@ -127,7 +195,7 @@ export default function ImageUpscalePage() {
             ) : (
               /* ─── SCÈNES 2 & 3 : ATELIER PLEINE LARGEUR & STUDIO D'INSPECTION ─── */
               <ImageUpscaleWorkbench
-                file={file}
+                file={activeFile}
                 previewUrl={previewUrl}
                 resultUrl={resultUrl}
                 resultBlob={resultBlob}

@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-interface FiltersKeyboardOptions {
+export interface FiltersKeyboardOptions {
   viewMode: string;
   isExportMenuOpen: boolean;
   setIsHoldingOriginal: (holding: boolean) => void;
@@ -10,22 +10,37 @@ interface FiltersKeyboardOptions {
 }
 
 export function useFiltersKeyboard({
+  viewMode,
   isExportMenuOpen,
   setIsHoldingOriginal,
   setIsExportMenuOpen,
+  onResetAll,
+  onFullReset,
 }: FiltersKeyboardOptions): void {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.defaultPrevented) return;
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      if (e.code === 'Space') {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      if (e.code === 'Space' && viewMode === 'direct' && !e.repeat) {
         e.preventDefault();
         if (!e.repeat) {
           setIsHoldingOriginal(true);
         }
       }
-      if (e.key === 'Escape' && isExportMenuOpen) {
-        setIsExportMenuOpen(false);
+      if (e.code === 'KeyR' || e.key === 'r' || e.key === 'R') {
+        e.preventDefault();
+        onResetAll();
+      }
+      if (e.key === 'Escape') {
+        if (isExportMenuOpen) {
+          e.preventDefault();
+          setIsExportMenuOpen(false);
+        } else {
+          e.preventDefault();
+          onFullReset();
+        }
       }
     };
 
@@ -44,5 +59,5 @@ export function useFiltersKeyboard({
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('keyup', handleKeyUp);
     };
-  }, [isExportMenuOpen, setIsHoldingOriginal, setIsExportMenuOpen]);
+  }, [viewMode, isExportMenuOpen, setIsHoldingOriginal, setIsExportMenuOpen, onResetAll, onFullReset]);
 }

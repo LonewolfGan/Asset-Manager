@@ -20,9 +20,8 @@ const DELAY_FILES = [
   'src/lib/pdf-to-html-logic.ts',
   'src/lib/pdf-to-image-logic.ts',
   'src/lib/pdf-export-converter-logic.ts',
-  'src/hooks/use-html-to-markdown-workflow.ts',
+  'src/pages/html-to-markdown.tsx',
   'src/hooks/use-pdf-to-pptx-workflow.ts',
-  'src/hooks/use-word-to-epub-workflow.ts',
 ];
 
 const DOWNLOAD_LOGIC_MODULES = [
@@ -53,6 +52,7 @@ const DOWNLOAD_FILE_PATHS = [
   'src/lib/excel-to-csv-logic.ts',
   'src/lib/excel-to-pdf-logic.ts',
   'src/lib/pdf-export-converter-logic.ts',
+  'src/lib/csv-json-conversion-logic.ts',
 ];
 
 describe('Historical Tools Integrity & Clean Architecture', () => {

@@ -4,7 +4,7 @@ import { Slider } from '@/components/ui/slider';
 import { ColorPicker } from '@/components/ui/color-picker';
 import { ActionTooltip } from '@/components/ui/tooltip';
 import type { BarcodeSymbology } from '@/lib/barcode-logic';
-import type { BarcodeBackgroundMode, BarcodeTextPosition } from '@/hooks/use-barcode-workflow';
+import type { BarcodeBackgroundMode, BarcodeTextPosition } from '@/hooks/use-barcode-generator-state';
 
 interface BarcodeInspectorProps {
   activeSymbology: BarcodeSymbology;

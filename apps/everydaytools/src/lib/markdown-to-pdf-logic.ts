@@ -4,6 +4,19 @@ import { formatConvertedFilename } from './output-naming';
 
 export type MarkdownToPdfMode = 'upload' | 'paste';
 
+export type PaperSize = 'A4' | 'Letter';
+export type Orientation = 'portrait' | 'landscape';
+export type MarginSize = 'normal' | 'compact' | 'wide';
+export type MarkdownTheme = 'github' | 'academic' | 'minimalist';
+
+export interface MarkdownToPdfOptions {
+  paperSize?: PaperSize;
+  orientation?: Orientation;
+  margin?: MarginSize;
+  theme?: MarkdownTheme;
+  title?: string;
+}
+
 export interface MarkdownToPdfResult {
   blob: Blob;
   filename: string;
@@ -88,12 +101,12 @@ export function validateMarkdownFile(selectedFile: File, isFr = false): FileVali
     };
   }
 
-  if (selectedFile.size > 20 * 1024 * 1024) {
+  if (selectedFile.size > 2 * 1024 * 1024) {
     return {
       isValid: false,
       error: isFr
-        ? 'Le fichier dépasse la taille maximale autorisée de 20 Mo.'
-        : 'The file exceeds the maximum allowed size of 20 MB.',
+        ? 'Le fichier dépasse la taille maximale autorisée de 2 Mo.'
+        : 'The file exceeds the maximum allowed size of 2 MB.',
     };
   }
 
@@ -119,34 +132,63 @@ export async function convertMarkdownToPdf(options: {
   mode: MarkdownToPdfMode;
   file?: File | null;
   markdownInput?: string;
+  pdfOptions?: MarkdownToPdfOptions;
   errorFallback?: string;
+  signal?: AbortSignal;
 }): Promise<MarkdownToPdfResult> {
-  const { mode, file, markdownInput = '', errorFallback } = options;
+  const { mode, file, markdownInput = '', pdfOptions, errorFallback, signal } = options;
 
   let res: Response;
   const filename = buildPdfFilename(mode, file);
   let sizeBefore = 0;
+  const endpoint = apiUrl('/api/convert/markdown-to-pdf');
+  const fallbackEndpoint = apiUrl('/api/tools/markdown-to-pdf');
 
-  if (mode === 'upload' && file) {
-    const fd = new FormData();
-    fd.append('file', file);
-    sizeBefore = file.size;
+  const executePost = async (url: string) => {
+    if (mode === 'upload' && file) {
+      const fd = new FormData();
+      fd.append('file', file);
+      if (pdfOptions?.paperSize) fd.append('paperSize', pdfOptions.paperSize);
+      if (pdfOptions?.orientation) fd.append('orientation', pdfOptions.orientation);
+      if (pdfOptions?.margin) fd.append('margin', pdfOptions.margin);
+      if (pdfOptions?.theme) fd.append('theme', pdfOptions.theme);
+      sizeBefore = file.size;
 
-    res = await fetch(apiUrl('/api/tools/markdown-to-pdf'), {
-      method: 'POST',
-      body: fd,
-    });
-  } else {
-    const bodyContent = { markdown: markdownInput };
+      return fetch(url, {
+        method: 'POST',
+        body: fd,
+        signal,
+      });
+    }
+
+    const bodyContent = {
+      markdown: markdownInput,
+      filename,
+      paperSize: pdfOptions?.paperSize,
+      orientation: pdfOptions?.orientation,
+      margin: pdfOptions?.margin,
+      theme: pdfOptions?.theme,
+    };
     sizeBefore = new Blob([markdownInput]).size;
 
-    res = await fetch(apiUrl('/api/tools/markdown-to-pdf'), {
+    return fetch(url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(bodyContent),
+      signal,
     });
+  };
+
+  try {
+    res = await executePost(endpoint);
+    if (res.status === 404) {
+      res = await executePost(fallbackEndpoint);
+    }
+  } catch (err: any) {
+    if (signal?.aborted) throw err;
+    res = await executePost(fallbackEndpoint);
   }
 
   if (!res.ok) {

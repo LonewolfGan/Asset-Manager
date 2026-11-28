@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
 import { useLocale } from '@/hooks/use-locale';
+import { useFileDrop } from '@/hooks/use-file-drop';
 import { ConversionDropzone, type ConversionFormat } from '@/components/conversion';
 import { useFaviconWorkflow } from '@/hooks/use-favicon-workflow';
 import { FaviconStudioWorkbench } from '@/components/favicon-generator/FaviconStudioWorkbench';
@@ -21,19 +22,15 @@ export default function FaviconGenerator() {
 
   const {
     file,
-    sourceUrl,
     dimensions,
-    isDragging,
-    setIsDragging,
-    handleFiles,
+    stageView,
+    setStageView,
+    previewShape,
+    setPreviewShape,
     padding,
     setPadding,
     bgColor,
     setBgColor,
-    previewShape,
-    setPreviewShape,
-    stageView,
-    setStageView,
     browserTheme,
     setBrowserTheme,
     compositedUrl,
@@ -43,6 +40,7 @@ export default function FaviconGenerator() {
     activeCodeTab,
     setActiveCodeTab,
     isModified,
+    handleFiles,
     handleResetAdjustments,
     handleFullReset,
     handleGenerateZip,
@@ -53,6 +51,18 @@ export default function FaviconGenerator() {
     webmanifestSnippet,
     handleDownloadManifestFile,
   } = useFaviconWorkflow(isFr);
+
+  const handleFileSelect = useCallback(
+    (selectedFile: File) => {
+      handleFiles([selectedFile]);
+    },
+    [handleFiles]
+  );
+
+  const { isDragging, handleDragOver, handleDragLeave, handleDrop } = useFileDrop({
+    onFileSelected: handleFileSelect,
+    accept: 'image/png,image/jpeg,image/webp,image/svg+xml,image/avif',
+  });
 
   const pageTitle = t.tools?.['favicon-generator']?.title ?? (isFr ? 'Générateur de Favicon' : 'Favicon Generator');
   const pageDesc =
@@ -82,25 +92,22 @@ export default function FaviconGenerator() {
               >
                 <ConversionDropzone
                   sourceFormat={SOURCE_IMAGE_FORMAT}
-                  title={isFr ? "Glissez votre logo ou icône pour générer tous vos favicons" : "Drag and drop your logo or icon to generate all favicons"}
-                  description={isFr ? "Résolution recommandée de 512×512 px minimum au format PNG, SVG, JPG, WebP ou AVIF." : "Recommended resolution 512×512 px minimum in PNG, SVG, JPG, WebP or AVIF."}
-                  buttonLabel={isFr ? "Sélectionner une image" : "Select an image"}
+                  title={isFr ? 'Glissez votre logo ou icône pour générer tous vos favicons' : 'Drag and drop your logo or icon to generate all favicons'}
+                  description={isFr ? 'Résolution recommandée de 512×512 px minimum au format PNG, SVG, JPG, WebP ou AVIF.' : 'Recommended resolution 512×512 px minimum in PNG, SVG, JPG, WebP or AVIF.'}
+                  buttonLabel={isFr ? 'Sélectionner une image' : 'Select an image'}
                   accept="image/png,image/jpeg,image/webp,image/svg+xml,image/avif"
                   multiple={false}
                   isDragging={isDragging}
-                  onFilesSelected={handleFiles}
-                  onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
-                  onDragLeave={() => setIsDragging(false)}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    setIsDragging(false);
-                    if (e.dataTransfer.files?.length) handleFiles(Array.from(e.dataTransfer.files));
-                  }}
+                  onFileSelected={handleFileSelect}
+                  onFilesSelected={(files) => files[0] && handleFileSelect(files[0])}
+                  onDragOver={handleDragOver}
+                  onDragLeave={handleDragLeave}
+                  onDrop={handleDrop}
                 />
               </motion.div>
             )}
 
-            {file && sourceUrl && (
+            {file && (
               <motion.div
                 key="favicon-studio"
                 initial={{ opacity: 0, y: 10 }}

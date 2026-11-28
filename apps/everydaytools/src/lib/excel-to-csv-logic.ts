@@ -8,11 +8,15 @@ export interface ExcelToCsvResult {
   sizeBefore?: number;
   sizeAfter: number;
   textOutput: string;
+  sheetNames?: string[];
+  selectedSheet?: string;
 }
 
 export interface FileValidationResult {
   isValid: boolean;
   error?: string;
+  errorTitle?: string;
+  errorDesc?: string;
 }
 
 export const getSourceFormat = (_isFr = false): ConversionFormat => ({
@@ -41,24 +45,47 @@ export function validateExcelFile(selectedFile: File, isFr = false): FileValidat
     selectedFile.type === 'application/vnd.ms-excel';
 
   if (!isExcel) {
+    const errorTitle = isFr ? 'Format non supporté' : 'Unsupported format';
+    const errorDesc = isFr
+      ? 'Veuillez sélectionner un classeur Excel ou OpenDocument (.xlsx, .xls ou .ods) valide.'
+      : 'Please select a valid Excel or OpenDocument workbook (.xlsx, .xls, or .ods).';
     return {
       isValid: false,
-      error: isFr
-        ? 'Veuillez sélectionner un classeur Excel ou OpenDocument (.xlsx, .xls ou .ods) valide.'
-        : 'Please select a valid Excel or OpenDocument workbook (.xlsx, .xls, or .ods).',
+      error: errorDesc,
+      errorTitle,
+      errorDesc,
     };
   }
 
   if (selectedFile.size > 50 * 1024 * 1024) {
+    const errorTitle = isFr ? 'Fichier trop volumineux' : 'File too large';
+    const errorDesc = isFr
+      ? 'Le fichier dépasse la taille maximale autorisée de 50 Mo.'
+      : 'The file exceeds the maximum allowed size of 50 MB.';
     return {
       isValid: false,
-      error: isFr
-        ? 'Le fichier dépasse la taille maximale autorisée de 50 Mo.'
-        : 'The file exceeds the maximum allowed size of 50 MB.',
+      error: errorDesc,
+      errorTitle,
+      errorDesc,
     };
   }
 
   return { isValid: true };
+}
+
+export function buildCsvFilename(
+  originalName: string,
+  sheetName?: string,
+  totalSheets = 1
+): string {
+  const baseTitle = sanitizeBaseName(originalName, 'spreadsheet');
+  if (sheetName && totalSheets > 1) {
+    const cleanSheet = sanitizeBaseName(sheetName, '');
+    if (cleanSheet.length > 0) {
+      return `${baseTitle}-${cleanSheet}.csv`;
+    }
+  }
+  return `${baseTitle}.csv`;
 }
 
 export async function parseWorkbookSheets(buf: ArrayBuffer): Promise<string[]> {
@@ -83,7 +110,9 @@ export async function parseSheetPreview(
     const xlsxModule = (await import('xlsx')) as any;
     const XLSX = xlsxModule.read ? xlsxModule : xlsxModule.default ?? xlsxModule;
     const wb = XLSX.read(buf, { type: 'buffer' });
-    const targetSheet = selectedSheet || wb.SheetNames[0];
+    const targetSheet = (selectedSheet && wb.SheetNames.includes(selectedSheet))
+      ? selectedSheet
+      : wb.SheetNames[0];
     const ws = wb.Sheets[targetSheet];
     if (!ws) return { headers: [], rows: [] };
     const aoa: any[][] = XLSX.utils.sheet_to_json(ws, { header: 1 });
@@ -100,28 +129,40 @@ export async function convertExcelToCsv(options: {
   fileData?: ArrayBuffer | null;
   selectedSheet?: string;
   delimiter?: string;
+  isFr?: boolean;
 }): Promise<ExcelToCsvResult> {
-  const { file, fileData, selectedSheet, delimiter } = options;
+  const { file, fileData, selectedSheet, delimiter = ',' } = options;
+  const buf = fileData || (await file.arrayBuffer());
 
   const xlsxModule = (await import('xlsx')) as any;
   const XLSX = xlsxModule.read ? xlsxModule : xlsxModule.default ?? xlsxModule;
-  const buf = fileData ?? (await file.arrayBuffer());
   const wb = XLSX.read(buf, { type: 'buffer' });
-  const targetSheet = selectedSheet || wb.SheetNames[0];
+
+  const sheetNames = wb.SheetNames || [];
+  const targetSheet = selectedSheet ?? (sheetNames[0] || 'Sheet1');
+
   const ws = wb.Sheets[targetSheet];
-  const csv = ws ? XLSX.utils.sheet_to_csv(ws, { FS: delimiter || ',' }) : '';
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-  const baseName = sanitizeBaseName(file.name);
-  const sanitizedSheet = sanitizeBaseName(targetSheet);
-  const filename =
-    wb.SheetNames.length > 1 ? `${baseName}-${sanitizedSheet}.csv` : `${baseName}.csv`;
+  let csvText = '';
+  if (ws) {
+    csvText = XLSX.utils.sheet_to_csv(ws, { FS: delimiter, blankrows: false });
+  }
+
+  // Prepend UTF-8 BOM if non-empty
+  if (csvText && !csvText.startsWith('\ufeff')) {
+    csvText = '\ufeff' + csvText;
+  }
+
+  const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
+  const filename = buildCsvFilename(file.name, targetSheet, sheetNames.length);
 
   return {
     blob,
     filename,
     sizeAfter: blob.size,
     sizeBefore: file.size,
-    textOutput: csv,
+    textOutput: csvText,
+    sheetNames,
+    selectedSheet: targetSheet,
   };
 }
 

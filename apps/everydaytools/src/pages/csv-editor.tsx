@@ -9,7 +9,7 @@ import {
   DocumentNextActionModal,
   type ConversionFormat,
 } from '@/components/conversion';
-import { useCsvEditorWorkflow } from '@/hooks/use-csv-editor-workflow';
+import { useCsvEditorState } from '@/hooks/use-csv-editor-state';
 import { CsvEditorTopBar } from '@/components/csv-editor/CsvEditorTopBar';
 import { CsvEditorTable } from '@/components/csv-editor/CsvEditorTable';
 import { CsvEditorUndoToast } from '@/components/csv-editor/CsvEditorUndoToast';
@@ -41,7 +41,7 @@ export default function CsvEditor() {
     handleReset,
     handleExportCsv,
     handleExportExcel,
-  } = useCsvEditorWorkflow(isFr);
+  } = useCsvEditorState(isFr);
 
   const titleText = t.tools['csv-editor']?.title ?? 'Éditeur CSV & Tableur';
   const descText =

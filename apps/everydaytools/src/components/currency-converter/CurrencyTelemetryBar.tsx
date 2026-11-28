@@ -2,7 +2,7 @@ import React from 'react';
 import { Radio, RefreshCw } from 'lucide-react';
 import { ActionTooltip } from '@/components/ui/tooltip';
 import { POPULAR_PAIRS } from '@/lib/currency-converter-logic';
-import type { CurrencySourceInfo } from '@/hooks/use-currency-converter-workflow';
+import type { CurrencySourceInfo } from '@/hooks/use-currency-converter-state';
 
 interface CurrencyTelemetryBarProps {
   fromCurrency: string;

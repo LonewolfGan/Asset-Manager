@@ -6,6 +6,10 @@ import {
   generateParagraph,
   calculateLoremStats,
   clampLoremCount,
+  validateLoremIpsumInput,
+  cleanErrorMessage,
+  MAX_LOREM_PARAGRAPHS,
+  MAX_LOREM_WORDS,
 } from '../../../src/lib/lorem-ipsum-logic';
 
 describe('lorem-ipsum-logic', () => {
@@ -125,5 +129,30 @@ describe('lorem-ipsum-logic', () => {
     expect(clampLoremCount(25, 'paragraphs')).toBe(20);
     expect(clampLoremCount(500, 'words')).toBe(300);
     expect(clampLoremCount(5, 'sentences')).toBe(5);
+  });
+
+  it('validates options cleanly rejecting negative or out-of-bound counts', () => {
+    const invalidCount = validateLoremIpsumInput({ count: -5 }, true);
+    expect(invalidCount.isValid).toBe(false);
+    expect(invalidCount.error).toContain('positif');
+
+    const oversizedParas = validateLoremIpsumInput({ unit: 'paragraphs', count: MAX_LOREM_PARAGRAPHS + 10 }, false);
+    expect(oversizedParas.isValid).toBe(false);
+    expect(oversizedParas.error).toContain('maximum');
+
+    const oversizedWords = validateLoremIpsumInput({ unit: 'words', count: MAX_LOREM_WORDS + 50 }, true);
+    expect(oversizedWords.isValid).toBe(false);
+    expect(oversizedWords.error).toContain('maximale');
+
+    const validOptions = validateLoremIpsumInput({ unit: 'paragraphs', count: 3, flavor: 'classic', format: 'plain' }, true);
+    expect(validOptions.isValid).toBe(true);
+  });
+
+  it('sanitizes error messages preventing internal path leaks', () => {
+    const err = new Error('Failure in /home/user/project/api-server/lorem.ts');
+    const cleaned = cleanErrorMessage(err, true);
+    expect(cleaned).not.toContain('/home/');
+    expect(cleaned).not.toContain('api-server');
+    expect(cleaned).toContain('Erreur');
   });
 });

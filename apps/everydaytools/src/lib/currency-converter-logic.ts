@@ -156,3 +156,68 @@ export function formatConvertedValue(
   });
 }
 
+export interface CurrencyValidationInput {
+  amount: string | number;
+  fromCurrency?: string;
+  toCurrency?: string;
+}
+
+export function validateCurrencyConverterInput(
+  input: CurrencyValidationInput,
+  isFr = false
+): { isValid: boolean; error?: string } {
+  if (!input.fromCurrency || typeof input.fromCurrency !== 'string' || !input.fromCurrency.trim()) {
+    return {
+      isValid: false,
+      error: isFr
+        ? 'La devise source est invalide ou manquante.'
+        : 'Source currency is invalid or missing.',
+    };
+  }
+
+  if (!input.toCurrency || typeof input.toCurrency !== 'string' || !input.toCurrency.trim()) {
+    return {
+      isValid: false,
+      error: isFr
+        ? 'La devise cible est invalide ou manquante.'
+        : 'Target currency is invalid or missing.',
+    };
+  }
+
+  const rawStr = String(input.amount ?? '').trim();
+  if (rawStr.startsWith('-')) {
+    return {
+      isValid: false,
+      error: isFr
+        ? 'Le montant doit être un nombre positif valide.'
+        : 'Amount must be a valid positive number.',
+    };
+  }
+
+  const numVal =
+    typeof input.amount === 'number'
+      ? input.amount
+      : parseCurrencyAmount(rawStr);
+
+  if (isNaN(numVal) || numVal < 0) {
+    return {
+      isValid: false,
+      error: isFr
+        ? 'Le montant doit être un nombre positif valide.'
+        : 'Amount must be a valid positive number.',
+    };
+  }
+
+  return { isValid: true };
+}
+
+export function cleanErrorMessage(err: unknown, isFr = false): string {
+  if (err instanceof Error && err.message) {
+    return err.message;
+  }
+  return isFr
+    ? 'Une erreur est survenue lors de la conversion de devise.'
+    : 'An error occurred while converting currency.';
+}
+
+

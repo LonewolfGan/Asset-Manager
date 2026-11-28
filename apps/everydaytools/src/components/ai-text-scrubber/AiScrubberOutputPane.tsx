@@ -3,7 +3,7 @@ import { ActionTooltip } from '@/components/ui/tooltip';
 import { CopyButton } from '@/components/ui/copy-button';
 import { StudioCodeEditor } from '@/components/ui/studio-code-editor';
 import { ShieldCheck, ArrowRightLeft, Download } from 'lucide-react';
-import type { AiScrubberWorkflow } from '@/hooks/use-ai-scrubber-workflow';
+import type { AiScrubberWorkflow } from '@/hooks/use-ai-scrubber-state';
 
 export interface AiScrubberOutputPaneProps {
   workflow: AiScrubberWorkflow;

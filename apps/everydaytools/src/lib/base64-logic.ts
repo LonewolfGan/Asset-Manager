@@ -37,7 +37,7 @@ export function detectBase64Binary(raw: string): DetectedBase64Binary | null {
   if (!clean) return null;
 
   // 1. Détection via préfixe Data URI
-  const dataUriMatch = clean.match(/^data:([^;]+);base64,(.+)$/i);
+  const dataUriMatch = clean.match(/^data:([^;]+);base64,([\s\S]+)$/i);
   if (dataUriMatch) {
     const mime = dataUriMatch[1].toLowerCase();
     const isImage = mime.startsWith('image/');
@@ -109,9 +109,10 @@ export function detectBase64Binary(raw: string): DetectedBase64Binary | null {
 export function encodeBase64(text: string, options: Base64Options = {}): string {
   if (!text) return '';
   const bytes = new TextEncoder().encode(text);
+  const chunkSize = 16384;
   let binString = '';
-  for (let i = 0; i < bytes.length; i++) {
-    binString += String.fromCharCode(bytes[i]);
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binString += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
   }
   let base64 = btoa(binString);
 
@@ -142,7 +143,10 @@ export function decodeBase64(base64Text: string): { output: string; error?: stri
     }
 
     const binString = atob(normalized);
-    const bytes = Uint8Array.from(binString, (c) => c.charCodeAt(0));
+    const bytes = new Uint8Array(binString.length);
+    for (let i = 0; i < binString.length; i++) {
+      bytes[i] = binString.charCodeAt(i);
+    }
     const decoded = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
     return { output: decoded };
   } catch (err) {
@@ -176,7 +180,7 @@ export function base64ToBlob(
   let rawBase64 = base64String.trim();
 
   // Check data: URL prefix
-  const dataUrlMatch = rawBase64.match(/^data:([^;]+);base64,(.+)$/);
+  const dataUrlMatch = rawBase64.match(/^data:([^;]+);base64,([\s\S]+)$/i);
   if (dataUrlMatch) {
     mime = dataUrlMatch[1];
     rawBase64 = dataUrlMatch[2];
@@ -188,10 +192,80 @@ export function base64ToBlob(
   }
 
   const byteCharacters = atob(normalized);
-  const byteNumbers = new Array(byteCharacters.length);
+  const byteArray = new Uint8Array(byteCharacters.length);
   for (let i = 0; i < byteCharacters.length; i++) {
-    byteNumbers[i] = byteCharacters.charCodeAt(i);
+    byteArray[i] = byteCharacters.charCodeAt(i);
   }
-  const byteArray = new Uint8Array(byteNumbers);
   return new Blob([byteArray], { type: mime });
+}
+
+export const MAX_BASE64_FILE_BYTES = 50 * 1024 * 1024; // 50MB ceiling for in-browser file encoding
+export const MAX_BASE64_TEXT_CHARS = 100 * 1024 * 1024; // 100M chars ceiling for text decode
+
+export function validateBase64File(
+  file: File,
+  isFr: boolean
+): { isValid: boolean; error?: string } {
+  if (!file) {
+    return {
+      isValid: false,
+      error: isFr ? 'Aucun fichier sélectionné.' : 'No file selected.',
+    };
+  }
+
+  if (file.size === 0) {
+    return {
+      isValid: false,
+      error: isFr
+        ? 'Le fichier sélectionné est vide (0 octet).'
+        : 'The selected file is empty (0 bytes).',
+    };
+  }
+
+  if (file.size > MAX_BASE64_FILE_BYTES) {
+    return {
+      isValid: false,
+      error: isFr
+        ? `Le fichier est trop volumineux (${formatBytes(file.size, isFr)}). Limite maximale : 50 Mo.`
+        : `File is too large (${formatBytes(file.size, isFr)}). Maximum limit: 50MB.`,
+    };
+  }
+
+  return { isValid: true };
+}
+
+export function cleanErrorMessage(err: unknown, isFr: boolean): string {
+  if (err instanceof DOMException && err.name === 'AbortError') {
+    return isFr ? 'Opération Base64 annulée.' : 'Base64 operation cancelled.';
+  }
+
+  const rawMsg = err instanceof Error ? err.message : String(err ?? '');
+
+  if (/allocation failed|out of memory|RangeError|string length/i.test(rawMsg)) {
+    return isFr
+      ? 'Données trop volumineuses pour la mémoire vive du navigateur.'
+      : 'Data too large for browser memory.';
+  }
+
+  if (/EMPTY_FILE|vide/i.test(rawMsg)) {
+    return isFr ? 'Le fichier est vide (0 octet).' : 'The file is empty (0 bytes).';
+  }
+
+  if (/PAYLOAD_TOO_LARGE|50\s*(?:Mo|MB)/i.test(rawMsg)) {
+    return isFr
+      ? 'Fichier trop volumineux (max 50 Mo).'
+      : 'File too large (max 50MB).';
+  }
+
+  if (
+    /\/(home|tmp|usr|var|etc|Users|app|opt)\/|[a-zA-Z]:\\/i.test(rawMsg) ||
+    /api-server/i.test(rawMsg)
+  ) {
+    return isFr
+      ? 'Une erreur interne est survenue lors de la conversion Base64.'
+      : 'An internal error occurred during Base64 conversion.';
+  }
+
+  const sanitized = rawMsg.replace(/\s*\(?(?:at\s+[^\n]+|\/[^\s:]+:\d+:\d+)\)?/g, '').trim();
+  return isFr ? `Erreur : ${sanitized}` : `Error: ${sanitized}`;
 }

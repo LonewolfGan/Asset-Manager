@@ -190,3 +190,61 @@ export function getSourceDropzoneFormat(isFr: boolean): ConversionFormat {
       : 'Any file type (ISO, ZIP, PDF, EXE, Image...)',
   };
 }
+
+export const MAX_CHECKSUM_FILE_BYTES = 500 * 1024 * 1024; // 500 MB
+
+export function validateChecksumFile(
+  file: unknown,
+  isFr: boolean
+): { isValid: boolean; error?: string } {
+  if (!file || !(file instanceof File)) {
+    return {
+      isValid: false,
+      error: isFr ? 'Aucun fichier sélectionné.' : 'No file selected.',
+    };
+  }
+  if (file.size <= 0) {
+    return {
+      isValid: false,
+      error: isFr ? 'Le fichier est vide (0 octet).' : 'File is empty (0 bytes).',
+    };
+  }
+  if (file.size > MAX_CHECKSUM_FILE_BYTES) {
+    return {
+      isValid: false,
+      error: isFr
+        ? 'Fichier trop volumineux (max 500 Mo).'
+        : 'File too large (max 500MB).',
+    };
+  }
+  return { isValid: true };
+}
+
+export function cleanErrorMessage(err: unknown, isFr: boolean): string {
+  if (err instanceof DOMException && err.name === 'AbortError') {
+    return isFr ? "Calcul d'empreinte annulé." : 'Checksum computation cancelled.';
+  }
+  const rawMsg = err instanceof Error ? err.message : String(err ?? '');
+  if (/allocation failed|out of memory|RangeError/i.test(rawMsg)) {
+    return isFr
+      ? 'Fichier trop volumineux pour la mémoire vive du navigateur.'
+      : 'File too large for browser memory.';
+  }
+  if (/EMPTY_FILE|vide/i.test(rawMsg)) {
+    return isFr ? 'Le fichier est vide (0 octet).' : 'File is empty (0 bytes).';
+  }
+  if (/PAYLOAD_TOO_LARGE|500\s*(?:Mo|MB)/i.test(rawMsg)) {
+    return isFr
+      ? 'Fichier trop volumineux (max 500 Mo).'
+      : 'File too large (max 500MB).';
+  }
+  if (/\/(home|tmp|usr|var|etc|Users|app|opt)\/|[a-zA-Z]:\\/i.test(rawMsg) || /api-server/i.test(rawMsg)) {
+    return isFr
+      ? "Une erreur interne est survenue lors du calcul d'empreinte."
+      : 'An internal error occurred during checksum computation.';
+  }
+  const sanitized = rawMsg.replace(/\s*\(?(?:at\s+[^\n]+|\/[^\s:]+:\d+:\d+)\)?/g, '').trim();
+  return isFr
+    ? `Erreur de calcul d'empreinte : ${sanitized}`
+    : `Checksum error: ${sanitized}`;
+}

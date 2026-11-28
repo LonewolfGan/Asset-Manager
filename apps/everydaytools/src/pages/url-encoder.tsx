@@ -1,6 +1,6 @@
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { useLocale } from '@/hooks/use-locale';
-import { useUrlEncoderWorkflow } from '@/hooks/use-url-encoder-workflow';
+import { useUrlEncoderState } from '@/hooks/use-url-encoder-state';
 import { UrlWorkbench } from '@/components/url-encoder';
 
 export default function UrlEncoder() {
@@ -15,7 +15,7 @@ export default function UrlEncoder() {
       ? 'Encodez et décodez les chaînes URL, composants URI et paramètres de requête en temps réel avec inspection détaillée.'
       : 'Encode and decode URL strings, URI components, and query parameters in real time with deep parameter inspection.');
 
-  const workflow = useUrlEncoderWorkflow(isFr);
+  const workflow = useUrlEncoderState(isFr);
 
   return (
     <ToolPageLayout

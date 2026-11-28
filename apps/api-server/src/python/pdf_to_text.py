@@ -10,6 +10,7 @@ import os
 import argparse
 import unicodedata
 import re
+import json
 
 
 def extract_pdf_to_text(pdf_path: str, output_txt_path: str, tessdata_dir: str = None) -> None:
@@ -90,6 +91,15 @@ def extract_pdf_to_text(pdf_path: str, output_txt_path: str, tessdata_dir: str =
 
         with open(output_txt_path, "w", encoding="utf-8") as f:
             f.write(full_output)
+
+        output_size = os.path.getsize(output_txt_path)
+        metadata = {
+            "status": "ok",
+            "pageCount": page_count,
+            "convertedSize": output_size,
+        }
+        sys.stdout.write(json.dumps(metadata) + "\n")
+        sys.stdout.flush()
 
     except Exception as exc:
         sys.stderr.write(f"Extraction failed: {str(exc)}\n")

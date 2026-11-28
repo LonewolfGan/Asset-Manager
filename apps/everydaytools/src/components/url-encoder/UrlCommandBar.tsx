@@ -14,7 +14,7 @@ import {
   Check,
 } from 'lucide-react';
 import { UrlEncodeMode, UrlDetails } from '@/lib/url-logic';
-import { UrlMode } from '@/hooks/use-url-encoder-workflow';
+import { UrlMode } from '@/hooks/use-url-encoder-state';
 import { buildUrlComponentsJsonPayload } from '@/lib/url-export-logic';
 import { toast } from 'sonner';
 

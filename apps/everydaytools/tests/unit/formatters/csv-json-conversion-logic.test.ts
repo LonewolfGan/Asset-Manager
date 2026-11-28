@@ -12,49 +12,49 @@ import {
 
 describe('csv-json-conversion-logic', () => {
   it('converts valid CSV text to formatted JSON array', () => {
-    const csv = 'id,nom,actif\n1,Alice,true\n2,Bob,false';
+    const csv = 'id,name,role\n1,Alice,Admin\n2,Bob,User';
     const jsonStr = convertCsvToJson(csv, true);
     const parsed = JSON.parse(jsonStr);
 
     expect(Array.isArray(parsed)).toBe(true);
     expect(parsed.length).toBe(2);
-    expect(parsed[0]).toEqual({ id: 1, nom: 'Alice', actif: true });
-    expect(parsed[1]).toEqual({ id: 2, nom: 'Bob', actif: false });
+    expect(parsed[0]).toEqual({ id: 1, name: 'Alice', role: 'Admin' });
+    expect(parsed[1]).toEqual({ id: 2, name: 'Bob', role: 'User' });
   });
 
   it('throws descriptive error on invalid or empty CSV', () => {
-    expect(() => convertCsvToJson('', true)).toThrow();
+    expect(() => convertCsvToJson('', true)).toThrow('Le contenu CSV est vide.');
+    expect(() => convertCsvToJson('   ', false)).toThrow('CSV content is empty.');
   });
 
   it('converts valid JSON array to standard CSV text', () => {
     const json = JSON.stringify([
-      { id: 1, name: 'Alice', role: 'Admin' },
-      { id: 2, name: 'Bob', role: 'User' },
+      { id: '1', name: 'Alice', city: 'Paris' },
+      { id: '2', name: 'Bob', city: 'Lyon' },
     ]);
     const csvStr = convertJsonToCsv(json, true);
 
-    expect(csvStr).toContain('id');
-    expect(csvStr).toContain('name');
-    expect(csvStr).toContain('role');
-    expect(csvStr).toContain('Alice');
-    expect(csvStr).toContain('Bob');
+    expect(csvStr).toContain('id,name,city');
+    expect(csvStr).toContain('1,Alice,Paris');
+    expect(csvStr).toContain('2,Bob,Lyon');
   });
 
   it('handles single JSON object by wrapping into a row', () => {
-    const json = JSON.stringify({ id: 1, name: 'Solo' });
-    const csvStr = convertJsonToCsv(json, true);
+    const singleObj = JSON.stringify({ key: 'value', number: 42 });
+    const csvStr = convertJsonToCsv(singleObj, true);
 
-    expect(csvStr).toContain('id');
-    expect(csvStr).toContain('Solo');
+    expect(csvStr).toContain('key,number');
+    expect(csvStr).toContain('value,42');
   });
 
   it('throws error when JSON array is empty or malformed', () => {
-    expect(() => convertJsonToCsv('[]', true)).toThrow();
-    expect(() => convertJsonToCsv('{ invalid json }', true)).toThrow();
+    expect(() => convertJsonToCsv('', true)).toThrow();
+    expect(() => convertJsonToCsv('[]', true)).toThrow('Le tableau JSON est vide.');
+    expect(() => convertJsonToCsv('{ invalid json }', false)).toThrow('Invalid JSON format.');
   });
 
   it('validates files according to direction and size limit', () => {
-    const csvFile = new File(['a,b'], 'data.csv', { type: 'text/csv' });
+    const csvFile = new File(['id,name\n1,Alice'], 'data.csv', { type: 'text/csv' });
     expect(validateCsvJsonFile(csvFile, 'csv-to-json')).toEqual({ valid: true });
 
     const jsonFile = new File(['[]'], 'data.json', { type: 'application/json' });
@@ -67,7 +67,7 @@ describe('csv-json-conversion-logic', () => {
     });
 
     const largeFile = new File([''], 'big.csv', { type: 'text/csv' });
-    Object.defineProperty(largeFile, 'size', { value: 30 * 1024 * 1024 });
+    Object.defineProperty(largeFile, 'size', { value: 60 * 1024 * 1024 });
     expect(validateCsvJsonFile(largeFile, 'csv-to-json')).toEqual({
       valid: false,
       error: 'file_too_large',

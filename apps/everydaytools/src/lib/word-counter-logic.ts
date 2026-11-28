@@ -32,29 +32,67 @@ const COMMON_STOP_WORDS = new Set([
   'she', 'or', 'an', 'will', 'my', 'one', 'all', 'would', 'there', 'their', 'what', 'so', 'up', 'out',
 ]);
 
+export const EMPTY_TEXT_STATS: DetailedTextStats = {
+  words: 0,
+  characters: 0,
+  charactersNoSpaces: 0,
+  sentences: 0,
+  paragraphs: 0,
+  lines: 0,
+  readingTimeSec: 0,
+  speakingTimeSec: 0,
+  avgWordLength: 0,
+  topKeywords: [],
+};
+
+/**
+ * Advanced multi-script word segmenter.
+ * Uses ECMA-402 Intl.Segmenter for complex/CJK scripts (Han, Hiragana, Katakana, Hangul, Thai)
+ * with robust whitespace fallback for standard spaced scripts.
+ */
+export function extractWords(text: string): string[] {
+  const trimmed = text.trim();
+  if (!trimmed) return [];
+
+  const hasCjkOrNonSpaced =
+    /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}]/u.test(
+      trimmed
+    );
+
+  if (
+    hasCjkOrNonSpaced &&
+    typeof Intl !== 'undefined' &&
+    typeof (Intl as unknown as { Segmenter?: new (loc?: string, opt?: { granularity: string }) => { segment: (t: string) => Iterable<{ segment: string; isWordLike: boolean }> } }).Segmenter === 'function'
+  ) {
+    try {
+      const segmenter = new (Intl as any).Segmenter(undefined, { granularity: 'word' });
+      const words: string[] = [];
+      for (const segment of segmenter.segment(trimmed)) {
+        if (segment.isWordLike) {
+          words.push(segment.segment);
+        }
+      }
+      if (words.length > 0) return words;
+    } catch {
+      // Fallback to regex below
+    }
+  }
+
+  return trimmed.split(/\s+/).filter(Boolean);
+}
+
 export function analyzeText(text: string): DetailedTextStats {
   const trimmed = text.trim();
   if (!trimmed) {
-    return {
-      words: 0,
-      characters: 0,
-      charactersNoSpaces: 0,
-      sentences: 0,
-      paragraphs: 0,
-      lines: 0,
-      readingTimeSec: 0,
-      speakingTimeSec: 0,
-      avgWordLength: 0,
-      topKeywords: [],
-    };
+    return EMPTY_TEXT_STATS;
   }
 
-  const rawWords = trimmed.split(/\s+/).filter(Boolean);
+  const rawWords = extractWords(text);
   const words = rawWords.length;
   const characters = text.length;
   const charactersNoSpaces = text.replace(/\s/g, '').length;
   const lines = text.split('\n').length;
-  const sentences = trimmed.split(/[.!?]+/).filter((s) => s.trim().length > 0).length;
+  const sentences = trimmed.split(/[.!?。！？\u3002\uFF01\uFF1F]+/).filter((s) => s.trim().length > 0).length;
   const paragraphs = text.split(/\n\s*\n/).filter((p) => p.trim().length > 0).length;
 
   // Reading ~220 WPM, Speaking ~130 WPM
@@ -141,4 +179,63 @@ export function transformTextCase(
     default:
       return text;
   }
+}
+
+export const MAX_WORD_COUNTER_FILE_BYTES = 50 * 1024 * 1024; // 50MB ceiling for uploaded text files
+export const MAX_WORD_COUNTER_TEXT_CHARS = 50 * 1024 * 1024; // 50M characters ceiling
+
+export function validateWordCounterInput(
+  input: string | File,
+  isFr: boolean
+): { isValid: boolean; error?: string } {
+  if (typeof input === 'object' && input !== null && 'size' in input) {
+    const file = input as File;
+    if (file.size === 0) {
+      return {
+        isValid: false,
+        error: isFr
+          ? 'Le fichier sélectionné est vide (0 octet).'
+          : 'The selected file is empty (0 bytes).',
+      };
+    }
+    if (file.size > MAX_WORD_COUNTER_FILE_BYTES) {
+      return {
+        isValid: false,
+        error: isFr
+          ? 'Le fichier est trop volumineux. Limite maximale : 50 Mo.'
+          : 'File is too large. Maximum limit: 50MB.',
+      };
+    }
+    return { isValid: true };
+  }
+
+  if (typeof input === 'string' || (typeof input === 'object' && input !== null && 'length' in input)) {
+    const len = typeof input === 'string' ? input.length : (input as any).length;
+    if (len > MAX_WORD_COUNTER_TEXT_CHARS) {
+      return {
+        isValid: false,
+        error: isFr
+          ? 'Le texte est trop volumineux pour l’analyse in-browser (> 50M caractères).'
+          : 'Text is too large for in-browser analysis (> 50M characters).',
+      };
+    }
+  }
+
+  return { isValid: true };
+}
+
+export function cleanErrorMessage(err: unknown, isFr: boolean): string {
+  let msg = 'Unknown error';
+  if (err instanceof Error) {
+    msg = err.message;
+  } else if (typeof err === 'string') {
+    msg = err;
+  }
+
+  // Strip system path details
+  msg = msg.replace(/\/home\/[^\s:]+/g, '[file]');
+  msg = msg.replace(/\/tmp\/[^\s:]+/g, '[file]');
+  msg = msg.replace(/api-server[^\s:]*/g, '[server]');
+
+  return isFr ? `Erreur : ${msg}` : `Error: ${msg}`;
 }

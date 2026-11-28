@@ -3,7 +3,7 @@ import { KeyRound, BookOpen } from 'lucide-react';
 import { PasswordRandomControls } from './PasswordRandomControls';
 import { PasswordPassphraseControls } from './PasswordPassphraseControls';
 import { PasswordPresetsBar } from './PasswordPresetsBar';
-import type { GeneratorMode } from '@/hooks/use-password-generator-workflow';
+import type { GeneratorMode } from '@/hooks/use-password-generator-state';
 import type { PasswordPreset } from '@/lib/password-generator-presets';
 
 export interface PasswordControlsDeckProps {

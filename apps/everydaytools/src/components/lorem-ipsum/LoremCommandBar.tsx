@@ -13,7 +13,7 @@ import {
   type LoremFlavor,
   type LoremUnit,
 } from '@/lib/lorem-ipsum-logic';
-import type { LoremFormat } from '@/hooks/use-lorem-ipsum-workflow';
+import type { LoremFormat } from '@/hooks/use-lorem-ipsum-state';
 import { LoremActionDock } from './LoremActionDock';
 
 const FORMATS: { id: LoremFormat; labelFr: string; labelEn: string }[] = [
@@ -54,6 +54,7 @@ export function LoremCommandBar({
   onDownload,
   isFr,
 }: LoremCommandBarProps) {
+  const maxCount = UNITS.find((u) => u.id === unit)?.max ?? 20;
   return (
     <div className="p-3 sm:px-5 sm:py-3.5 border-b border-zinc-200/80 dark:border-white/10 bg-zinc-50/70 dark:bg-zinc-900/40 flex flex-col gap-2.5">
       {/* Niveau 1 : Paramètres de génération (Unité, Quantité, Thématique, Incipit) */}

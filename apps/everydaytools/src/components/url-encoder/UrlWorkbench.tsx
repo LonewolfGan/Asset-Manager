@@ -1,7 +1,7 @@
 import React from 'react';
 import { StudioWorkbenchSplit } from '@workspace/ui/workspace';
 import { trackToolUsed } from '@/lib/analytics';
-import { UrlEncoderWorkflow } from '@/hooks/use-url-encoder-workflow';
+import type { UrlEncoderState } from '@/hooks/use-url-encoder-state';
 import { UrlCommandBar } from './UrlCommandBar';
 import { UrlInputPane } from './UrlInputPane';
 import { UrlOutputPane } from './UrlOutputPane';
@@ -9,7 +9,7 @@ import { UrlQueryInspector } from './UrlQueryInspector';
 
 interface UrlWorkbenchProps {
   isFr: boolean;
-  workflow: UrlEncoderWorkflow;
+  workflow: UrlEncoderState;
   copiedLabel: string;
 }
 

@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
-import { useJsonFormatterWorkflow } from '@/hooks/use-json-formatter-workflow';
-import { useHtmlFormatterWorkflow } from '@/hooks/use-html-formatter-workflow';
-import { useCssFormatterWorkflow } from '@/hooks/use-css-formatter-workflow';
-import { useJsFormatterWorkflow } from '@/hooks/use-js-formatter-workflow';
+import { useJsonFormatterState } from '@/hooks/use-json-formatter-state';
+import { useHtmlFormatterState } from '@/hooks/use-html-formatter-state';
+import { useCssFormatterState } from '@/hooks/use-css-formatter-state';
+import { useJsFormatterState } from '@/hooks/use-js-formatter-state';
 import * as downloadModule from '@/lib/download';
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
@@ -80,8 +80,8 @@ describe('SSOT Download Unification — Hooks Integration', () => {
     createElementSpy.mockRestore();
   });
 
-  it('useJsonFormatterWorkflow delegates download to SSOT @/lib/download without manual anchor creation', () => {
-    const hook = renderHookHelper(() => useJsonFormatterWorkflow(true));
+  it('useJsonFormatterState delegates download to SSOT @/lib/download without manual anchor creation', () => {
+    const hook = renderHookHelper(() => useJsonFormatterState(true));
     act(() => {
       hook.current.setRawInput('{"tool":"json-formatter"}');
     });
@@ -101,8 +101,8 @@ describe('SSOT Download Unification — Hooks Integration', () => {
     hook.unmount();
   });
 
-  it('useHtmlFormatterWorkflow delegates download to SSOT @/lib/download without manual anchor creation', () => {
-    const hook = renderHookHelper(() => useHtmlFormatterWorkflow(true));
+  it('useHtmlFormatterState delegates download to SSOT @/lib/download without manual anchor creation', () => {
+    const hook = renderHookHelper(() => useHtmlFormatterState(true));
     act(() => {
       hook.current.handleInputChange('<main><h1>Title</h1></main>');
     });
@@ -122,8 +122,8 @@ describe('SSOT Download Unification — Hooks Integration', () => {
     hook.unmount();
   });
 
-  it('useCssFormatterWorkflow delegates download to SSOT @/lib/download without manual anchor creation', () => {
-    const hook = renderHookHelper(() => useCssFormatterWorkflow(true));
+  it('useCssFormatterState delegates download to SSOT @/lib/download without manual anchor creation', () => {
+    const hook = renderHookHelper(() => useCssFormatterState(true));
     act(() => {
       hook.current.handleInputChange('.title { font-size: 16px; }');
     });
@@ -143,8 +143,8 @@ describe('SSOT Download Unification — Hooks Integration', () => {
     hook.unmount();
   });
 
-  it('useJsFormatterWorkflow delegates download to SSOT @/lib/download without manual anchor creation', () => {
-    const hook = renderHookHelper(() => useJsFormatterWorkflow());
+  it('useJsFormatterState delegates download to SSOT @/lib/download without manual anchor creation', () => {
+    const hook = renderHookHelper(() => useJsFormatterState());
     act(() => {
       hook.current.handleInputChange('const version = 1;');
     });
@@ -168,7 +168,7 @@ describe('SSOT Download Unification — Hooks Integration', () => {
     vi.useFakeTimers();
     const setTimeoutSpy = vi.spyOn(window, 'setTimeout');
 
-    const hook = renderHookHelper(() => useHtmlFormatterWorkflow(true));
+    const hook = renderHookHelper(() => useHtmlFormatterState(true));
     act(() => {
       hook.current.handleInputChange('<div>Fast</div>');
       hook.current.handleDownload();

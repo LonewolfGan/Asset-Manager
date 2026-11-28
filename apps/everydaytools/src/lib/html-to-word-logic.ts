@@ -1,7 +1,6 @@
-import { apiUrl } from '@/lib/apiBase';
+import { apiUrl, formatFetchError } from '@/lib/apiBase';
 import { downloadBlob } from '@/lib/download';
 import type { ConversionFormat } from '@/components/conversion';
-import { formatConvertedFilename } from './output-naming';
 
 export interface HtmlToWordResult {
   blob: Blob;
@@ -16,36 +15,55 @@ export interface HtmlFileValidationResult {
   errorDesc?: string;
 }
 
-export const getSourceFormat = (isFr: boolean): ConversionFormat => ({
+export interface HtmlToWordOptions {
+  isFr?: boolean;
+}
+
+export const getSourceFormat = (_isFr: boolean): ConversionFormat => ({
   name: 'HTML',
   extension: 'html',
   icon: '/icons/html.svg',
   color: 'var(--accent, #ea580c)',
-  subLabel: isFr ? 'Fichier Web HTML5' : 'HTML5 Web File',
+  subLabel: 'HTML5 Web Document',
 });
 
-export const getTargetFormat = (isFr: boolean): ConversionFormat => ({
+export const getTargetFormat = (_isFr: boolean): ConversionFormat => ({
   name: 'Word',
   extension: 'docx',
   icon: '/icons/word.svg',
   color: 'var(--accent, #2563eb)',
-  subLabel: isFr ? 'Format Word (.docx)' : 'Word Format (.docx)',
+  subLabel: 'Microsoft Word (.docx)',
 });
 
 const MAX_HTML_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
 
+export function formatFileSize(bytes: number): string {
+  if (bytes === 0) return '0 B';
+  const k = 1024;
+  const sizes = ['B', 'Ko', 'Mo', 'Go'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  const val = parseFloat((bytes / Math.pow(k, i)).toFixed(2));
+  return `${val} ${sizes[i]}`;
+}
+
 export function buildWordFilename(filename: string): string {
-  return formatConvertedFilename(filename, 'docx');
+  const clean = filename.replace(/[/\\?%*:|"<>]/g, '').trim();
+  const baseName = clean.replace(/\.(html?|htm|docx)$/i, '').replace(/^\.+/, '').trim();
+  const safeBase = baseName || 'document';
+  return `${safeBase}.docx`;
 }
 
 export function validateHtmlFile(
   selectedFile: File,
   isFr: boolean
 ): HtmlFileValidationResult {
-  const isHtml =
-    selectedFile.name.toLowerCase().endsWith('.html') ||
-    selectedFile.name.toLowerCase().endsWith('.htm') ||
-    selectedFile.type === 'text/html';
+  const name = selectedFile.name.toLowerCase();
+  const isHtmlExt = name.endsWith('.html') || name.endsWith('.htm');
+  const isHtmlMime =
+    selectedFile.type === 'text/html' ||
+    selectedFile.type === 'application/xhtml+xml';
+
+  const isHtml = isHtmlExt || isHtmlMime;
 
   if (!isHtml) {
     return {
@@ -72,17 +90,53 @@ export function validateHtmlFile(
 
 export async function convertHtmlToWord(
   file: File,
-  options: { isFr: boolean; errorFallback?: string }
+  options: {
+    isFr?: boolean;
+    errorFallback?: string;
+    signal?: AbortSignal;
+  } = {}
 ): Promise<HtmlToWordResult> {
-  const { isFr, errorFallback } = options;
+  const { isFr = false, errorFallback, signal } = options;
+
+  if (signal?.aborted) {
+    throw new DOMException('Operation aborted', 'AbortError');
+  }
+
   const fd = new FormData();
   fd.append('file', file);
-  fd.append('targetFormat', 'docx');
 
-  const res = await fetch(apiUrl('/api/tools/document-convert'), {
-    method: 'POST',
-    body: fd,
-  });
+  const endpoint = apiUrl('/api/convert/html-to-word');
+  const fallbackEndpoint = apiUrl('/convert/html-to-word');
+  const legacyEndpoint = apiUrl('/api/tools/document-convert');
+
+  let res: Response;
+  try {
+    res = await fetch(endpoint, {
+      method: 'POST',
+      body: fd,
+      signal,
+    });
+    if (!res.ok && res.status === 404) {
+      res = await fetch(fallbackEndpoint, {
+        method: 'POST',
+        body: fd,
+        signal,
+      });
+      if (!res.ok && res.status === 404) {
+        fd.append('targetFormat', 'docx');
+        res = await fetch(legacyEndpoint, {
+          method: 'POST',
+          body: fd,
+          signal,
+        });
+      }
+    }
+  } catch (err) {
+    if (signal?.aborted) {
+      throw new DOMException('Operation aborted', 'AbortError');
+    }
+    throw new Error(formatFetchError(err, isFr));
+  }
 
   if (!res.ok) {
     const errJson = (await res.json().catch(() => ({}))) as {
@@ -94,8 +148,8 @@ export async function convertHtmlToWord(
         errJson.error ??
         errorFallback ??
         (isFr
-          ? 'Échec de la conversion en document Word. Veuillez vérifier votre code HTML.'
-          : 'Failed to convert to Word document. Please check your HTML.')
+          ? 'Échec de la conversion du code HTML en document Word. Veuillez vérifier votre fichier.'
+          : 'Failed to convert HTML to Word document. Please check your file.')
     );
   }
 
@@ -112,4 +166,12 @@ export async function convertHtmlToWord(
 
 export function triggerDownload(blob: Blob, filename: string): void {
   downloadBlob(blob, filename);
+}
+
+export function openPreview(blob: Blob): void {
+  const url = URL.createObjectURL(blob);
+  window.open(url, '_blank', 'noopener,noreferrer');
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+  }, 1000);
 }

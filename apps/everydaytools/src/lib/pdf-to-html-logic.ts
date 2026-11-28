@@ -2,18 +2,27 @@ import { apiUrl } from '@/lib/apiBase';
 import { downloadBlob } from '@/lib/download';
 import type { ConversionFormat } from '@/components/conversion';
 
-export interface PdfToHtmlResult {
-  blob: Blob;
-  filename: string;
-  sizeBefore: number;
-  sizeAfter: number;
-  htmlOutput: string;
+export const HTML_MIME_TYPE = 'text/html; charset=utf-8';
+
+export interface PdfToHtmlExecuteOptions {
+  isFr?: boolean;
+  signal?: AbortSignal;
+  onProgress?: (progress: { percent: number; stage?: string; message?: string }) => void;
 }
 
-export interface PdfFileValidationResult {
-  isValid: boolean;
-  errorTitle?: string;
-  errorDesc?: string;
+export interface PdfToHtmlMetadata {
+  pageCount?: number;
+  originalSize: number;
+  resultSize: number;
+}
+
+export interface PdfToHtmlConversionResult {
+  data: Blob;
+  filename: string;
+  originalSize: number;
+  resultSize: number;
+  mimeType: string;
+  metadata: PdfToHtmlMetadata;
 }
 
 export const getSourceFormat = (isFr: boolean): ConversionFormat => ({
@@ -32,84 +41,186 @@ export const getTargetFormat = (isFr: boolean): ConversionFormat => ({
   subLabel: isFr ? 'Page web HTML5' : 'HTML5 Webpage',
 });
 
-const MAX_PDF_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
+export function buildHtmlFilename(originalName: string): string {
+  if (!originalName || !originalName.trim()) {
+    return 'document.html';
+  }
 
-export function buildHtmlFilename(filename: string): string {
-  return filename.replace(/\.[^/.]+$/, '') + '.html';
+  const base = originalName
+    .replace(/[/\\]/g, '')
+    .replace(/[:*?"<>|]/g, '')
+    .replace(/\.(pdf|html)$/i, '')
+    .trim();
+
+  return `${base || 'document'}.html`;
 }
 
 export function validatePdfFile(
-  selectedFile: File,
+  file: File,
   isFr: boolean
-): PdfFileValidationResult {
-  const isPdf =
-    selectedFile.type === 'application/pdf' ||
-    selectedFile.name.toLowerCase().endsWith('.pdf');
-
-  if (!isPdf) {
+): { isValid: boolean; errorDesc?: string } {
+  if (!file) {
     return {
       isValid: false,
-      errorTitle: isFr ? 'Format non supporté' : 'Unsupported format',
-      errorDesc: isFr
-        ? 'Veuillez sélectionner un document au format PDF valide.'
-        : 'Please select a valid PDF document.',
+      errorDesc: isFr ? 'Aucun fichier sélectionné.' : 'No file selected.',
     };
   }
 
-  if (selectedFile.size > MAX_PDF_FILE_SIZE) {
+  if (file.size === 0) {
     return {
       isValid: false,
-      errorTitle: isFr ? 'Fichier trop volumineux' : 'File too large',
       errorDesc: isFr
-        ? 'Le fichier dépasse la taille maximale autorisée de 50 Mo.'
-        : 'File exceeds maximum allowed size of 50 MB.',
+        ? 'Le fichier PDF sélectionné est vide.'
+        : 'The selected PDF file is empty.',
+    };
+  }
+
+  const MAX_SIZE = 50 * 1024 * 1024;
+  if (file.size > MAX_SIZE) {
+    return {
+      isValid: false,
+      errorDesc: isFr
+        ? 'Le fichier PDF dépasse la limite maximale autorisée de 50 Mo.'
+        : 'The PDF file exceeds the maximum allowed limit of 50 MB.',
+    };
+  }
+
+  const isPdfExtension = /\.pdf$/i.test(file.name);
+  const isPdfMime = file.type === 'application/pdf' || file.type === '';
+
+  if (!isPdfExtension && !isPdfMime) {
+    return {
+      isValid: false,
+      errorDesc: isFr
+        ? 'Veuillez sélectionner un document PDF valide (.pdf).'
+        : 'Please select a valid PDF document (.pdf).',
     };
   }
 
   return { isValid: true };
 }
 
-export async function convertPdfToHtml(
-  file: File,
-  options: { isFr: boolean; errorFallback?: string }
-): Promise<PdfToHtmlResult> {
-  const { isFr, errorFallback } = options;
-  const fd = new FormData();
-  fd.append('file', file);
+export function cleanErrorMessage(err: unknown, isFr: boolean): string {
+  const rawMsg = err instanceof Error ? err.message : String(err || '');
 
-  const res = await fetch(apiUrl('/api/tools/pdf-to-html'), {
-    method: 'POST',
-    body: fd,
-  });
+  // Strip path and framework leaks
+  const sanitized = rawMsg
+    .replace(/(\/[\w.-]+)+/g, '')
+    .replace(/\b(libreoffice|soffice|impress|pymupdf|pdf2docx|fitz|python|processpool|docker|oracle|vm)\b/gi, 'engine')
+    .trim();
 
-  if (!res.ok) {
-    const errJson = (await res.json().catch(() => ({}))) as {
-      error?: string;
-      message?: string;
-    };
-    throw new Error(
-      errJson.message ??
-        errJson.error ??
-        errorFallback ??
-        (isFr
-          ? 'Échec de la conversion en HTML. Veuillez réessayer.'
-          : 'Failed to convert to HTML. Please try again.')
-    );
+  if (/invalid|corrupt/i.test(sanitized)) {
+    return isFr
+      ? 'Le document PDF est corrompu ou illisible.'
+      : 'The PDF document is invalid or corrupted.';
   }
 
-  const htmlText = await res.text();
-  const blob = new Blob([htmlText], { type: 'text/html;charset=utf-8' });
-  const filename = buildHtmlFilename(file.name);
+  if (/encrypted|password/i.test(sanitized)) {
+    return isFr
+      ? 'Le document PDF est protégé par un mot de passe.'
+      : 'The PDF document is password-protected.';
+  }
 
-  return {
-    blob,
-    filename,
-    sizeAfter: blob.size,
-    sizeBefore: file.size,
-    htmlOutput: htmlText,
-  };
+  if (/limit|payload|too large/i.test(sanitized)) {
+    return isFr
+      ? 'Le fichier dépasse la taille maximale autorisée (50 Mo).'
+      : 'The file exceeds the maximum allowed limit (50 MB).';
+  }
+
+  if (
+    sanitized.toLowerCase().includes('engine') ||
+    sanitized.toLowerCase().includes('internal') ||
+    sanitized.toLowerCase().includes('failed') ||
+    sanitized.toLowerCase().includes('crash')
+  ) {
+    return isFr
+      ? 'La conversion du document PDF en page web HTML5 a échoué. Veuillez vérifier le fichier et réessayer.'
+      : 'PDF to HTML conversion failed. Please verify the document and try again.';
+  }
+
+  return isFr
+    ? sanitized || 'La conversion du document PDF en page web HTML5 a échoué. Veuillez vérifier le fichier et réessayer.'
+    : sanitized || 'PDF to HTML conversion failed. Please verify the document and try again.';
 }
 
-export function triggerDownload(blob: Blob, filename: string): void {
+export async function convertPdfToHtml(
+  file: File,
+  options?: PdfToHtmlExecuteOptions,
+  baseUrl?: string
+): Promise<PdfToHtmlConversionResult> {
+  const isFr = options?.isFr ?? false;
+  const validation = validatePdfFile(file, isFr);
+  if (!validation.isValid) {
+    throw new Error(validation.errorDesc);
+  }
+
+  const formData = new FormData();
+  formData.append('file', file);
+
+  const endpoint = baseUrl ? `${baseUrl}/convert/pdf-to-html` : apiUrl('/convert/pdf-to-html');
+
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      body: formData,
+      signal: options?.signal,
+    });
+
+    if (!res.ok) {
+      let serverErr = '';
+      try {
+        const json = await res.clone().json();
+        serverErr = json.message || json.error || '';
+      } catch {
+        serverErr = await res.text().catch(() => '');
+      }
+      throw new Error(cleanErrorMessage(serverErr || `HTTP ${res.status}`, isFr));
+    }
+
+    const blob = await res.blob();
+    const filename = buildHtmlFilename(file.name);
+
+    const pageCountHeader = res.headers.get('X-Page-Count');
+
+    return {
+      data: blob,
+      filename,
+      originalSize: file.size,
+      resultSize: blob.size,
+      mimeType: HTML_MIME_TYPE,
+      metadata: {
+        pageCount: pageCountHeader ? Number(pageCountHeader) : undefined,
+        originalSize: file.size,
+        resultSize: blob.size,
+      },
+    };
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      throw err;
+    }
+    throw new Error(cleanErrorMessage(err, isFr));
+  }
+}
+
+export function downloadPdfToHtmlResult(
+  result: { data: Blob; filename: string } | Blob,
+  filenameOrAfterDownload?: string | (() => void),
+  onAfterDownload?: () => void
+): void {
+  if (result instanceof Blob) {
+    const filename = typeof filenameOrAfterDownload === 'string' ? filenameOrAfterDownload : 'document.html';
+    downloadBlob(result, filename);
+    if (typeof onAfterDownload === 'function') onAfterDownload();
+    return;
+  }
+  downloadBlob(result.data, result.filename);
+  if (typeof filenameOrAfterDownload === 'function') {
+    filenameOrAfterDownload();
+  } else if (typeof onAfterDownload === 'function') {
+    onAfterDownload();
+  }
+}
+
+export const triggerDownload = (blob: Blob, filename: string): void => {
   downloadBlob(blob, filename);
-}
+};

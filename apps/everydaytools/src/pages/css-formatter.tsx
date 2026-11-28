@@ -1,7 +1,7 @@
 import React from 'react';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { useLocale } from '@/hooks/use-locale';
-import { useCssFormatterWorkflow } from '@/hooks/use-css-formatter-workflow';
+import { useCssFormatterState } from '@/hooks/use-css-formatter-state';
 import { CssFormatterToolbar } from '@/components/css-formatter/CssFormatterToolbar';
 import { CssFormatterWorkbench } from '@/components/css-formatter/CssFormatterWorkbench';
 
@@ -39,7 +39,7 @@ export default function CssFormatter() {
     handleLoadSample,
     handleFileUpload,
     handleDownload,
-  } = useCssFormatterWorkflow({ isFr });
+  } = useCssFormatterState({ isFr });
 
   return (
     <ToolPageLayout

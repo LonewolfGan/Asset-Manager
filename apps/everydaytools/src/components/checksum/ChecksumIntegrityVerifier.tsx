@@ -23,6 +23,7 @@ export const ChecksumIntegrityVerifier: React.FC<ChecksumIntegrityVerifierProps>
       <Search className="w-4 h-4 text-zinc-400 shrink-0 mr-2.5 pointer-events-none" />
       <input
         type="text"
+        aria-label={isFr ? 'Empreinte attendue pour comparaison' : 'Expected checksum for verification'}
         value={expectedHash}
         onChange={(e) => setExpectedHash(e.target.value)}
         onKeyDown={(e) => {

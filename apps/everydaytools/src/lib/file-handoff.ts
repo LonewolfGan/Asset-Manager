@@ -30,6 +30,8 @@ const EXT_TO_MIME: Record<string, string> = {
   html: 'text/html',
   htm: 'text/html',
   epub: 'application/epub+zip',
+  odt: 'application/vnd.oasis.opendocument.text',
+  fodt: 'application/vnd.oasis.opendocument.text-flat-xml',
 };
 
 /**

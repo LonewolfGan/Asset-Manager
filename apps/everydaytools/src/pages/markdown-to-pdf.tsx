@@ -1,68 +1,149 @@
-import React from 'react';
-import { AnimatePresence } from 'framer-motion';
+import { useState, useMemo, useCallback } from 'react';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
 import {
-  ConversionDropzone,
-  ConversionStaging,
-  ConversionConduit,
-  ConversionResult,
-  NextActionModal,
   ReciprocalTitle,
+  NextActionModal,
 } from '@/components/conversion';
+import { useLocale } from '@/hooks/use-locale';
+import { useToolWorkflow } from '@/engine/use-tool-workflow';
+import {
+  createMarkdownToPdfEngine,
+} from '@/engine/engines/markdown-to-pdf-engine';
+import {
+  getSourceFormat,
+  getTargetFormat,
+  validateMarkdownFile,
+  openPdfPreview,
+  type MarkdownToPdfOptions as ConversionOptions,
+  type MarkdownToPdfMode,
+} from '@/lib/markdown-to-pdf-logic';
 import {
   MarkdownToPdfModeSelector,
-  MarkdownToPdfPastePane,
+  MarkdownToPdfOptions,
+  MarkdownToPdfScenes,
 } from '@/components/markdown-to-pdf';
-import { useMarkdownToPdfWorkflow } from '@/hooks/use-markdown-to-pdf-workflow';
+import { downloadBlob } from '@/lib/download';
+import { toast } from '@/hooks/use-toast';
 
 export default function MarkdownToPdf() {
+  const { t, isFr } = useLocale();
+  const sourceFormat = useMemo(() => getSourceFormat(isFr), [isFr]);
+  const targetFormat = useMemo(() => getTargetFormat(), []);
+
+  const [mode, setMode] = useState<MarkdownToPdfMode>('upload');
+  const [markdownInput, setMarkdownInput] = useState('');
+  const [pastedFile, setPastedFile] = useState<File | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const [isNextActionOpen, setIsNextActionOpen] = useState(false);
+
+  const [options, setOptions] = useState<ConversionOptions>({
+    theme: 'github',
+    paperSize: 'A4',
+    orientation: 'portrait',
+    margin: 'normal',
+  });
+
+  const engine = useMemo(
+    () =>
+      createMarkdownToPdfEngine({
+        ...options,
+        isFr,
+      }),
+    [options, isFr]
+  );
+
   const {
-    t,
-    tc,
-    isFr,
-    sourceFormat,
-    targetFormat,
-    mode,
-    setMode,
-    file,
-    markdownInput,
-    setMarkdownInput,
-    setIsPastedStaged,
+    inputFile,
     result,
     isProcessing,
-    isDragging,
-    isNextActionOpen,
-    setIsNextActionOpen,
-    isStaged,
-    stagedFile,
-    validateAndSetFile,
-    handleDragOver,
-    handleDragLeave,
-    handleDrop,
-    handleReset,
-    handleConvert,
-    handleDownload,
-    handleOpenPreview,
-  } = useMarkdownToPdfWorkflow();
+    handleFileSelect,
+    handleExecute,
+    handleReset: handleWorkflowReset,
+  } = useToolWorkflow<File, Blob>({
+    engine,
+    toolSlug: 'markdown-to-pdf',
+    category: 'documents',
+    acceptedMimeTypes: ['.md', '.markdown', '.txt', 'text/markdown', 'text/plain'],
+    maxFileSizeBytes: 2 * 1024 * 1024,
+    autoConsumeHandoff: true,
+  });
+
+  const activeStagedFile = mode === 'paste' ? pastedFile : inputFile;
+  const isCompleted = Boolean(result);
+  const isStaged = (Boolean(inputFile) || Boolean(pastedFile)) && !isCompleted;
+
+  const handleFileSelected = useCallback(
+    (selected: File) => {
+      const validation = validateMarkdownFile(selected, isFr);
+      if (!validation.isValid) {
+        toast({
+          title: isFr ? 'Format non valide' : 'Invalid format',
+          description: validation.error,
+          variant: 'destructive',
+        });
+        return;
+      }
+      setPastedFile(null);
+      setMode('upload');
+      handleFileSelect(selected);
+    },
+    [handleFileSelect, isFr]
+  );
+
+  const handleSubmitPaste = useCallback(() => {
+    if (!markdownInput.trim()) return;
+    const blob = new Blob([markdownInput], { type: 'text/markdown;charset=utf-8' });
+    const virtualFile = new File([blob], 'snippet.md', { type: 'text/markdown' });
+    setPastedFile(virtualFile);
+    handleFileSelect(virtualFile);
+  }, [markdownInput, handleFileSelect]);
+
+  const handleConvert = useCallback(() => {
+    handleExecute();
+  }, [handleExecute]);
+
+  const handleReset = useCallback(() => {
+    handleWorkflowReset();
+    setPastedFile(null);
+    setMarkdownInput('');
+    setIsNextActionOpen(false);
+  }, [handleWorkflowReset]);
+
+  const handleDownload = useCallback(() => {
+    if (result?.data && result?.filename) {
+      downloadBlob(result.data, result.filename);
+      setIsNextActionOpen(true);
+    }
+  }, [result]);
+
+  const handleOpenPreview = useCallback(() => {
+    if (result?.data) {
+      openPdfPreview(result.data);
+    }
+  }, [result]);
 
   const pageTitle =
-    t.tools?.['markdown-to-pdf']?.title ??
+    (t as any).tools?.['markdown-to-pdf']?.title ??
     (isFr ? 'Markdown en PDF' : 'Markdown to PDF');
   const pageDesc =
-    t.tools?.['markdown-to-pdf']?.description ??
+    (t as any).tools?.['markdown-to-pdf']?.description ??
     (isFr
       ? 'Convertissez vos documents Markdown (.md) ou texte en un document PDF haute fidélité.'
       : 'Convert Markdown (.md) or text files into an elegant, formatted PDF document.');
 
   return (
     <ToolPageLayout
-      breadcrumb={[t.nav.breadcrumb.home, t.nav.breadcrumb.documents, pageTitle]}
+      breadcrumb={[
+        (t as any).nav?.breadcrumb?.home ?? 'Home',
+        (t as any).nav?.breadcrumb?.documents ?? 'Documents',
+        pageTitle,
+      ]}
       title={
         <ReciprocalTitle
           currentSlug="markdown-to-pdf"
           isFr={isFr}
-          getCurrentFile={() => file}
+          getCurrentFile={() => activeStagedFile}
           getCurrentText={() => markdownInput}
           fallbackTitle={pageTitle}
         />
@@ -72,98 +153,53 @@ export default function MarkdownToPdf() {
     >
       <ToolWorkspace noGrid>
         <div className="w-full max-w-5xl mx-auto">
-          {/* Mode Switcher Tabs (Upload vs Paste) */}
-          {!result && !isProcessing && !isStaged && (
+          {!isStaged && !isCompleted && !isProcessing && (
             <MarkdownToPdfModeSelector
               mode={mode}
-              onModeChange={setMode}
+              onModeChange={(m) => {
+                setMode(m);
+                handleReset();
+              }}
               uploadLabel={isFr ? 'Importer un fichier (.md)' : 'Upload file (.md)'}
               pasteLabel={isFr ? 'Coller du Markdown' : 'Paste Markdown'}
             />
           )}
 
-          {/* Unified 4-Scene Conversion Flow */}
-          <AnimatePresence mode="wait">
-            {/* ─── SCENE 1A : ARCHITECTURAL DOUBLE-BEZEL UPLOAD BOX ─── */}
-            {mode === 'upload' && !file && !result && !isProcessing && (
-              <ConversionDropzone
-                key="dropzone"
-                sourceFormat={sourceFormat}
-                title={isFr ? 'Glissez-déposez votre fichier Markdown' : 'Drag and drop your Markdown file'}
-                description={
-                  isFr
-                    ? 'ou cliquez pour parcourir vos dossiers et convertir en document PDF haute fidélité (.pdf).'
-                    : 'or click to browse your folders and convert to a high-fidelity PDF document (.pdf).'
-                }
-                buttonLabel={isFr ? 'Sélectionner un fichier Markdown' : 'Select a Markdown file'}
-                isDragging={isDragging}
-                onFileSelected={validateAndSetFile}
-                onDragOver={handleDragOver}
-                onDragLeave={handleDragLeave}
-                onDrop={handleDrop}
-              />
-            )}
-
-            {/* ─── SCENE 1B : CODEWORKSPACE FOR PASTE MODE ─── */}
-            {mode === 'paste' && !isStaged && !result && !isProcessing && (
-              <MarkdownToPdfPastePane
-                key="paste"
-                markdownInput={markdownInput}
-                onMarkdownInputChange={setMarkdownInput}
-                onSubmit={() => setIsPastedStaged(true)}
+          <MarkdownToPdfScenes
+            mode={mode}
+            isStaged={isStaged}
+            isCompleted={isCompleted}
+            isProcessing={isProcessing}
+            sourceFormat={sourceFormat}
+            targetFormat={targetFormat}
+            stagedFile={activeStagedFile}
+            markdownInput={markdownInput}
+            onMarkdownInputChange={setMarkdownInput}
+            onSubmitPaste={handleSubmitPaste}
+            isDragging={isDragging}
+            setIsDragging={setIsDragging}
+            onFileSelected={handleFileSelected}
+            optionsSlot={
+              <MarkdownToPdfOptions
+                options={options}
+                onOptionsChange={setOptions}
                 isFr={isFr}
               />
-            )}
+            }
+            onConvert={handleConvert}
+            onReset={handleReset}
+            result={result}
+            onDownload={handleDownload}
+            onOpenPreview={handleOpenPreview}
+            onOpenNextActions={() => setIsNextActionOpen(true)}
+            isFr={isFr}
+          />
 
-            {/* ─── SCENE 2 : STANDARDIZED ARCHITECTURAL STAGING ─── */}
-            {isStaged && stagedFile && !result && !isProcessing && (
-              <ConversionStaging
-                key="staging"
-                sourceFormat={sourceFormat}
-                targetFormat={targetFormat}
-                sourceFile={stagedFile}
-                convertBtnLabel={tc.convertBtn ?? (isFr ? 'Convertir en PDF' : 'Convert to PDF')}
-                changeFileBtnLabel={tc.convertAnother ?? (isFr ? 'Changer de texte / fichier' : 'Change text / file')}
-                onConvert={handleConvert}
-                onReset={handleReset}
-              />
-            )}
-
-            {/* ─── SCENE 3 : UNIFIED KINETIC CONDUIT ─── */}
-            {isProcessing && (
-              <ConversionConduit
-                key="conduit"
-                sourceFormat={sourceFormat}
-                targetFormat={targetFormat}
-                fileName={mode === 'upload' ? file?.name : 'saisie-markdown.md'}
-                statusLabel={tc.converting ?? (isFr ? 'Compilation du document PDF haute fidélité...' : 'Compiling high-fidelity PDF document...')}
-              />
-            )}
-
-            {/* ─── SCENE 4 : HEROIC UNBOXED RESULT ─── */}
-            {result && !isProcessing && (
-              <ConversionResult
-                key="result"
-                targetFormat={targetFormat}
-                resultFileName={result.filename}
-                resultFileSize={result.sizeAfter}
-                downloadBtnLabel={tc.downloadPdf ?? (isFr ? 'Télécharger le document PDF' : 'Download PDF document')}
-                resetBtnLabel={tc.convertAnother ?? (isFr ? 'Convertir un autre document' : 'Convert another document')}
-                onDownload={handleDownload}
-                onReset={handleReset}
-                onOpenNextAction={() => setIsNextActionOpen(true)}
-                onPreview={handleOpenPreview}
-                previewLabel={isFr ? "Ouvrir l'aperçu PDF" : 'Open PDF preview'}
-              />
-            )}
-          </AnimatePresence>
-
-          {/* Post-Download Action Continuum Modal */}
           <NextActionModal
             toolId="markdown-to-pdf"
             isOpen={isNextActionOpen}
             onClose={() => setIsNextActionOpen(false)}
-            resultBlob={result?.blob}
+            resultBlob={result?.data}
             resultFilename={result?.filename}
           />
         </div>

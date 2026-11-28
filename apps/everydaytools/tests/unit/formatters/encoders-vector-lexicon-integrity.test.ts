@@ -29,7 +29,7 @@ import {
   generateLoremText,
   calculateLoremStats,
 } from '@/lib/lorem-ipsum-logic';
-import { useBase64Workflow } from '@/hooks/use-base64-workflow';
+import { useBase64State as useBase64Workflow } from '@/hooks/use-base64-state';
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 

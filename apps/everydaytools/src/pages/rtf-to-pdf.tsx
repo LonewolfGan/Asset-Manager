@@ -1,45 +1,91 @@
-import { AnimatePresence } from 'framer-motion';
+import { useState, useMemo } from 'react';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
 import {
-  ConversionDropzone,
-  ConversionStaging,
-  ConversionConduit,
-  ConversionResult,
   NextActionModal,
   ReciprocalTitle,
 } from '@/components/conversion';
-import { useRtfToPdfWorkflow } from '@/hooks/use-rtf-to-pdf-workflow';
 import { useLocale } from '@/hooks/use-locale';
+import { useToolWorkflow } from '@/engine/use-tool-workflow';
+import { createRtfToPdfEngine } from '@/engine/engines/rtf-to-pdf-engine';
+import {
+  getSourceFormat,
+  getTargetFormat,
+  openPreview,
+  triggerDownload,
+  type RtfToPdfOptions,
+} from '@/lib/rtf-to-pdf-logic';
+import {
+  RtfToPdfScenes,
+  RtfToPdfOptionsComponent,
+} from '@/components/rtf-to-pdf';
 
 export default function RtfToPdf() {
-  const { isFr } = useLocale();
+  const { t, isFr } = useLocale();
+
+  const sourceFormat = getSourceFormat(isFr);
+  const targetFormat = getTargetFormat(isFr);
+
+  const [options, setOptions] = useState<RtfToPdfOptions>({
+    pdfa: false,
+  });
+  const [isDragging, setIsDragging] = useState(false);
+  const [isNextActionOpen, setIsNextActionOpen] = useState(false);
+
+  const engine = useMemo(
+    () =>
+      createRtfToPdfEngine({
+        ...options,
+        isFr,
+      }),
+    [options, isFr]
+  );
+
   const {
-    t,
-    tc,
-    sourceFormat,
-    targetFormat,
-    file,
+    inputFile,
     result,
     isProcessing,
-    isDragging,
-    isNextActionOpen,
-    setIsNextActionOpen,
-    validateAndSetFile,
-    handleDragOver,
-    handleDragLeave,
-    handleDrop,
+    handleFileSelect,
+    handleExecute,
     handleReset,
-    handleConvert,
-    handleDownload,
-    handleOpenPreview,
-    handleOpenNextAction,
-  } = useRtfToPdfWorkflow();
+  } = useToolWorkflow<File, Blob>({
+    engine,
+    toolSlug: 'rtf-to-pdf',
+    category: 'documents',
+    acceptedMimeTypes: [
+      '.rtf',
+      'application/rtf',
+      'text/rtf',
+      'application/x-rtf',
+    ],
+    maxFileSizeBytes: 50 * 1024 * 1024,
+    autoConsumeHandoff: true,
+  });
 
   const pageTitle = t.tools['rtf-to-pdf']?.title ?? 'RTF to PDF';
   const pageDesc =
     t.tools['rtf-to-pdf']?.description ??
     'Convert Rich Text Format (RTF) documents to PDF with maximum formatting fidelity.';
+
+  const isStaged = Boolean(inputFile) && !result && !isProcessing;
+  const isCompleted = Boolean(result) && !isProcessing;
+
+  const handleConvert = () => {
+    if (!inputFile) return;
+    handleExecute();
+  };
+
+  const handleDownload = () => {
+    if (result) {
+      triggerDownload(result.data, result.filename);
+    }
+  };
+
+  const handleOpenPreview = () => {
+    if (result?.data) {
+      openPreview(result.data);
+    }
+  };
 
   return (
     <ToolPageLayout
@@ -48,7 +94,7 @@ export default function RtfToPdf() {
         <ReciprocalTitle
           currentSlug="rtf-to-pdf"
           isFr={isFr}
-          getCurrentFile={() => file}
+          getCurrentFile={() => inputFile}
           fallbackTitle={pageTitle}
         />
       }
@@ -57,92 +103,41 @@ export default function RtfToPdf() {
     >
       <ToolWorkspace noGrid>
         <div className="w-full max-w-5xl mx-auto">
-          {/* Unified 4-Scene Conversion Flow */}
-          <AnimatePresence mode="wait">
-            {/* ─── SCENE 1 : ARCHITECTURAL DOUBLE-BEZEL UPLOAD BOX ─── */}
-            {!file && !result && !isProcessing && (
-              <ConversionDropzone
-                key="dropzone"
-                sourceFormat={sourceFormat}
-                title={isFr ? 'Glissez-déposez votre document RTF' : 'Drag & drop your RTF document'}
-                description={
-                  isFr
-                    ? 'ou cliquez pour parcourir vos dossiers et convertir en document PDF haute fidélité (.pdf).'
-                    : 'or click to browse your files and convert to high-fidelity PDF (.pdf).'
-                }
-                buttonLabel={isFr ? 'Sélectionner un fichier RTF' : 'Select an RTF file'}
-                isDragging={isDragging}
-                onFileSelected={validateAndSetFile}
-                onDragOver={handleDragOver}
-                onDragLeave={handleDragLeave}
-                onDrop={handleDrop}
-              />
-            )}
-
-            {/* ─── SCENE 2 : STANDARDIZED ARCHITECTURAL STAGING ─── */}
-            {file && !result && !isProcessing && (
-              <ConversionStaging
-                key="staging"
-                sourceFormat={sourceFormat}
-                targetFormat={targetFormat}
-                sourceFile={file}
-                convertBtnLabel={tc.convertBtn ?? (isFr ? 'Convertir en PDF' : 'Convert to PDF')}
-                changeFileBtnLabel={tc.convertAnother ?? (isFr ? 'Changer de fichier' : 'Change file')}
-                onConvert={handleConvert}
-                onReset={handleReset}
-              />
-            )}
-
-            {/* ─── SCENE 3 : UNIFIED KINETIC CONDUIT ─── */}
-            {isProcessing && (
-              <ConversionConduit
-                key="conduit"
-                sourceFormat={sourceFormat}
-                targetFormat={targetFormat}
-                fileName={file?.name}
-                statusLabel={
-                  tc.converting ??
-                  (isFr
-                    ? 'Conversion du document RTF en PDF haute fidélité...'
-                    : 'Converting RTF document to high-fidelity PDF...')
-                }
-              />
-            )}
-
-            {/* ─── SCENE 4 : HEROIC UNBOXED RESULT ─── */}
-            {result && !isProcessing && (
-              <ConversionResult
-                key="result"
-                targetFormat={targetFormat}
-                resultFileName={result.filename}
-                resultFileSize={result.sizeAfter}
+          <RtfToPdfScenes
+            isStaged={isStaged}
+            isCompleted={isCompleted}
+            isProcessing={isProcessing}
+            sourceFormat={sourceFormat}
+            targetFormat={targetFormat}
+            stagedFile={inputFile}
+            isDragging={isDragging}
+            setIsDragging={setIsDragging}
+            onFileSelected={handleFileSelect}
+            optionsSlot={
+              <RtfToPdfOptionsComponent
+                options={options}
+                onChange={setOptions}
                 isFr={isFr}
-                downloadBtnLabel={
-                  tc.downloadPdf ?? (isFr ? 'Télécharger le document PDF' : 'Download PDF document')
-                }
-                resetBtnLabel={
-                  tc.convertAnother ??
-                  (isFr ? 'Convertir un autre document RTF' : 'Convert another RTF document')
-                }
-                onDownload={handleDownload}
-                onReset={handleReset}
-                onOpenNextAction={handleOpenNextAction}
-                onPreview={handleOpenPreview}
-                previewLabel={isFr ? "Ouvrir l'aperçu PDF" : 'Open PDF preview'}
+                file={inputFile}
               />
-            )}
-          </AnimatePresence>
+            }
+            onConvert={handleConvert}
+            onReset={handleReset}
+            result={result}
+            onDownload={handleDownload}
+            onOpenPreview={handleOpenPreview}
+            onOpenNextActions={() => setIsNextActionOpen(true)}
+            isFr={isFr}
+          />
 
-          {/* Next Action Workflow Chaining Modal */}
-          {result && (
-            <NextActionModal
-              isOpen={isNextActionOpen}
-              onClose={() => setIsNextActionOpen(false)}
-              toolId="rtf-to-pdf"
-              resultBlob={result.blob}
-              resultFilename={result.filename}
-            />
-          )}
+          {/* Modal Continuum pour actions suivantes */}
+          <NextActionModal
+            toolId="rtf-to-pdf"
+            isOpen={isNextActionOpen}
+            onClose={() => setIsNextActionOpen(false)}
+            resultBlob={result?.data}
+            resultFilename={result?.filename}
+          />
         </div>
       </ToolWorkspace>
     </ToolPageLayout>

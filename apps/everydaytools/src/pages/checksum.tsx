@@ -4,7 +4,7 @@ import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
 import { useLocale } from '@/hooks/use-locale';
 import { ConversionDropzone } from '@/components/conversion';
-import { useChecksumWorkflow } from '@/hooks/use-checksum-workflow';
+import { useChecksumState } from '@/hooks/use-checksum-state';
 import { getSourceDropzoneFormat } from '@/lib/checksum-logic';
 import { ChecksumWorkbench } from '@/components/checksum';
 
@@ -12,7 +12,7 @@ export default function Checksum() {
   const { t, locale } = useLocale();
   const isFr = locale === 'FR';
 
-  const workflow = useChecksumWorkflow(isFr);
+  const workflow = useChecksumState(isFr);
   const {
     file,
     isDragging,

@@ -1,2 +1,2 @@
 export { ReorderPdfContactSheet } from './ReorderPdfContactSheet';
-export { ReorderPdfWorkbench } from './ReorderPdfWorkbench';
+export { ReorderPdfWorkbench, type PdfReorderWorkflow } from './ReorderPdfWorkbench';

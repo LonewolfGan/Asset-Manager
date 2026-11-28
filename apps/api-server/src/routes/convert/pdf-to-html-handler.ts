@@ -18,6 +18,12 @@ export interface ConvertPdfToHtmlOptions {
   title?: string;
 }
 
+export interface ConvertedPdfToHtmlBuffer extends Buffer {
+  pageCount?: number;
+  originalSize?: number;
+  convertedSize?: number;
+}
+
 /**
  * Validates whether the given buffer has valid PDF magic header (%PDF-).
  */
@@ -40,7 +46,7 @@ function isValidPdfHeader(buffer: Buffer): boolean {
 export async function convertPdfToHtml(
   inputBuffer: Buffer,
   options?: ConvertPdfToHtmlOptions
-): Promise<Buffer> {
+): Promise<ConvertedPdfToHtmlBuffer> {
   if (!inputBuffer || inputBuffer.length === 0) {
     throw new Error("Invalid or empty PDF input buffer");
   }
@@ -65,8 +71,10 @@ export async function convertPdfToHtml(
         args.push("--title", options.title);
       }
 
+      let stdout = "";
+
       try {
-        await execFileAsync(
+        const result = await execFileAsync(
           BIN.python3,
           [scriptPath, ...args],
           {
@@ -75,6 +83,7 @@ export async function convertPdfToHtml(
             maxBuffer: 50 * 1024 * 1024,
           }
         );
+        stdout = result.stdout || "";
       } catch (err: unknown) {
         const stderr = (err as { stderr?: string })?.stderr || "";
         const message = err instanceof Error ? err.message : "Unknown Python error";
@@ -87,10 +96,23 @@ export async function convertPdfToHtml(
         throw new Error(`PDF to HTML conversion failed: ${stderr || message}`);
       }
 
-      const htmlBuffer = await readFile(outputHtmlPath);
+      let metadata: { pageCount?: number; convertedSize?: number } = {};
+      try {
+        metadata = JSON.parse(stdout.trim());
+      } catch {
+        metadata = {};
+      }
+
+      const htmlBuffer = (await readFile(outputHtmlPath)) as ConvertedPdfToHtmlBuffer;
       if (!htmlBuffer || htmlBuffer.length === 0) {
         throw new Error("Conversion failed to produce a valid HTML output buffer");
       }
+
+      Object.assign(htmlBuffer, {
+        pageCount: metadata.pageCount || 1,
+        originalSize: inputBuffer.length,
+        convertedSize: htmlBuffer.length,
+      });
 
       return htmlBuffer;
     },
@@ -107,6 +129,11 @@ export async function handlePdfToHtml(req: Request, res: Response): Promise<void
     return;
   }
 
+  if (req.file.buffer.length > 50 * 1024 * 1024) {
+    apiError(res, 413, "PAYLOAD_TOO_LARGE", "File size exceeds maximum allowed limit of 50 MB");
+    return;
+  }
+
   const originalName = req.file.originalname ?? "document.pdf";
   const baseName = originalName.replace(/\.pdf$/i, "").trim() || "document";
 
@@ -116,18 +143,26 @@ export async function handlePdfToHtml(req: Request, res: Response): Promise<void
     res.set("Content-Type", HTML_MIME_TYPE);
     res.set("Content-Disposition", buildContentDisposition(`${baseName}.html`, "html"));
     res.set("Cache-Control", "no-store");
+    res.set("X-Original-Size", String(htmlBuffer.originalSize ?? req.file.buffer.length));
+    res.set("X-Converted-Size", String(htmlBuffer.convertedSize ?? htmlBuffer.length));
+    res.set("X-Conversion-Engine", "pymupdf-html5-engine");
+    res.set("X-Page-Count", String(htmlBuffer.pageCount ?? 1));
     res.send(htmlBuffer);
   } catch (err) {
-    const msg = err instanceof Error ? err.message : "PDF to HTML conversion failed";
+    const rawError = err instanceof Error ? err.message : String(err);
+    const sanitizedError = rawError
+      .replace(/(\/[\w.-]+)+/g, "[path]")
+      .replace(/\b(libreoffice|soffice|impress|pymupdf|pdf2docx|fitz|python|processpool|docker|oracle|vm)\b/gi, "engine")
+      .trim();
     const isBadInput =
       /invalid|corrupt|empty|encrypted|password|zero pages|syntax error|damaged|broken/i.test(
-        msg
+        sanitizedError
       );
     apiError(
       res,
       isBadInput ? 400 : 500,
       isBadInput ? "INVALID_PDF" : "CONVERSION_FAILED",
-      msg
+      sanitizedError || "PDF to HTML conversion failed"
     );
   }
 }

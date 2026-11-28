@@ -1,50 +1,117 @@
+import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { AlertCircle } from 'lucide-react';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
 import { useLocale } from '@/hooks/use-locale';
 import { formatBytes } from '@/lib/utils';
-import { AlertCircle } from 'lucide-react';
+import { downloadBlob } from '@/lib/download';
 import {
   ConversionDropzone,
+  ConversionResult,
   NextActionModal,
 } from '@/components/conversion';
-import { usePdfRepairWorkflow } from '@/hooks/use-pdf-repair-workflow';
-import { PdfRepairWorkbench } from '@/components/pdf-repair';
+import { PdfRepairWorkbench, type PdfRepairWorkflow } from '@/components/pdf-repair';
+import { useToolWorkflow } from '@/engine/use-tool-workflow';
+import { createPdfRepairEngine } from '@/engine/engines/pdf-repair-engine';
+import {
+  getPdfRepairSourceFormat,
+  getPdfRepairTargetFormat,
+} from '@/lib/pdf-repair-logic';
 
 export default function PdfRepair() {
   const { t, isFr } = useLocale();
   const tc = t.pdfRepair;
 
-  const workflow = usePdfRepairWorkflow(isFr, tc.error);
-  const {
-    file,
-    sourceFormat,
-    targetFormat,
-    result,
-    error,
-    setError,
-    isProcessing,
-    isDragging,
-    isNextActionOpen,
-    setIsNextActionOpen,
-    handleReset,
-    validateAndSetFile,
-    handleDrop,
-    handleDragOver,
-    handleDragLeave,
-  } = workflow;
+  const [isDragging, setIsDragging] = useState(false);
+  const [isNextActionOpen, setIsNextActionOpen] = useState(false);
 
-  const handleOpenMoreActions = async () => {
-    if (!file) return;
-    if (result?.blob) {
-      setIsNextActionOpen(true);
-      return;
-    }
-    const res = await workflow.handleRepair();
-    if (res?.blob) {
-      setIsNextActionOpen(true);
-    }
-  };
+  const sourceFormat = useMemo(() => getPdfRepairSourceFormat(isFr), [isFr]);
+  const targetFormat = useMemo(() => getPdfRepairTargetFormat(isFr), [isFr]);
+
+  const engine = useMemo(() => createPdfRepairEngine({ isFr }), [isFr]);
+
+  const {
+    inputFile,
+    result,
+    isProcessing,
+    error,
+    handleFileSelect,
+    handleExecute,
+    handleReset: handleWorkflowReset,
+    setError,
+  } = useToolWorkflow<File, Blob>({
+    engine,
+    acceptedMimeTypes: ['application/pdf', '.pdf'],
+    maxFileSizeBytes: 50 * 1024 * 1024,
+    toolSlug: 'pdf-repair',
+    category: 'pdf',
+    autoConsumeHandoff: true,
+  });
+
+  const repairResult = useMemo(() => {
+    if (!result?.data || !inputFile) return null;
+    return {
+      blob: result.data,
+      filename: result.filename,
+      sizeAfter: result.resultSize ?? result.data.size,
+      sizeBefore: result.originalSize ?? inputFile.size,
+      method: (result.metadata?.method as string) ?? 'qpdf',
+    };
+  }, [result, inputFile]);
+
+  const handleReset = useCallback(() => {
+    handleWorkflowReset();
+    setIsNextActionOpen(false);
+    setIsDragging(false);
+  }, [handleWorkflowReset]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && inputFile && !isProcessing) {
+        handleReset();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [inputFile, isProcessing, handleReset]);
+
+  const handleDownload = useCallback(() => {
+    if (!repairResult) return;
+    downloadBlob(repairResult.blob, repairResult.filename);
+    setTimeout(() => setIsNextActionOpen(true), 450);
+  }, [repairResult]);
+
+  const handleDrop = useCallback(
+    (e: React.DragEvent<HTMLDivElement>) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setIsDragging(false);
+      const dropped = e.dataTransfer.files?.[0];
+      if (dropped) handleFileSelect(dropped);
+    },
+    [handleFileSelect]
+  );
+
+  const handleDragOver = useCallback((e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(true);
+  }, []);
+
+  const handleDragLeave = useCallback(() => {
+    setIsDragging(false);
+  }, []);
+
+  const workbenchWorkflow = useMemo<PdfRepairWorkflow>(
+    () => ({
+      file: inputFile,
+      isProcessing,
+      handleReset,
+      handleRepair: handleExecute,
+    }),
+    [inputFile, isProcessing, handleReset, handleExecute]
+  );
 
   const title = t.tools['pdf-repair']?.title ?? (isFr ? 'Réparer un PDF' : 'Repair PDF');
   const desc =
@@ -90,7 +157,7 @@ export default function PdfRepair() {
           {/* Unified Architectural Flow */}
           <AnimatePresence mode="wait">
             {/* ─── SCÈNE 1 : DÉPÔT DU DOCUMENT ─── */}
-            {!file && !result && (
+            {!inputFile && !repairResult && (
               <div className="w-full max-w-5xl mx-auto" key="dropzone-scene">
                 <ConversionDropzone
                   sourceFormat={sourceFormat}
@@ -109,7 +176,7 @@ export default function PdfRepair() {
                     isFr ? 'Sélectionner un fichier PDF' : 'Select a PDF file'
                   }
                   isDragging={isDragging}
-                  onFileSelected={validateAndSetFile}
+                  onFileSelected={handleFileSelect}
                   onDragOver={handleDragOver}
                   onDragLeave={handleDragLeave}
                   onDrop={handleDrop}
@@ -117,14 +184,38 @@ export default function PdfRepair() {
               </div>
             )}
 
-            {/* ─── SCÈNE 2 : ATELIER DE RÉPARATION IN-PLACE ─── */}
-            {file && (
+            {/* ─── SCÈNE 2 : ATELIER DE RÉPARATION ─── */}
+            {inputFile && !repairResult && (
               <PdfRepairWorkbench
-                workflow={workflow}
+                workflow={workbenchWorkflow}
                 isFr={isFr}
-                repairBtnLabel={tc.repairBtn}
-                repairingLabel={tc.repairing}
-                onOpenMoreActions={handleOpenMoreActions}
+                repairBtnLabel={tc?.repairBtn}
+                repairingLabel={tc?.repairing}
+              />
+            )}
+
+            {/* ─── SCÈNE 3 : RÉSULTAT ET TÉLÉCHARGEMENT DIRECT ─── */}
+            {repairResult && !isProcessing && (
+              <ConversionResult
+                targetFormat={targetFormat}
+                resultFileName={repairResult.filename}
+                resultFileSize={repairResult.sizeAfter}
+                resultMetadataText={
+                  isFr
+                    ? `${formatBytes(repairResult.sizeAfter)} · Structure restaurée`
+                    : `${formatBytes(repairResult.sizeAfter)} · Restored structure`
+                }
+                downloadBtnLabel={
+                  tc?.downloadRepaired ??
+                  (isFr ? 'Télécharger le PDF réparé' : 'Download repaired PDF')
+                }
+                downloadBtnColor="#FF6B35"
+                resetBtnLabel={
+                  tc?.convertAnother ??
+                  (isFr ? 'Réparer un autre document' : 'Repair another PDF')
+                }
+                onDownload={handleDownload}
+                onReset={handleReset}
               />
             )}
           </AnimatePresence>
@@ -135,8 +226,8 @@ export default function PdfRepair() {
         toolId="pdf-repair"
         isOpen={isNextActionOpen}
         onClose={() => setIsNextActionOpen(false)}
-        resultBlob={result?.blob}
-        resultFilename={result?.filename}
+        resultBlob={repairResult?.blob}
+        resultFilename={repairResult?.filename}
       />
     </ToolPageLayout>
   );

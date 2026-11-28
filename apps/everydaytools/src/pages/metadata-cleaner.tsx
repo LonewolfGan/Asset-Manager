@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
@@ -8,9 +8,9 @@ import {
   NextActionModal,
   ImageNextActionModal,
 } from '@/components/conversion';
-import { useMetadataCleanerWorkflow } from '@/hooks/use-metadata-cleaner-workflow';
 import { MetadataCleanerWorkbench } from '@/components/metadata-cleaner';
 import { getSourceDropzoneFormat } from '@/lib/metadata-cleaner-logic';
+import { useMetadataCleanerWorkflow } from '@/hooks/use-metadata-cleaner-workflow';
 
 export default function MetadataCleaner() {
   const { t, locale } = useLocale();
@@ -19,38 +19,43 @@ export default function MetadataCleaner() {
   const {
     file,
     isDragging,
-    isInspecting,
     inspection,
     activeFilter,
-    previewUrl,
-    isPreviewLoading,
+    isInspecting,
     isProcessing,
     error,
-    result,
-    isNextActionOpen,
-    targetFormat,
+    previewUrl,
+    isPreviewLoading,
     telemetryDetails,
     visibleTags,
-    setFiles,
+    targetFormat,
+    isNextActionOpen,
+    result,
     setActiveFilter,
     setIsNextActionOpen,
     handleReset,
     handleClean,
-    handleDownload,
     handleOpenMoreActions,
     handleDragOver,
     handleDragLeave,
     handleDrop,
+    handleFileSelect,
   } = useMetadataCleanerWorkflow(isFr);
 
-  const title =
-    t.tools['metadata-cleaner']?.title ??
-    (isFr ? 'Nettoyeur de métadonnées' : 'Metadata Cleaner');
-  const desc =
-    t.tools['metadata-cleaner']?.description ??
-    (isFr
-      ? 'Supprimez les données cachées EXIF, GPS et métadonnées de vos documents et photos.'
-      : 'Purge hidden EXIF, GPS, and metadata from your documents and photos.');
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && file && !isProcessing) {
+        handleReset();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [file, isProcessing, handleReset]);
+
+  const title = t.tools['metadata-cleaner']?.title ?? (isFr ? 'Nettoyeur de métadonnées' : 'Metadata Cleaner');
+  const desc = t.tools['metadata-cleaner']?.description ?? (isFr
+    ? 'Supprimez les données cachées EXIF, GPS et métadonnées de vos documents et photos.'
+    : 'Purge hidden EXIF, GPS, and metadata from your documents and photos.');
 
   return (
     <ToolPageLayout
@@ -61,26 +66,17 @@ export default function MetadataCleaner() {
     >
       <ToolWorkspace noGrid={true}>
         <AnimatePresence mode="wait">
-          {/* SCÈNE 1 : DROPZONE CANONIQUE (max-w-5xl mx-auto) */}
           {!file && (
             <div key="scene-dropzone" className="w-full max-w-5xl mx-auto">
               <ConversionDropzone
                 sourceFormat={getSourceDropzoneFormat(isFr)}
-                title={
-                  isFr
-                    ? 'Déposez une image ou un PDF à nettoyer'
-                    : 'Drop an image or PDF to clean'
-                }
-                description={
-                  isFr
-                    ? "Supprimez les coordonnées GPS, l'appareil photo, les dates et les identifiants d'auteur."
-                    : 'Purge GPS coordinates, camera model, timestamps, and author tags.'
-                }
+                title={isFr ? 'Déposez une image ou un PDF à nettoyer' : 'Drop an image or PDF to clean'}
+                description={isFr ? "Supprimez les coordonnées GPS, l'appareil photo, les dates et les identifiants d'auteur." : 'Purge GPS coordinates, camera model, timestamps, and author tags.'}
                 buttonLabel={isFr ? 'Sélectionner un fichier' : 'Select file'}
                 accept=".pdf,.jpg,.jpeg,.png,.webp,.tiff,.tif,application/pdf,image/*"
                 multiple={false}
                 isDragging={isDragging}
-                onFileSelected={(f) => setFiles([f])}
+                onFileSelected={handleFileSelect}
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
                 onDrop={handleDrop}
@@ -88,7 +84,6 @@ export default function MetadataCleaner() {
             </div>
           )}
 
-          {/* SCÈNE 2 : ATELIER EN PLACE */}
           {file && (
             <MetadataCleanerWorkbench
               file={file}

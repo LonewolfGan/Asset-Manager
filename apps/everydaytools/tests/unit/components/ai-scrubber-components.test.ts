@@ -7,7 +7,7 @@ import { AiScrubberCommandBar } from '@/components/ai-text-scrubber/AiScrubberCo
 import { AiScrubberInputPane } from '@/components/ai-text-scrubber/AiScrubberInputPane';
 import { AiScrubberOutputPane } from '@/components/ai-text-scrubber/AiScrubberOutputPane';
 import { AiScrubberWorkbench } from '@/components/ai-text-scrubber/AiScrubberWorkbench';
-import type { AiScrubberWorkflow } from '@/hooks/use-ai-scrubber-workflow';
+import type { AiScrubberWorkflow } from '@/hooks/use-ai-scrubber-state';
 
 vi.mock('@/hooks/use-locale', () => ({
   useLocale: () => ({

@@ -1,37 +1,58 @@
-import { AnimatePresence } from 'framer-motion';
+import { useState, useMemo } from 'react';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
 import {
-  ConversionDropzone,
-  ConversionStaging,
-  ConversionConduit,
-  ConversionResult,
+  NextActionModal,
   ReciprocalTitle,
 } from '@/components/conversion';
-import { DocumentNextActionModal } from '@/components/conversion/DocumentNextActionModal';
-import { useHtmlToWordWorkflow } from '@/hooks/use-html-to-word-workflow';
+import { useLocale } from '@/hooks/use-locale';
+import { useToolWorkflow } from '@/engine/use-tool-workflow';
+import { createHtmlToWordEngine } from '@/engine/engines/html-to-word-engine';
+import {
+  getSourceFormat,
+  getTargetFormat,
+  triggerDownload,
+  type HtmlToWordOptions,
+} from '@/lib/html-to-word-logic';
+import {
+  HtmlToWordScenes,
+  HtmlToWordOptionsComponent,
+} from '@/components/html-to-word';
 
 export default function HtmlToWord() {
+  const { t, isFr } = useLocale();
+
+  const sourceFormat = getSourceFormat(isFr);
+  const targetFormat = getTargetFormat(isFr);
+
+  const [options, setOptions] = useState<HtmlToWordOptions>({});
+  const [isDragging, setIsDragging] = useState(false);
+  const [isNextActionOpen, setIsNextActionOpen] = useState(false);
+
+  const engine = useMemo(
+    () =>
+      createHtmlToWordEngine({
+        ...options,
+        isFr,
+      }),
+    [options, isFr]
+  );
+
   const {
-    t,
-    tc,
-    isFr,
-    sourceFormat,
-    targetFormat,
-    file,
+    inputFile,
     result,
     isProcessing,
-    isDragging,
-    isNextActionOpen,
-    setIsNextActionOpen,
-    validateAndSetFile,
-    handleDragOver,
-    handleDragLeave,
-    handleDrop,
+    handleFileSelect,
+    handleExecute,
     handleReset,
-    handleConvert,
-    handleDownload,
-  } = useHtmlToWordWorkflow();
+  } = useToolWorkflow<File, Blob>({
+    engine,
+    toolSlug: 'html-to-word',
+    category: 'documents',
+    acceptedMimeTypes: ['.html', '.htm', 'text/html'],
+    maxFileSizeBytes: 50 * 1024 * 1024,
+    autoConsumeHandoff: true,
+  });
 
   const pageTitle = t.tools['html-to-word']?.title ?? (isFr ? 'HTML en Word' : 'HTML to Word');
   const pageDesc =
@@ -40,6 +61,20 @@ export default function HtmlToWord() {
       ? 'Convertissez vos pages et balises HTML en documents Microsoft Word (.docx) prêts à l’édition.'
       : 'Convert HTML code and web pages into editable Microsoft Word (.docx) documents.');
 
+  const isStaged = Boolean(inputFile) && !result && !isProcessing;
+  const isCompleted = Boolean(result) && !isProcessing;
+
+  const handleConvert = () => {
+    if (!inputFile) return;
+    handleExecute();
+  };
+
+  const handleDownload = () => {
+    if (result) {
+      triggerDownload(result.data, result.filename);
+    }
+  };
+
   return (
     <ToolPageLayout
       breadcrumb={[t.nav.breadcrumb.home, t.nav.breadcrumb.documents, pageTitle]}
@@ -47,7 +82,7 @@ export default function HtmlToWord() {
         <ReciprocalTitle
           currentSlug="html-to-word"
           isFr={isFr}
-          getCurrentFile={() => file}
+          getCurrentFile={() => inputFile}
           fallbackTitle={pageTitle}
         />
       }
@@ -56,84 +91,40 @@ export default function HtmlToWord() {
     >
       <ToolWorkspace noGrid>
         <div className="w-full max-w-5xl mx-auto">
-          {/* Unified 4-Scene Conversion Flow */}
-          <AnimatePresence mode="wait">
-            {/* ─── SCENE 1 : ARCHITECTURAL DOUBLE-BEZEL UPLOAD BOX ─── */}
-            {!file && !result && !isProcessing && (
-              <ConversionDropzone
-                sourceFormat={sourceFormat}
-                title={isFr ? 'Glissez-déposez votre fichier HTML' : 'Drag & drop your HTML file'}
-                description={
-                  isFr
-                    ? 'ou cliquez pour parcourir vos dossiers et convertir en document Microsoft Word (.docx).'
-                    : 'or click to browse your folders and convert to Microsoft Word (.docx).'
-                }
-                buttonLabel={isFr ? 'Sélectionner un fichier HTML' : 'Select an HTML file'}
-                isDragging={isDragging}
-                onFileSelected={validateAndSetFile}
-                onDragOver={handleDragOver}
-                onDragLeave={handleDragLeave}
-                onDrop={handleDrop}
+          <HtmlToWordScenes
+            isStaged={isStaged}
+            isCompleted={isCompleted}
+            isProcessing={isProcessing}
+            sourceFormat={sourceFormat}
+            targetFormat={targetFormat}
+            stagedFile={inputFile}
+            isDragging={isDragging}
+            setIsDragging={setIsDragging}
+            onFileSelected={handleFileSelect}
+            optionsSlot={
+              <HtmlToWordOptionsComponent
+                options={options}
+                onChange={setOptions}
+                isFr={isFr}
+                file={inputFile}
               />
-            )}
+            }
+            onConvert={handleConvert}
+            onReset={handleReset}
+            result={result}
+            onDownload={handleDownload}
+            onOpenNextActions={() => setIsNextActionOpen(true)}
+            isFr={isFr}
+          />
 
-            {/* ─── SCENE 2 : STANDARDIZED ARCHITECTURAL STAGING ─── */}
-            {file && !result && !isProcessing && (
-              <ConversionStaging
-                sourceFormat={sourceFormat}
-                targetFormat={targetFormat}
-                sourceFile={file}
-                convertBtnLabel={tc.convertBtn ?? (isFr ? 'Convertir en Word' : 'Convert to Word')}
-                changeFileBtnLabel={tc.convertAnother ?? (isFr ? 'Changer de fichier' : 'Change file')}
-                onConvert={handleConvert}
-                onReset={handleReset}
-              />
-            )}
-
-            {/* ─── SCENE 3 : UNIFIED KINETIC CONDUIT ─── */}
-            {isProcessing && (
-              <ConversionConduit
-                sourceFormat={sourceFormat}
-                targetFormat={targetFormat}
-                fileName={file?.name}
-                statusLabel={
-                  tc.converting ??
-                  (isFr ? 'Génération du document Word en cours...' : 'Generating Word document...')
-                }
-              />
-            )}
-
-            {/* ─── SCENE 4 : HEROIC UNBOXED RESULT ─── */}
-            {result && !isProcessing && (
-              <ConversionResult
-                targetFormat={targetFormat}
-                resultFileName={result.filename}
-                resultFileSize={result.sizeAfter}
-                downloadBtnLabel={
-                  tc.downloadDocx ?? (isFr ? 'Télécharger le document Word' : 'Download Word document')
-                }
-                resetBtnLabel={
-                  tc.convertAnother ??
-                  (isFr ? 'Convertir un autre fichier' : 'Convert another file')
-                }
-                onDownload={handleDownload}
-                onReset={handleReset}
-                onOpenNextAction={() => setIsNextActionOpen(true)}
-              />
-            )}
-          </AnimatePresence>
-
-          {/* Continuum Modal */}
-          {result && (
-            <DocumentNextActionModal
-              toolId="html-to-word"
-              isOpen={isNextActionOpen}
-              onClose={() => setIsNextActionOpen(false)}
-              resultBlob={result.blob}
-              resultFilename={result.filename}
-              formatType="docx"
-            />
-          )}
+          {/* Modal Continuum pour actions suivantes */}
+          <NextActionModal
+            toolId="html-to-word"
+            isOpen={isNextActionOpen}
+            onClose={() => setIsNextActionOpen(false)}
+            resultBlob={result?.data}
+            resultFilename={result?.filename}
+          />
         </div>
       </ToolWorkspace>
     </ToolPageLayout>

@@ -4,7 +4,7 @@ import { CopyButton } from '@/components/ui/copy-button';
 import { ActionTooltip } from '@/components/ui/tooltip';
 import { trackToolUsed } from '@/lib/analytics';
 import type { PasswordVaultStrength } from '@/lib/password-generator-logic';
-import type { GeneratorMode } from '@/hooks/use-password-generator-workflow';
+import type { GeneratorMode } from '@/hooks/use-password-generator-state';
 
 export interface PasswordHeroStageProps {
   password: string;
@@ -67,6 +67,7 @@ export function PasswordHeroStage({
     <div className="w-full flex flex-col items-center justify-center text-center py-8 sm:py-14 px-4 border-b border-zinc-200/80 dark:border-white/10 relative">
       {/* The Hero Monospace Output */}
       <div
+        aria-live="polite"
         className={`w-full max-w-5xl font-mono ${textSizeClass} font-normal break-all select-all py-3 transition-opacity duration-150`}
       >
         {renderedCharacters}

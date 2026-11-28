@@ -1,13 +1,25 @@
-import React from 'react';
+import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
-import { ConversionDropzone, ImageNextActionModal, type ConversionFormat } from '@/components/conversion';
+import {
+  ConversionDropzone,
+  ImageNextActionModal,
+  type ConversionFormat,
+} from '@/components/conversion';
 import { useLocale } from '@/hooks/use-locale';
-import { useWatermarkWorkflow } from '@/hooks/use-watermark-workflow';
-import { WatermarkStudioHeader } from '@/components/watermark-image/WatermarkStudioHeader';
-import { WatermarkCanvasViewport } from '@/components/watermark-image/WatermarkCanvasViewport';
-import { WatermarkControlPanel } from '@/components/watermark-image/WatermarkControlPanel';
+import { useFileDrop } from '@/hooks/use-file-drop';
+import { downloadBlob } from '@/lib/download';
+import { WatermarkWorkbench } from '@/components/watermark-image';
+import {
+  ACCEPTED_WATERMARK_IMAGE_MIMES,
+  MAX_WATERMARK_IMAGE_BYTES,
+  getWatermarkedFilename,
+  type OutputFormat,
+} from '@/lib/watermark-logic';
+import { createWatermarkImageEngine } from '@/engine/engines/watermark-image-engine';
+import { useToolWorkflow } from '@/engine/use-tool-workflow';
+import { useWatermarkImageState } from '@/hooks/use-watermark-image-state';
 
 const SOURCE_IMAGE_FORMAT: ConversionFormat = {
   name: 'Image',
@@ -19,31 +31,109 @@ const SOURCE_IMAGE_FORMAT: ConversionFormat = {
 
 export default function WatermarkImage() {
   const { t, isFr } = useLocale();
+  const [isNextActionOpen, setIsNextActionOpen] = useState(false);
+  const [exportedResult, setExportedResult] = useState<{ blob: Blob; filename: string } | null>(null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
   const {
-    file,
+    config,
+    outputFormat,
     previewUrl,
     originalDims,
-    isDragging,
-    setIsDragging,
-    config,
-    setConfig,
     isHoldingOriginal,
-    setIsHoldingOriginal,
-    isExporting,
-    error,
-    exportedResult,
-    isNextActionOpen,
-    setIsNextActionOpen,
+    isExportMenuOpen,
     canvasRef,
     viewportContainerRef,
-    handleFiles,
-    handleFullReset,
-    handleTogglePosition,
-    handleExportWithFormat,
+    hasModifications,
     selectedFont,
     colorSwatches,
-  } = useWatermarkWorkflow(isFr);
+    setConfig,
+    setOutputFormat,
+    setIsHoldingOriginal,
+    setIsExportMenuOpen,
+    handleResetConfig,
+    handleResetState,
+    handleTogglePosition,
+  } = useWatermarkImageState(selectedFile);
+
+  const engine = useMemo(
+    () => createWatermarkImageEngine({ config, outputFormat, quality: 0.94, isFr }),
+    [config, outputFormat, isFr]
+  );
+
+  const {
+    inputFile,
+    isProcessing: isExporting,
+    error,
+    handleFileSelect: selectFileWorkflow,
+    handleExecute,
+    handleReset: resetWorkflow,
+  } = useToolWorkflow<File, Blob>({
+    engine,
+    acceptedMimeTypes: ACCEPTED_WATERMARK_IMAGE_MIMES,
+    maxFileSizeBytes: MAX_WATERMARK_IMAGE_BYTES,
+    toolSlug: 'watermark-image',
+    category: 'image',
+    autoConsumeHandoff: true,
+  });
+
+  const handleFileSelect = useCallback(
+    (file: File) => {
+      setSelectedFile(file);
+      selectFileWorkflow(file);
+    },
+    [selectFileWorkflow]
+  );
+
+  const activeFile = inputFile || selectedFile;
+
+  useEffect(() => {
+    if (inputFile && inputFile !== selectedFile) {
+      setSelectedFile(inputFile);
+    }
+  }, [inputFile, selectedFile]);
+
+  const { isDragging, handleDragOver, handleDragLeave, handleDrop } = useFileDrop({
+    onFileSelected: handleFileSelect,
+  });
+
+  const handleFiles = useCallback(
+    (files: File[]) => {
+      if (files.length > 0) {
+        handleFileSelect(files[0]);
+      }
+    },
+    [handleFileSelect]
+  );
+
+  const handleFullReset = useCallback(() => {
+    resetWorkflow();
+    setSelectedFile(null);
+    handleResetState();
+    setIsNextActionOpen(false);
+    setExportedResult(null);
+  }, [resetWorkflow, handleResetState]);
+
+  const handleExportWithFormat = useCallback(
+    async (fmt: OutputFormat) => {
+      if (!activeFile) return;
+      engine.defaultOptions.outputFormat = fmt;
+      setOutputFormat(fmt);
+      setIsExportMenuOpen(false);
+
+      const res = await handleExecute();
+
+      if (res?.data) {
+        const filename = res.filename || getWatermarkedFilename(activeFile.name, fmt);
+        downloadBlob(res.data, filename);
+        setExportedResult({ blob: res.data, filename });
+        setTimeout(() => {
+          setIsNextActionOpen(true);
+        }, 450);
+      }
+    },
+    [activeFile, engine, handleExecute, setOutputFormat, setIsExportMenuOpen]
+  );
 
   const titleText =
     t.tools?.['watermark-image']?.title ??
@@ -68,8 +158,7 @@ export default function WatermarkImage() {
       <ToolWorkspace noGrid={true}>
         <div className="w-full">
           <AnimatePresence mode="wait">
-            {/* Scène 1 : Dropzone Canonique Standardisée (Règle 23) */}
-            {!file && (
+            {!activeFile && (
               <motion.div
                 key="upload-scene"
                 initial={{ opacity: 0, y: 12 }}
@@ -91,69 +180,40 @@ export default function WatermarkImage() {
                       : 'Add a typographic signature ©, legal notice or anti-theft diagonal pattern in high resolution.'
                   }
                   buttonLabel={isFr ? 'Sélectionner une image' : 'Select an image'}
-                  accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/tiff"
+                  accept={ACCEPTED_WATERMARK_IMAGE_MIMES.join(',')}
                   multiple={false}
                   isDragging={isDragging}
                   onFilesSelected={handleFiles}
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    setIsDragging(true);
-                  }}
-                  onDragLeave={() => setIsDragging(false)}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    setIsDragging(false);
-                    if (e.dataTransfer.files?.length) {
-                      handleFiles(Array.from(e.dataTransfer.files));
-                    }
-                  }}
+                  onDragOver={handleDragOver}
+                  onDragLeave={handleDragLeave}
+                  onDrop={handleDrop}
                 />
               </motion.div>
             )}
 
-            {/* Scène 2 : L'Atelier Studio de Marquage (Règle 35 : Pleine Largeur) */}
-            {file && previewUrl && (
-              <motion.div
-                key="watermark-studio"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.98 }}
-                transition={{ duration: 0.25, ease: [0.32, 0.72, 0, 1] }}
-                className="w-full space-y-4"
-              >
-                {/* Header Studio unifié avec Métadonnées, Comparateur et Action Dock */}
-                <WatermarkStudioHeader
-                  file={file}
-                  originalDims={originalDims}
-                  sourceFormatIcon={SOURCE_IMAGE_FORMAT.icon}
-                  onFullReset={handleFullReset}
-                  isHoldingOriginal={isHoldingOriginal}
-                  onToggleOriginal={() => setIsHoldingOriginal((prev) => !prev)}
-                  isExporting={isExporting}
-                  onExportWithFormat={handleExportWithFormat}
-                  onFastExport={() => handleExportWithFormat('png')}
-                  isFr={isFr}
-                />
-
-                {/* Split Workbench : Viewport interactif & Contrôles */}
-                <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                  <WatermarkCanvasViewport
-                    canvasRef={canvasRef}
-                    viewportContainerRef={viewportContainerRef}
-                    error={error}
-                    isFr={isFr}
-                  />
-
-                  <WatermarkControlPanel
-                    config={config}
-                    setConfig={setConfig}
-                    onTogglePosition={handleTogglePosition}
-                    selectedFont={selectedFont}
-                    colorSwatches={colorSwatches}
-                    isFr={isFr}
-                  />
-                </div>
-              </motion.div>
+            {activeFile && previewUrl && (
+              <WatermarkWorkbench
+                file={activeFile}
+                originalDims={originalDims}
+                config={config}
+                setConfig={setConfig}
+                onTogglePosition={handleTogglePosition}
+                selectedFont={selectedFont}
+                colorSwatches={colorSwatches}
+                hasModifications={hasModifications}
+                isHoldingOriginal={isHoldingOriginal}
+                setIsHoldingOriginal={setIsHoldingOriginal}
+                isExportMenuOpen={isExportMenuOpen}
+                setIsExportMenuOpen={setIsExportMenuOpen}
+                isExporting={isExporting}
+                error={error}
+                canvasRef={canvasRef}
+                viewportContainerRef={viewportContainerRef}
+                isFr={isFr}
+                onFullReset={handleFullReset}
+                onResetConfig={handleResetConfig}
+                onExportWithFormat={handleExportWithFormat}
+              />
             )}
           </AnimatePresence>
         </div>

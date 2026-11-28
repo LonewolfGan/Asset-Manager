@@ -59,19 +59,32 @@ async function createSamplePdfDocument(): Promise<Buffer> {
   return Buffer.from(bytes);
 }
 
+function createMockRes() {
+  const headers: Record<string, string> = {};
+  let body: Buffer | null = null;
+  let status = 200;
+  let json: any = null;
+
+  const res = {
+    status(code: number) { status = code; return this; },
+    set(key: string, value: string) { headers[key] = value; return this; },
+    setHeader(key: string, value: string) { headers[key] = value; return this; },
+    send(data: Buffer) { body = data; return this; },
+    json(data: any) { json = data; return this; },
+  } as any;
+
+  return { res, headers, getBody: () => body, getStatus: () => status, getJson: () => json };
+}
+
 describe("PDF to Text High-Fidelity Engine & Handler (TDD)", () => {
   it("rejects empty or non-PDF buffers with descriptive error", async () => {
     await assert.rejects(
-      async () => {
-        await convertPdfToText(Buffer.alloc(0));
-      },
+      async () => { await convertPdfToText(Buffer.alloc(0)); },
       /Invalid or empty PDF input buffer/i
     );
 
     await assert.rejects(
-      async () => {
-        await convertPdfToText(Buffer.from("THIS_IS_NOT_A_VALID_PDF_BUFFER"));
-      },
+      async () => { await convertPdfToText(Buffer.from("THIS_IS_NOT_A_VALID_PDF_BUFFER")); },
       /Invalid or corrupt PDF header/i
     );
   });
@@ -81,7 +94,6 @@ describe("PDF to Text High-Fidelity Engine & Handler (TDD)", () => {
     const font = await doc.embedFont(StandardFonts.Helvetica);
     const page = doc.addPage([595.28, 841.89]);
 
-    // Paragraph with word hyphenated across line break within a block
     page.drawText("This text has de-hyphen-\nation tested cleanly.", {
       x: 50,
       y: 750,
@@ -89,8 +101,6 @@ describe("PDF to Text High-Fidelity Engine & Handler (TDD)", () => {
       font,
       lineHeight: 14,
     });
-
-    // Second column / sidebar
     page.drawText("Column Two Sidebar Notes", {
       x: 320,
       y: 750,
@@ -99,7 +109,6 @@ describe("PDF to Text High-Fidelity Engine & Handler (TDD)", () => {
     });
 
     const pdfBuf = Buffer.from(await doc.save());
-
     const result = await convertPdfToText(pdfBuf);
     const text = result.toString("utf-8");
     assert.match(text, /de-hyphenation/i, "Hyphenated word across line break must be rejoined");
@@ -110,134 +119,74 @@ describe("PDF to Text High-Fidelity Engine & Handler (TDD)", () => {
     );
   });
 
-  it("handlePdfToText sets Content-Disposition and text/plain MIME type by default", async () => {
+  it("handlePdfToText sets Content-Disposition, text/plain MIME and telemetry headers", async () => {
     const pdfBuf = await createSamplePdfDocument();
-    const capturedHeaders: Record<string, string> = {};
-    let capturedBody: Buffer | null = null;
-    let capturedStatus: number | null = null;
-
+    const { res, headers, getBody } = createMockRes();
     const req = {
-      file: {
-        buffer: pdfBuf,
-        originalname: "analysis whitepaper.pdf",
-      },
+      file: { buffer: pdfBuf, originalname: "analysis whitepaper.pdf" },
       headers: {},
-    } as any;
-
-    const res = {
-      status(code: number) {
-        capturedStatus = code;
-        return this;
-      },
-      set(key: string, value: string) {
-        capturedHeaders[key] = value;
-        return this;
-      },
-      setHeader(key: string, value: string) {
-        capturedHeaders[key] = value;
-        return this;
-      },
-      send(data: Buffer) {
-        capturedBody = data;
-        return this;
-      },
-      json() {
-        return this;
-      },
     } as any;
 
     await handlePdfToText(req, res);
 
-    assert.ok(capturedBody !== null, "Body must be returned");
-    assert.equal(capturedHeaders["Content-Type"], TEXT_MIME_TYPE, "Content-Type must be text/plain; charset=utf-8");
-    assert.match(
-      capturedHeaders["Content-Disposition"] ?? "",
-      /analysis%20whitepaper\.txt/,
-      "Content-Disposition must contain properly encoded .txt filename"
-    );
+    assert.ok(getBody() !== null, "Body must be returned");
+    assert.equal(headers["Content-Type"], TEXT_MIME_TYPE);
+    assert.match(headers["Content-Disposition"] ?? "", /analysis%20whitepaper\.txt/);
+    assert.equal(headers["X-Conversion-Engine"], "pymupdf-text-engine");
+    assert.equal(headers["X-Page-Count"], "2");
+    assert.ok(Number(headers["X-Original-Size"]) > 0);
+    assert.ok(Number(headers["X-Converted-Size"]) > 0);
+  });
+
+  it("handlePdfToText returns 413 when file exceeds 50MB ceiling", async () => {
+    const { res, getStatus, getJson } = createMockRes();
+    const bigBuffer = Buffer.alloc(51 * 1024 * 1024);
+    bigBuffer.write("%PDF-1.4");
+    const req = {
+      file: { buffer: bigBuffer, originalname: "huge.pdf" },
+      headers: {},
+    } as any;
+
+    await handlePdfToText(req, res);
+    assert.equal(getStatus(), 413);
+    assert.equal(getJson()?.code, "PAYLOAD_TOO_LARGE");
   });
 
   it("handlePdfToText supports Accept: application/json for backward compatibility", async () => {
     const pdfBuf = await createSamplePdfDocument();
-    let jsonResult: any = null;
-
+    const { res, getJson } = createMockRes();
     const req = {
-      file: {
-        buffer: pdfBuf,
-        originalname: "report.pdf",
-      },
-      headers: {
-        accept: "application/json",
-      },
-    } as any;
-
-    const res = {
-      status() { return this; },
-      set() { return this; },
-      setHeader() { return this; },
-      send() { return this; },
-      json(data: any) {
-        jsonResult = data;
-        return this;
-      },
+      file: { buffer: pdfBuf, originalname: "report.pdf" },
+      headers: { accept: "application/json" },
     } as any;
 
     await handlePdfToText(req, res);
 
-    assert.ok(jsonResult !== null, "jsonResult must be populated");
-    assert.equal(typeof jsonResult.text, "string");
-    assert.match(jsonResult.text, /Architecture Whitepaper 2026/);
+    const json = getJson();
+    assert.ok(json !== null, "jsonResult must be populated");
+    assert.equal(typeof json.text, "string");
+    assert.match(json.text, /Architecture Whitepaper 2026/);
   });
 
   it("handlePdfToText returns 400 NO_FILE if no file is uploaded", async () => {
-    let statusCode = 200;
-    let jsonPayload: any = null;
-
+    const { res, getStatus, getJson } = createMockRes();
     const req = { headers: {} } as any;
-    const res = {
-      status(code: number) {
-        statusCode = code;
-        return this;
-      },
-      json(data: any) {
-        jsonPayload = data;
-        return this;
-      },
-    } as any;
 
     await handlePdfToText(req, res);
-
-    assert.equal(statusCode, 400);
-    assert.equal(jsonPayload?.code, "NO_FILE");
+    assert.equal(getStatus(), 400);
+    assert.equal(getJson()?.code, "NO_FILE");
   });
 
   it("handlePdfToText returns 400 INVALID_PDF on corrupt or invalid PDF input", async () => {
-    let statusCode = 200;
-    let jsonPayload: any = null;
-
+    const { res, getStatus, getJson } = createMockRes();
     const req = {
-      file: {
-        buffer: Buffer.from("%PDF-corrupted-stream-failure"),
-        originalname: "damaged.pdf",
-      },
+      file: { buffer: Buffer.from("%PDF-corrupted-stream-failure"), originalname: "damaged.pdf" },
       headers: {},
     } as any;
 
-    const res = {
-      status(code: number) {
-        statusCode = code;
-        return this;
-      },
-      json(data: any) {
-        jsonPayload = data;
-        return this;
-      },
-    } as any;
-
     await handlePdfToText(req, res);
-
-    assert.equal(statusCode, 400);
-    assert.equal(jsonPayload?.code, "INVALID_PDF");
+    assert.equal(getStatus(), 400);
+    assert.equal(getJson()?.code, "INVALID_PDF");
   });
 
   it("executes inside an isolated workspace and cleans up temporary directories without leaks", async () => {

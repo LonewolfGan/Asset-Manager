@@ -8,7 +8,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuLabel,
 } from '@/components/ui/dropdown-menu';
-import type { LoremFormat } from '@/hooks/use-lorem-ipsum-workflow';
+import type { LoremFormat } from '@/hooks/use-lorem-ipsum-state';
 
 export interface LoremActionDockProps {
   fullText: string;

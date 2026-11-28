@@ -2,11 +2,13 @@
 """
 High-fidelity PDF to Markdown (GFM) extractor for EverydayTools Hub.
 Extracts structural tables, headers, lists, and formatting via PyMuPDF4LLM 2.0.
+Outputs JSON telemetry to stdout on success.
 """
 import sys
 import os
 import argparse
 import unicodedata
+import json
 
 
 def extract_pdf_to_markdown(pdf_path: str, output_path: str) -> None:
@@ -29,7 +31,8 @@ def extract_pdf_to_markdown(pdf_path: str, output_path: str) -> None:
             sys.stderr.write("Error: PDF document is encrypted or password-protected\n")
             sys.exit(2)
 
-        if len(doc) == 0:
+        page_count = len(doc)
+        if page_count == 0:
             sys.stderr.write("Error: PDF document contains zero pages\n")
             sys.exit(1)
 
@@ -45,6 +48,15 @@ def extract_pdf_to_markdown(pdf_path: str, output_path: str) -> None:
 
         with open(output_path, "w", encoding="utf-8") as f:
             f.write(text)
+
+        output_size = os.path.getsize(output_path)
+        metadata = {
+            "status": "ok",
+            "pageCount": page_count,
+            "convertedSize": output_size,
+        }
+        sys.stdout.write(json.dumps(metadata) + "\n")
+        sys.stdout.flush()
 
     except Exception as exc:
         sys.stderr.write(f"Extraction failed: {str(exc)}\n")

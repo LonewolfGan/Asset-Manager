@@ -1,6 +1,6 @@
 import React from 'react';
 import { StudioCodeEditor } from '@/components/ui/studio-code-editor';
-import type { AiScrubberWorkflow } from '@/hooks/use-ai-scrubber-workflow';
+import type { AiScrubberWorkflow } from '@/hooks/use-ai-scrubber-state';
 
 export interface AiScrubberInputPaneProps {
   workflow: AiScrubberWorkflow;

@@ -2,7 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Download, CheckCircle2 } from 'lucide-react';
 import { formatBytes } from '@/lib/utils';
-import type { FaviconWorkflowResult } from '@/hooks/use-favicon-workflow';
+import type { FaviconWorkflowResult } from '@/hooks/use-favicon-state';
 
 interface FaviconAlertsProps {
   error: string | null;

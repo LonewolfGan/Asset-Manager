@@ -3,7 +3,7 @@ import { Upload, RefreshCw, X, FileCode, Sparkles } from 'lucide-react';
 import { ActionTooltip } from '@/components/ui/tooltip';
 import { useLocale } from '@/hooks/use-locale';
 import { formatBytes } from '@/lib/hash-generator-export';
-import type { InputMode, FileData } from '@/hooks/use-hash-generator-workflow';
+import type { InputMode, FileData } from '@/hooks/use-hash-generator-state';
 
 interface HashGeneratorSourceAreaProps {
   inputMode: InputMode;

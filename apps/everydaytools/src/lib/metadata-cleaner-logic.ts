@@ -10,6 +10,111 @@ export interface CleanResult {
   tagsBeforeCount: number;
 }
 
+export const MAX_METADATA_CLEANER_BYTES = 50 * 1024 * 1024; // 50MB
+
+export const ALLOWED_METADATA_EXTENSIONS = ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'tiff', 'tif'];
+
+export const ALLOWED_METADATA_MIMES = [
+  'application/pdf',
+  'image/jpeg',
+  'image/jpg',
+  'image/png',
+  'image/webp',
+  'image/tiff',
+];
+
+export function validateMetadataFile(
+  file: File,
+  isFr: boolean = true
+): { valid: boolean; error?: string } {
+  if (!file || file.size === 0) {
+    return {
+      valid: false,
+      error: isFr ? 'Le fichier est vide' : 'The file is empty',
+    };
+  }
+
+  if (file.size > MAX_METADATA_CLEANER_BYTES) {
+    return {
+      valid: false,
+      error: isFr
+        ? 'Fichier trop volumineux (maximum 50 Mo)'
+        : 'File too large (maximum 50 MB)',
+    };
+  }
+
+  const ext = file.name.split('.').pop()?.toLowerCase() || '';
+  const hasValidExt = ALLOWED_METADATA_EXTENSIONS.includes(ext);
+  const hasValidMime =
+    ALLOWED_METADATA_MIMES.includes(file.type?.toLowerCase()) ||
+    file.type.startsWith('image/');
+
+  if (!hasValidExt && !hasValidMime) {
+    return {
+      valid: false,
+      error: isFr
+        ? 'Format de fichier non supporté. Formats acceptés : PDF, JPG, PNG, WEBP, TIFF'
+        : 'Unsupported file format. Supported formats: PDF, JPG, PNG, WEBP, TIFF',
+    };
+  }
+
+  return { valid: true };
+}
+
+export function cleanErrorMessage(error: unknown, isFr: boolean = true): string {
+  if (!error) {
+    return isFr
+      ? 'Une erreur est survenue lors du nettoyage'
+      : 'An error occurred during cleaning';
+  }
+
+  let msg = typeof error === 'string' ? error : error instanceof Error ? error.message : '';
+  if (!msg || msg.trim().length === 0) {
+    return isFr
+      ? 'Une erreur est survenue lors du nettoyage'
+      : 'An error occurred during cleaning';
+  }
+
+  // Neutralize system paths, stack traces, and library internals
+  msg = msg.replace(/\/[a-zA-Z0-9_\-./]+/g, '');
+  msg = msg.replace(/\b(Sharp|piexif|libvips|VipsJpeg|VipsPng|pdf-lib|C\+\+)\b/gi, '');
+  msg = msg.replace(/\s{2,}/g, ' ').trim();
+
+  if (/abort/i.test(msg)) {
+    return isFr ? 'Opération annulée' : 'Operation cancelled';
+  }
+
+  if (/encrypt|mot de passe|password/i.test(msg)) {
+    return isFr
+      ? 'Le document PDF est protégé par mot de passe'
+      : 'The PDF document is password-protected';
+  }
+
+  if (/50\s*(Mo|MB)/i.test(msg)) {
+    return isFr
+      ? 'Fichier trop volumineux (maximum 50 Mo)'
+      : 'File too large (maximum 50 MB)';
+  }
+
+  if (/vide|empty/i.test(msg)) {
+    return isFr ? 'Le fichier est vide' : 'The file is empty';
+  }
+
+  if (/(unsupported|non support)/i.test(msg)) {
+    return isFr
+      ? 'Format de fichier non supporté'
+      : 'Unsupported file format';
+  }
+
+  if (msg.length < 5) {
+    return isFr
+      ? 'Une erreur est survenue lors du nettoyage'
+      : 'An error occurred during cleaning';
+  }
+
+  return msg;
+}
+
 export function getSourceDropzoneFormat(isFr: boolean): ConversionFormat {
   return {
     name: isFr ? 'Fichier' : 'File',

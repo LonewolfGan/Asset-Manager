@@ -11,6 +11,31 @@ export interface CompressionPreset {
   description: string;
 }
 
+export interface CompressResultData {
+  blob: Blob;
+  filename: string;
+  sizeBefore: number;
+  sizeAfter: number;
+  gain: number;
+}
+
+export const MAX_IMAGE_COMPRESS_BYTES = 50 * 1024 * 1024; // 50 MB
+
+export const ALLOWED_IMAGE_COMPRESS_MIMES = [
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/avif',
+] as const;
+
+export const ALLOWED_IMAGE_COMPRESS_EXTENSIONS = [
+  'jpg',
+  'jpeg',
+  'png',
+  'webp',
+  'avif',
+] as const;
+
 export const COMPRESSION_PRESETS = [
   { id: 'lossless', name: 'Sans perte', quality: 95, ratio: 0.9 },
   { id: 'balanced', name: 'Équilibrée', quality: 80, ratio: 0.4 },
@@ -59,6 +84,55 @@ export function getCompressionPresets(isFr: boolean): CompressionPreset[] {
         : 'Aggressive compression to minimize file size.',
     },
   ];
+}
+
+/**
+ * Validates a file for image compression (type and 50MB size limit)
+ */
+export function validateImageCompressFile(file: File): {
+  valid: boolean;
+  error?: 'file_too_large' | 'unsupported_type';
+} {
+  if (file.size > MAX_IMAGE_COMPRESS_BYTES) {
+    return { valid: false, error: 'file_too_large' };
+  }
+
+  const isMimeValid = (ALLOWED_IMAGE_COMPRESS_MIMES as readonly string[]).includes(file.type);
+  const extMatch = file.name.match(/\.([a-z0-9]+)$/i);
+  const ext = extMatch ? extMatch[1].toLowerCase() : '';
+  const isExtValid = (ALLOWED_IMAGE_COMPRESS_EXTENSIONS as readonly string[]).includes(ext);
+
+  if (!isMimeValid && !isExtValid) {
+    return { valid: false, error: 'unsupported_type' };
+  }
+
+  return { valid: true };
+}
+
+/**
+ * Sanitizes server error message removing internal Sharp / C++ paths and provides bilingual fallbacks
+ */
+export function cleanErrorMessage(rawError: unknown, isFr: boolean): string {
+  if (!rawError) {
+    return isFr ? 'Échec de la compression.' : 'Compression failed.';
+  }
+
+  let message = typeof rawError === 'string' ? rawError : (rawError as any).message || '';
+  if (!message.trim()) {
+    return isFr ? 'Échec de la compression.' : 'Compression failed.';
+  }
+
+  // Strip path prefixes and Sharp/libvips internal references
+  message = message.replace(/^Error at\s+[^:]+:\s*/i, '');
+  message = message.replace(/([a-zA-Z]:)?[\\/]([a-zA-Z0-9_.-]+[\\/])+[a-zA-Z0-9_.-]*/g, '');
+  message = message.replace(/sharp|libvips|vips/gi, '').trim();
+  message = message.replace(/^:\s*/, '').trim();
+
+  if (!message) {
+    return isFr ? 'Échec de la compression.' : 'Compression failed.';
+  }
+
+  return message;
 }
 
 /**

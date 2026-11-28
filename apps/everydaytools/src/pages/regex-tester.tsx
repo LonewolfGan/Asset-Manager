@@ -1,7 +1,7 @@
 import React from 'react';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { useLocale } from '@/hooks/use-locale';
-import { useRegexTesterWorkflow } from '@/hooks/use-regex-tester-workflow';
+import { useRegexTesterState } from '@/hooks/use-regex-tester-state';
 import { RegexTopBar } from '@/components/regex-tester/RegexTopBar';
 import { RegexWorkbench } from '@/components/regex-tester/RegexWorkbench';
 
@@ -12,7 +12,7 @@ export default function RegexTester() {
     t.tools['regex-tester']?.description ??
     'Test and debug regular expressions in real-time with pattern presets, cheat sheet, and match explanations.';
 
-  const workflow = useRegexTesterWorkflow(isFr);
+  const workflow = useRegexTesterState(isFr);
 
   return (
     <ToolPageLayout

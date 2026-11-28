@@ -7,6 +7,7 @@ text ghosting, while rebuilding 100% editable vector text boxes in python-pptx.
 import sys
 import os
 import io
+import json
 import argparse
 
 
@@ -25,9 +26,11 @@ def convert_pdf_to_pptx(pdf_path: str, pptx_path: str) -> None:
         sys.exit(1)
 
     doc = None
+    total_pages = 0
     try:
         doc = pymupdf.open(pdf_path)
-        if len(doc) == 0:
+        total_pages = len(doc)
+        if total_pages == 0:
             sys.stderr.write("Error: PDF document contains zero pages\n")
             sys.exit(1)
 
@@ -137,6 +140,11 @@ def convert_pdf_to_pptx(pdf_path: str, pptx_path: str) -> None:
     if not os.path.isfile(pptx_path) or os.path.getsize(pptx_path) == 0:
         sys.stderr.write("Error: conversion failed to produce output PPTX file\n")
         sys.exit(1)
+
+    print(json.dumps({
+        "slideCount": total_pages,
+        "convertedSize": os.path.getsize(pptx_path)
+    }))
 
 
 def main():

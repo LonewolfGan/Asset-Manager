@@ -2,13 +2,13 @@ import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertCircle } from 'lucide-react';
 import { useLocale } from '@/hooks/use-locale';
-import { IMAGE_FORMAT } from '../lib/image-crop-logic';
-import { ConversionDropzone } from '../components/conversion/ConversionDropzone';
-import { ImageNextActionModal } from '../components/conversion/ImageNextActionModal';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
-import { useImageCropWorkflow } from '../hooks/use-image-crop-workflow';
+import { ConversionDropzone } from '../components/conversion/ConversionDropzone';
+import { ImageNextActionModal } from '../components/conversion/ImageNextActionModal';
 import { ImageCropWorkbench } from '../components/image-crop/ImageCropWorkbench';
+import { IMAGE_FORMAT } from '../lib/image-crop-logic';
+import { useImageCropWorkflow } from '../hooks/use-image-crop-workflow';
 
 export default function ImageCrop() {
   const { t, isFr } = useLocale();
@@ -21,7 +21,6 @@ export default function ImageCrop() {
     origH,
     aspectRatio,
     imgObj,
-    resultPreviewUrl,
     result,
     isDragging,
     isProcessing,
@@ -43,7 +42,7 @@ export default function ImageCrop() {
     handleFullReset,
     croppedRatioLabel,
     surfaceRetainedPct,
-  } = useImageCropWorkflow();
+  } = useImageCropWorkflow(isFr);
 
   const handleOpenMoreActions = React.useCallback(async () => {
     if (!file) return;
@@ -77,7 +76,6 @@ export default function ImageCrop() {
     >
       <ToolWorkspace noGrid>
         <div className="w-full">
-          {/* Alerte Erreur */}
           <AnimatePresence>
             {error && (
               <motion.div
@@ -103,7 +101,6 @@ export default function ImageCrop() {
           </AnimatePresence>
 
           <AnimatePresence mode="wait">
-            {/* ─── SCÈNE 1 : DROPZONE CANONIQUE (max-w-5xl mx-auto) ─── */}
             {!file && (
               <motion.div
                 key="dropzone-scene"
@@ -132,7 +129,6 @@ export default function ImageCrop() {
               </motion.div>
             )}
 
-            {/* ─── SCÈNE 2 : L'ATELIER STUDIO PRO IN-PLACE ─── */}
             {file && (
               <motion.div
                 key="studio-scene"
@@ -148,6 +144,7 @@ export default function ImageCrop() {
                   origH={origH}
                   isModified={isModified}
                   isProcessing={isProcessing}
+                  isFr={isFr}
                   onFullReset={handleFullReset}
                   onResetCrop={handleResetCrop}
                   onProcessCrop={handleProcessCrop}

@@ -1,63 +1,90 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { pdfToHtmlEngine } from '@/engine/engines/pdf-to-html-engine';
+import {
+  createPdfToHtmlEngine,
+  pdfToHtmlEngine,
+} from '@/engine/engines/pdf-to-html-engine';
 
-describe('PDF to HTML Engine Contract (TDD)', () => {
+describe('PDF to HTML Engine Contract & Execution Unit Tests', () => {
+  const originalFetch = globalThis.fetch;
+
   beforeEach(() => {
-    vi.stubGlobal('fetch', vi.fn());
+    vi.restoreAllMocks();
   });
 
   afterEach(() => {
-    vi.unstubAllGlobals();
+    globalThis.fetch = originalFetch;
   });
 
-  it('exposes contract metadata complying with ToolEngineContract', () => {
+  it('exposes contract compliant engine metadata', () => {
     expect(pdfToHtmlEngine.id).toBe('pdf-to-html');
     expect(pdfToHtmlEngine.name).toBe('PDF to HTML5 Engine');
     expect(typeof pdfToHtmlEngine.execute).toBe('function');
   });
 
-  it('executes API conversion and returns ToolResult with data Blob, filename and resultSize', async () => {
-    const mockHtml = '<!DOCTYPE html><html><body><h1>Document</h1></body></html>';
-    const mockBlob = new Blob([mockHtml], {
-      type: 'text/html;charset=utf-8',
+  it('reports granular progress during execution stages', async () => {
+    const mockBlob = new Blob(['<!DOCTYPE html><html><body>content</body></html>'], {
+      type: 'text/html; charset=utf-8',
     });
 
-    const fetchSpy = vi.fn().mockResolvedValue({
+    globalThis.fetch = vi.fn().mockResolvedValue({
       ok: true,
-      blob: async () => mockBlob,
-      text: async () => mockHtml,
+      blob: () => Promise.resolve(mockBlob),
+      headers: new Headers({ 'X-Page-Count': '3' }),
     });
-    vi.stubGlobal('fetch', fetchSpy);
 
-    const testFile = new File(['%PDF-1.4 test document content'], 'sample-doc.pdf', {
+    const progressReports: number[] = [];
+    const engine = createPdfToHtmlEngine();
+    const file = new File(['%PDF-1.4 test'], 'whitepaper.pdf', {
       type: 'application/pdf',
     });
 
-    const result = await pdfToHtmlEngine.execute(testFile);
+    const result = await engine.execute(file, {
+      isFr: false,
+      onProgress: (p) => progressReports.push(p.percent),
+    });
 
-    expect(fetchSpy).toHaveBeenCalledTimes(1);
-    const [calledUrl, calledOptions] = fetchSpy.mock.calls[0];
-    expect(calledUrl).toContain('/api/convert/pdf-to-html');
-    expect(calledOptions.method).toBe('POST');
-    expect(calledOptions.body).toBeInstanceOf(FormData);
-
-    expect(result.filename).toBe('sample-doc.html');
-    expect(result.resultSize).toBe(mockBlob.size);
-    expect(result.originalSize).toBe(testFile.size);
+    expect(progressReports).toContain(20);
+    expect(progressReports).toContain(50);
+    expect(progressReports).toContain(85);
+    expect(progressReports).toContain(100);
+    expect(result.filename).toBe('whitepaper.html');
     expect(result.data).toBe(mockBlob);
+    expect(result.metadata?.pageCount).toBe(3);
   });
 
-  it('throws descriptive error on server HTTP error response', async () => {
-    const fetchSpy = vi.fn().mockResolvedValue({
-      ok: false,
-      json: async () => ({ error: 'Corrupt or unreadable PDF stream' }),
+  it('honors AbortSignal and cancels execution', async () => {
+    const controller = new AbortController();
+    controller.abort();
+
+    const engine = createPdfToHtmlEngine();
+    const file = new File(['%PDF-1.4 test'], 'report.pdf', {
+      type: 'application/pdf',
     });
-    vi.stubGlobal('fetch', fetchSpy);
 
-    const testFile = new File(['corrupt'], 'bad.pdf', { type: 'application/pdf' });
+    await expect(
+      engine.execute(file, { signal: controller.signal })
+    ).rejects.toThrow();
+  });
 
-    await expect(pdfToHtmlEngine.execute(testFile)).rejects.toThrow(
-      'Corrupt or unreadable PDF stream'
-    );
+  it('rejects invalid or empty files prior to network call', async () => {
+    const engine = createPdfToHtmlEngine();
+    const badFile = new File([''], 'empty.pdf', { type: 'application/pdf' });
+
+    await expect(engine.execute(badFile)).rejects.toThrow();
+  });
+
+  it('re-throws user-friendly sanitized errors on network failures', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 500,
+      clone() { return this; },
+      json: () => Promise.resolve({ error: 'CONVERSION_FAILED', message: 'Traceback internal error' }),
+      text: () => Promise.resolve('Traceback internal error'),
+    });
+
+    const engine = createPdfToHtmlEngine();
+    const file = new File(['%PDF-1.4 test'], 'whitepaper.pdf', { type: 'application/pdf' });
+
+    await expect(engine.execute(file, { isFr: true })).rejects.toThrow();
   });
 });

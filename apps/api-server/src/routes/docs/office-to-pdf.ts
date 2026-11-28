@@ -8,88 +8,159 @@ import { mediumRateLimit } from "../../middlewares/rateLimit.js";
 import { apiError } from "../../lib/errors.js";
 import { sendPdf } from "./send-pdf.js";
 import { buildContentDisposition } from "../convert/convert-image.js";
+import { handleWordToPdf } from "../convert/word-to-pdf-handler.js";
+import { handleWordToText } from "../convert/word-to-text-handler.js";
+import { handleWordToMarkdown } from "../convert/word-to-markdown-handler.js";
+import { handleWordToHtml } from "../convert/word-to-html-handler.js";
+import { handleWordToEpub } from "../convert/word-to-epub-handler.js";
+import { handleExcelToPdf } from "../convert/excel-to-pdf-handler.js";
+import { handleExcelToCsv } from "../convert/excel-to-csv-handler.js";
+import { handleCsvToExcel } from "../convert/csv-to-excel-handler.js";
+import { handleCsvToJson } from "../convert/csv-to-json-handler.js";
+import { handleJsonToCsv } from "../convert/json-to-csv-handler.js";
+import { handleHtmlToMarkdown } from "../convert/html-to-markdown-handler.js";
+import { handleMarkdownToDocx } from "../convert/markdown-to-docx-handler.js";
 
 const router = Router();
 
 // ─────────────────────────────────────────────────────────
 // POST /tools/word-to-pdf
-// LibreOffice headless — full fidelity (fonts, images, colours, tables).
-// Falls back to mammoth→pdfkit if LibreOffice fails.
+// High-fidelity Word to PDF conversion via ProcessPool & LibreOffice/Gotenberg.
 // ─────────────────────────────────────────────────────────
-router.post("/tools/word-to-pdf", mediumRateLimit, upload.single("file"), guardDocument, async (req: Request, res: Response) => {
-  if (!req.file) { apiError(res, 400, "NO_FILE", "No file uploaded"); return; }
+router.post(
+  "/tools/word-to-pdf",
+  mediumRateLimit,
+  upload.single("file"),
+  guardDocument,
+  handleWordToPdf
+);
 
-  const mime = req.file.mimetype;
-  const isDocx = mime.includes("wordprocessingml") || mime.includes("msword") ||
-    /\.docx?$/i.test(req.file.originalname ?? "");
-  if (!isDocx) { apiError(res, 415, "UNSUPPORTED_TYPE", "Please upload a .docx or .doc file"); return; }
+// ─────────────────────────────────────────────────────────
+// POST /tools/word-to-text
+// High-fidelity Word to Text extraction via Mammoth / LibreOffice.
+// ─────────────────────────────────────────────────────────
+router.post(
+  "/tools/word-to-text",
+  mediumRateLimit,
+  upload.single("file"),
+  guardDocument,
+  handleWordToText
+);
 
-  const baseName = (req.file.originalname ?? "document").replace(/\.(docx?|doc)$/i, "");
+// ─────────────────────────────────────────────────────────
+// POST /tools/word-to-markdown
+// High-fidelity Word to Markdown extraction via Mammoth / LibreOffice + GFM Tables.
+// ─────────────────────────────────────────────────────────
+router.post(
+  "/tools/word-to-markdown",
+  mediumRateLimit,
+  upload.single("file"),
+  guardDocument,
+  handleWordToMarkdown
+);
 
-  try {
-    const ext = /\.docx$/i.test(req.file.originalname ?? "") ? "docx" : "doc";
-    const pdfBuf = await convertWithLibreOffice(req.file.buffer, ext, "pdf");
-    await sendPdf(res, pdfBuf, `${baseName}.pdf`);
-  } catch (_loErr) {
-    // Fallback: mammoth → pdfkit (layout-lossy but always works)
-    try {
-      const result = await mammoth.convertToHtml({ buffer: req.file.buffer });
-      const pdfBuf = await htmlToPdfBuffer(result.value);
-      await sendPdf(res, pdfBuf, `${baseName}.pdf`);
-    } catch (err) {
-      apiError(res, 500, "CONVERSION_FAILED", err instanceof Error ? err.message : "Conversion failed");
-    }
-  }
-});
+// ─────────────────────────────────────────────────────────
+// POST /tools/word-to-html
+// High-fidelity Word to HTML5 conversion via Mammoth / LibreOffice.
+// ─────────────────────────────────────────────────────────
+router.post(
+  "/tools/word-to-html",
+  mediumRateLimit,
+  upload.single("file"),
+  guardDocument,
+  handleWordToHtml
+);
+
+// ─────────────────────────────────────────────────────────
+// POST /tools/word-to-epub
+// High-fidelity Word to EPUB 3 conversion via Mammoth / LibreOffice.
+// ─────────────────────────────────────────────────────────
+router.post(
+  "/tools/word-to-epub",
+  mediumRateLimit,
+  upload.single("file"),
+  guardDocument,
+  handleWordToEpub
+);
 
 // ─────────────────────────────────────────────────────────
 // POST /tools/excel-to-pdf
-// LibreOffice headless — preserves grid, merged cells, colours, charts.
-// Falls back to xlsx→pdfkit if LibreOffice fails.
+// LibreOffice headless under ProcessPool with SheetJS + pdfkit fallback.
 // ─────────────────────────────────────────────────────────
-router.post("/tools/excel-to-pdf", mediumRateLimit, upload.single("file"), guardDocument, async (req: Request, res: Response) => {
-  if (!req.file) { apiError(res, 400, "NO_FILE", "No file uploaded"); return; }
+router.post(
+  "/tools/excel-to-pdf",
+  mediumRateLimit,
+  upload.single("file"),
+  guardDocument,
+  handleExcelToPdf
+);
 
-  const rawName = req.file.originalname ?? "spreadsheet";
-  const baseName = rawName.replace(/\.(xlsx?|xls|ods|csv)$/i, "");
-  const ext = rawName.includes(".") ? rawName.split(".").pop()?.toLowerCase() ?? "xlsx" : "xlsx";
+// ─────────────────────────────────────────────────────────
+// POST /tools/excel-to-csv
+// High-fidelity Delimited CSV export via SheetJS.
+// ─────────────────────────────────────────────────────────
+router.post(
+  "/tools/excel-to-csv",
+  mediumRateLimit,
+  upload.single("file"),
+  guardDocument,
+  handleExcelToCsv
+);
 
-  try {
-    const pdfBuf = await convertWithLibreOffice(req.file.buffer, ext, "pdf");
-    await sendPdf(res, pdfBuf, `${baseName}.pdf`);
-  } catch (_loErr) {
-    // Fallback: xlsx → pdfkit (text-only grid)
-    try {
-      const XLSX = await import("xlsx");
-      const wb = XLSX.read(req.file.buffer, { type: "buffer" });
-      const sheetName = (req.body?.sheet as string | undefined) ?? wb.SheetNames[0];
-      const ws = wb.Sheets[sheetName];
-      const rows = XLSX.utils.sheet_to_json<string[]>(ws, { header: 1, defval: "" }) as string[][];
+// ─────────────────────────────────────────────────────────
+// POST /tools/csv-to-excel
+// High-fidelity Delimited to OOXML export via SheetJS.
+// ─────────────────────────────────────────────────────────
+router.post(
+  "/tools/csv-to-excel",
+  mediumRateLimit,
+  upload.single("file"),
+  handleCsvToExcel
+);
 
-      const PDFDocument = (await import("pdfkit")).default;
-      const chunks: Buffer[] = [];
-      const doc = new PDFDocument({ margin: 40, size: "A4", layout: "landscape" });
-      doc.on("data", (c: Buffer) => chunks.push(c));
+// ─────────────────────────────────────────────────────────
+// POST /tools/csv-to-json
+// High-fidelity Delimited to JSON export.
+// ─────────────────────────────────────────────────────────
+router.post(
+  "/tools/csv-to-json",
+  mediumRateLimit,
+  upload.single("file"),
+  handleCsvToJson
+);
 
-      const pdfBuf = await new Promise<Buffer>((resolve, reject) => {
-        doc.on("end", () => resolve(Buffer.concat(chunks)));
-        doc.on("error", reject);
-        rows.forEach((row, ri) => {
-          const text = (Array.isArray(row) ? row : []).slice(0, 20)
-            .map((c) => String(c ?? "").trim().slice(0, 40)).join("  |  ");
-          if (!text.trim()) return;
-          if (ri === 0) doc.fontSize(9).font("Helvetica-Bold").text(text, { lineGap: 2 });
-          else doc.fontSize(8).font("Helvetica").text(text, { lineGap: 1 });
-        });
-        doc.end();
-      });
+// ─────────────────────────────────────────────────────────
+// POST /tools/json-to-csv
+// High-fidelity JSON to Delimited CSV export.
+// ─────────────────────────────────────────────────────────
+router.post(
+  "/tools/json-to-csv",
+  mediumRateLimit,
+  upload.single("file"),
+  handleJsonToCsv
+);
 
-      await sendPdf(res, pdfBuf, `${baseName}.pdf`);
-    } catch (err) {
-      apiError(res, 500, "CONVERSION_FAILED", err instanceof Error ? err.message : "Conversion failed");
-    }
-  }
-});
+// ─────────────────────────────────────────────────────────
+// POST /tools/html-to-markdown
+// High-fidelity HTML to GFM Markdown conversion.
+// ─────────────────────────────────────────────────────────
+router.post(
+  "/tools/html-to-markdown",
+  mediumRateLimit,
+  upload.single("file"),
+  handleHtmlToMarkdown
+);
+
+// ─────────────────────────────────────────────────────────
+// POST /tools/markdown-to-docx
+// High-fidelity Markdown to OOXML DOCX conversion.
+// ─────────────────────────────────────────────────────────
+router.post(
+  "/tools/markdown-to-docx",
+  mediumRateLimit,
+  upload.single("file"),
+  handleMarkdownToDocx
+);
 
 // ─────────────────────────────────────────────────────────
 // POST /tools/pptx-to-pdf

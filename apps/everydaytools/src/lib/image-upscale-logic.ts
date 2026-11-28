@@ -8,6 +8,99 @@ export interface UpscaleDimensions {
   scale: 2 | 4;
 }
 
+export const MAX_IMAGE_UPSCALE_BYTES = 50 * 1024 * 1024; // 50 MB
+
+export const ACCEPTED_IMAGE_UPSCALE_MIMES: readonly string[] = [
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/avif',
+  'image/tiff',
+  '.jpg',
+  '.jpeg',
+  '.png',
+  '.webp',
+  '.avif',
+  '.tiff',
+];
+
+export function validateImageUpscaleFile(
+  file: File | null | undefined,
+  isFr: boolean = true
+): { valid: boolean; error?: string } {
+  if (!file || !(file instanceof File)) {
+    return {
+      valid: false,
+      error: isFr ? 'Aucun fichier fourni.' : 'No file provided.',
+    };
+  }
+
+  if (file.size > MAX_IMAGE_UPSCALE_BYTES) {
+    return {
+      valid: false,
+      error: isFr
+        ? 'Le fichier dépasse la taille maximale autorisée (50 Mo).'
+        : 'File exceeds maximum size limit (50 MB).',
+    };
+  }
+
+  const type = file.type ? file.type.toLowerCase() : '';
+  const name = file.name ? file.name.toLowerCase() : '';
+
+  const isMimeValid = ACCEPTED_IMAGE_UPSCALE_MIMES.some((allowed) => {
+    if (allowed.startsWith('.')) {
+      return name.endsWith(allowed);
+    }
+    return type === allowed;
+  });
+
+  if (!isMimeValid) {
+    return {
+      valid: false,
+      error: isFr
+        ? 'Format non pris en charge. Veuillez sélectionner une image (PNG, JPEG, WebP, AVIF, TIFF).'
+        : 'Unsupported format. Please select an image (PNG, JPEG, WebP, AVIF, TIFF).',
+    };
+  }
+
+  return { valid: true };
+}
+
+export function cleanErrorMessage(error: unknown, isFr: boolean = true): string {
+  if (!error) {
+    return isFr
+      ? "Impossible d'agrandir l'image. Veuillez vérifier le fichier et réessayer."
+      : 'Unable to upscale image. Please check the file and try again.';
+  }
+
+  const rawMsg =
+    typeof error === 'string'
+      ? error
+      : error instanceof Error
+        ? error.message
+        : String(error);
+
+  const lower = rawMsg.toLowerCase();
+  const hasInfrastructureLeak =
+    lower.includes('sharp') ||
+    lower.includes('libvips') ||
+    lower.includes('vips') ||
+    lower.includes('c++') ||
+    lower.includes('buffer') ||
+    lower.includes('/tmp/') ||
+    lower.includes('/var/') ||
+    lower.includes('\\tmp\\') ||
+    lower.includes('segmentation');
+
+  if (hasInfrastructureLeak) {
+    return isFr
+      ? "Impossible d'agrandir l'image. Veuillez vérifier le fichier et réessayer."
+      : 'Unable to upscale image. Please check the file and try again.';
+  }
+
+  return rawMsg;
+}
+
 export function calculateUpscaleDimensions(
   origW: number,
   origH: number,

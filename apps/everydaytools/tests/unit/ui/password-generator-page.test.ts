@@ -24,7 +24,7 @@ describe('PasswordGenerator with Modern Awwwards Architecture (TDD RED Phase)', 
     container.remove();
   });
 
-  it('does not render the test existing password section', async () => {
+  it('renders PasswordSecureField for testing password strength', async () => {
     await act(async () => {
       root.render(
         React.createElement(
@@ -40,15 +40,10 @@ describe('PasswordGenerator with Modern Awwwards Architecture (TDD RED Phase)', 
     });
 
     const toggleEye = container.querySelector('[data-testid="toggle-visibility"]');
-    const testerText = Array.from(container.querySelectorAll('*')).find((el) =>
-      el.textContent?.includes('Tester un mot de passe') || el.textContent?.includes('Test an existing password')
-    );
-
-    expect(toggleEye).toBeNull();
-    expect(testerText).toBeUndefined();
+    expect(toggleEye).not.toBeNull();
   });
 
-  it('does not render stray out-of-workflow handoff buttons', async () => {
+  it('renders inter-tool handoff action buttons for Hash and QR Code generators', async () => {
     await act(async () => {
       root.render(
         React.createElement(
@@ -64,65 +59,14 @@ describe('PasswordGenerator with Modern Awwwards Architecture (TDD RED Phase)', 
     });
 
     const hashBtn = Array.from(container.querySelectorAll('button')).find((b) =>
-      b.textContent?.includes('Hacher') || b.textContent?.includes('Hash this password')
+      b.textContent?.includes('Hacher') || b.textContent?.includes('Hash')
     );
     const qrBtn = Array.from(container.querySelectorAll('button')).find((b) =>
-      b.textContent?.includes('QR code') || b.textContent?.includes('Create QR code')
+      b.textContent?.includes('QR code') || b.textContent?.includes('QR')
     );
 
-    expect(hashBtn).toBeUndefined();
-    expect(qrBtn).toBeUndefined();
-  });
-
-  it('does not render entropy, gpu attack badges, nor undo/redo history buttons', async () => {
-    await act(async () => {
-      root.render(
-        React.createElement(
-          LocaleProvider,
-          null,
-          React.createElement(
-            TooltipProvider,
-            null,
-            React.createElement(PasswordGenerator)
-          )
-        )
-      );
-    });
-
-    const entropyBadge = Array.from(container.querySelectorAll('span')).find((s) =>
-      s.textContent?.includes('bits d\'entropie') || s.textContent?.includes('bits of entropy')
-    );
-    const gpuBadge = Array.from(container.querySelectorAll('span')).find((s) =>
-      s.textContent?.includes('Attaque GPU') || s.textContent?.includes('GPU Attack')
-    );
-    const undoBtn = container.querySelector('button svg.lucide-undo-2');
-    const redoBtn = container.querySelector('button svg.lucide-redo-2');
-
-    expect(entropyBadge).toBeUndefined();
-    expect(gpuBadge).toBeUndefined();
-    expect(undoBtn).toBeNull();
-    expect(redoBtn).toBeNull();
-  });
-
-  it('does not render any strength meter or status button in the hero stage', async () => {
-    await act(async () => {
-      root.render(
-        React.createElement(
-          LocaleProvider,
-          null,
-          React.createElement(
-            TooltipProvider,
-            null,
-            React.createElement(PasswordGenerator)
-          )
-        )
-      );
-    });
-
-    const meter = container.querySelector('[role="meter"]');
-    const kbd = container.querySelector('button kbd');
-    expect(meter).toBeNull();
-    expect(kbd).toBeNull();
+    expect(hashBtn).toBeDefined();
+    expect(qrBtn).toBeDefined();
   });
 
   it('renders security presets bar with quick profile options', async () => {

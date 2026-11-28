@@ -1,48 +1,141 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { ToolWorkspace } from '@/components/ToolContent';
 import { formatBytes } from '@/lib/utils';
+import { downloadBlob } from '@/lib/download';
 import { CodeWorkspace } from '@/components/ui/code-workspace';
 import {
   ConversionDropzone,
   ConversionStaging,
   ConversionConduit,
   ConversionResult,
-  DocumentNextActionModal,
 } from '@/components/conversion';
 import { OcrLanguageSelector, OcrErrorBanner } from '@/components/ocr';
-import { useOcrWorkflow } from '@/hooks/use-ocr-workflow';
+import { useLocale } from '@/hooks/use-locale';
+import { useToolWorkflow } from '@/engine/use-tool-workflow';
+import { createImageOcrEngine } from '@/engine/engines/image-ocr-engine';
+import {
+  getSourceFormat,
+  getTargetFormat,
+  getSupportedLanguages,
+  calculateOcrStats,
+} from '@/lib/ocr-logic';
 
 export default function Ocr() {
+  const { t, isFr } = useLocale();
+  const tc = t.ocr;
+
+  const [lang, setLang] = useState<string>('fra+eng');
+  const [isDragging, setIsDragging] = useState<boolean>(false);
+
+  const sourceFormat = useMemo(() => getSourceFormat(isFr), [isFr]);
+  const targetFormat = useMemo(() => getTargetFormat(isFr), [isFr]);
+  const supportedLanguages = useMemo(() => getSupportedLanguages(isFr), [isFr]);
+
+  const engine = useMemo(
+    () => createImageOcrEngine({ isFr, lang }),
+    [isFr, lang]
+  );
+
   const {
-    t,
-    tc,
-    isFr,
-    sourceFormat,
-    targetFormat,
-    supportedLanguages,
-    file,
-    lang,
-    setLang,
+    inputFile,
+    result,
     isProcessing,
     progress,
     error,
+    handleFileSelect,
+    handleExecute,
+    handleReset: handleWorkflowReset,
     setError,
-    isDragging,
-    result,
-    validateAndSetFile,
-    handleDrop,
-    handleDragOver,
-    handleDragLeave,
-    handleExtract,
-    handleReset,
-    handleDownload,
-  } = useOcrWorkflow();
+  } = useToolWorkflow<File, Blob>({
+    engine,
+    acceptedMimeTypes: [
+      'image/*',
+      '.jpg',
+      '.jpeg',
+      '.png',
+      '.webp',
+      '.bmp',
+      '.tiff',
+      '.tif',
+      '.gif',
+    ],
+    maxFileSizeBytes: 20 * 1024 * 1024,
+    toolSlug: 'ocr',
+    category: 'utilities',
+    autoConsumeHandoff: true,
+  });
 
-  const [isNextActionOpen, setIsNextActionOpen] = useState(false);
+  const ocrResult = useMemo(() => {
+    if (!result?.data || !inputFile) return null;
+    const meta = (result.metadata as Record<string, any>) ?? {};
+    const text = (meta.text as string) || '';
+    const stats = calculateOcrStats(text);
+    const words = (meta.wordCount as number) ?? stats.wordCount;
+    const chars = (meta.charCount as number) ?? stats.charCount;
+    const sizeAfter = result.resultSize ?? result.data.size;
 
-  const title = t.tools['ocr']?.title ?? 'OCR : Image to Text';
+    return {
+      blob: result.data,
+      filename: result.filename,
+      sizeAfter,
+      sizeBefore: result.originalSize ?? inputFile.size,
+      text,
+      wordCount: words,
+      charCount: chars,
+      method: meta.method as string | undefined,
+      metadataText: `${words} ${isFr ? 'mots' : 'words'} · ${chars} ${isFr ? 'caractères' : 'characters'} · ${formatBytes(sizeAfter)}`,
+    };
+  }, [result, inputFile, isFr]);
+
+  const handleReset = useCallback(() => {
+    handleWorkflowReset();
+    setIsDragging(false);
+  }, [handleWorkflowReset]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && inputFile && !isProcessing && !result) {
+        handleReset();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [inputFile, isProcessing, result, handleReset]);
+
+  const handleExtract = useCallback(async () => {
+    if (!inputFile || isProcessing) return;
+    await handleExecute();
+  }, [inputFile, isProcessing, handleExecute]);
+
+  const handleDownload = useCallback(() => {
+    if (!ocrResult) return;
+    downloadBlob(ocrResult.blob, ocrResult.filename);
+  }, [ocrResult]);
+
+  const handleDrop = useCallback(
+    (e: React.DragEvent<HTMLDivElement>) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setIsDragging(false);
+      const dropped = e.dataTransfer.files?.[0];
+      if (dropped) handleFileSelect(dropped);
+    },
+    [handleFileSelect]
+  );
+
+  const handleDragOver = useCallback((e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(true);
+  }, []);
+
+  const handleDragLeave = useCallback(() => {
+    setIsDragging(false);
+  }, []);
+
+  const title = t.tools['ocr']?.title ?? 'OCR — Image to Text';
   const desc =
     t.tools['ocr']?.description ??
     'Extraire le texte de vos images et scans haute fidélité avec reconnaissance optique OCR.';
@@ -66,7 +159,7 @@ export default function Ocr() {
           {/* Unified 4-Scene Conversion Flow */}
           <AnimatePresence mode="wait">
             {/* ─── SCÈNE 1 : DÉPÔT INITIAL CADRÉ (ConversionDropzone) ─── */}
-            {!file && !result && !isProcessing && (
+            {!inputFile && !result && !isProcessing && (
               <div className="w-full max-w-5xl mx-auto" key="dropzone-scene">
                 <ConversionDropzone
                   sourceFormat={sourceFormat}
@@ -83,7 +176,7 @@ export default function Ocr() {
                   }
                   buttonLabel={isFr ? 'Sélectionner une image' : 'Select an image'}
                   isDragging={isDragging}
-                  onFileSelected={validateAndSetFile}
+                  onFileSelected={handleFileSelect}
                   onDragOver={handleDragOver}
                   onDragLeave={handleDragLeave}
                   onDrop={handleDrop}
@@ -92,12 +185,15 @@ export default function Ocr() {
             )}
 
             {/* ─── SCÈNE 2 : ATELIER STAGING NOBLE (ConversionStaging) ─── */}
-            {file && !result && !isProcessing && (
+            {inputFile && !result && !isProcessing && (
               <ConversionStaging
                 sourceFormat={sourceFormat}
                 targetFormat={targetFormat}
-                sourceFile={file}
-                targetFileName={file.name.replace(/\.[^/.]+$/, '') + (isFr ? '_texte.txt' : '_text.txt')}
+                sourceFile={inputFile}
+                targetFileName={
+                  inputFile.name.replace(/\.[^/.]+$/, '') +
+                  (isFr ? '_texte.txt' : '_text.txt')
+                }
                 targetSubLabel={targetFormat.subLabel}
                 optionsSlot={
                   <OcrLanguageSelector
@@ -120,12 +216,12 @@ export default function Ocr() {
               <ConversionConduit
                 sourceFormat={sourceFormat}
                 targetFormat={targetFormat}
-                fileName={file?.name}
+                fileName={inputFile?.name}
                 statusLabel={
-                  progress > 0
+                  progress.percent > 0
                     ? isFr
-                      ? `Reconnaissance optique du texte... ${progress}%`
-                      : `Optical text recognition... ${progress}%`
+                      ? `Reconnaissance optique du texte... ${progress.percent}%`
+                      : `Optical text recognition... ${progress.percent}%`
                     : tc.extracting ??
                       (isFr
                         ? "Extraction du texte de l'image par OCR..."
@@ -135,26 +231,25 @@ export default function Ocr() {
             )}
 
             {/* ─── SCÈNE 4 : RÉSULTAT ET INSPECTION DU TEXTE (ConversionResult) ─── */}
-            {result && !isProcessing && (
+            {ocrResult && !isProcessing && (
               <ConversionResult
                 targetFormat={targetFormat}
-                resultFileName={result.filename}
-                resultFileSize={result.sizeAfter}
-                resultMetadataText={`${result.wordCount} ${isFr ? 'mots' : 'words'} · ${result.charCount} ${isFr ? 'caractères' : 'characters'} · ${formatBytes(result.sizeAfter)}`}
+                resultFileName={ocrResult.filename}
+                resultFileSize={ocrResult.sizeAfter}
+                resultMetadataText={ocrResult.metadataText}
                 downloadBtnLabel={tc.downloadTxt ?? (isFr ? 'Télécharger le fichier .txt' : 'Download .txt file')}
                 downloadBtnColor="#18181b"
                 resetBtnLabel={tc.convertAnother ?? (isFr ? 'Scanner une autre image' : 'Scan another image')}
                 onDownload={handleDownload}
                 onReset={handleReset}
-                onOpenNextAction={() => setIsNextActionOpen(true)}
               >
                 <div className="w-full max-w-4xl mx-auto mt-6 text-left">
                   <CodeWorkspace
-                    value={result.text}
+                    value={ocrResult.text}
                     mode="preview"
                     format="txt"
                     formatLabel={isFr ? 'Texte extrait · OCR' : 'Extracted text · OCR'}
-                    downloadFilename={result.filename}
+                    downloadFilename={ocrResult.filename}
                     onDownload={handleDownload}
                     minHeight="280px"
                     maxHeight="460px"
@@ -163,15 +258,6 @@ export default function Ocr() {
               </ConversionResult>
             )}
           </AnimatePresence>
-
-          <DocumentNextActionModal
-            toolId="ocr"
-            isOpen={isNextActionOpen}
-            onClose={() => setIsNextActionOpen(false)}
-            resultBlob={result ? new Blob([result.text], { type: 'text/plain;charset=utf-8' }) : undefined}
-            resultFilename={result?.filename}
-            formatType="txt"
-          />
         </div>
       </ToolWorkspace>
     </ToolPageLayout>

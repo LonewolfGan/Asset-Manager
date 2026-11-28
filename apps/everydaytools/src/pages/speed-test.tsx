@@ -1,7 +1,7 @@
 import React from 'react';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { useLocale } from '@/hooks/use-locale';
-import { useSpeedTestWorkflow } from '@/hooks/use-speed-test-workflow';
+import { useSpeedTestState } from '@/hooks/use-speed-test-state';
 import {
   SpeedTestInstrumentPanel,
   SpeedTestDiagnosticCockpit,
@@ -24,7 +24,7 @@ export default function SpeedTest() {
     runTest,
     cancelTest,
     getSummaryText,
-  } = useSpeedTestWorkflow(isFr);
+  } = useSpeedTestState(isFr);
 
   return (
     <ToolPageLayout

@@ -197,10 +197,18 @@ export function useMetadataCleanerWorkflow(isFr: boolean) {
     return getFileTargetFormat(file, isFr);
   }, [file, isFr]);
 
+  const handleFileSelect = useCallback((selectedFile: File) => {
+    setFiles([selectedFile]);
+    setActiveFilter('all');
+    setResult(null);
+    setError(null);
+  }, []);
+
   return {
     files,
     file,
     isDragging,
+    handleFileSelect,
     isInspecting,
     inspection,
     activeFilter,

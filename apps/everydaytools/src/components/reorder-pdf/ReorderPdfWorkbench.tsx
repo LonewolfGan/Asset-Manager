@@ -3,8 +3,29 @@ import { motion } from 'framer-motion';
 import { ArrowLeftRight, Undo2 } from 'lucide-react';
 import { StudioCommandBar, StudioActionDock } from '@workspace/ui';
 import { getFileFormatIcon } from '@/lib/file-format-icon';
-import { PdfReorderWorkflow } from '@/hooks/use-pdf-reorder-workflow';
+import { PageThumb } from '@/lib/pdf-reorder-logic';
 import { ReorderPdfContactSheet } from './ReorderPdfContactSheet';
+
+export interface PdfReorderWorkflow {
+  file: File | null;
+  pages: PageThumb[];
+  originalPages: PageThumb[];
+  isLoadingThumbs: boolean;
+  loadingProgress: { current: number; total: number } | number;
+  isSaving: boolean;
+  isOrderModified: boolean;
+  dragIdx: number | null;
+  dropIdx: number | null;
+  setDragIdx: (idx: number | null) => void;
+  setDropIdx: (idx: number | null) => void;
+  handleReset: () => void;
+  reversePages: () => void;
+  resetOrder: () => void;
+  handleSave: () => void;
+  handlePageDrop: (targetIdx: number) => void;
+  removePage: (idx: number) => void;
+  movePage: (fromIdx: number, toIdx: number) => void;
+}
 
 interface ReorderPdfWorkbenchProps {
   isFr: boolean;
@@ -49,6 +70,11 @@ export const ReorderPdfWorkbench: React.FC<ReorderPdfWorkbenchProps> = ({
   } = workflow;
 
   if (!file) return null;
+
+  const normalizedProgress =
+    typeof loadingProgress === 'number'
+      ? { current: loadingProgress, total: 100 }
+      : loadingProgress;
 
   return (
     <motion.div
@@ -111,7 +137,7 @@ export const ReorderPdfWorkbench: React.FC<ReorderPdfWorkbenchProps> = ({
         isFr={isFr}
         pages={pages}
         isLoadingThumbs={isLoadingThumbs}
-        loadingProgress={loadingProgress}
+        loadingProgress={normalizedProgress}
         loadingThumbsLabel={labels.loadingThumbs}
         isSaving={isSaving}
         dragIdx={dragIdx}

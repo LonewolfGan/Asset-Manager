@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { apiUrl } from '@/lib/apiBase';
 import { trackToolUsed, trackToolError } from '@/lib/analytics';
 import { toast } from '@/hooks/use-toast';
 import { downloadBlob } from '@/lib/download';
@@ -10,11 +9,9 @@ import {
   type FileResult,
   extForMime,
   getFormatInfo,
-  fileToCanvas,
-  canvasToBlob,
   createZipPackage,
-  canConvertClientSide,
 } from '@/lib/image-convert-logic';
+import { imageConvertEngine } from '@/engine/engines/image-convert-engine';
 
 export interface UseImageBatchConvertOptions {
   fromLabel: string;
@@ -28,7 +25,14 @@ export interface UseImageBatchConvertOptions {
 }
 
 export function useImageBatchConvert({
-  fromLabel, fromExts, fromMimes, toMime, slug, isFr, trackUsed, trackError,
+  fromLabel,
+  fromExts,
+  fromMimes,
+  toMime,
+  slug,
+  isFr,
+  trackUsed,
+  trackError,
 }: UseImageBatchConvertOptions) {
   const toExt = extForMime(toMime);
   const sourceFormat = getFormatInfo(fromExts[0] || fromLabel, fromLabel, isFr);
@@ -135,52 +139,6 @@ export function useImageBatchConvert({
     setDownloadedImage(null);
   }, [files]);
 
-  const isHeic = (file: File) => {
-    const m = file.type.toLowerCase();
-    return m === 'image/heic' || m === 'image/heif' || !!file.name.match(/\.(heic|heif)$/i);
-  };
-
-  const processFileBackend = async (entry: FileResult): Promise<Blob> => {
-    const fd = new FormData();
-    fd.append('file', entry.file);
-
-    if (isHeic(entry.file)) {
-      fd.append('format', toMime === 'image/svg+xml' ? 'image/png' : toMime);
-      const res = await fetch(apiUrl('/api/convert/heic'), { method: 'POST', body: fd });
-      if (!res.ok) {
-        const errData = (await res.json().catch(() => ({}))) as { message?: string };
-        throw new Error(errData.message ?? 'HEIC conversion failed');
-      }
-      return res.blob();
-    }
-
-    if (toMime === 'application/pdf') {
-      const res = await fetch(apiUrl('/api/convert/image-to-pdf'), { method: 'POST', body: fd });
-      if (!res.ok) {
-        const err = (await res.json().catch(() => ({}))) as { error?: string };
-        throw new Error(err.error ?? 'Conversion failed');
-      }
-      return res.blob();
-    }
-
-    fd.append('format', toMime);
-    fd.append('quality', (quality / 100).toString());
-    if (toMime === 'image/gif') {
-      fd.append('animated', 'true');
-    }
-    const res = await fetch(apiUrl('/api/convert/image'), { method: 'POST', body: fd });
-
-    if (!res.ok) {
-      const errData = (await res.json().catch(() => ({}))) as { error?: string; clientFallback?: boolean };
-      if (errData.clientFallback) {
-        const canvas = await fileToCanvas(entry.file);
-        return canvasToBlob(canvas, toMime, quality / 100);
-      }
-      throw new Error(errData.error ?? 'Conversion failed');
-    }
-    return res.blob();
-  };
-
   const processAll = async () => {
     if (files.length === 0 || isProcessing) return;
     setIsProcessing(true);
@@ -192,25 +150,16 @@ export function useImageBatchConvert({
       setFiles([...updated]);
 
       try {
-        let blob: Blob;
-        const isClientEligible = canConvertClientSide(updated[i].file.type, toMime, updated[i].file.size);
-        if (isClientEligible) {
-          try {
-            const canvas = await fileToCanvas(updated[i].file);
-            blob = await canvasToBlob(canvas, toMime, quality / 100);
-          } catch {
-            blob = await processFileBackend(updated[i]);
-          }
-        } else if (toMime === 'image/svg+xml') {
-          try {
-            blob = await processFileBackend(updated[i]);
-          } catch {
-            const canvas = await fileToCanvas(updated[i].file);
-            blob = await canvasToBlob(canvas, toMime, quality / 100);
-          }
-        } else {
-          blob = await processFileBackend(updated[i]);
-        }
+        const result = await imageConvertEngine.execute(
+          {
+            file: updated[i].file,
+            toMime,
+            quality: quality / 100,
+          },
+          { isFr }
+        );
+
+        const blob = result.data.blob;
         const compressedUrl = URL.createObjectURL(blob);
         updated[i] = {
           ...updated[i],
@@ -224,7 +173,7 @@ export function useImageBatchConvert({
       } catch (err) {
         if (trackError) trackError(slug, 'general-error');
         else trackToolError(slug, 'general-error');
-        const msg = err instanceof Error ? err.message : (isFr ? 'Échec de la conversion' : 'Conversion failed');
+        const msg = err instanceof Error ? err.message : isFr ? 'Échec de la conversion' : 'Conversion failed';
         updated[i] = {
           ...updated[i],
           status: 'error',
@@ -241,22 +190,25 @@ export function useImageBatchConvert({
     setIsProcessing(false);
   };
 
-  const downloadOne = useCallback((entry: FileResult) => {
-    if (!entry.blob) return;
-    if (trackUsed) trackUsed(slug, 'images');
-    else trackToolUsed(slug, 'images');
+  const downloadOne = useCallback(
+    (entry: FileResult) => {
+      if (!entry.blob) return;
+      if (trackUsed) trackUsed(slug, 'images');
+      else trackToolUsed(slug, 'images');
 
     const filename = formatConvertedFilename(entry.file.name, toExt);
     downloadBlob(entry.blob, filename);
 
-    if (isPdfOutput) {
-      setDownloadedPdf({ blob: entry.blob, filename });
-      setTimeout(() => setIsNextActionOpen(true), 450);
-    } else {
-      setDownloadedImage({ blob: entry.blob, filename });
-      setTimeout(() => setIsNextActionOpen(true), 450);
-    }
-  }, [trackUsed, slug, toExt, isPdfOutput]);
+      if (isPdfOutput) {
+        setDownloadedPdf({ blob: entry.blob, filename });
+        setTimeout(() => setIsNextActionOpen(true), 450);
+      } else {
+        setDownloadedImage({ blob: entry.blob, filename });
+        setTimeout(() => setIsNextActionOpen(true), 450);
+      }
+    },
+    [trackUsed, slug, toExt, isPdfOutput]
+  );
 
   const downloadAllZip = useCallback(async () => {
     if (trackUsed) trackUsed(slug, 'images');
@@ -281,10 +233,28 @@ export function useImageBatchConvert({
   const doneCount = files.filter((f) => f.status === 'done').length;
 
   return {
-    toExt, sourceFormat, targetFormat, isPdfOutput, showQuality,
-    files, isProcessing, quality, setQuality, isSingle, singleFile,
-    allDone, doneCount, validateAndAddFiles, removeFile, handleResetAll,
-    processAll, downloadOne, downloadAllZip, isNextActionOpen,
-    setIsNextActionOpen, downloadedPdf, downloadedImage,
+    toExt,
+    sourceFormat,
+    targetFormat,
+    isPdfOutput,
+    showQuality,
+    files,
+    isProcessing,
+    quality,
+    setQuality,
+    isSingle,
+    singleFile,
+    allDone,
+    doneCount,
+    validateAndAddFiles,
+    removeFile,
+    handleResetAll,
+    processAll,
+    downloadOne,
+    downloadAllZip,
+    isNextActionOpen,
+    setIsNextActionOpen,
+    downloadedPdf,
+    downloadedImage,
   };
 }

@@ -2,7 +2,7 @@ import React from 'react';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { useLocale } from '@/hooks/use-locale';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { useHashGeneratorWorkflow } from '@/hooks/use-hash-generator-workflow';
+import { useHashGeneratorState } from '@/hooks/use-hash-generator-state';
 import {
   HashGeneratorHeader,
   HashGeneratorSourceArea,
@@ -55,7 +55,7 @@ export default function HashGenerator() {
     handleCopyAll,
     handleDownloadManifest,
     handleExportJson,
-  } = useHashGeneratorWorkflow();
+  } = useHashGeneratorState();
 
   return (
     <ToolPageLayout

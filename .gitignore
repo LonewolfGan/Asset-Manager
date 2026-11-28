@@ -65,17 +65,22 @@ secrets/
 apps/everydaytools/public/og/
 
 # ─── AI Agents, Cockpit, Memory & Internal Planning ───────────────
-.agents/
-.claude/
-.ecc/
-.superpowers/
-.cursor/
-.github/instructions/
-docs/
-AGENTS.md
-CLAUDE.md
-inspi/
-scratch/
-artifacts/
-.playwright-mcp/
+/.agents/
+/.claude/
+/.ecc/
+/.superpowers/
+/.cursor/
+/.github/instructions/
+/docs/
+/AGENTS.md
+/agents.md
+/CLAUDE.md
+/claude.md
+/memory.md
+/MEMORY.md
+/inspi/
+/scratch/
+/artifacts/
+/.playwright-mcp/
+
 

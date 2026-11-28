@@ -1,19 +1,21 @@
-import { PDFDocument, StandardFonts, rgb, PageSizes } from 'pdf-lib';
+import { apiUrl } from '@/lib/apiBase';
 import type { ConversionFormat } from '@/components/conversion';
 
 export type TxtToPdfMode = 'upload' | 'paste';
 
+export type PaperSize = 'A4' | 'Letter';
+export type Orientation = 'portrait' | 'landscape';
+export type MarginSize = 'normal' | 'compact' | 'wide' | 'none';
+export type FontFamily = 'Courier' | 'Helvetica' | 'TimesRoman';
+export type FontSize = 10 | 11 | 12 | 14;
+
 export interface TxtToPdfOptions {
-  mode: TxtToPdfMode;
-  file?: File | null;
-  textInput?: string;
-  errorFallback?: string;
-  isFr?: boolean;
-  fontSize?: number;
-  lineSpacing?: number;
-  margin?: number;
-  orientation?: 'portrait' | 'landscape';
-  fontFamily?: 'Helvetica' | 'TimesRoman' | 'Courier';
+  paperSize?: PaperSize;
+  orientation?: Orientation;
+  margin?: MarginSize;
+  fontFamily?: FontFamily;
+  fontSize?: FontSize;
+  lineNumbers?: boolean;
 }
 
 export interface TxtToPdfResult {
@@ -28,11 +30,62 @@ export interface FileValidationResult {
   error?: string;
 }
 
-const FONT_MAP = {
-  Helvetica: StandardFonts.Helvetica,
-  TimesRoman: StandardFonts.TimesRoman,
-  Courier: StandardFonts.Courier,
-} as const;
+export const defaultTxtToPdfOptions: TxtToPdfOptions = {
+  paperSize: 'A4',
+  orientation: 'portrait',
+  margin: 'normal',
+  fontFamily: 'Courier',
+  fontSize: 11,
+  lineNumbers: false,
+};
+
+export const getSourceFormat = (isFr: boolean): ConversionFormat => ({
+  name: isFr ? 'Texte' : 'Text',
+  extension: 'txt',
+  icon: '/icons/txt.svg',
+  color: '#4B5563',
+  subLabel: isFr ? 'Texte Brut UTF-8' : 'Plain Text UTF-8',
+});
+
+export const getTargetFormat = (): ConversionFormat => ({
+  name: 'PDF',
+  extension: 'pdf',
+  icon: '/icons/pdf.svg',
+  color: '#EC1C24',
+  subLabel: 'Adobe Acrobat',
+});
+
+export const TXT_SAMPLE_FR = `RAPPORT D'ACTIVITÉ TECHNIQUE
+EverydayTools Studio — Novembre 2026
+
+1. OBJET ET CONTEXTE
+Ce document présente le récapitulatif des opérations techniques et d'infrastructure.
+Les modules de conversion ont été certifiés conformes aux exigences Awwwards.
+
+2. STATISTIQUES OPÉRATIONNELLES
+- Temps de réponse médian : < 250ms
+- Précision typographique : 100% vectorielle
+- Encodage : UTF-8 universel (préservation des accents et diacritiques)
+
+3. RECOMMANDATIONS
+Poursuivre la couverture TDD systématique sur les formats suivants.
+`;
+
+export const TXT_SAMPLE_EN = `TECHNICAL ACTIVITY REPORT
+EverydayTools Studio — November 2026
+
+1. PURPOSE AND CONTEXT
+This document summarizes technical operations and infrastructure milestones.
+All conversion engines have been certified against Awwwards excellence standards.
+
+2. OPERATIONAL METRICS
+- Median latency: < 250ms
+- Typographic precision: 100% vector-grade
+- Encoding: Universal UTF-8 (accents and diacritics preserved)
+
+3. NEXT STEPS
+Continue systematic TDD coverage across remaining formats.
+`;
 
 const WIN_ANSI_EXTRA_POINTS = new Set([
   338, 339, 352, 353, 376, 381, 382, 402, 710, 732,
@@ -62,39 +115,15 @@ export function sanitizeWinAnsi(text: string): string {
   return result;
 }
 
-export const getSourceFormat = (isFr: boolean): ConversionFormat => ({
-  name: isFr ? 'Texte' : 'Text',
-  extension: 'txt',
-  icon: '/icons/txt.svg',
-  color: '#4B5563',
-  subLabel: isFr ? 'Texte Brut UTF-8' : 'Plain Text UTF-8',
-});
-
-export const getTargetFormat = (_isFr?: boolean): ConversionFormat => ({
-  name: 'PDF',
-  extension: 'pdf',
-  icon: '/icons/pdf.svg',
-  color: '#EC1C24',
-  subLabel: 'Adobe Acrobat',
-});
-
-export const TXT_SAMPLE_FR = `RAPPORT D'ACTIVITÉ MENSUEL
-EverydayTools Studio : Octobre 2026
-
-1. OBJET ET CONTEXTE
-Ce document présente le récapitulatif des opérations techniques.
-`;
-
-export const TXT_SAMPLE_EN = `MONTHLY ACTIVITY REPORT
-EverydayTools Studio: October 2026
-
-1. PURPOSE AND CONTEXT
-This document summarizes technical operations.
-`;
-
 export function validateTxtFile(selectedFile: File, isFr = false): FileValidationResult {
+  const name = selectedFile.name.toLowerCase();
   const isTxt =
-    selectedFile.name.toLowerCase().endsWith('.txt') ||
+    name.endsWith('.txt') ||
+    name.endsWith('.text') ||
+    name.endsWith('.log') ||
+    name.endsWith('.conf') ||
+    name.endsWith('.ini') ||
+    name.endsWith('.asc') ||
     selectedFile.type === 'text/plain' ||
     selectedFile.type === '';
 
@@ -102,17 +131,17 @@ export function validateTxtFile(selectedFile: File, isFr = false): FileValidatio
     return {
       isValid: false,
       error: isFr
-        ? 'Veuillez sélectionner un fichier texte (.txt) valide.'
-        : 'Please select a valid text file (.txt).',
+        ? 'Veuillez sélectionner un fichier texte (.txt, .log, .conf) valide.'
+        : 'Please select a valid text file (.txt, .log, .conf).',
     };
   }
 
-  if (selectedFile.size > 20 * 1024 * 1024) {
+  if (selectedFile.size > 2 * 1024 * 1024) {
     return {
       isValid: false,
       error: isFr
-        ? 'Le fichier dépasse la taille maximale autorisée de 20 Mo.'
-        : 'File exceeds the maximum allowed size of 20 MB.',
+        ? 'Le fichier dépasse la taille maximale autorisée de 2 Mo.'
+        : 'File exceeds the maximum allowed size of 2 MB.',
     };
   }
 
@@ -125,129 +154,91 @@ export function buildPdfFilename(
   isFr = false
 ): string {
   if (mode === 'upload' && file) {
-    return file.name.replace(/\.txt$/i, '.pdf');
+    return file.name.replace(/\.[a-zA-Z0-9]+$/i, '.pdf');
   }
   return isFr ? 'texte-converti.pdf' : 'converted-text.pdf';
 }
 
-function wrapParagraph(
-  text: string,
-  font: { widthOfTextAtSize: (t: string, size: number) => number },
-  fontSize: number,
-  maxWidth: number
-): string[] {
-  if (!text) return [''];
-  const words = text.split(' ');
-  const lines: string[] = [];
-  let currentLine = '';
+export async function convertTxtToPdf(params: {
+  mode: TxtToPdfMode;
+  file?: File | null;
+  textInput?: string;
+  options?: TxtToPdfOptions;
+  fallbackError?: string;
+}): Promise<Blob> {
+  const { mode, file, textInput = '', options = {}, fallbackError } = params;
+  const endpoint = apiUrl('/api/convert/txt-to-pdf');
+  const fallbackEndpoint = apiUrl('/convert/txt-to-pdf');
 
-  for (const word of words) {
-    const candidate = currentLine ? `${currentLine} ${word}` : word;
-    if (font.widthOfTextAtSize(candidate, fontSize) <= maxWidth) {
-      currentLine = candidate;
-    } else {
-      if (currentLine) {
-        lines.push(currentLine);
-        currentLine = '';
+  const optsPayload = {
+    paperSize: options.paperSize ?? 'A4',
+    orientation: options.orientation ?? 'portrait',
+    margin: options.margin ?? 'normal',
+    fontFamily: options.fontFamily ?? 'Courier',
+    fontSize: String(options.fontSize ?? 11),
+    lineNumbers: String(options.lineNumbers === true),
+  };
+
+  const executeCall = async (url: string): Promise<Response> => {
+    if (mode === 'upload') {
+      if (!file) {
+        throw new Error('No file provided for upload conversion');
       }
-      if (font.widthOfTextAtSize(word, fontSize) > maxWidth) {
-        let chunk = '';
-        for (const char of word) {
-          if (font.widthOfTextAtSize(chunk + char, fontSize) <= maxWidth) {
-            chunk += char;
-          } else {
-            if (chunk) lines.push(chunk);
-            chunk = char;
-          }
-        }
-        currentLine = chunk;
-      } else {
-        currentLine = word;
-      }
-    }
-  }
-  if (currentLine) {
-    lines.push(currentLine);
-  }
-  return lines;
-}
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('paperSize', optsPayload.paperSize);
+      fd.append('orientation', optsPayload.orientation);
+      fd.append('margin', optsPayload.margin);
+      fd.append('fontFamily', optsPayload.fontFamily);
+      fd.append('fontSize', optsPayload.fontSize);
+      fd.append('lineNumbers', optsPayload.lineNumbers);
 
-export async function convertTxtToPdf(options: TxtToPdfOptions): Promise<TxtToPdfResult> {
-  const {
-    mode,
-    file,
-    textInput = '',
-    isFr = false,
-    fontSize = 11,
-    lineSpacing = 1.45,
-    margin = 48,
-    orientation = 'portrait',
-    fontFamily = 'Helvetica',
-  } = options;
-
-  let rawText = '';
-  const filename = buildPdfFilename(mode, file, isFr);
-  let sizeBefore = 0;
-
-  if (mode === 'upload' && file) {
-    rawText = await file.text();
-    sizeBefore = file.size;
-  } else {
-    rawText = textInput;
-    sizeBefore = new TextEncoder().encode(textInput).length;
-  }
-
-  const cleanText = sanitizeWinAnsi(rawText);
-  const pdfDoc = await PDFDocument.create();
-  const fontName = FONT_MAP[fontFamily] ?? StandardFonts.Helvetica;
-  const font = await pdfDoc.embedFont(fontName);
-
-  const [rawWidth, rawHeight] = PageSizes.A4;
-  const pageWidth = orientation === 'landscape' ? rawHeight : rawWidth;
-  const pageHeight = orientation === 'landscape' ? rawWidth : rawHeight;
-
-  const contentWidth = pageWidth - margin * 2;
-  const lineHeight = fontSize * lineSpacing;
-
-  const paragraphs = cleanText.split('\n');
-  const lines: string[] = [];
-  for (const para of paragraphs) {
-    if (!para.trim()) {
-      lines.push('');
-    } else {
-      lines.push(...wrapParagraph(para, font, fontSize, contentWidth));
-    }
-  }
-
-  let currentPage = pdfDoc.addPage([pageWidth, pageHeight]);
-  let y = pageHeight - margin - fontSize;
-
-  for (const line of lines) {
-    if (y - lineHeight < margin) {
-      currentPage = pdfDoc.addPage([pageWidth, pageHeight]);
-      y = pageHeight - margin - fontSize;
-    }
-    if (line.length > 0) {
-      currentPage.drawText(line, {
-        x: margin,
-        y,
-        size: fontSize,
-        font,
-        color: rgb(0.12, 0.12, 0.14),
+      return fetch(url, {
+        method: 'POST',
+        body: fd,
       });
     }
-    y -= lineHeight;
+
+    const bodyContent = {
+      text: textInput,
+      ...optsPayload,
+      lineNumbers: options.lineNumbers === true,
+      fontSize: options.fontSize ?? 11,
+    };
+
+    return fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(bodyContent),
+    });
+  };
+
+  let res: Response;
+  try {
+    res = await executeCall(endpoint);
+    if (!res.ok && res.status === 404) {
+      res = await executeCall(fallbackEndpoint);
+    }
+  } catch {
+    res = await executeCall(fallbackEndpoint);
   }
 
-  const pdfBytes = await pdfDoc.save();
-  const blob = new Blob([pdfBytes as unknown as BlobPart], { type: 'application/pdf' });
+  if (!res.ok) {
+    const errJson = (await res.json().catch(() => ({}))) as {
+      error?: string;
+      message?: string;
+    };
+    throw new Error(
+      errJson.message ??
+        errJson.error ??
+        fallbackError ??
+        'Failed to convert text document to PDF. Please try again.'
+    );
+  }
 
-  return {
-    blob,
-    filename,
-    sizeAfter: blob.size,
-    sizeBefore,
-  };
+  return res.blob();
 }
 
 export function triggerDownload(blob: Blob, filename: string): void {
@@ -265,5 +256,8 @@ export function triggerDownload(blob: Blob, filename: string): void {
 
 export function openPdfPreview(blob: Blob): void {
   const url = URL.createObjectURL(blob);
-  window.open(url, '_blank');
+  window.open(url, '_blank', 'noopener,noreferrer');
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+  }, 60000);
 }

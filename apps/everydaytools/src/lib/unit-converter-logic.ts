@@ -14,7 +14,7 @@ import {
   Compass,
   Activity,
 } from 'lucide-react';
-import type { UnitDef } from '@/config/units.config';
+import { UNIT_CATEGORIES, type UnitDef, type UnitCategory } from '@/config/units.config';
 import {
   unitsConfig,
   type UnitCategory as LegacyUnitCategory,
@@ -40,9 +40,6 @@ export const CATEGORY_ICONS: Record<
   frequency: Activity,
 };
 
-/**
- * Legacy numeric converter used across unit-converter test suite
- */
 export function convert(value: number, fromId: string, toId: string): number {
   for (const category of Object.keys(unitsConfig) as LegacyUnitCategory[]) {
     const cat = unitsConfig[category];
@@ -57,6 +54,30 @@ export function convert(value: number, fromId: string, toId: string): number {
 
 export { convertUnit };
 
+export function parseUnitInputValue(val: string): { clean: string; num: number | null } {
+  let clean = val.replace(/[\s\u00A0\u202F]/g, '').trim();
+  if (!clean) return { clean: '', num: null };
+
+  if ((clean.match(/,/g) || []).length > 1 || /^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(clean)) {
+    clean = clean.replace(/,/g, '');
+  } else {
+    clean = clean.replace(',', '.');
+  }
+  const num = parseFloat(clean);
+  return { clean, num: isNaN(num) ? null : num };
+}
+
+export function formatUnitResult(resultValue: number, locale: string = 'fr-FR'): string {
+  if (resultValue === 0) return '0';
+  if (Math.abs(resultValue) < 0.000001 || Math.abs(resultValue) > 1000000) {
+    return resultValue.toExponential(5);
+  }
+  const rounded = parseFloat(resultValue.toFixed(6));
+  return rounded.toLocaleString(locale || 'fr-FR', {
+    maximumFractionDigits: 6,
+  });
+}
+
 export function convertUnits(
   val: string,
   sourceId: string,
@@ -64,18 +85,9 @@ export function convertUnits(
   units: UnitDef[],
   locale: string = 'fr-FR'
 ): string {
-  // Strip normal and non-breaking spaces (e.g. French thousand separators)
-  let clean = val.replace(/[\s\u00A0\u202F]/g, '').trim();
+  const { clean, num } = parseUnitInputValue(val);
   if (!clean) return '';
-
-  // Disambiguate comma: thousand separator (e.g. "1,000" or "1,234,567.89") vs decimal separator
-  if ((clean.match(/,/g) || []).length > 1 || /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(clean)) {
-    clean = clean.replace(/,/g, '');
-  } else {
-    clean = clean.replace(',', '.');
-  }
-  const num = parseFloat(clean);
-  if (isNaN(num)) return '—';
+  if (num === null) return '—';
 
   const sourceDef = units.find((u) => u.id === sourceId);
   const targetDef = units.find((u) => u.id === targetId);
@@ -83,17 +95,7 @@ export function convertUnits(
 
   const baseValue = sourceDef.toBase(num);
   const resultValue = targetDef.fromBase(baseValue);
-
-  if (resultValue === 0) return '0';
-
-  if (Math.abs(resultValue) < 0.000001 || Math.abs(resultValue) > 1000000) {
-    return resultValue.toExponential(5);
-  }
-
-  const rounded = parseFloat(resultValue.toFixed(6));
-  return rounded.toLocaleString(locale || 'fr-FR', {
-    maximumFractionDigits: 6,
-  });
+  return formatUnitResult(resultValue, locale);
 }
 
 export function getFormulaExplanation(
@@ -105,24 +107,12 @@ export function getFormulaExplanation(
   directRateStr: string
 ): string {
   if (activeCategory === 'temperature') {
-    if (fromUnit === 'celsius' && toUnit === 'fahrenheit') {
-      return '°F = (°C × 9/5) + 32';
-    }
-    if (fromUnit === 'fahrenheit' && toUnit === 'celsius') {
-      return '°C = (°F - 32) × 5/9';
-    }
-    if (fromUnit === 'celsius' && toUnit === 'kelvin') {
-      return 'K = °C + 273.15';
-    }
-    if (fromUnit === 'kelvin' && toUnit === 'celsius') {
-      return '°C = K - 273.15';
-    }
-    if (fromUnit === 'fahrenheit' && toUnit === 'kelvin') {
-      return 'K = (°F - 32) × 5/9 + 273.15';
-    }
-    if (fromUnit === 'kelvin' && toUnit === 'fahrenheit') {
-      return '°F = (K - 273.15) × 9/5 + 32';
-    }
+    if (fromUnit === 'celsius' && toUnit === 'fahrenheit') return '°F = (°C × 9/5) + 32';
+    if (fromUnit === 'fahrenheit' && toUnit === 'celsius') return '°C = (°F - 32) × 5/9';
+    if (fromUnit === 'celsius' && toUnit === 'kelvin') return 'K = °C + 273.15';
+    if (fromUnit === 'kelvin' && toUnit === 'celsius') return '°C = K - 273.15';
+    if (fromUnit === 'fahrenheit' && toUnit === 'kelvin') return 'K = (°F - 32) × 5/9 + 273.15';
+    if (fromUnit === 'kelvin' && toUnit === 'fahrenheit') return '°F = (K - 273.15) × 9/5 + 32';
   }
   return `1 ${fromSymbol} = ${directRateStr} ${toSymbol}`;
 }
@@ -155,42 +145,111 @@ const TEMP_PRESETS: PopularUnitPreset[] = [
   { id: 'c-k', label: 'Celsius to Kelvin (°C ➔ K)', labelFr: 'Celsius en Kelvin (°C ➔ K)', fromUnit: 'celsius', toUnit: 'kelvin' },
 ];
 
-const SPEED_PRESETS: PopularUnitPreset[] = [
-  { id: 'kmh-mph', label: 'km/h ➔ mph', fromUnit: 'kilometer-hour', toUnit: 'mile-hour' },
-  { id: 'mph-kmh', label: 'mph ➔ km/h', fromUnit: 'mile-hour', toUnit: 'kilometer-hour' },
-  { id: 'ms-kmh', label: 'm/s ➔ km/h', fromUnit: 'meter-second', toUnit: 'kilometer-hour' },
-];
-
-const DATA_PRESETS: PopularUnitPreset[] = [
-  { id: 'mb-gb', label: 'MB ➔ GB', fromUnit: 'megabyte', toUnit: 'gigabyte' },
-  { id: 'gb-tb', label: 'GB ➔ TB', fromUnit: 'gigabyte', toUnit: 'terabyte' },
-  { id: 'kb-mb', label: 'KB ➔ MB', fromUnit: 'kilobyte', toUnit: 'megabyte' },
-];
-
-const AREA_PRESETS: PopularUnitPreset[] = [
-  { id: 'm2-sqft', label: 'm² ➔ ft²', fromUnit: 'square-meter', toUnit: 'square-foot' },
-  { id: 'ha-acre', label: 'ha ➔ ac', fromUnit: 'hectare', toUnit: 'acre' },
-  { id: 'km2-mi2', label: 'km² ➔ mi²', fromUnit: 'square-kilometer', toUnit: 'square-mile' },
-];
-
-const VOLUME_PRESETS: PopularUnitPreset[] = [
-  { id: 'l-gal', label: 'L ➔ gal', fromUnit: 'liter', toUnit: 'gallon-us' },
-  { id: 'ml-floz', label: 'mL ➔ fl oz', fromUnit: 'milliliter', toUnit: 'fluid-ounce' },
-  { id: 'm3-l', label: 'm³ ➔ L', fromUnit: 'cubic-meter', toUnit: 'liter' },
-];
-
 export const POPULAR_UNIT_PRESETS: Record<string, PopularUnitPreset[]> = {
   length: LENGTH_PRESETS,
   weight: WEIGHT_PRESETS,
   mass: WEIGHT_PRESETS,
   temperature: TEMP_PRESETS,
-  speed: SPEED_PRESETS,
-  data: DATA_PRESETS,
-  digital: DATA_PRESETS,
-  area: AREA_PRESETS,
-  volume: VOLUME_PRESETS,
+  speed: [
+    { id: 'kmh-mph', label: 'km/h ➔ mph', fromUnit: 'kilometer-hour', toUnit: 'mile-hour' },
+    { id: 'mph-kmh', label: 'mph ➔ km/h', fromUnit: 'mile-hour', toUnit: 'kilometer-hour' },
+    { id: 'ms-kmh', label: 'm/s ➔ km/h', fromUnit: 'meter-second', toUnit: 'kilometer-hour' },
+  ],
+  data: [
+    { id: 'mb-gb', label: 'MB ➔ GB', fromUnit: 'megabyte', toUnit: 'gigabyte' },
+    { id: 'gb-tb', label: 'GB ➔ TB', fromUnit: 'gigabyte', toUnit: 'terabyte' },
+    { id: 'kb-mb', label: 'KB ➔ MB', fromUnit: 'kilobyte', toUnit: 'megabyte' },
+  ],
+  digital: [
+    { id: 'mb-gb', label: 'MB ➔ GB', fromUnit: 'megabyte', toUnit: 'gigabyte' },
+    { id: 'gb-tb', label: 'GB ➔ TB', fromUnit: 'gigabyte', toUnit: 'terabyte' },
+    { id: 'kb-mb', label: 'KB ➔ MB', fromUnit: 'kilobyte', toUnit: 'megabyte' },
+  ],
+  area: [
+    { id: 'm2-sqft', label: 'm² ➔ ft²', fromUnit: 'square-meter', toUnit: 'square-foot' },
+    { id: 'ha-acre', label: 'ha ➔ ac', fromUnit: 'hectare', toUnit: 'acre' },
+    { id: 'km2-mi2', label: 'km² ➔ mi²', fromUnit: 'square-kilometer', toUnit: 'square-mile' },
+  ],
+  volume: [
+    { id: 'l-gal', label: 'L ➔ gal', fromUnit: 'liter', toUnit: 'gallon-us' },
+    { id: 'ml-floz', label: 'mL ➔ fl oz', fromUnit: 'milliliter', toUnit: 'fluid-ounce' },
+    { id: 'm3-l', label: 'm³ ➔ L', fromUnit: 'cubic-meter', toUnit: 'liter' },
+  ],
 };
 
 export function getPopularPresetsForCategory(categoryId: string): PopularUnitPreset[] {
   return POPULAR_UNIT_PRESETS[categoryId] || [];
+}
+
+export function cleanErrorMessage(error: unknown, isFr = false): string {
+  if (!error) return isFr ? 'Une erreur est survenue lors de la conversion.' : 'An error occurred during unit conversion.';
+  if (typeof error === 'string') return error;
+  if (error instanceof Error) return error.message;
+  return isFr ? 'Une erreur inconnue est survenue.' : 'An unknown error occurred.';
+}
+
+export function findUnitCategoryAndDef(
+  unitId: string,
+  preferredCategoryId?: string
+): { category: UnitCategory; unit: UnitDef } | null {
+  if (preferredCategoryId) {
+    const cat = UNIT_CATEGORIES.find((c) => c.id === preferredCategoryId);
+    if (cat) {
+      const u = cat.units.find((item) => item.id === unitId);
+      if (u) return { category: cat, unit: u };
+    }
+  }
+  for (const cat of UNIT_CATEGORIES) {
+    const u = cat.units.find((item) => item.id === unitId);
+    if (u) return { category: cat, unit: u };
+  }
+  return null;
+}
+
+export interface UnitValidationInput {
+  value?: string | number;
+  sourceUnitId: string;
+  targetUnitId: string;
+  categoryId?: string;
+}
+
+export function validateUnitConverterInput(
+  input: UnitValidationInput,
+  isFr = false
+): { isValid: boolean; error?: string } {
+  if (!input.sourceUnitId || !input.targetUnitId) {
+    return {
+      isValid: false,
+      error: isFr
+        ? 'Les unités source et cible sont obligatoires.'
+        : 'Source and target units are required.',
+    };
+  }
+  const sourceFound = findUnitCategoryAndDef(input.sourceUnitId, input.categoryId);
+  if (!sourceFound) {
+    return {
+      isValid: false,
+      error: isFr
+        ? `Unité source inconnue : "${input.sourceUnitId}".`
+        : `Unknown source unit: "${input.sourceUnitId}".`,
+    };
+  }
+  const targetFound = findUnitCategoryAndDef(input.targetUnitId, input.categoryId || sourceFound.category.id);
+  if (!targetFound) {
+    return {
+      isValid: false,
+      error: isFr
+        ? `Unité cible inconnue : "${input.targetUnitId}".`
+        : `Unknown target unit: "${input.targetUnitId}".`,
+    };
+  }
+  if (sourceFound.category.id !== targetFound.category.id) {
+    return {
+      isValid: false,
+      error: isFr
+        ? `Conversion incompatible entre "${sourceFound.category.name}" et "${targetFound.category.name}".`
+        : `Incompatible conversion between "${sourceFound.category.name}" and "${targetFound.category.name}".`,
+    };
+  }
+  return { isValid: true };
 }
