@@ -63,3 +63,18 @@ export function captureServerException(
     // Fail silently — telemetry should never break application logic
   }
 }
+
+/**
+ * Flushes pending Sentry events before shutdown or after critical verification tests.
+ */
+export async function flushServerSentry(timeoutMs = 2000): Promise<boolean> {
+  if (!sentryInitialized) {
+    return true;
+  }
+  try {
+    return await Sentry.flush(timeoutMs);
+  } catch {
+    return false;
+  }
+}
+

@@ -80,6 +80,18 @@ router.get("/healthz", (_req: Request, res: Response) => {
 });
 
 /**
+ * Verification test route for confirming Sentry error ingestion.
+ * Strictly gated behind ENABLE_SENTRY_TEST environment variable.
+ */
+if (process.env["ENABLE_SENTRY_TEST"] === "true") {
+  router.get("/debug-sentry-error", (req: Request) => {
+    const timestamp = req.query["ts"] ? String(req.query["ts"]) : Date.now();
+    throw new Error(`Sentry verification test error ${timestamp}`);
+  });
+}
+
+
+/**
  * Detailed diagnostics for monitoring and system observability.
  */
 router.get("/healthz/detailed", defaultRateLimit, async (_req: Request, res: Response) => {

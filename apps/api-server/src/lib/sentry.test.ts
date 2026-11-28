@@ -1,6 +1,6 @@
 import { describe, it, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { initServerSentry, isSentryActive, captureServerException } from "./sentry.js";
+import { initServerSentry, isSentryActive, captureServerException, flushServerSentry } from "./sentry.js";
 
 describe("Server Sentry Telemetry Module (TDD)", () => {
   const originalDsn = process.env["SENTRY_DSN"];
@@ -30,6 +30,13 @@ describe("Server Sentry Telemetry Module (TDD)", () => {
     });
   });
 
+  it("handles flushServerSentry gracefully when disabled", async () => {
+    delete process.env["SENTRY_DSN"];
+    initServerSentry();
+    const flushed = await flushServerSentry(500);
+    assert.strictEqual(flushed, true);
+  });
+
   it("activates when valid DSN is provided", () => {
     process.env["SENTRY_DSN"] = "https://examplePublicKey@o0.ingest.sentry.io/0";
     const enabled = initServerSentry();
@@ -37,3 +44,4 @@ describe("Server Sentry Telemetry Module (TDD)", () => {
     assert.strictEqual(isSentryActive(), true);
   });
 });
+

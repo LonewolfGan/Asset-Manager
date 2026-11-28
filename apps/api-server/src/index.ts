@@ -1,4 +1,4 @@
-import { initServerSentry, captureServerException } from "./lib/sentry.js";
+import { initServerSentry, captureServerException, flushServerSentry } from "./lib/sentry.js";
 
 // Top-level Sentry initialization before any modules register handlers
 initServerSentry();
@@ -59,8 +59,9 @@ const server = app.listen(port, (err) => {
 // Graceful shutdown handling for container stops (SIGTERM / SIGINT)
 function gracefulShutdown(signal: string) {
   logger.info({ signal }, "Received shutdown signal — draining active connections");
-  server.close(() => {
-    logger.info("HTTP server closed successfully — exiting process");
+  server.close(async () => {
+    logger.info("HTTP server closed successfully — flushing telemetry and exiting");
+    await flushServerSentry(2000);
     process.exit(0);
   });
 
