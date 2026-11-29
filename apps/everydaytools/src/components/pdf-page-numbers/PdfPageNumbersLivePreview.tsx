@@ -136,7 +136,7 @@ export const PdfPageNumbersLivePreview: React.FC<PdfPageNumbersLivePreviewProps>
                     <button
                       type="button"
                       onClick={() => onPageChange(2)}
-                      className="mt-1.5 text-[10px] font-mono text-[#FF6B35] font-semibold hover:underline cursor-pointer block mx-auto"
+                      className="mt-1.5 text-[10px] font-mono text-[#EC1C24] font-semibold hover:underline cursor-pointer block mx-auto"
                     >
                       {isFr ? 'Voir la page 2 →' : 'View page 2 →'}
                     </button>

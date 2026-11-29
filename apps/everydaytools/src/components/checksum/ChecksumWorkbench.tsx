@@ -96,7 +96,7 @@ export const ChecksumWorkbench: React.FC<ChecksumWorkbenchProps> = ({
                 type="button"
                 data-testid="checksum-export-btn"
                 disabled={!hashes || isProcessing}
-                className="h-9 px-4 rounded-xl bg-[var(--accent,#f97316)] hover:bg-[var(--accent,#f97316)]/90 text-white text-xs font-semibold active:scale-[0.98] disabled:opacity-50 transition-colors duration-150 flex items-center justify-center gap-2 shadow-xs cursor-pointer"
+                className="h-9 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-950 text-xs font-semibold active:scale-[0.98] disabled:opacity-50 transition-colors duration-150 flex items-center justify-center gap-2 shadow-xs cursor-pointer"
               >
                 <Download size={13} />
                 <span>{isFr ? 'Exporter le rapport' : 'Export report'}</span>

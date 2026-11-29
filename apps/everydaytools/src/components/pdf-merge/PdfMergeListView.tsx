@@ -159,7 +159,7 @@ export const PdfMergeListView: React.FC<PdfMergeListViewProps> = ({
         <button
           type="button"
           onClick={onAddMore}
-          className="w-full px-5 py-3 flex items-center justify-center gap-2 text-xs font-medium text-zinc-500 hover:text-[#FF6B35] hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-colors cursor-pointer"
+          className="w-full px-5 py-3 flex items-center justify-center gap-2 text-xs font-medium text-zinc-500 hover:text-[#EC1C24] hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-colors cursor-pointer"
         >
           <Plus size={14} strokeWidth={2.2} />
           <span>

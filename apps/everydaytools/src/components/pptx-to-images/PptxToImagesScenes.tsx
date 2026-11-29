@@ -133,7 +133,7 @@ export function PptxToImagesScenes({
             <button
               type="button"
               onClick={onOpenNextActions}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-accent/40 bg-accent/10 hover:bg-accent/20 text-accent transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-black/10 dark:border-white/10 bg-black/[0.03] dark:bg-white/[0.05] hover:bg-black/[0.07] dark:hover:bg-white/[0.10] text-zinc-800 dark:text-zinc-200 transition-colors cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5" />
               {isFr ? 'Continuer avec...' : 'Continue with...'}

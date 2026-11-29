@@ -198,7 +198,7 @@ export function CsvEditorTopBar({
           <PopoverTrigger asChild>
             <button
               type="button"
-              className="h-9 px-3.5 rounded-xl bg-[var(--accent,#f97316)] hover:brightness-105 text-white text-xs font-semibold shadow-xs transition-colors duration-150 flex items-center gap-1.5 cursor-pointer active:scale-[0.98]"
+              className="h-9 px-3.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-950 text-xs font-semibold shadow-xs transition-colors duration-150 flex items-center gap-1.5 cursor-pointer active:scale-[0.98]"
             >
               <Download size={13} />
               <span>{isFr ? 'Exporter' : 'Export'}</span>

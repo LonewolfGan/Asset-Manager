@@ -150,7 +150,7 @@ export function FiltersTopBar({
             <button
               type="button"
               disabled={isExporting}
-              className="flex items-center gap-1.5 h-9 px-4 rounded-xl font-semibold text-xs text-white bg-[#FF6B35] hover:bg-[#ff5519] active:scale-[0.98] transition-[color,background-color,border-color,opacity,box-shadow,transform] cursor-pointer shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-1.5 h-9 px-4 rounded-xl font-semibold text-xs text-white dark:text-zinc-950 bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white active:scale-[0.98] transition-[color,background-color,border-color,opacity,box-shadow,transform] cursor-pointer shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isExporting ? (
                 <>
@@ -196,7 +196,7 @@ export function FiltersTopBar({
                     {fmt.description}
                   </div>
                 </div>
-                <Download className="w-3.5 h-3.5 text-zinc-600 dark:text-zinc-400 group-hover:text-[#FF6B35] transition-colors shrink-0" />
+                <Download className="w-3.5 h-3.5 text-zinc-600 dark:text-zinc-400 group-hover:text-foreground transition-colors shrink-0" />
               </button>
             ))}
           </PopoverContent>

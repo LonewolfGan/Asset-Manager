@@ -93,7 +93,7 @@ export function FiltersFilmstrip({
           className={cn(
             'w-8 h-8 rounded-full bg-zinc-900 dark:bg-zinc-800 text-white dark:text-zinc-100',
             'border border-zinc-700/40 dark:border-white/15 shadow-md',
-            'flex items-center justify-center hover:bg-[#FF6B35] dark:hover:bg-[#FF6B35] hover:text-white',
+            'flex items-center justify-center hover:bg-zinc-800 dark:hover:bg-zinc-700 hover:text-white',
             'active:scale-95 transition-[background-color,color,transform,opacity] duration-150 shrink-0',
             '-translate-y-3.5 sm:-translate-y-[18px]',
             scrollState.canLeft
@@ -171,7 +171,7 @@ export function FiltersFilmstrip({
           className={cn(
             'w-8 h-8 rounded-full bg-zinc-900 dark:bg-zinc-800 text-white dark:text-zinc-100',
             'border border-zinc-700/40 dark:border-white/15 shadow-md',
-            'flex items-center justify-center hover:bg-[#FF6B35] dark:hover:bg-[#FF6B35] hover:text-white',
+            'flex items-center justify-center hover:bg-zinc-800 dark:hover:bg-zinc-700 hover:text-white',
             'active:scale-95 transition-[background-color,color,transform,opacity] duration-150 shrink-0',
             '-translate-y-3.5 sm:-translate-y-[18px]',
             scrollState.canRight

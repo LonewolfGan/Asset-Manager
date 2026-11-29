@@ -91,7 +91,7 @@ export const StudioExportBar: React.FC<StudioExportBarProps> = ({
           type="button"
           onClick={onDownload}
           disabled={isDownloading}
-          className="h-11 px-5 rounded-xl font-medium text-sm flex items-center justify-center gap-2 bg-[#FF6B35] hover:bg-[#ff5517] text-white shadow-sm transition-transform active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none select-none cursor-pointer"
+          className="h-11 px-5 rounded-xl font-medium text-sm flex items-center justify-center gap-2 bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-950 shadow-sm transition-transform active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none select-none cursor-pointer"
         >
           {isDownloading ? (
             <Loader2 className="w-4 h-4 animate-spin text-white" />

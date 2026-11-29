@@ -62,7 +62,7 @@ export const SpeedTestInstrumentPanel: React.FC<SpeedTestInstrumentPanelProps> =
             <Button
               size="md"
               onClick={onRunTest}
-              className="bg-[var(--accent,#f97316)] hover:bg-[var(--accent,#f97316)]/90 text-white font-medium px-8 h-11 rounded-xl shadow-sm text-sm cursor-pointer transition-colors duration-150"
+              className="bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-950 font-medium px-8 h-11 rounded-xl shadow-sm text-sm cursor-pointer transition-colors duration-150"
             >
               <Play className="w-4 h-4 mr-2 fill-current" />
               {isFr ? 'Démarrer le test' : 'Start Speed Test'}
@@ -86,7 +86,7 @@ export const SpeedTestInstrumentPanel: React.FC<SpeedTestInstrumentPanelProps> =
               <Button
                 size="md"
                 onClick={onRunTest}
-                className="bg-[var(--accent,#f97316)] hover:bg-[var(--accent,#f97316)]/90 text-white font-medium px-6 h-10 rounded-xl shadow-sm text-xs cursor-pointer transition-colors duration-150"
+                className="bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-950 font-medium px-6 h-10 rounded-xl shadow-sm text-xs cursor-pointer transition-colors duration-150"
               >
                 <RotateCcw className="w-3.5 h-3.5 mr-2" />
                 {isFr ? 'Tester à nouveau' : 'Test Again'}

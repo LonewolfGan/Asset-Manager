@@ -102,7 +102,7 @@ export function UnitConverterConsole({
               type="button"
               onClick={onSwap}
               aria-label={isFr ? 'Inverser les unités' : 'Swap units'}
-              className="w-10 h-10 rounded-full border border-border/80 bg-background text-foreground shadow-sm flex items-center justify-center hover:border-[var(--accent,#f97316)] hover:text-[var(--accent,#f97316)] dark:hover:border-[var(--accent,#f97316)] transition-colors duration-150 active:scale-90 cursor-pointer"
+              className="w-10 h-10 rounded-full border border-border/80 bg-background text-foreground shadow-sm flex items-center justify-center hover:border-zinc-400 dark:hover:border-zinc-600 hover:bg-black/[0.03] dark:hover:bg-white/[0.05] transition-colors duration-150 active:scale-90 cursor-pointer"
             >
               <ArrowLeftRight
                 className={`w-4 h-4 transition-transform duration-200 ${

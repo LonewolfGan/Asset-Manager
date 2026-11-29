@@ -128,7 +128,7 @@ export function CropActionDock({
                   {isFr ? fmt.descFr : fmt.descEn}
                 </span>
               </div>
-              <Download className="w-3.5 h-3.5 text-zinc-400 group-hover:text-[var(--accent)] transition-colors shrink-0" />
+              <Download className="w-3.5 h-3.5 text-zinc-400 group-hover:text-foreground transition-colors shrink-0" />
             </DropdownMenuItem>
           ))}
         </DropdownMenuContent>

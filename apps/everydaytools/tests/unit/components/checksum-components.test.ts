@@ -114,7 +114,7 @@ describe('Checksum UI Components & Design System Invariants', () => {
     expect(btnClass).not.toContain('transition-all');
     expect(btnClass).not.toContain('#FF6B35');
     expect(btnClass).not.toContain('#E85A24');
-    expect(btnClass).toContain('var(--accent');
+    expect(btnClass).toContain('bg-zinc-900');
   });
 
   it('ChecksumIntegrityVerifier renders match indicator and clear button', async () => {

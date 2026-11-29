@@ -164,9 +164,9 @@ export const PdfMergeGridView: React.FC<PdfMergeGridViewProps> = ({
         <button
           type="button"
           onClick={onAddMore}
-          className="rounded-2xl border-2 border-dashed border-black/[0.08] dark:border-white/[0.1] hover:border-[#FF6B35] dark:hover:border-[#FF6B35] flex flex-col items-center justify-center gap-3 p-6 min-h-[230px] transition-colors group cursor-pointer"
+          className="rounded-2xl border-2 border-dashed border-black/[0.08] dark:border-white/[0.1] hover:border-[#EC1C24] dark:hover:border-[#EC1C24] flex flex-col items-center justify-center gap-3 p-6 min-h-[230px] transition-colors group cursor-pointer"
         >
-          <div className="w-10 h-10 rounded-full bg-black/[0.03] dark:bg-white/[0.05] group-hover:bg-[#FF6B35]/10 flex items-center justify-center text-zinc-400 group-hover:text-[#FF6B35] transition-colors">
+          <div className="w-10 h-10 rounded-full bg-black/[0.03] dark:bg-white/[0.05] group-hover:bg-[#EC1C24]/10 flex items-center justify-center text-zinc-400 group-hover:text-[#EC1C24] transition-colors">
             <Plus size={18} strokeWidth={2.2} />
           </div>
           <div className="text-center">
