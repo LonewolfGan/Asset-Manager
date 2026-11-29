@@ -34,16 +34,17 @@ describe('ocr-logic', () => {
   describe('Supported languages', () => {
     it('returns multilingual languages including Arabic with proper translations', () => {
       const frLangs = getSupportedLanguages(true);
-      expect(frLangs.length).toBeGreaterThanOrEqual(9);
-      expect(frLangs[0].code).toBe('ara+fra+eng');
-      expect(frLangs[0].label).toContain('Arabe');
+      expect(frLangs.length).toBeGreaterThanOrEqual(8);
+      expect(frLangs[0].code).toBe('fra+eng');
+      expect(frLangs[0].label).toContain('Français');
 
       const arabicEntry = frLangs.find((l) => l.code === 'ara');
       expect(arabicEntry).toBeDefined();
       expect(arabicEntry?.label).toBe('Arabe');
 
       const enLangs = getSupportedLanguages(false);
-      expect(enLangs[0].label).toContain('Arabic');
+      expect(enLangs[0].code).toBe('fra+eng');
+      expect(enLangs[0].label).toContain('French');
       const enArabicEntry = enLangs.find((l) => l.code === 'ara');
       expect(enArabicEntry?.label).toBe('Arabic');
     });

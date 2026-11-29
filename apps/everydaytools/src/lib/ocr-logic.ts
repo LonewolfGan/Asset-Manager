@@ -22,7 +22,6 @@ export interface FileValidationResult {
 }
 
 export const getSupportedLanguages = (isFr: boolean): SupportedLanguage[] => [
-  { code: 'ara+fra+eng', label: isFr ? 'Français, Arabe & Anglais (Auto)' : 'French, Arabic & English (Auto)' },
   { code: 'fra+eng', label: isFr ? 'Français & Anglais (Auto)' : 'French & English (Auto)' },
   { code: 'ara', label: isFr ? 'Arabe' : 'Arabic' },
   { code: 'fra', label: isFr ? 'Français' : 'French' },

@@ -67,7 +67,7 @@ describe('Ocr Page UI with useToolWorkflow (TDD)', () => {
     expect(container.textContent).toContain('OCR — Image to Text');
   });
 
-  it('renders with ara+fra+eng selected by default in staging', async () => {
+  it('renders with fra+eng selected by default in staging', async () => {
     await act(async () => {
       root.render(React.createElement(Ocr));
     });
