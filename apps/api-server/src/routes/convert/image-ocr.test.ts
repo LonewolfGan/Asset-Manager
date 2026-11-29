@@ -81,6 +81,24 @@ describe("Image OCR High-Fidelity Engine & Handler (TDD RED)", () => {
     assert.ok(result.charCount >= 3);
   });
 
+  it("performImageOcr suppresses diagram hallucinations and returns empty text on diagram images", async () => {
+    // SVG with pure geometric lines and shapes (no text elements)
+    const diagramSvg = `<svg width="400" height="300" xmlns="http://www.w3.org/2000/svg">
+      <rect width="100%" height="100%" fill="white"/>
+      <circle cx="100" cy="100" r="40" stroke="black" stroke-width="4" fill="none"/>
+      <line x1="160" y1="100" x2="320" y2="100" stroke="black" stroke-width="4"/>
+      <path d="M 50 200 Q 150 150 250 200 T 350 200" fill="none" stroke="black" stroke-width="3"/>
+    </svg>`;
+    const diagramBuf = await sharp(Buffer.from(diagramSvg)).png().toBuffer();
+    const pool = new ProcessPool({ concurrencyLimit: 2, defaultTimeoutMs: 30_000 });
+
+    const result = await performImageOcr(diagramBuf, { lang: "eng", pool });
+
+    assert.strictEqual(result.text, "");
+    assert.strictEqual(result.wordCount, 0);
+    assert.strictEqual(result.charCount, 0);
+  });
+
   it("handleImageOcr returns 400 when req.file is missing", async () => {
     let statusCode = 200;
     let jsonBody: any = null;

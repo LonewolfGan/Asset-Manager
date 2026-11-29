@@ -1,6 +1,7 @@
 import type { ToolEngineContract, ToolExecuteOptions, ToolResult } from '../tool-contract';
 import { apiUrl } from '@/lib/apiBase';
 import { buildOcrFilename, calculateOcrStats } from '@/lib/ocr-logic';
+import { sanitizeRawOcrText, sanitizeOcrWords } from '@/lib/ocr-sanitizer';
 
 export interface ImageOcrExecuteOptions extends ToolExecuteOptions {
   lang?: string;
@@ -75,8 +76,11 @@ export function createImageOcrEngine(
             method?: string;
           };
           if (data.text && data.text.trim()) {
-            extractedText = data.text.trim();
-            method = data.method ?? 'cli';
+            const sanitized = sanitizeRawOcrText(data.text);
+            if (sanitized) {
+              extractedText = sanitized;
+              method = data.method ?? 'cli';
+            }
           }
         }
       } catch (err) {
@@ -116,7 +120,16 @@ export function createImageOcrEngine(
 
           try {
             const ret = await worker.recognize(file);
-            extractedText = ret.data.text?.trim() || '';
+            const rawWords = (ret.data as any)?.words ?? [];
+            if (rawWords.length > 0) {
+              extractedText = sanitizeOcrWords(
+                rawWords.map((w: any) => ({ text: w.text, confidence: w.confidence })),
+                { minWordConfidence: 55 }
+              );
+            }
+            if (!extractedText && ret.data?.text) {
+              extractedText = sanitizeRawOcrText(ret.data.text);
+            }
             method = 'wasm';
           } finally {
             await worker.terminate().catch(() => {});

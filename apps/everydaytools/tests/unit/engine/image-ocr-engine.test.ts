@@ -58,6 +58,31 @@ describe('imageOcrEngine (TDD)', () => {
     expect(onProgress).toHaveBeenCalledWith(expect.objectContaining({ percent: 100 }));
   });
 
+  it('filters out diagram hallucinations from backend and throws friendly empty error', async () => {
+    // Backend returns diagram hallucination
+    const mockJson = {
+      text: 'ON\nO\n',
+      lang: 'eng',
+      method: 'cli',
+      wordCount: 2,
+      charCount: 5,
+    };
+
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => mockJson,
+      headers: new Headers({
+        'x-ocr-method': 'cli',
+      }),
+    } as any);
+
+    const engine = createImageOcrEngine({ isFr: true });
+
+    await expect(engine.execute(sampleFile)).rejects.toThrow(
+      "Aucun texte n'a pu être extrait de cette image."
+    );
+  });
+
   it('handles backend error response and throws descriptive error if fallback also fails', async () => {
     globalThis.fetch = vi.fn().mockResolvedValue({
       ok: false,

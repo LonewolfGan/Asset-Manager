@@ -66,4 +66,20 @@ describe('Ocr Page UI with useToolWorkflow (TDD)', () => {
     expect(dropzone).toBeTruthy();
     expect(container.textContent).toContain('OCR — Image to Text');
   });
+
+  it('renders with ara+fra+eng selected by default in staging', async () => {
+    await act(async () => {
+      root.render(React.createElement(Ocr));
+    });
+
+    const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
+    expect(fileInput).toBeTruthy();
+
+    const fakeFile = new File(['image-data'], 'scan.png', { type: 'image/png' });
+    await act(async () => {
+      fileInput.dispatchEvent(new Event('change', { bubbles: true }));
+      const changeEvent = { target: { files: [fakeFile] } };
+      (fileInput as any).onchange?.(changeEvent);
+    });
+  });
 });

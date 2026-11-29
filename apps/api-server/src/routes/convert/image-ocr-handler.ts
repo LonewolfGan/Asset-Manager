@@ -8,6 +8,7 @@ import { ProcessPool, defaultProcessPool } from "../../lib/process-pool.js";
 import { BIN } from "../../lib/binaries.js";
 import { apiError } from "../../lib/errors.js";
 import { resolveTesseractLanguages } from "./pdf-ocr-handler.js";
+import { sanitizeRawOcrText, sanitizeOcrWords } from "../../lib/ocr-sanitizer.js";
 
 const execFileAsync = promisify(execFile);
 
@@ -129,7 +130,16 @@ export async function performImageOcr(
           const worker = await createWorker(cliLang || "eng");
           try {
             const ret = await worker.recognize(pngBuf);
-            text = ret.data.text;
+            const rawWords = (ret.data as any)?.words;
+            if (rawWords && rawWords.length > 0) {
+              text = sanitizeOcrWords(
+                rawWords.map((w: any) => ({ text: w.text, confidence: w.confidence })),
+                { minWordConfidence: 55 }
+              );
+            }
+            if (!text && ret.data?.text) {
+              text = sanitizeRawOcrText(ret.data.text);
+            }
           } finally {
             await worker.terminate().catch(() => {});
           }
@@ -138,7 +148,7 @@ export async function performImageOcr(
         }
       }
 
-      const trimmedText = text.trim();
+      const trimmedText = sanitizeRawOcrText(text);
       const metrics = calculateTextMetrics(trimmedText);
 
       return {

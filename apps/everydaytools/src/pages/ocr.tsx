@@ -27,7 +27,7 @@ export default function Ocr() {
   const { t, isFr } = useLocale();
   const tc = t.ocr;
 
-  const [lang, setLang] = useState<string>('fra+eng');
+  const [lang, setLang] = useState<string>('ara+fra+eng');
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [isNextActionOpen, setIsNextActionOpen] = useState<boolean>(false);
 

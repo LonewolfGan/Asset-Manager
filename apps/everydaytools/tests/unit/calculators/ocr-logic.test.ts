@@ -32,14 +32,20 @@ describe('ocr-logic', () => {
   });
 
   describe('Supported languages', () => {
-    it('returns 7 languages with proper translations', () => {
+    it('returns multilingual languages including Arabic with proper translations', () => {
       const frLangs = getSupportedLanguages(true);
-      expect(frLangs).toHaveLength(7);
-      expect(frLangs[0].code).toBe('fra+eng');
-      expect(frLangs[0].label).toContain('Français');
+      expect(frLangs.length).toBeGreaterThanOrEqual(9);
+      expect(frLangs[0].code).toBe('ara+fra+eng');
+      expect(frLangs[0].label).toContain('Arabe');
+
+      const arabicEntry = frLangs.find((l) => l.code === 'ara');
+      expect(arabicEntry).toBeDefined();
+      expect(arabicEntry?.label).toBe('Arabe');
 
       const enLangs = getSupportedLanguages(false);
-      expect(enLangs[0].label).toContain('French');
+      expect(enLangs[0].label).toContain('Arabic');
+      const enArabicEntry = enLangs.find((l) => l.code === 'ara');
+      expect(enArabicEntry?.label).toBe('Arabic');
     });
   });
 

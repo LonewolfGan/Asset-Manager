@@ -32,6 +32,8 @@ describe("PDF OCR High-Fidelity Engine & Handler (TDD RED)", () => {
     assert.deepStrictEqual(resolveTesseractLanguages("fra+eng"), ["fra", "eng"]);
     assert.deepStrictEqual(resolveTesseractLanguages("spa+deu+eng"), ["deu", "spa", "eng"]);
     assert.deepStrictEqual(resolveTesseractLanguages("deu"), ["deu"]);
+    assert.deepStrictEqual(resolveTesseractLanguages("ara+fra+eng"), ["ara", "fra", "eng"]);
+    assert.deepStrictEqual(resolveTesseractLanguages("ara"), ["ara"]);
     assert.deepStrictEqual(resolveTesseractLanguages("unknown"), ["eng"]);
   });
 

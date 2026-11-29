@@ -22,9 +22,12 @@ export interface OcrOptions {
 export function resolveTesseractLanguages(langParam: string): string[] {
   const clean = langParam.toLowerCase();
   const langs = new Set<string>();
+  if (/\b(ara|ar|arabic|arabe)\b|ara/.test(clean)) langs.add("ara");
   if (clean.includes("fra") || clean.includes("fre") || clean.includes("fr")) langs.add("fra");
   if (clean.includes("deu") || clean.includes("ger") || clean.includes("de")) langs.add("deu");
   if (clean.includes("spa") || clean.includes("es")) langs.add("spa");
+  if (clean.includes("ita") || clean.includes("it")) langs.add("ita");
+  if (clean.includes("por") || clean.includes("pt")) langs.add("por");
   if (clean.includes("eng") || clean.includes("en") || langs.size === 0) langs.add("eng");
   return Array.from(langs);
 }
