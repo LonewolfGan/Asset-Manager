@@ -16,13 +16,15 @@ describe('image-to-pdf-logic (TDD)', () => {
   it('provides localized format metadata descriptors', () => {
     const src = getSourceImagesFormat();
     expect(src.name).toBe('Images');
-    expect(src.color).toBe('#10B981');
+    expect(src.color).toBe('#FF6B35');
 
     const targetFr = getTargetPdfFormat(true);
     expect(targetFr.name).toBe('PDF');
+    expect(targetFr.color).toBe('#EC1C24');
     expect(targetFr.subLabel).toBe('Document PDF Unique');
 
     const targetEn = getTargetPdfFormat(false);
+    expect(targetEn.color).toBe('#EC1C24');
     expect(targetEn.subLabel).toBe('Single PDF Document');
   });
 

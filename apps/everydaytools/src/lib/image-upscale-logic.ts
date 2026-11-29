@@ -149,9 +149,9 @@ export const IMAGE_FORMAT = {
   name: 'Image Haute Définition',
   extension: '.png',
   icon: '/icons/image.svg',
-  color: 'emerald',
-  borderHover: 'hover:border-emerald-500/50',
-  glow: 'from-emerald-500/10 via-emerald-500/5 to-transparent',
+  color: '#FF6B35',
+  borderHover: 'hover:border-orange-500/50',
+  glow: 'from-orange-500/10 via-orange-500/5 to-transparent',
 };
 
 export function getUpscaleOutputFilename(filename: string, scale: 2 | 4): string {

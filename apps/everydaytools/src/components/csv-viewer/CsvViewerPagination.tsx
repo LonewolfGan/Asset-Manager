@@ -1,5 +1,12 @@
 import React from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 export interface CsvViewerPaginationProps {
   isFr: boolean;
@@ -40,17 +47,24 @@ export const CsvViewerPagination: React.FC<CsvViewerPaginationProps> = ({
         {/* Taille de page */}
         <div className="flex items-center gap-1.5 font-mono">
           <span>{isFr ? 'Par page :' : 'Per page:'}</span>
-          <select
-            value={pageSize}
-            onChange={(e) => onPageSizeChange(Number(e.target.value))}
-            className="h-8 px-2 rounded-lg border border-black/10 dark:border-white/10 bg-white dark:bg-zinc-900 text-xs font-mono text-zinc-900 dark:text-zinc-100 focus:outline-none cursor-pointer"
+          <Select
+            value={String(pageSize)}
+            onValueChange={(val) => onPageSizeChange(Number(val))}
           >
-            <option value={25}>25</option>
-            <option value={50}>50</option>
-            <option value={100}>100</option>
-            <option value={250}>250</option>
-            <option value={500}>500</option>
-          </select>
+            <SelectTrigger
+              aria-label={isFr ? 'Lignes par page' : 'Rows per page'}
+              className="h-8 w-[72px] px-2 rounded-lg border border-black/10 dark:border-white/10 bg-white dark:bg-zinc-900 text-xs font-mono text-zinc-900 dark:text-zinc-100 focus:outline-none cursor-pointer shadow-none gap-1"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent align="end" className="min-w-[72px] rounded-lg border border-black/10 dark:border-white/10 bg-white dark:bg-zinc-900 font-mono text-xs shadow-md">
+              <SelectItem value="25" className="cursor-pointer text-xs font-mono py-1">25</SelectItem>
+              <SelectItem value="50" className="cursor-pointer text-xs font-mono py-1">50</SelectItem>
+              <SelectItem value="100" className="cursor-pointer text-xs font-mono py-1">100</SelectItem>
+              <SelectItem value="250" className="cursor-pointer text-xs font-mono py-1">250</SelectItem>
+              <SelectItem value="500" className="cursor-pointer text-xs font-mono py-1">500</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
 
         {/* Navigation de pagination */}

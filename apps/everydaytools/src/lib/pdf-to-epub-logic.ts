@@ -26,7 +26,7 @@ export const getTargetFormat = (isFr: boolean): ConversionFormat => ({
   name: 'EPUB',
   extension: 'epub',
   icon: '/icons/epub.svg',
-  color: '#85BA38',
+  color: '#8B5CF6',
   subLabel: isFr ? 'Livre numérique ePub' : 'Flowable EPUB E-Book',
 });
 

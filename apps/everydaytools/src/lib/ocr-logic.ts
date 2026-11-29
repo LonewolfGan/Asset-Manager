@@ -1,4 +1,5 @@
 import type { ConversionFormat } from '@/components/conversion';
+import { getImageFormat, getTextFormat } from '@/config/format-registry';
 import { formatTransformedFilename } from './output-naming';
 
 export interface SupportedLanguage {
@@ -32,19 +33,11 @@ export const getSupportedLanguages = (isFr: boolean): SupportedLanguage[] => [
   { code: 'por', label: isFr ? 'Portugais' : 'Portuguese' },
 ];
 
-export const getSourceFormat = (isFr: boolean): ConversionFormat => ({
-  name: isFr ? 'Image' : 'Image',
-  extension: 'png, jpg, webp',
-  icon: '/icons/image.svg',
-  color: '#10B981',
-  subLabel: 'JPG, PNG, WEBP, TIFF, BMP, GIF',
-});
+export const getSourceFormat = (isFr: boolean): ConversionFormat =>
+  getImageFormat(isFr);
 
 export const getTargetFormat = (isFr: boolean): ConversionFormat => ({
-  name: isFr ? 'Texte' : 'Text',
-  extension: 'txt',
-  icon: '/icons/txt.svg',
-  color: '#4B5563',
+  ...getTextFormat(isFr),
   subLabel: isFr ? 'Texte brut extrait (UTF-8)' : 'Extracted raw text (UTF-8)',
 });
 

@@ -11,6 +11,7 @@ describe('pdf-to-epub-logic', () => {
       const frSource = getSourceFormat(true);
       expect(frSource.name).toBe('PDF');
       expect(frSource.extension).toBe('pdf');
+      expect(frSource.color).toBe('#EC1C24');
       expect(frSource.subLabel).toBe('Document Adobe Acrobat');
 
       const enSource = getSourceFormat(false);
@@ -21,6 +22,7 @@ describe('pdf-to-epub-logic', () => {
       const frTarget = getTargetFormat(true);
       expect(frTarget.name).toBe('EPUB');
       expect(frTarget.extension).toBe('epub');
+      expect(frTarget.color).toBe('#8B5CF6');
       expect(frTarget.subLabel).toBe('Livre numérique ePub');
 
       const enTarget = getTargetFormat(false);

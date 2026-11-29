@@ -13,20 +13,24 @@ describe('ocr-logic', () => {
     it('returns correct source format metadata', () => {
       const frSource = getSourceFormat(true);
       expect(frSource.name).toBe('Image');
+      expect(frSource.color).toBe('#FF6B35');
       expect(frSource.subLabel).toContain('JPG, PNG');
 
       const enSource = getSourceFormat(false);
       expect(enSource.name).toBe('Image');
+      expect(enSource.color).toBe('#FF6B35');
     });
 
     it('returns correct target format metadata', () => {
       const frTarget = getTargetFormat(true);
       expect(frTarget.name).toBe('Texte');
       expect(frTarget.extension).toBe('txt');
+      expect(frTarget.color).toBe('#4B5563');
       expect(frTarget.subLabel).toContain('brut');
 
       const enTarget = getTargetFormat(false);
       expect(enTarget.name).toBe('Text');
+      expect(enTarget.color).toBe('#4B5563');
       expect(enTarget.subLabel).toContain('Extracted');
     });
   });

@@ -1,6 +1,13 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, Calendar, Globe } from 'lucide-react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { LANGUAGE_OPTIONS } from '@/lib/pdf-metadata-logic';
 
 interface PdfMetadataAdvancedSectionProps {
@@ -138,17 +145,25 @@ export function PdfMetadataAdvancedSection({
                 <Globe size={13} className="text-zinc-400" />
                 <span>{isFr ? 'Langue du document (Accessibilité & Liseuses)' : 'Document language (Accessibility & Screen readers)'}</span>
               </label>
-              <select
-                value={language}
-                onChange={(e) => onLanguageChange(e.target.value)}
-                className="w-full h-11 px-3.5 rounded-xl border border-black/10 dark:border-white/10 bg-transparent text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-100 transition-colors"
+              <Select
+                value={language || 'none'}
+                onValueChange={(val) => onLanguageChange(val === 'none' ? '' : val)}
               >
-                {LANGUAGE_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value} className="bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100">
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger className="w-full h-11 px-3.5 rounded-xl border border-black/10 dark:border-white/10 bg-transparent text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-zinc-950 dark:focus:border-zinc-100 transition-colors shadow-none">
+                  <SelectValue placeholder={isFr ? 'Sélectionner une langue' : 'Select language'} />
+                </SelectTrigger>
+                <SelectContent className="rounded-xl border border-black/10 dark:border-white/10 bg-white dark:bg-zinc-900 shadow-lg">
+                  {LANGUAGE_OPTIONS.map((opt) => (
+                    <SelectItem
+                      key={opt.value || 'none'}
+                      value={opt.value || 'none'}
+                      className="cursor-pointer text-sm py-2 text-zinc-900 dark:text-zinc-100"
+                    >
+                      {opt.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             {/* 3. Logiciels sources */}

@@ -15,7 +15,7 @@ export const TARGET_FORMAT: ConversionFormat = {
   name: 'PDF',
   extension: 'pdf',
   icon: '/icons/pdf.svg',
-  color: '#FF6B35',
+  color: '#EC1C24',
   subLabel: 'Document PDF mis à jour',
 };
 

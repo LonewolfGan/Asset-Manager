@@ -18,7 +18,7 @@ export function getPdfUnlockTargetFormat(isFr: boolean): ConversionFormat {
     name: 'PDF',
     extension: 'pdf',
     icon: '/icons/pdf.svg',
-    color: '#FF6B35',
+    color: '#EC1C24',
     subLabel: isFr ? 'Document déverrouillé' : 'Unlocked document',
   };
 }

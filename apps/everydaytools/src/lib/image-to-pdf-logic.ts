@@ -1,5 +1,6 @@
 import { PDFDocument } from 'pdf-lib';
 import type { ConversionFormat } from '@/components/conversion';
+import { FORMAT_THEMES } from '@/config/format-registry';
 import { formatConvertedFilename } from './output-naming';
 
 export type PageSizeOption = 'fit' | 'a4';
@@ -36,7 +37,7 @@ export function getSourceImagesFormat(): ConversionFormat {
     name: 'Images',
     extension: 'jpg, png, webp, heic',
     icon: '/icons/jpg.svg',
-    color: '#10B981',
+    color: FORMAT_THEMES.image.color,
     subLabel: 'JPG, PNG, WEBP, AVIF, HEIC, TIFF, BMP',
   };
 }
@@ -46,7 +47,7 @@ export function getTargetPdfFormat(isFr: boolean): ConversionFormat {
     name: 'PDF',
     extension: 'pdf',
     icon: '/icons/pdf.svg',
-    color: '#EF4444',
+    color: FORMAT_THEMES.pdf.color,
     subLabel: isFr ? 'Document PDF Unique' : 'Single PDF Document',
   };
 }

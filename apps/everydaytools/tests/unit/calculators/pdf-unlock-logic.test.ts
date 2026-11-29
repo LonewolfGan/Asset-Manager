@@ -11,12 +11,14 @@ describe('pdf-unlock-logic', () => {
     const srcFr = getPdfUnlockSourceFormat(true);
     expect(srcFr.extension).toBe('pdf');
     expect(srcFr.name).toBe('PDF');
+    expect(srcFr.color).toBe('#EC1C24');
     expect(srcFr.subLabel).toBe('Document protégé');
 
     const srcEn = getPdfUnlockSourceFormat(false);
     expect(srcEn.subLabel).toBe('Protected document');
 
     const targetFr = getPdfUnlockTargetFormat(true);
+    expect(targetFr.color).toBe('#EC1C24');
     expect(targetFr.subLabel).toBe('Document déverrouillé');
 
     const targetEn = getPdfUnlockTargetFormat(false);
