@@ -31,25 +31,57 @@ export function isDiagramOrEmptyNoise(text: string): boolean {
     return true;
   }
 
-  // Common Tesseract diagram hallucinations when reading circles/arrows/lines
-  const lines = clean.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   const words = clean.split(/\s+/).filter(Boolean);
-
-  // If there are very few words (<= 2) and all of them are short micro-tokens (<= 2 chars)
-  // this is almost certainly a geometric misread (e.g. circle = O, line = I, junction = TT)
-  if (words.length <= 2 && words.every((w) => w.length <= 2)) {
+  if (words.length === 0) {
     return true;
   }
 
-  // Count words with at least 3 consecutive valid letters or recognizable patterns
-  const realWords = words.filter((w) => {
-    const letters = w.match(/[\p{L}]/gu);
-    return letters && letters.length >= 3;
-  });
+  // Single word case: an isolated 1-2 char crumb (like 'a', 'D', 'yy') is almost always an edge/noise
+  if (words.length === 1) {
+    const letters = (words[0].match(/[\p{L}]/gu) || []).length;
+    if (letters < 3) return true;
+    return false;
+  }
 
-  // If there are no words with at least 3 letters and the entire text is short
-  if (realWords.length === 0 && clean.length < 25) {
+  // Count words by letter length
+  const wordsWith3Plus = words.filter((w) => (w.match(/[\p{L}]/gu) || []).length >= 3);
+  const wordsWith4Plus = words.filter((w) => (w.match(/[\p{L}]/gu) || []).length >= 4);
+  const microTokens = words.filter((w) => (w.match(/[\p{L}\p{N}]/gu) || []).length <= 2);
+
+  // If there are ZERO words with 4+ letters
+  if (wordsWith4Plus.length === 0) {
+    // If >= 3 words and at most one 3-letter word, this is fragmented edge noise (e.g. 'yy 2 po dl')
+    if (words.length >= 3 && wordsWith3Plus.length <= 1) {
+      return true;
+    }
+    // If no words have 3+ letters
+    if (wordsWith3Plus.length === 0) {
+      return true;
+    }
+  }
+
+  // High proportion of micro-tokens (<= 2 characters):
+  // When >= 70% of tokens in a multi-token text are micro-crumbs
+  if (words.length >= 4 && microTokens.length / words.length >= 0.7) {
+    if (wordsWith4Plus.length <= 1) {
+      return true;
+    }
+  }
+
+  // Average word length check: natural human language has avg length >= 3.0
+  const totalLetters = words.reduce((acc, w) => acc + (w.match(/[\p{L}]/gu) || []).length, 0);
+  const avgLetters = totalLetters / words.length;
+  if (words.length >= 4 && avgLetters < 2.2) {
     return true;
+  }
+
+  // Vertical line scattering: many lines with very few chars per line (classic 3D shape hallucination)
+  const lines = clean.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  if (lines.length >= 4) {
+    const avgCharsPerLine = clean.length / lines.length;
+    if (avgCharsPerLine < 5 && wordsWith4Plus.length <= 1) {
+      return true;
+    }
   }
 
   return false;

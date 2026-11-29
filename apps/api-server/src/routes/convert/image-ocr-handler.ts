@@ -108,11 +108,33 @@ export async function performImageOcr(
       try {
         await execFileAsync(
           BIN.tesseract,
-          [inputPath, outputBase, "-l", cliLang, "txt"],
+          [inputPath, outputBase, "-l", cliLang, "tsv", "txt"],
           { timeout: timeoutMs, maxBuffer: 10 * 1024 * 1024, signal: ctx.signal }
         );
 
-        text = await readFile(`${outputBase}.txt`, "utf-8");
+        const tsvData = await readFile(`${outputBase}.tsv`, "utf-8").catch(() => "");
+        if (tsvData) {
+          const tsvLines = tsvData.split(/\r?\n/);
+          const words: { text: string; confidence: number }[] = [];
+          for (const line of tsvLines) {
+            const cols = line.split("\t");
+            if (cols.length >= 12 && cols[0] === "5") {
+              const conf = parseInt(cols[10], 10);
+              const wordText = cols[11]?.trim();
+              if (wordText && !isNaN(conf)) {
+                words.push({ text: wordText, confidence: conf });
+              }
+            }
+          }
+          if (words.length > 0) {
+            text = sanitizeOcrWords(words, { minWordConfidence: 55 });
+          }
+        }
+
+        if (!text) {
+          const rawTxt = await readFile(`${outputBase}.txt`, "utf-8").catch(() => "");
+          text = sanitizeRawOcrText(rawTxt);
+        }
       } catch (cliErr) {
         if (ctx.signal.aborted) {
           throw ctx.signal.reason ?? new Error("Task aborted");
@@ -129,13 +151,22 @@ export async function performImageOcr(
           const { createWorker } = await import("tesseract.js");
           const worker = await createWorker(cliLang || "eng");
           try {
-            const ret = await worker.recognize(pngBuf);
-            const rawWords = (ret.data as any)?.words;
-            if (rawWords && rawWords.length > 0) {
-              text = sanitizeOcrWords(
-                rawWords.map((w: any) => ({ text: w.text, confidence: w.confidence })),
-                { minWordConfidence: 55 }
-              );
+            const ret = await worker.recognize(pngBuf, {}, { blocks: true });
+            const blocks = (ret.data as any)?.blocks ?? [];
+            const rawWords: { text: string; confidence: number }[] = [];
+            for (const b of blocks) {
+              for (const p of b.paragraphs || []) {
+                for (const l of p.lines || []) {
+                  for (const w of l.words || []) {
+                    if (w.text && typeof w.confidence === "number") {
+                      rawWords.push({ text: w.text, confidence: w.confidence });
+                    }
+                  }
+                }
+              }
+            }
+            if (rawWords.length > 0) {
+              text = sanitizeOcrWords(rawWords, { minWordConfidence: 55 });
             }
             if (!text && ret.data?.text) {
               text = sanitizeRawOcrText(ret.data.text);

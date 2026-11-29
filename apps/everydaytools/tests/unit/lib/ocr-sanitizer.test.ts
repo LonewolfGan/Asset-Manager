@@ -16,6 +16,23 @@ describe('OCR Sanitizer & Anti-Hallucination Module (TDD RED)', () => {
       expect(isDiagramOrEmptyNoise('   \n  \t ')).toBe(true);
     });
 
+    it('detects geometric 3D shape/sculpture noise with scattered micro-tokens', () => {
+      const geometricNoise = `yy
+2
+po dl
+Ce Cu >
+ee 4
+ee à
+À
+D
+SiN
+f
+Ne
+Ah é`;
+      expect(isDiagramOrEmptyNoise(geometricNoise)).toBe(true);
+      expect(sanitizeRawOcrText(geometricNoise)).toBe('');
+    });
+
     it('does not flag genuine text as diagram noise', () => {
       expect(isDiagramOrEmptyNoise('École Nationale Supérieure')).toBe(false);
       expect(isDiagramOrEmptyNoise('المدرسة الوطنية العليا للذكاء الاصطناعي')).toBe(false);

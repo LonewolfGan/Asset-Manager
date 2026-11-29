@@ -119,13 +119,22 @@ export function createImageOcrEngine(
           }
 
           try {
-            const ret = await worker.recognize(file);
-            const rawWords = (ret.data as any)?.words ?? [];
+            const ret = await worker.recognize(file, {}, { blocks: true });
+            const blocks = (ret.data as any)?.blocks ?? [];
+            const rawWords: { text: string; confidence: number }[] = [];
+            for (const b of blocks) {
+              for (const p of b.paragraphs || []) {
+                for (const l of p.lines || []) {
+                  for (const w of l.words || []) {
+                    if (w.text && typeof w.confidence === 'number') {
+                      rawWords.push({ text: w.text, confidence: w.confidence });
+                    }
+                  }
+                }
+              }
+            }
             if (rawWords.length > 0) {
-              extractedText = sanitizeOcrWords(
-                rawWords.map((w: any) => ({ text: w.text, confidence: w.confidence })),
-                { minWordConfidence: 55 }
-              );
+              extractedText = sanitizeOcrWords(rawWords, { minWordConfidence: 55 });
             }
             if (!extractedText && ret.data?.text) {
               extractedText = sanitizeRawOcrText(ret.data.text);

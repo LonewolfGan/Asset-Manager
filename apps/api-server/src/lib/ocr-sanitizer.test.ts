@@ -15,6 +15,23 @@ describe("OCR Sanitizer (Server - TDD RED)", () => {
     assert.strictEqual(isDiagramOrEmptyNoise(""), true);
   });
 
+  it("detects geometric 3D shape/sculpture noise with scattered micro-tokens", () => {
+    const geometricNoise = `yy
+2
+po dl
+Ce Cu >
+ee 4
+ee à
+À
+D
+SiN
+f
+Ne
+Ah é`;
+    assert.strictEqual(isDiagramOrEmptyNoise(geometricNoise), true);
+    assert.strictEqual(sanitizeRawOcrText(geometricNoise), "");
+  });
+
   it("does not flag genuine text as diagram noise", () => {
     assert.strictEqual(isDiagramOrEmptyNoise("Facture N° 12345"), false);
     assert.strictEqual(
