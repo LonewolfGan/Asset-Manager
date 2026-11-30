@@ -308,6 +308,7 @@ export function generateToolPageHtml(localeSlug: string, locale: Locale): string
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${escHtml(title)}</title>
   <meta name="description" content="${escHtml(description)}" />
+  <meta name="google-site-verification" content="-t5uVqiuzHP1lA1AINxnkZeHB7czfwjsqagVU-jLc4Y" />
   <link rel="canonical" href="${escHtml(canonical)}" />
   <link rel="alternate" hreflang="en" href="${escHtml(enUrl)}" />
   <link rel="alternate" hreflang="fr" href="${escHtml(frUrl)}" />
@@ -474,6 +475,7 @@ export function generateHomepageHtml(locale: Locale): string {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${escHtml(title)}</title>
   <meta name="description" content="${escHtml(description)}" />
+  <meta name="google-site-verification" content="-t5uVqiuzHP1lA1AINxnkZeHB7czfwjsqagVU-jLc4Y" />
   <link rel="canonical" href="${escHtml(canonical)}" />
   <link rel="alternate" hreflang="en" href="${BASE_URL}/en" />
   <link rel="alternate" hreflang="fr" href="${BASE_URL}/fr" />
