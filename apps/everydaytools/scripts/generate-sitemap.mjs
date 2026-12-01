@@ -21,13 +21,13 @@ const today = new Date().toISOString().slice(0, 10);
 
 // ---------------------------------------------------------------------------
 // 1. Parse tool slugs from tools-seo-data.ts
-//    Matches:  slugs: { en: "slug-en", fr: "slug-fr" }
+//    Matches both TS object literal and multiline JSON-style keys
 // ---------------------------------------------------------------------------
 const toolsSrc = readFileSync(
   resolve(ROOT, "src/config/tools-seo-data.ts"),
   "utf8"
 );
-const toolSlugRe = /slugs:\s*\{\s*en:\s*"([^"]+)"\s*,\s*fr:\s*"([^"]+)"\s*\}/g;
+const toolSlugRe = /["']?slugs["']?\s*:\s*\{\s*["']?en["']?\s*:\s*"([^"]+)"\s*,\s*["']?fr["']?\s*:\s*"([^"]+)"[,\s]*\}/g;
 const toolSlugs = [];
 let m;
 while ((m = toolSlugRe.exec(toolsSrc)) !== null) {
@@ -44,8 +44,8 @@ if (existsSync(blogPostsDir)) {
   const files = readdirSync(blogPostsDir).filter((f) => f.endsWith(".ts"));
   for (const file of files) {
     const content = readFileSync(resolve(blogPostsDir, file), "utf8");
-    const slugMatch = /slug:\s*\{\s*en:\s*"([^"]+)"\s*,\s*fr:\s*"([^"]+)"[,\s]*\}/.exec(content);
-    const dateMatch = /publishedAt:\s*"([^"]+)"/.exec(content);
+    const slugMatch = /["']?slug["']?\s*:\s*\{\s*["']?en["']?\s*:\s*"([^"]+)"\s*,\s*["']?fr["']?\s*:\s*"([^"]+)"[,\s]*\}/.exec(content);
+    const dateMatch = /["']?publishedAt["']?\s*:\s*"([^"]+)"/.exec(content);
     if (slugMatch) {
       blogPosts.push({
         en: slugMatch[1],

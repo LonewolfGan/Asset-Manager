@@ -5,6 +5,8 @@ import {
   type Locale,
   type ToolSeoEntry,
 } from "@/config/tools-seo-data";
+import { BLOG_POSTS } from "@/config/blog-data";
+import { tools as APP_TOOLS } from "@/config/tools.config";
 import { buildGuidesSectionHtml, buildRelatedToolsSectionHtml } from "./seo-linking";
 
 export const BASE_URL = "https://everydaytools.qzz.io";
@@ -447,9 +449,12 @@ export function generateHomepageHtml(locale: Locale): string {
   const categories: { slug: string; label_en: string; label_fr: string }[] = [
     { slug: "pdf", label_en: "PDF Tools", label_fr: "Outils PDF" },
     { slug: "word", label_en: "Document Converters", label_fr: "Convertisseurs de Documents" },
+    { slug: "excel", label_en: "Spreadsheets & Data", label_fr: "Tableurs & Données" },
+    { slug: "pptx", label_en: "Presentations", label_fr: "Présentations" },
     { slug: "image", label_en: "Image Tools", label_fr: "Outils Image" },
-    { slug: "privacy", label_en: "Privacy Tools", label_fr: "Outils de Confidentialité" },
-    { slug: "calculators", label_en: "Calculators", label_fr: "Calculateurs" },
+    { slug: "privacy", label_en: "Privacy & Security", label_fr: "Confidentialité & Sécurité" },
+    { slug: "textCode", label_en: "Text & Developer Tools", label_fr: "Texte & Outils Développeur" },
+    { slug: "calculators", label_en: "Calculators & Utilities", label_fr: "Calculateurs & Utilitaires" },
   ];
 
   const toolGridHtml = categories.map(cat => {
@@ -522,35 +527,9 @@ export function generateHomepageHtml(locale: Locale): string {
 }
 
 const toolCategoryMap: Record<string, string> = {
-  "pdf-to-word": "pdf", "pdf-to-text": "pdf", "pdf-to-html": "pdf", "pdf-to-epub": "pdf",
-  "pdf-compress": "pdf", "pdf-merge": "pdf", "pdf-split": "pdf", "pdf-rotate": "pdf",
-  "pdf-unlock": "pdf", "pdf-protect": "pdf", "pdf-page-numbers": "pdf", "pdf-watermark": "pdf",
-  "word-to-text": "word", "word-to-html": "word", "word-to-epub": "word",
-  "markdown-to-pdf": "word", "markdown-to-docx": "word",
-  "html-to-pdf": "word", "txt-to-pdf": "word", "txt-to-docx": "word",
-  "image-converter": "image", "heic-to-jpg": "image", "image-compress": "image",
-  "image-resize": "image", "image-crop": "image", "image-to-pdf": "image",
-  "pdf-to-image": "image", "background-remover": "image",
-  "metadata-cleaner": "privacy", "ai-text-scrubber": "privacy",
-  "password-generator": "calculators", "speed-test": "calculators",
-  "unit-converter": "calculators", "currency-converter": "calculators",
+  ...Object.fromEntries(APP_TOOLS.map((t) => [t.slug, t.category])),
+  "image-converter": "image",
 };
-
-const BLOG_POSTS_STATIC = [
-  { en: "how-to-convert-pdf-to-word", fr: "comment-convertir-pdf-en-word", date: "2025-05-15" },
-  { en: "how-to-compress-pdf", fr: "comment-compresser-un-pdf", date: "2025-05-20" },
-  { en: "how-to-remove-image-background", fr: "comment-supprimer-fond-image", date: "2025-05-25" },
-  { en: "how-to-convert-heic-to-jpg", fr: "comment-convertir-heic-en-jpg", date: "2025-06-01" },
-  { en: "how-to-generate-strong-password", fr: "comment-creer-mot-de-passe-fort", date: "2025-06-01" },
-  { en: "webp-vs-jpeg-vs-png", fr: "webp-vs-jpeg-vs-png", date: "2025-06-01" },
-  { en: "how-to-merge-pdf-files", fr: "comment-fusionner-des-fichiers-pdf", date: "2025-06-05" },
-  { en: "how-to-convert-word-to-pdf", fr: "comment-convertir-word-en-pdf", date: "2025-06-05" },
-  { en: "how-to-split-a-pdf", fr: "comment-diviser-un-fichier-pdf", date: "2025-06-08" },
-  { en: "how-to-convert-jpg-to-pdf", fr: "comment-convertir-jpg-en-pdf", date: "2025-06-08" },
-  { en: "how-to-password-protect-a-pdf", fr: "comment-proteger-un-pdf-par-mot-de-passe", date: "2025-06-10" },
-  { en: "how-to-extract-text-from-an-image", fr: "comment-extraire-texte-dune-image", date: "2025-06-10" },
-  { en: "how-to-convert-images-online", fr: "comment-convertir-des-images-en-ligne", date: "2025-06-12" },
-];
 
 export function generateSitemapXml(): string {
   const now = new Date().toISOString().split("T")[0];
@@ -589,11 +568,11 @@ export function generateSitemapXml(): string {
   urls.push(urlBlock(`${BASE_URL}/en/blog`, `${BASE_URL}/en/blog`, `${BASE_URL}/fr/blog`, "0.9", "weekly"));
   urls.push(urlBlock(`${BASE_URL}/fr/blog`, `${BASE_URL}/en/blog`, `${BASE_URL}/fr/blog`, "0.9", "weekly"));
 
-  for (const post of BLOG_POSTS_STATIC) {
-    const enUrl = `${BASE_URL}/en/blog/${post.en}`;
-    const frUrl = `${BASE_URL}/fr/blog/${post.fr}`;
-    urls.push(urlBlock(enUrl, enUrl, frUrl, "0.7", "monthly", post.date));
-    urls.push(urlBlock(frUrl, enUrl, frUrl, "0.7", "monthly", post.date));
+  for (const post of BLOG_POSTS) {
+    const enUrl = `${BASE_URL}/en/blog/${post.slug.en}`;
+    const frUrl = `${BASE_URL}/fr/blog/${post.slug.fr}`;
+    urls.push(urlBlock(enUrl, enUrl, frUrl, "0.7", "monthly", post.publishedAt));
+    urls.push(urlBlock(frUrl, enUrl, frUrl, "0.7", "monthly", post.publishedAt));
   }
 
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n        xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join("\n")}\n</urlset>`;

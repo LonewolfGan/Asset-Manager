@@ -98,4 +98,41 @@ export const HUMAN_DESC: Record<string, string> = {
   "unit-converter": "Convert between units across 13 categories: length, weight, temperature, speed, and more. Type a value and instantly see it in every unit. Pin your most-used conversions for quick access anytime.",
   "currency-converter": "Convert currencies using live rates that update every hour. Falls back to cached rates automatically if the network is unavailable. Track recent conversions and use shortcuts for your most-checked pairs.",
   "qr-code-generator": "Generate QR codes for URLs, text, Wi-Fi credentials, or contact cards. Set the output size and download as PNG at any resolution. Perfect for sharing links or connecting guests to Wi-Fi.",
+  "speed-test": "Measure your connection download, upload, and latency directly in your browser. Inspect stability across repeated transfer probes without installing desktop apps.",
+
+  // Extended PDF & Office Converters
+  "pdf-to-pdfa": "Convert standard PDFs into ISO-compliant PDF/A archival documents. Embeds required fonts and color profiles for long-term legal preservation.",
+  "pdf-repair": "Recover damaged or unreadable PDFs by rebuilding cross-reference tables and page streams. Useful for fixing files corrupted during incomplete downloads.",
+  "pdf-ocr": "Add a searchable text layer to scanned PDFs using multilingual OCR. Recognizes printed text so you can select, copy, and search scanned documents.",
+  "pdf-metadata": "Inspect and strip hidden PDF metadata fields like author, creator, and timestamps. Clean internal properties before distributing documents publicly.",
+  "pdf-to-markdown": "Extract PDF headings, paragraphs, and lists into clean Markdown text. Helpful for migrating documentation or notes into Markdown workflows.",
+  "odt-to-pdf": "Convert OpenDocument Text (.odt) files from LibreOffice or OpenOffice into print-ready PDF documents while keeping layout and fonts consistent.",
+  "rtf-to-pdf": "Convert Rich Text Format (.rtf) files into standardized PDFs. Preserves headings, lists, and character styling across platforms.",
+  "html-to-word": "Convert HTML pages and snippets into editable Word (.docx) documents. Turns structured web headings, paragraphs, and tables into DOCX formatting.",
+  "epub-to-word": "Convert EPUB e-books into editable Microsoft Word (.docx) files. Extracts chapters and formatting cleanly for reviewing or re-editing.",
+  "epub-to-pdf": "Convert EPUB e-books into fixed-layout PDF documents for printing or annotation across desktop and mobile readers.",
+  "pdf-to-odt": "Convert PDF documents into editable OpenDocument Text (.odt) files compatible with LibreOffice Writer and OpenOffice.",
+  "pdf-to-rtf": "Convert PDF files into portable Rich Text Format (.rtf) documents that open in almost any word processor.",
+
+  // Extended Image & Spreadsheet Tools
+  "image-upscale": "Enlarge low-resolution images with sharpness controls right in your browser. Useful for scaling avatars, UI assets, and thumbnails cleanly.",
+  "image-filters": "Apply brightness, contrast, saturation, blur, and grayscale adjustments to images with live visual preview before exporting.",
+  "png-to-gif": "Convert PNG images to GIF format in your browser. Ideal for lightweight graphics workflows or legacy system compatibility.",
+  "webp-to-gif": "Convert static or animated WebP images into universal GIF files. Makes WebP visuals compatible with older email clients and chat apps.",
+  "json-to-csv": "Flatten JSON arrays and objects into CSV spreadsheet files right in your browser. Choose delimiters and preview rows before exporting.",
+  "csv-editor": "Inspect, edit, add rows or columns, and export clean CSV spreadsheets right in your browser with instant search and formatting.",
+
+  // Extended Text & Developer Utilities
+  "json-diff": "Compare two JSON payloads side by side and highlight structural additions, removals, and modified values cleanly.",
+  "css-formatter": "Beautify or minify CSS stylesheets right in your browser. Cleans indentation and spacing for faster debugging or lighter production styles.",
+  "js-formatter": "Format, indent, or minify JavaScript code snippets cleanly without leaving your browser.",
+  "markdown-preview": "Write and preview GitHub-flavored Markdown side by side with live HTML rendering, headings, code blocks, and tables.",
+  "diff-checker": "Compare two text blocks line by line to spot added, deleted, and changed lines immediately.",
+  "regex-tester": "Test regular expressions in real time with match highlighting, capture group inspection, and regex flag toggles.",
+  "jwt-decoder": "Decode JSON Web Token headers and payloads directly in your browser to inspect claims and expiration timestamps safely.",
+  "barcode-generator": "Generate crisp EAN, UPC, Code 128, and other standard barcodes from text or product IDs and download ready-to-print assets.",
+  "hash-generator": "Compute MD5, SHA-1, SHA-256, and SHA-512 cryptographic hashes for text or files directly in your browser.",
+  "uuid-generator": "Generate cryptographically random UUID v4 identifiers individually or in bulk with instant one-click copy.",
+  "color-converter": "Convert colors seamlessly between HEX, RGB, HSL, and CMYK values with live swatch preview.",
+  "color-palette": "Extract harmonious color palettes and generate shades and tints for design systems with ready-to-copy color codes.",
 };

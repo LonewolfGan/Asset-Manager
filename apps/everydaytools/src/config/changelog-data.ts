@@ -21,6 +21,50 @@ export interface ChangelogRelease {
 
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    id: "v2-5-0",
+    version: "v2.5.0",
+    dateFr: "1er décembre 2026",
+    dateEn: "December 1, 2026",
+    isoDate: "2026-12-01",
+    badge: {
+      labelFr: "Studio Unifié & SEO",
+      labelEn: "Unified Studio & SEO",
+      variant: "success",
+    },
+    titleFr: "114 Outils Actifs, Détourage IA Hybride, OCR Multilingue & Sitemap Complet",
+    titleEn: "114 Active Tools, Hybrid AI Background Removal, Multilingual OCR & Full Sitemap",
+    summaryFr:
+      "Extension du catalogue à 114 outils, détourage IA hybride ONNX + secours serveur de précision, OCR calibré par score TSV avec support arabe/français/anglais, dock d'actions unifié et indexation SSG/IndexNow complète.",
+    summaryEn:
+      "Catalog expansion to 114 tools, hybrid ONNX + server precision background removal, TSV-calibrated multilingual OCR (EN/FR/AR), unified Next Actions dock, and complete SSG/IndexNow indexing.",
+    changesFr: [
+      "30+ nouveaux outils intégrés : édition CSV, diff JSON/texte, testeur Regex, décodeur JWT, codes-barres, palette couleurs, réparation PDF, OCR PDF, PDF/A et conversions ODT/RTF/EPUB.",
+      "Détourage IA hybride (background-remover) : inférence locale ONNX dans le navigateur avec bascule serveur éphémère de précision sur images complexes.",
+      "OCR multilingue renforcé (ocr) : présélection automatique fra+eng, mode arabe manuel, seuillage TSV et filtrage des bruits visuels.",
+      "Design system & ergonomie : barre Next Actions standardisée sur tous les convertisseurs, sélecteurs Radix UI accessibles et registre de couleurs unifié.",
+      "SEO & routage Vercel : 464+ pages SSG, sitemap XML exhaustif à 480 URLs (EN/FR), routage SPA corrigé et soumission automatique IndexNow.",
+    ],
+    changesEn: [
+      "30+ new tools added: CSV editor, JSON & text diff checkers, Regex tester, JWT decoder, barcode & UUID generators, color palette, PDF repair, PDF OCR, PDF/A, and ODT/RTF/EPUB converters.",
+      "Hybrid AI background removal (background-remover): local ONNX in-browser inference paired with ephemeral server precision fallback for tricky cutouts.",
+      "Upgraded multilingual OCR (ocr): fra+eng default preset, manual Arabic support, TSV word confidence scoring, and anti-hallucination noise cleanup.",
+      "Design system & UX: unified Next Actions workflow dock across converters & OCR, accessible Radix UI dropdowns, and centralized format palette registry.",
+      "SEO & Vercel routing: 464+ prerendered SSG pages, complete 480-URL bilingual sitemap.xml, fixed Vercel cleanUrls/SPA fallback, and automated IndexNow submission.",
+    ],
+    tools: [
+      { name: "Réparer PDF", slug: "pdf-repair" },
+      { name: "OCR PDF", slug: "pdf-ocr" },
+      { name: "Diff JSON", slug: "json-diff" },
+      { name: "Décodeur JWT", slug: "jwt-decoder" },
+      { name: "Éditeur CSV", slug: "csv-editor" },
+      { name: "Filtres Image", slug: "image-filters" },
+    ],
+    metrics: [
+      { labelFr: "Outils actifs", labelEn: "Active Tools", value: "114" },
+      { labelFr: "URLs indexées", labelEn: "Indexed URLs", value: "480" },
+    ],
+  },
+  {
     id: "v2-4-0",
     version: "v2.4.0",
     dateFr: "12 novembre 2026",

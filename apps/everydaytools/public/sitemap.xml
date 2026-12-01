@@ -1490,6 +1490,486 @@
     <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/convertir-word-en-pdf"/>
   </url>
   <url>
+    <loc>https://everydaytools.qzz.io/en/repair-pdf</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/repair-pdf"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/reparer-pdf"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/fr/reparer-pdf</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/repair-pdf"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/reparer-pdf"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/en/edit-pdf-metadata</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/edit-pdf-metadata"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/modifier-metadonnees-pdf"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/fr/modifier-metadonnees-pdf</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/edit-pdf-metadata"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/modifier-metadonnees-pdf"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/en/pdf-ocr</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/pdf-ocr"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/pdf-ocr"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/fr/pdf-ocr</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/pdf-ocr"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/pdf-ocr"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/en/convert-pdf-to-markdown</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/convert-pdf-to-markdown"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/convertir-pdf-en-markdown"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/fr/convertir-pdf-en-markdown</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/convert-pdf-to-markdown"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/convertir-pdf-en-markdown"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/en/convert-pdf-to-pdfa</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/convert-pdf-to-pdfa"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/convertir-pdf-en-pdfa"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/fr/convertir-pdf-en-pdfa</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/convert-pdf-to-pdfa"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/convertir-pdf-en-pdfa"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/en/convert-odt-to-pdf</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/convert-odt-to-pdf"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/convertir-odt-en-pdf"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/fr/convertir-odt-en-pdf</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/convert-odt-to-pdf"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/convertir-odt-en-pdf"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/en/convert-rtf-to-pdf</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/convert-rtf-to-pdf"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/convertir-rtf-en-pdf"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/fr/convertir-rtf-en-pdf</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/convert-rtf-to-pdf"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/convertir-rtf-en-pdf"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/en/online-csv-editor</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/online-csv-editor"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/editeur-csv-en-ligne"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/fr/editeur-csv-en-ligne</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/online-csv-editor"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/editeur-csv-en-ligne"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/en/image-upscaler</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/image-upscaler"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/agrandir-image"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/fr/agrandir-image</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/image-upscaler"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/agrandir-image"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/en/image-filters</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/image-filters"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/filtres-image"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/fr/filtres-image</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/image-filters"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/filtres-image"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/en/barcode-generator</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/barcode-generator"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/generateur-code-barres"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/fr/generateur-code-barres</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/barcode-generator"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/generateur-code-barres"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/en/css-formatter</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/css-formatter"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/formateur-css"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/fr/formateur-css</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/css-formatter"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/formateur-css"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/en/js-beautifier</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/js-beautifier"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/formateur-javascript"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/fr/formateur-javascript</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/js-beautifier"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/formateur-javascript"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/en/json-diff</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/json-diff"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/comparateur-json"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/fr/comparateur-json</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/json-diff"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/comparateur-json"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/en/text-diff-checker</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/text-diff-checker"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/comparateur-de-texte"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/fr/comparateur-de-texte</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/text-diff-checker"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/comparateur-de-texte"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/en/regex-tester</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/regex-tester"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/testeur-regex"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/fr/testeur-regex</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/regex-tester"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/testeur-regex"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/en/jwt-decoder</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/jwt-decoder"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/decodeur-jwt"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/fr/decodeur-jwt</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/jwt-decoder"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/decodeur-jwt"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/en/hash-generator</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/hash-generator"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/generateur-de-hash"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/fr/generateur-de-hash</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/hash-generator"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/generateur-de-hash"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/en/uuid-generator</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/uuid-generator"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/generateur-uuid"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/fr/generateur-uuid</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/uuid-generator"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/generateur-uuid"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/en/color-converter</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/color-converter"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/convertisseur-de-couleur"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/fr/convertisseur-de-couleur</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/color-converter"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/convertisseur-de-couleur"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/en/color-palette-generator</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/color-palette-generator"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/generateur-palette-couleur"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/fr/generateur-palette-couleur</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/color-palette-generator"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/generateur-palette-couleur"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/en/internet-speed-test</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/internet-speed-test"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/test-debit-internet"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/fr/test-debit-internet</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/internet-speed-test"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/test-debit-internet"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/en/markdown-live-editor</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/markdown-live-editor"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/editeur-markdown-en-ligne"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/fr/editeur-markdown-en-ligne</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/markdown-live-editor"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/editeur-markdown-en-ligne"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/en/convert-html-to-word</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/convert-html-to-word"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/convertir-html-en-word"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/fr/convertir-html-en-word</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/convert-html-to-word"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/convertir-html-en-word"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/en/convert-epub-to-word</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/convert-epub-to-word"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/convertir-epub-en-word"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/fr/convertir-epub-en-word</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/convert-epub-to-word"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/convertir-epub-en-word"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/en/convert-epub-to-pdf</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/convert-epub-to-pdf"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/convertir-epub-en-pdf"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/fr/convertir-epub-en-pdf</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/convert-epub-to-pdf"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/convertir-epub-en-pdf"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/en/convert-pdf-to-odt</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/convert-pdf-to-odt"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/convertir-pdf-en-odt"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/fr/convertir-pdf-en-odt</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/convert-pdf-to-odt"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/convertir-pdf-en-odt"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/en/convert-pdf-to-rtf</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/convert-pdf-to-rtf"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/convertir-pdf-en-rtf"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/fr/convertir-pdf-en-rtf</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/convert-pdf-to-rtf"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/convertir-pdf-en-rtf"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/en/convert-png-to-gif</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/convert-png-to-gif"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/convertir-png-en-gif"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/fr/convertir-png-en-gif</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/convert-png-to-gif"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/convertir-png-en-gif"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/en/convert-webp-to-gif</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/convert-webp-to-gif"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/convertir-webp-en-gif"/>
+  </url>
+  <url>
+    <loc>https://everydaytools.qzz.io/fr/convertir-webp-en-gif</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://everydaytools.qzz.io/en/convert-webp-to-gif"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://everydaytools.qzz.io/fr/convertir-webp-en-gif"/>
+  </url>
+  <url>
     <loc>https://everydaytools.qzz.io/en/blog</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>weekly</changefreq>
