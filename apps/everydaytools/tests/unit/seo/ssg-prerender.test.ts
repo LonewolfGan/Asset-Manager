@@ -62,4 +62,45 @@ describe('SSG Pre-renderer for High-Speed Bot Crawlability (TDD)', () => {
     // Clean up temporary test files
     rmSync(tmpOutDir, { recursive: true, force: true });
   });
+
+  it('injects Vite SPA bundle, stylesheets, and #root mount container when index.html exists in targetDir', async () => {
+    const { writeFileSync } = await import('fs');
+    const spaDir = resolve(__dirname, '../../../dist/tmp-prerender-spa-test');
+    if (existsSync(spaDir)) {
+      rmSync(spaDir, { recursive: true, force: true });
+    }
+    mkdirSync(spaDir, { recursive: true });
+
+    writeFileSync(
+      resolve(spaDir, 'index.html'),
+      `<!DOCTYPE html><html><head>
+      <script>(function(){try{document.documentElement.setAttribute('data-theme','light');}catch(e){}})();</script>
+      <script type="module" crossorigin src="/assets/index-test.js"></script>
+      <link rel="modulepreload" crossorigin href="/assets/vendor-test.js">
+      <link rel="stylesheet" crossorigin href="/assets/index-test.css">
+      </head><body><div id="root"></div></body></html>`,
+      'utf-8'
+    );
+
+    prerenderSeoPages(spaDir);
+
+    const pagesToCheck = [
+      resolve(spaDir, 'en/index.html'),
+      resolve(spaDir, 'fr/index.html'),
+      resolve(spaDir, 'en/compress-pdf/index.html'),
+      resolve(spaDir, 'fr/compresser-pdf/index.html'),
+      resolve(spaDir, 'en/blog/how-to-convert-pdf-to-word/index.html'),
+    ];
+
+    for (const filePath of pagesToCheck) {
+      const html = readFileSync(filePath, 'utf-8');
+      expect(html, `${filePath} must wrap body inside #root`).toContain('<div id="root">');
+      expect(html, `${filePath} must load Vite entry module`).toContain('/assets/index-test.js');
+      expect(html, `${filePath} must load Vite CSS`).toContain('/assets/index-test.css');
+      expect(html, `${filePath} must load Vite modulepreload`).toContain('/assets/vendor-test.js');
+      expect(html, `${filePath} must tag fallback style for unmount cleanup`).toContain('<style id="seo-ssr-style">');
+    }
+
+    rmSync(spaDir, { recursive: true, force: true });
+  });
 });
