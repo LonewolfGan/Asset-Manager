@@ -1,5 +1,4 @@
 {
-  "cleanUrls": true,
   "buildCommand": "pnpm --filter @workspace/everydaytools run build",
   "outputDirectory": "dist/public",
   "framework": null,
@@ -74,7 +73,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!assets|favicon\\.svg|opengraph\\.jpg|robots\\.txt|sitemap\\.xml|llms\\.txt|llms-full\\.txt|pricing\\.md|\\.well-known).*)",
+      "source": "/((?!assets/|og/|icons/|images/|illustrations/|\\.well-known/|.*\\..*).+)",
       "destination": "/index.html"
     }
   ]

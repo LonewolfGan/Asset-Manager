@@ -1,11 +1,13 @@
 {
   "framework": null,
-  "cleanUrls": true,
   "installCommand": "pnpm install --frozen-lockfile",
   "buildCommand": "PORT=3000 BASE_PATH=/ pnpm --filter @workspace/everydaytools run build",
   "outputDirectory": "apps/everydaytools/dist/public",
   "rewrites": [
-    { "source": "/((?!llms\\.txt|llms-full\\.txt|pricing\\.md).*)", "destination": "/index.html" }
+    {
+      "source": "/((?!assets/|og/|icons/|images/|illustrations/|\\.well-known/|.*\\..*).+)",
+      "destination": "/index.html"
+    }
   ],
   "headers": [
     {
