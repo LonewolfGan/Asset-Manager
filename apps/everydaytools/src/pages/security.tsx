@@ -30,10 +30,10 @@ export default function Security() {
         <title>{isFr ? 'Sécurité & Signalement | EverydayTools Hub' : 'Security & Disclosure | EverydayTools Hub'}</title>
         <meta name="description" content={isFr ? 'Pratiques de sécurité et signalement responsable EverydayTools.' : 'Security practices and responsible disclosure.'} />
         <meta name="robots" content="index, follow" />
-        <link rel="canonical" href={`https://everydaytools.qzz.io${isFr ? '/fr/security' : '/security'}`} />
-        <link rel="alternate" hrefLang="en" href="https://everydaytools.qzz.io/security" />
+        <link rel="canonical" href={`https://everydaytools.qzz.io${isFr ? '/fr/security' : '/en/security'}`} />
+        <link rel="alternate" hrefLang="en" href="https://everydaytools.qzz.io/en/security" />
         <link rel="alternate" hrefLang="fr" href="https://everydaytools.qzz.io/fr/security" />
-        <link rel="alternate" hrefLang="x-default" href="https://everydaytools.qzz.io/security" />
+        <link rel="alternate" hrefLang="x-default" href="https://everydaytools.qzz.io/en/security" />
       </Helmet>
       <LegalPageLayout
         title={isFr ? 'Sécurité' : 'Security'}

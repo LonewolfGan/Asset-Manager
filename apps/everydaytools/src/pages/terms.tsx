@@ -23,10 +23,10 @@ export default function Terms() {
           }
         />
         <meta name="robots" content="index, follow" />
-        <link rel="canonical" href={`https://everydaytools.qzz.io${isFr ? '/fr/terms' : '/terms'}`} />
-        <link rel="alternate" hrefLang="en" href="https://everydaytools.qzz.io/terms" />
+        <link rel="canonical" href={`https://everydaytools.qzz.io${isFr ? '/fr/terms' : '/en/terms'}`} />
+        <link rel="alternate" hrefLang="en" href="https://everydaytools.qzz.io/en/terms" />
         <link rel="alternate" hrefLang="fr" href="https://everydaytools.qzz.io/fr/terms" />
-        <link rel="alternate" hrefLang="x-default" href="https://everydaytools.qzz.io/terms" />
+        <link rel="alternate" hrefLang="x-default" href="https://everydaytools.qzz.io/en/terms" />
       </Helmet>
 
       <LegalPageLayout

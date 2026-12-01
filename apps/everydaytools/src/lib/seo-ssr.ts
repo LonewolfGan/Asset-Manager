@@ -423,8 +423,8 @@ export function generateHomepageHtml(locale: Locale): string {
     ? "EverydayTools Hub | Outils Gratuits en Ligne | Convertir PDF, Images, Calculs"
     : "EverydayTools Hub | Free Online Tools | Convert PDF, Images, Calculate";
   const description = locale === "fr"
-    ? "Outils de conversion de documents et d'images entièrement dans votre navigateur. Convertir PDF, images, calculer des unités et devises, gratuit, sans envoi, sans compte."
-    : "Browser-based document and image conversion tools. Convert PDF, images, calculate units and currencies, free, no upload, no account.";
+    ? "Suite d'outils gratuits axés sur la confidentialité : traitement local dans le navigateur dès que possible et serveurs éphémères sans rétention pour les conversions lourdes."
+    : "Privacy-first suite of free online tools: local in-browser processing whenever possible, with ephemeral zero-retention servers for heavy conversions.";
   const canonical = `${BASE_URL}/${locale}`;
   const ogLocale = locale === "fr" ? "fr_FR" : "en_US";
   const h1 = locale === "fr" ? "Outils de Conversion Gratuits en Ligne" : "Free Online Conversion Tools";
@@ -511,8 +511,8 @@ export function generateHomepageHtml(locale: Locale): string {
     <div class="hero">
       <h1>${escHtml(h1)}</h1>
       <p>${escHtml(locale === "fr"
-        ? "Traitement de fichiers entièrement dans votre navigateur. Aucun fichier envoyé à un serveur. Gratuit, sans compte."
-        : "File processing entirely in your browser. No files sent to any server. Free, no account required.")}</p>
+        ? "Outils gratuits axés sur la confidentialité : traitement local dans votre navigateur dès que possible, et serveurs éphémères sans rétention pour les conversions lourdes. Gratuit, sans compte."
+        : "Privacy-first online tools: local in-browser processing whenever possible, with ephemeral zero-retention servers for heavy conversions. Free, no account required.")}</p>
     </div>
     ${toolGridHtml}
   </div>

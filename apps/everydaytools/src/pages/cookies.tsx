@@ -36,10 +36,10 @@ export function Cookies() {
           }
         />
         <meta name="robots" content="index, follow" />
-        <link rel="canonical" href={`https://everydaytools.qzz.io${isFr ? "/fr/cookies" : "/cookies"}`} />
-        <link rel="alternate" hrefLang="en" href="https://everydaytools.qzz.io/cookies" />
+        <link rel="canonical" href={`https://everydaytools.qzz.io${isFr ? "/fr/cookies" : "/en/cookies"}`} />
+        <link rel="alternate" hrefLang="en" href="https://everydaytools.qzz.io/en/cookies" />
         <link rel="alternate" hrefLang="fr" href="https://everydaytools.qzz.io/fr/cookies" />
-        <link rel="alternate" hrefLang="x-default" href="https://everydaytools.qzz.io/cookies" />
+        <link rel="alternate" hrefLang="x-default" href="https://everydaytools.qzz.io/en/cookies" />
       </Helmet>
       <LegalPageLayout
         title={isFr ? "Politique des cookies et traceurs" : "Cookie & Tracker Policy"}

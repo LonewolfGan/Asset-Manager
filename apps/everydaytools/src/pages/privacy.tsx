@@ -28,10 +28,10 @@ export default function Privacy() {
         <title>{isFr ? 'Politique de confidentialité | EverydayTools Hub' : 'Privacy Policy | EverydayTools Hub'}</title>
         <meta name="description" content={isFr ? 'Politique de confidentialité et RGPD EverydayTools Hub.' : 'Privacy Policy for EverydayTools Hub.'} />
         <meta name="robots" content="index, follow" />
-        <link rel="canonical" href={`https://everydaytools.qzz.io${isFr ? '/fr/privacy' : '/privacy'}`} />
-        <link rel="alternate" hrefLang="en" href="https://everydaytools.qzz.io/privacy" />
+        <link rel="canonical" href={`https://everydaytools.qzz.io${isFr ? '/fr/privacy' : '/en/privacy'}`} />
+        <link rel="alternate" hrefLang="en" href="https://everydaytools.qzz.io/en/privacy" />
         <link rel="alternate" hrefLang="fr" href="https://everydaytools.qzz.io/fr/privacy" />
-        <link rel="alternate" hrefLang="x-default" href="https://everydaytools.qzz.io/privacy" />
+        <link rel="alternate" hrefLang="x-default" href="https://everydaytools.qzz.io/en/privacy" />
       </Helmet>
       <LegalPageLayout
         title={isFr ? 'Politique de confidentialité' : 'Privacy Policy'}

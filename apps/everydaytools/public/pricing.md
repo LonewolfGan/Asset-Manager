@@ -26,7 +26,7 @@
 |---|---|---|
 | **Monthly Subscription** | **$0 / Free** | $9 - $16 / month |
 | **Free Tier Daily Limits** | **Unlimited** | Usually 1 or 2 tasks per day |
-| **File Privacy** | **100% In-Browser (Zero Upload)** | Uploaded to third-party cloud servers |
+| **File Privacy** | **Client-First & Zero Retention** | Stored on third-party cloud servers |
 | **Watermark on Free Export** | **Never** | Often forced or restricted |
 | **Account Required** | **No** | Mandatory email / Google sign-in |
 | **Offline Support** | **Yes (PWA & Client-Side)** | No (requires internet upload) |

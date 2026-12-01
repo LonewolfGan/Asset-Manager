@@ -81,10 +81,10 @@ export function Changelog() {
           }
         />
         <meta name="robots" content="index, follow" />
-        <link rel="canonical" href={`https://everydaytools.qzz.io${isFr ? "/fr/changelog" : "/changelog"}`} />
-        <link rel="alternate" hrefLang="en" href="https://everydaytools.qzz.io/changelog" />
+        <link rel="canonical" href={`https://everydaytools.qzz.io${isFr ? "/fr/changelog" : "/en/changelog"}`} />
+        <link rel="alternate" hrefLang="en" href="https://everydaytools.qzz.io/en/changelog" />
         <link rel="alternate" hrefLang="fr" href="https://everydaytools.qzz.io/fr/changelog" />
-        <link rel="alternate" hrefLang="x-default" href="https://everydaytools.qzz.io/changelog" />
+        <link rel="alternate" hrefLang="x-default" href="https://everydaytools.qzz.io/en/changelog" />
       </Helmet>
 
       <main className="w-full min-h-[calc(100vh-140px)] bg-transparent text-foreground">

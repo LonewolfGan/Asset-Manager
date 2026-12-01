@@ -38,10 +38,10 @@ export function LegalNotice() {
           }
         />
         <meta name="robots" content="index, follow" />
-        <link rel="canonical" href={`https://everydaytools.qzz.io${isFr ? "/fr/mentions-legales" : "/legal-notice"}`} />
-        <link rel="alternate" hrefLang="en" href="https://everydaytools.qzz.io/legal-notice" />
+        <link rel="canonical" href={`https://everydaytools.qzz.io${isFr ? "/fr/mentions-legales" : "/en/legal-notice"}`} />
+        <link rel="alternate" hrefLang="en" href="https://everydaytools.qzz.io/en/legal-notice" />
         <link rel="alternate" hrefLang="fr" href="https://everydaytools.qzz.io/fr/mentions-legales" />
-        <link rel="alternate" hrefLang="x-default" href="https://everydaytools.qzz.io/legal-notice" />
+        <link rel="alternate" hrefLang="x-default" href="https://everydaytools.qzz.io/en/legal-notice" />
       </Helmet>
       <LegalPageLayout
         title={isFr ? "Mentions légales" : "Legal Notice"}

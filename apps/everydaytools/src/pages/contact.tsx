@@ -23,10 +23,10 @@ export default function Contact() {
         <title>{pageTitle}</title>
         <meta name="description" content={pageDescription} />
         <meta name="robots" content="index, follow" />
-        <link rel="canonical" href={`https://everydaytools.qzz.io${isFr ? "/fr/contact" : "/contact"}`} />
-        <link rel="alternate" hrefLang="en" href="https://everydaytools.qzz.io/contact" />
+        <link rel="canonical" href={`https://everydaytools.qzz.io${isFr ? "/fr/contact" : "/en/contact"}`} />
+        <link rel="alternate" hrefLang="en" href="https://everydaytools.qzz.io/en/contact" />
         <link rel="alternate" hrefLang="fr" href="https://everydaytools.qzz.io/fr/contact" />
-        <link rel="alternate" hrefLang="x-default" href="https://everydaytools.qzz.io/contact" />
+        <link rel="alternate" hrefLang="x-default" href="https://everydaytools.qzz.io/en/contact" />
       </Helmet>
 
       <div className="w-full min-h-[calc(100vh-140px)] bg-transparent text-foreground">

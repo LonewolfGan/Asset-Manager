@@ -1,6 +1,6 @@
 # EverydayTools Hub
 
-> EverydayTools Hub is a privacy-first suite of free, browser-based online tools for converting, compressing, editing, and inspecting documents, images, and files. All processing runs entirely client-side using WebAssembly and Web Workers, zero files are uploaded to remote servers, zero data is logged or retained, and no account is required.
+> EverydayTools Hub is a privacy-first suite of free online tools for converting, compressing, editing, and inspecting documents, images, and files. Client-side processing runs in browser RAM via WebAssembly and Web Workers whenever possible, while heavy conversions run in isolated ephemeral sandboxes with zero data retention and no account required.
 
 - Canonical URL: https://everydaytools.qzz.io
 - Licensing: Free for commercial and personal use
@@ -31,7 +31,7 @@
 - [Compress Image](https://everydaytools.qzz.io/en/compress-image): Compress PNG, JPEG, and WebP images with Pareto compression.
 - [Resize Image](https://everydaytools.qzz.io/en/resize-image): Scale dimensions proportionally or to custom pixel dimensions.
 - [Crop Image](https://everydaytools.qzz.io/en/crop-image): Interactive aspect ratio cropping (1:1, 16:9, 4:3, custom).
-- [Background Remover](https://everydaytools.qzz.io/en/remove-background): AI-powered foreground separation using ONNX models entirely in-browser.
+- [Background Remover](https://everydaytools.qzz.io/en/remove-background): AI-powered foreground separation with local ONNX models and optional zero-retention fallback.
 
 ### Privacy & Metadata Tools
 - [Metadata Cleaner](https://everydaytools.qzz.io/en/metadata-cleaner): Inspect and strip EXIF, GPS location, camera serials, and author tags.
@@ -44,7 +44,7 @@
 - [Currency Converter](https://everydaytools.qzz.io/en/currency-converter): Live and cached currency exchange rate calculations.
 
 ## Privacy & Security Guarantees
-- Zero upload architecture: Files are processed directly in browser RAM via WebAssembly.
-- No telemetry on user files: Files never leave your local device.
+- Client-first & zero-retention architecture: Lightweight tools run directly in browser RAM via WebAssembly; heavy conversions execute in isolated ephemeral containers purged immediately after completion.
+- No telemetry on user files: File contents, file names, and outputs are never logged or retained.
 - Works offline: PWA-ready architecture allows tools to function without an active internet connection after load.
 - No registration required: No email, no passwords, no personal information collected.
