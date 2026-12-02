@@ -4,6 +4,7 @@
  *   { error: true, code: "MACHINE_CODE", message: "Human description", details?: "..." }
  */
 import type { Response } from "express";
+import { logger } from "./logger.js";
 
 export function apiError(
   res: Response,
@@ -12,7 +13,12 @@ export function apiError(
   message: string,
   details?: string,
 ): void {
-  const body: Record<string, unknown> = { error: true, code, message };
-  if (details) body["details"] = details;
+  const isProd5xx = status >= 500 && process.env["NODE_ENV"] === "production";
+  if (isProd5xx) {
+    logger.error({ status, code, message, details }, "Sanitized 5xx API error response");
+  }
+  const safeMessage = isProd5xx ? "An internal server error occurred." : message;
+  const body: Record<string, unknown> = { error: true, code, message: safeMessage };
+  if (details && !isProd5xx) body["details"] = details;
   res.status(status).json(body);
 }

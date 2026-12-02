@@ -29,7 +29,7 @@ services:
       - LOG_LEVEL=info
       - LIBREOFFICE_RESTART_AFTER=50
       - LIBREOFFICE_AUTO_RESTART=true
-      - CHROMIUM_DENY_LIST=file:///.*|http://(169\.254\.169\.254|127\.|localhost).*
+      - CHROMIUM_DENY_LIST=file:///.*|https?://(169\.254\.|127\.|10\.|172\.(1[6-9]|2[0-9]|3[01])\.|192\.168\.|0\.|localhost|\[::1\]|\[fc|\[fd|\[fe80:|\[::ffff:|[^./:@]+(:[0-9]+)?(/|$)).*
     ports:
       - "127.0.0.1:3000:3000"
     healthcheck:

@@ -27,10 +27,25 @@ setInterval(() => {
   }
 }, 5 * 60 * 1000).unref();
 
-export function makeRateLimiter(maxRequests: number, windowMs: number) {
-  return async function rateLimiter(req: Request, res: Response, next: NextFunction): Promise<void> {
+export interface RateLimitOptions {
+  /** Only honor CF-Connecting-IP when explicitly behind a trusted Cloudflare tunnel/proxy. */
+  trustCloudflare?: boolean;
+}
+
+export function resolveClientIp(req: Request, trustCloudflare: boolean): string {
+  if (trustCloudflare) {
     const cfIp = req.headers?.["cf-connecting-ip"];
-    const ip = (typeof cfIp === "string" && cfIp.trim()) || req.ip || req.socket?.remoteAddress || "unknown";
+    if (typeof cfIp === "string" && cfIp.trim()) {
+      return cfIp.trim();
+    }
+  }
+  return req.ip || req.socket?.remoteAddress || "unknown";
+}
+
+export function makeRateLimiter(maxRequests: number, windowMs: number, options?: RateLimitOptions) {
+  return async function rateLimiter(req: Request, res: Response, next: NextFunction): Promise<void> {
+    const trustCloudflare = options?.trustCloudflare ?? process.env["TRUST_CLOUDFLARE"] === "true";
+    const ip = resolveClientIp(req, trustCloudflare);
     const route = req.baseUrl ? `${req.baseUrl}${req.path}` : req.path;
     const key = `${route}::${ip}`;
     const now = Date.now();

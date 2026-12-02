@@ -7,6 +7,7 @@ import {
 } from '@/hooks/use-js-formatter-state';
 import { LocaleContext } from '@/contexts/locale-context';
 import { TRANSLATIONS } from '@/i18n/translations';
+import { runJsInSandbox } from '@/lib/js-formatter-sandbox';
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -79,5 +80,33 @@ describe('useJsFormatterState Hook & Security (TDD)', () => {
     });
 
     expect(hook.issues.length).toBeGreaterThan(0);
+  });
+
+  it('runJsInSandbox mounts an isolated iframe with sandbox="allow-scripts" and no allow-same-origin', async () => {
+    const promise = runJsInSandbox('console.log("isolated")', false);
+    const iframe = document.body.querySelector('iframe');
+    expect(iframe).not.toBeNull();
+    expect(iframe?.getAttribute('sandbox')).toBe('allow-scripts');
+
+    const srcdoc = iframe?.getAttribute('srcdoc') ?? '';
+    const match = srcdoc.match(/var runId = "([^"]+)"/);
+    expect(match).not.toBeNull();
+
+    window.dispatchEvent(
+      new MessageEvent('message', {
+        source: iframe!.contentWindow,
+        data: {
+          type: 'SANDBOX_DONE',
+          runId: match![1],
+          logs: [{ type: 'log', text: 'isolated', time: '12:00:00' }],
+          duration: 1.5,
+        },
+      })
+    );
+
+    const result = await promise;
+    expect(result.logs).toHaveLength(1);
+    expect(result.logs[0]?.text).toBe('isolated');
+    expect(document.body.querySelector('iframe')).toBeNull();
   });
 });

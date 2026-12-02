@@ -114,6 +114,7 @@ router.post(
       return;
     }
 
+    let totalBytes = 0;
     for (const f of files) {
       if (!f.mimetype.startsWith("image/") && !f.originalname.match(/\.(png|jpe?g|webp|avif|tiff?|gif|bmp|heic|heif|svg)$/i)) {
         apiError(res, 415, "UNSUPPORTED_TYPE", `${f.originalname} is not an accepted image format.`);
@@ -121,6 +122,11 @@ router.post(
       }
       if (f.size > 25 * 1024 * 1024) {
         apiError(res, 413, "FILE_TOO_LARGE", `${f.originalname} exceeds 25 MB limit.`);
+        return;
+      }
+      totalBytes += f.size;
+      if (totalBytes > 100 * 1024 * 1024) {
+        apiError(res, 413, "FILE_TOO_LARGE", "Combined upload size exceeds 100 MB limit.");
         return;
       }
     }

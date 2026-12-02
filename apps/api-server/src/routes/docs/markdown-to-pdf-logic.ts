@@ -1,8 +1,10 @@
 import { marked } from "marked";
-import sanitizeHtml from "sanitize-html";
 import { isGotenbergHealthy, convertHtmlWithGotenberg } from "../../lib/gotenberg.js";
 import { htmlToPdfBuffer } from "../../lib/html-to-pdf.js";
+import { sanitizeMarkdownHtml } from "../../lib/html-sanitize.js";
 import { logger } from "../../lib/logger.js";
+
+export { sanitizeMarkdownHtml };
 
 /**
  * Wraps raw HTML in a complete HTML5 document with an editorial-grade GitHub print stylesheet.
@@ -120,101 +122,6 @@ function escapeHtml(str: string): string {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
-}
-
-function isBlockedHost(host: string): boolean {
-  const h = host.toLowerCase().trim();
-  if (h === "localhost" || h === "127.0.0.1" || h === "0.0.0.0" || h === "::1" || h === "169.254.169.254") {
-    return true;
-  }
-  const ipv4Match = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(h);
-  if (ipv4Match) {
-    const oct1 = parseInt(ipv4Match[1], 10);
-    const oct2 = parseInt(ipv4Match[2], 10);
-    if (oct1 === 10) return true;
-    if (oct1 === 127) return true;
-    if (oct1 === 169 && oct2 === 254) return true;
-    if (oct1 === 172 && oct2 >= 16 && oct2 <= 31) return true;
-    if (oct1 === 192 && oct2 === 168) return true;
-    if (oct1 === 0) return true;
-  }
-  if (h.startsWith("fe80:") || h.startsWith("fc") || h.startsWith("fd") || h.startsWith("[fe80:") || h.startsWith("[fc") || h.startsWith("[fd")) {
-    return true;
-  }
-  return false;
-}
-
-/**
- * Strict Security Sanitizer for Markdown-generated HTML.
- * Neutralizes:
- * - Dangerous executable/container tags (<script>, <iframe>, <object>, <embed>, <applet>, <form>)
- * - Dangerous metadata/hijacking tags (<meta>, <base>, <link>)
- * - Inline on* event handlers (onerror, onload, onclick, etc.)
- * - Dangerous URI schemes (javascript:, file:, data:text/html)
- * - SSRF to private IP ranges and Cloud metadata endpoints
- */
-export function sanitizeMarkdownHtml(html: string): string {
-  if (!html || typeof html !== "string") return "";
-
-  return sanitizeHtml(html, {
-    allowedTags: [
-      "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "p", "a", "ul", "ol",
-      "nl", "li", "b", "i", "strong", "em", "strike", "code", "hr", "br", "div",
-      "table", "thead", "caption", "tbody", "tfoot", "tr", "th", "td", "pre",
-      "span", "img", "del", "s", "sub", "sup", "details", "summary", "figure",
-      "figcaption", "dd", "dl", "dt", "kbd", "mark", "q", "samp", "small"
-    ],
-    allowedAttributes: {
-      a: ["href", "name", "target", "title", "rel"],
-      img: ["src", "alt", "title", "width", "height"],
-      table: ["border", "cellpadding", "cellspacing"],
-      th: ["colspan", "rowspan", "align"],
-      td: ["colspan", "rowspan", "align"],
-      div: ["class"],
-      span: ["class"],
-      code: ["class"],
-      pre: ["class"],
-    },
-    allowedSchemes: ["http", "https", "mailto"],
-    allowedSchemesByTag: {
-      img: ["http", "https", "data"],
-      a: ["http", "https", "mailto"],
-    },
-    transformTags: {
-      img: (tagName, attribs) => {
-        const src = (attribs.src || "").trim();
-        if (!src) {
-          return { tagName, attribs: { ...attribs, src: "" } };
-        }
-        if (src.toLowerCase().startsWith("data:")) {
-          if (!/^data:image\/(?:png|jpe?g|webp|gif|svg\+xml);base64,[A-Za-z0-9+/=]+$/i.test(src)) {
-            return { tagName, attribs: { ...attribs, src: "" } };
-          }
-          return { tagName, attribs };
-        }
-        if (!src.includes(":")) {
-          // Relative path like "x", "img.jpg", "/assets/pic.png"
-          return { tagName, attribs };
-        }
-        try {
-          const parsed = new URL(src);
-          if (isBlockedHost(parsed.hostname)) {
-            return { tagName, attribs: { ...attribs, src: "#blocked-internal-address" } };
-          }
-        } catch {
-          return { tagName, attribs: { ...attribs, src: "" } };
-        }
-        return { tagName, attribs };
-      },
-      a: (tagName, attribs) => {
-        const href = (attribs.href || "").trim();
-        if (href.toLowerCase().startsWith("javascript:") || href.toLowerCase().startsWith("file:")) {
-          return { tagName, attribs: { ...attribs, href: "#unsafe-protocol:" } };
-        }
-        return { tagName, attribs };
-      },
-    },
-  });
 }
 
 /**

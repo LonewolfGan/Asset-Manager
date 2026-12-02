@@ -1,9 +1,11 @@
 import { Router, type Request, type Response } from "express";
+import { timingSafeEqual } from "crypto";
 import { statfs } from "fs/promises";
 import { tmpdir } from "os";
 import { HealthCheckResponse } from "@workspace/api-zod";
 import { getQueueMetrics, getRedisClient } from "../lib/queue.js";
 import { defaultRateLimit } from "../middlewares/rateLimit.js";
+import { apiError } from "../lib/errors.js";
 
 const router = Router();
 
@@ -91,10 +93,43 @@ if (process.env["ENABLE_SENTRY_TEST"] === "true") {
 }
 
 
+function isLoopbackIp(ip: string | undefined): boolean {
+  if (!ip) return false;
+  const normalized = ip.trim().toLowerCase();
+  return normalized === "127.0.0.1" || normalized === "::1" || normalized === "::ffff:127.0.0.1";
+}
+
+export function isAuthorizedForDetailedHealth(req: Request): boolean {
+  const configuredToken = process.env["HEALTH_DETAIL_TOKEN"]?.trim();
+  if (configuredToken) {
+    const authHeader = req.headers?.["authorization"];
+    const bearerToken =
+      typeof authHeader === "string" && authHeader.startsWith("Bearer ")
+        ? authHeader.slice(7).trim()
+        : "";
+    const headerToken = req.headers?.["x-health-token"];
+    const candidate = bearerToken || (typeof headerToken === "string" ? headerToken.trim() : "");
+    if (!candidate) return false;
+    const expectedBuf = Buffer.from(configuredToken, "utf-8");
+    const candidateBuf = Buffer.from(candidate, "utf-8");
+    return expectedBuf.length === candidateBuf.length && timingSafeEqual(expectedBuf, candidateBuf);
+  }
+
+  if (process.env["NODE_ENV"] === "production") {
+    return isLoopbackIp(req.ip ?? req.socket?.remoteAddress);
+  }
+
+  return true;
+}
+
 /**
  * Detailed diagnostics for monitoring and system observability.
  */
-router.get("/healthz/detailed", defaultRateLimit, async (_req: Request, res: Response) => {
+router.get("/healthz/detailed", defaultRateLimit, async (req: Request, res: Response) => {
+  if (!isAuthorizedForDetailedHealth(req)) {
+    apiError(res, 403, "FORBIDDEN", "Detailed diagnostics are restricted.");
+    return;
+  }
   const startTime = performance.now();
 
   // 1. Memory stats

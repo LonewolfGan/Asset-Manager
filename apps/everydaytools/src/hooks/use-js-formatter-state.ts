@@ -115,12 +115,12 @@ export function useJsFormatterState(
 
   const { output, metrics, issues } = engineResult;
 
-  const handleRunCode = useCallback(() => {
+  const handleRunCode = useCallback(async () => {
     if (!input.trim()) return;
     trackToolUsed('js-formatter', 'run');
     setOutputView('console');
 
-    const res = runJsInSandbox(output || input, isFr);
+    const res = await runJsInSandbox(output || input, isFr);
     setExecutionLogs(res.logs);
     setExecutionTime(res.duration);
 

@@ -5,6 +5,12 @@ import { writeFile, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import mammoth from 'mammoth';
 import { defaultProcessPool } from '../../lib/process-pool.js';
+import { BIN } from '../../lib/binaries.js';
+import {
+  prepareHardenedProfile,
+  getHardenedSofficeArgs,
+  HARDENED_LO_ENV,
+} from '../../lib/libreoffice.js';
 import { apiError } from '../../lib/errors.js';
 import { buildContentDisposition } from './convert-image.js';
 
@@ -42,8 +48,17 @@ export function cleanBOM(str: string): string {
   return str.replace(/^\ufeff/, '');
 }
 
+function escapeTitle(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 export function wrapStandaloneHtml(bodyHtml: string, title?: string): string {
-  const safeTitle = title || 'Document';
+  const safeTitle = escapeTitle(title || 'Document');
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -125,18 +140,30 @@ export async function convertWordToHtml(
     htmlContent = await defaultProcessPool.run(
       async (ctx) => {
         const workspaceDir = ctx.workspaceDir;
+        const profileDir = join(workspaceDir, 'lo-profile');
         const ext = isLegacyDoc ? 'doc' : 'docx';
         const inPath = join(workspaceDir, `input.${ext}`);
-        await writeFile(inPath, inputBuffer);
-
-        await execFileAsync('soffice', [
-          '--headless',
-          '--convert-to',
-          'html:XHTML Writer File:UTF8',
-          '--outdir',
-          workspaceDir,
-          inPath,
+        await Promise.all([
+          writeFile(inPath, inputBuffer),
+          prepareHardenedProfile(profileDir),
         ]);
+
+        await execFileAsync(
+          BIN.soffice,
+          [
+            ...getHardenedSofficeArgs(profileDir),
+            '--convert-to',
+            'html:XHTML Writer File:UTF8',
+            '--outdir',
+            workspaceDir,
+            inPath,
+          ],
+          {
+            timeout: 30_000,
+            signal: ctx.signal,
+            env: HARDENED_LO_ENV,
+          }
+        );
 
         const outPath = join(workspaceDir, 'input.html');
         return await readFile(outPath, 'utf-8');

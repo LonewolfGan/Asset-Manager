@@ -73,11 +73,43 @@ const SIZE_LIMITS = {
   text: 5 * 1024 * 1024,        // 5 MB
 } as const;
 
+/**
+ * Detects executable binary signatures (PE/MZ, ELF, Mach-O, shebang scripts)
+ * to block disguised binaries even when MIME type or extension is spoofed.
+ */
+export function hasDangerousExecutableMagic(buffer?: Buffer): boolean {
+  if (!buffer || buffer.length < 2) return false;
+  // Windows PE / DOS MZ
+  if (buffer[0] === 0x4d && buffer[1] === 0x5a) return true;
+  // Unix shebang script (#!)
+  if (buffer[0] === 0x23 && buffer[1] === 0x21) return true;
+  if (buffer.length >= 4) {
+    // Linux ELF (\x7fELF)
+    if (buffer[0] === 0x7f && buffer[1] === 0x45 && buffer[2] === 0x4c && buffer[3] === 0x46) return true;
+    // Mach-O (32/64-bit, big/little endian, fat binary)
+    const u32 = buffer.readUInt32BE(0);
+    if (u32 === 0xfeedface || u32 === 0xcefaedfe || u32 === 0xfeedfacf || u32 === 0xcffaedfe) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function makeMimeGuard(allowed: Set<string>, sizeLimit: number, allowedExts?: Set<string>) {
   return (req: Request, res: Response, next: NextFunction): void => {
     const file = req.file;
     if (!file) {
       next();
+      return;
+    }
+
+    if (hasDangerousExecutableMagic(file.buffer)) {
+      apiError(
+        res,
+        415,
+        "UNSUPPORTED_TYPE",
+        "Executable binary content is not allowed.",
+      );
       return;
     }
 

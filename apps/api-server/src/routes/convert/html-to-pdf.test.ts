@@ -62,10 +62,25 @@ describe("HTML to PDF High-Fidelity Engine & Handler (TDD RED)", () => {
     assert.ok(doc.includes("margin: 0mm"));
   });
 
-  it("buildPrintHtmlDocument strips executable script tags", () => {
-    const dangerousHtml = "<h1>Titre</h1><script>alert('xss');</script><p>Texte</p>";
+  it("buildPrintHtmlDocument strips executable script tags, iframes, event handlers, and SSRF URLs", () => {
+    const dangerousHtml = `
+      <h1>Titre</h1>
+      <style>@import url("http://169.254.169.254/latest"); .box { color: #111; background: url("http://redis:6379/"); }</style>
+      <script>alert('xss');</script>
+      <iframe src="http://api-server:3001/api/healthz/detailed"></iframe>
+      <img src="http://127.0.0.1:3001/secret" onerror="fetch('http://evil.com')">
+      <img src="http://redis:6379/">
+      <p>Texte</p>
+    `;
     const doc = buildPrintHtmlDocument(dangerousHtml, {});
-    assert.ok(!doc.includes("<script>alert('xss');</script>"));
+    assert.ok(!doc.includes("<script"));
+    assert.ok(!doc.includes("<iframe"));
+    assert.ok(!doc.includes("onerror"));
+    assert.ok(!doc.includes("@import"));
+    assert.ok(!doc.includes("169.254.169.254"));
+    assert.ok(!doc.includes("127.0.0.1"));
+    assert.ok(!doc.includes("redis:6379"));
+    assert.ok(doc.includes("color: #111"));
     assert.ok(doc.includes("Titre"));
     assert.ok(doc.includes("Texte"));
   });

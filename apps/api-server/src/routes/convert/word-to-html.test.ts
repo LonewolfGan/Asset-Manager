@@ -24,6 +24,10 @@ describe('Word to HTML High-Fidelity Engine & Handler (TDD RED)', () => {
     assert.ok(doc.includes('<title>Test Title</title>'));
     assert.ok(doc.includes('<h1>Hello World</h1>'));
     assert.ok(doc.includes('</html>'));
+
+    const escapedDoc = wrapStandaloneHtml('<p>Body</p>', '</title><script>alert(1)</script>');
+    assert.ok(!escapedDoc.includes('<script>alert(1)</script>'));
+    assert.ok(escapedDoc.includes('&lt;/title&gt;&lt;script&gt;alert(1)&lt;/script&gt;'));
   });
 
   it('computeStats accurately calculates words, characters, headings, tables, and images', () => {

@@ -212,4 +212,37 @@ Some introductory paragraph text.
     assert.ok(sentBuffer !== null);
     assert.equal(sentBuffer.subarray(0, 4).toString('utf-8'), '%PDF');
   });
+
+  it('sanitizes script tags, iframes, and SSRF vectors before Chromium rendering', async () => {
+    let capturedHtml = '';
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = (async (url: any, opts: any) => {
+      const u = String(url);
+      if (u.includes('/health')) return { ok: true } as any;
+      if (u.includes('/forms/chromium/convert/html')) {
+        const form = opts?.body as FormData;
+        const file = form.get('files') as File;
+        capturedHtml = await file.text();
+        return {
+          ok: true,
+          arrayBuffer: async () => Buffer.from('%PDF-1.4 SAFE').buffer,
+        } as any;
+      }
+      throw new Error(`Unexpected fetch: ${u}`);
+    }) as any;
+
+    try {
+      const xssMd = '# Title\n\n<script>alert(1)</script><iframe src="http://redis:6379/"></iframe><img src="http://169.254.169.254/latest" onerror="alert(1)">\n\nSafe paragraph.';
+      const buf = await convertMarkdownToPdfBuffer(xssMd);
+      assert.ok(Buffer.isBuffer(buf));
+      assert.ok(!capturedHtml.includes('<script'));
+      assert.ok(!capturedHtml.includes('<iframe'));
+      assert.ok(!capturedHtml.includes('onerror'));
+      assert.ok(!capturedHtml.includes('169.254.169.254'));
+      assert.ok(!capturedHtml.includes('redis:6379'));
+      assert.ok(capturedHtml.includes('Safe paragraph.'));
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
 });

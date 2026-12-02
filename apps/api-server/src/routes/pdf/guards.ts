@@ -1,9 +1,14 @@
 import type { Request, Response, NextFunction } from "express";
 import { apiError } from "../../lib/errors.js";
+import { hasDangerousExecutableMagic } from "../../middlewares/upload.js";
 
 export function guardSinglePdf(req: Request, res: Response, next: NextFunction): void {
   const file = req.file;
   if (!file) { next(); return; }
+  if (hasDangerousExecutableMagic(file.buffer)) {
+    apiError(res, 415, "UNSUPPORTED_TYPE", "Executable binary content is not allowed.");
+    return;
+  }
   if (file.mimetype !== "application/pdf") {
     apiError(res, 415, "UNSUPPORTED_TYPE", `Unsupported type: ${file.mimetype}. Only PDF accepted.`);
     return;
@@ -15,16 +20,28 @@ export function guardSinglePdf(req: Request, res: Response, next: NextFunction):
   next();
 }
 
+export const MAX_MULTI_UPLOAD_BYTES = 100 * 1024 * 1024; // 100 MB aggregate across all files
+
 export function guardMultiPdf(req: Request, res: Response, next: NextFunction): void {
   const files = req.files as Express.Multer.File[] | undefined;
   if (!files || files.length === 0) { next(); return; }
+  let totalBytes = 0;
   for (const f of files) {
+    if (hasDangerousExecutableMagic(f.buffer)) {
+      apiError(res, 415, "UNSUPPORTED_TYPE", `${f.originalname} contains disallowed executable content.`);
+      return;
+    }
     if (f.mimetype !== "application/pdf") {
       apiError(res, 415, "UNSUPPORTED_TYPE", `${f.originalname} is not a PDF.`);
       return;
     }
     if (f.size > 50 * 1024 * 1024) {
       apiError(res, 413, "FILE_TOO_LARGE", `${f.originalname} exceeds 50 MB limit.`);
+      return;
+    }
+    totalBytes += f.size;
+    if (totalBytes > MAX_MULTI_UPLOAD_BYTES) {
+      apiError(res, 413, "FILE_TOO_LARGE", "Combined upload size exceeds 100 MB limit.");
       return;
     }
   }

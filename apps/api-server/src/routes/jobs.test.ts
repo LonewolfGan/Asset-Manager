@@ -1,6 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { isValidTargetFormat, isValidInputExt } from "../lib/document-validation.js";
+import { sanitizeJobOutputFilename } from "../lib/queue-processor.js";
 import { isValidJobId } from "./jobs.js";
 
 describe("Jobs Validation & Security (TDD)", () => {
@@ -42,6 +43,14 @@ describe("Jobs Validation & Security (TDD)", () => {
     assert.strictEqual(isValidJobId(""), false);
     assert.strictEqual(isValidJobId("   "), false);
     assert.strictEqual(isValidJobId("a".repeat(65)), false);
+  });
+
+  it("sanitizes directory traversal and unsafe characters in job output filenames", () => {
+    assert.strictEqual(sanitizeJobOutputFilename("../../../../tmp/evil.docx", "pdf"), "evil.pdf");
+    assert.strictEqual(sanitizeJobOutputFilename("..\\..\\secret.docx", "pdf"), "secret.pdf");
+    assert.strictEqual(sanitizeJobOutputFilename("..hidden.docx", "docx"), "_hidden.docx");
+    assert.strictEqual(sanitizeJobOutputFilename("rapport final (2026).docx", "pdf"), "rapport final _2026_.pdf");
+    assert.throws(() => sanitizeJobOutputFilename("doc.docx", "sh"), /Unsupported target format/);
   });
 });
 

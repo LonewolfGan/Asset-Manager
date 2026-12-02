@@ -22,6 +22,7 @@ import { requestIdMiddleware } from "./middlewares/request-id.js";
 import { captureServerException } from "./lib/sentry.js";
 
 const app: Express = express();
+app.disable("x-powered-by");
 const trustProxyEnv = process.env["TRUST_PROXY"];
 const trustProxy = trustProxyEnv === undefined
   ? 1

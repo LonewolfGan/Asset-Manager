@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import { isGotenbergHealthy, convertHtmlWithGotenberg } from "../../lib/gotenberg.js";
 import { htmlToPdfBuffer } from "../../lib/html-to-pdf.js";
+import { sanitizeHtmlForPdf } from "../../lib/html-sanitize.js";
 import { apiError } from "../../lib/errors.js";
 import { logger } from "../../lib/logger.js";
 import { buildContentDisposition } from "./convert-image.js";
@@ -79,8 +80,8 @@ export function buildPrintHtmlDocument(html: string, options: HtmlToPdfOptions):
   const marginCss = MARGIN_MAP[marginKey] ?? "20mm";
   const printBg = options.printBackground !== false;
 
-  // Strip harmful script tags for security
-  const safeHtml = html.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, "");
+  // Sanitize HTML and CSS to prevent Chromium SSRF, event-handler XSS, and local file reads
+  const { styles, body } = sanitizeHtmlForPdf(html);
 
   const printStyle = `
     <style>
@@ -105,15 +106,7 @@ export function buildPrintHtmlDocument(html: string, options: HtmlToPdfOptions):
     </style>
   `;
 
-  if (/<head\b[^>]*>/i.test(safeHtml)) {
-    return safeHtml.replace(/<head\b[^>]*>/i, (match) => `${match}${printStyle}`);
-  }
-
-  if (/<html\b[^>]*>/i.test(safeHtml)) {
-    return safeHtml.replace(/<html\b[^>]*>/i, (match) => `${match}<head>${printStyle}</head>`);
-  }
-
-  return `<!DOCTYPE html><html><head><meta charset="utf-8">${printStyle}</head><body>${safeHtml}</body></html>`;
+  return `<!DOCTYPE html><html><head><meta charset="utf-8">${printStyle}${styles}</head><body>${body}</body></html>`;
 }
 
 export async function convertHtmlToPdfBuffer(html: string, options: HtmlToPdfOptions = {}): Promise<Buffer> {

@@ -5,6 +5,7 @@ import {
   getMemoryInfo,
   getDiskInfo,
   checkServiceHealth,
+  isAuthorizedForDetailedHealth,
 } from "./health.js";
 
 describe("Health & Diagnostics Engine (TDD)", () => {
@@ -82,5 +83,34 @@ describe("Health & Diagnostics Engine (TDD)", () => {
     };
     const offline = await checkServiceHealth("http://localhost:3000", 500, mockFailFetch as any);
     assert.strictEqual(offline, false);
+  });
+
+  it("restricts detailed health diagnostics in production to loopback or valid token", () => {
+    const prevEnv = process.env["NODE_ENV"];
+    const prevToken = process.env["HEALTH_DETAIL_TOKEN"];
+    try {
+      process.env["NODE_ENV"] = "production";
+      delete process.env["HEALTH_DETAIL_TOKEN"];
+
+      assert.strictEqual(isAuthorizedForDetailedHealth({ ip: "127.0.0.1", headers: {} } as any), true);
+      assert.strictEqual(isAuthorizedForDetailedHealth({ ip: "::1", headers: {} } as any), true);
+      assert.strictEqual(isAuthorizedForDetailedHealth({ ip: "203.0.113.5", headers: {} } as any), false);
+
+      process.env["HEALTH_DETAIL_TOKEN"] = "secret-health-token";
+      assert.strictEqual(isAuthorizedForDetailedHealth({ ip: "127.0.0.1", headers: {} } as any), false);
+      assert.strictEqual(
+        isAuthorizedForDetailedHealth({ ip: "203.0.113.5", headers: { authorization: "Bearer secret-health-token" } } as any),
+        true,
+      );
+      assert.strictEqual(
+        isAuthorizedForDetailedHealth({ ip: "203.0.113.5", headers: { "x-health-token": "wrong" } } as any),
+        false,
+      );
+    } finally {
+      if (prevEnv === undefined) delete process.env["NODE_ENV"];
+      else process.env["NODE_ENV"] = prevEnv;
+      if (prevToken === undefined) delete process.env["HEALTH_DETAIL_TOKEN"];
+      else process.env["HEALTH_DETAIL_TOKEN"] = prevToken;
+    }
   });
 });

@@ -192,22 +192,22 @@ router.post("/convert/ppt-to-images", mediumRateLimit, upload.single("file"), ha
 // ─────────────────────────────────────────────────────────
 // POST /convert/pdf-to-word (High-Fidelity Engine via pdf2docx)
 // ─────────────────────────────────────────────────────────
-router.post("/convert/pdf-to-word", upload.single("file"), guardDocument, handlePdfToWord);
+router.post("/convert/pdf-to-word", mediumRateLimit, upload.single("file"), guardDocument, handlePdfToWord);
 
 // ─────────────────────────────────────────────────────────
 // POST /convert/pdf-to-excel (High-Fidelity Engine via PyMuPDF 2.0 & openpyxl)
 // ─────────────────────────────────────────────────────────
-router.post("/convert/pdf-to-excel", upload.single("file"), guardDocument, handlePdfToExcel);
+router.post("/convert/pdf-to-excel", mediumRateLimit, upload.single("file"), guardDocument, handlePdfToExcel);
 
 // ─────────────────────────────────────────────────────────
 // POST /convert/pdf-to-pptx (High-Fidelity Engine via PyMuPDF 2.0 & python-pptx)
 // ─────────────────────────────────────────────────────────
-router.post("/convert/pdf-to-pptx", upload.single("file"), guardDocument, handlePdfToPptx);
+router.post("/convert/pdf-to-pptx", mediumRateLimit, upload.single("file"), guardDocument, handlePdfToPptx);
 
 // ─────────────────────────────────────────────────────────
 // POST /convert/pdf-to-html (High-Fidelity Engine via PyMuPDF 2.0 SVG Container)
 // ─────────────────────────────────────────────────────────
-router.post("/convert/pdf-to-html", upload.single("file"), guardDocument, handlePdfToHtml);
+router.post("/convert/pdf-to-html", mediumRateLimit, upload.single("file"), guardDocument, handlePdfToHtml);
 
 // ─────────────────────────────────────────────────────────
 // POST /convert/pdf-to-markdown (High-Fidelity Engine via PyMuPDF4LLM 2.0)

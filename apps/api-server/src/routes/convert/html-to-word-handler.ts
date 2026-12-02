@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import { ProcessPool, defaultProcessPool } from '../../lib/process-pool.js';
 import { convertWithLibreOffice } from '../../lib/libreoffice.js';
+import { sanitizeHtmlForPdf } from '../../lib/html-sanitize.js';
 import { buildContentDisposition } from './convert-image.js';
 
 export const MAX_HTML_SIZE = 50 * 1024 * 1024; // 50 MB
@@ -111,9 +112,12 @@ export async function convertHtmlToWord(
   pool: ProcessPool = defaultProcessPool
 ): Promise<HtmlToWordResult> {
   const docxFilename = buildWordFilename(originalname);
+  const { styles, body } = sanitizeHtmlForPdf(htmlBuffer.toString('utf-8'));
+  const sanitizedHtml = `<!DOCTYPE html><html><head><meta charset="utf-8">${styles}</head><body>${body}</body></html>`;
+  const sanitizedBuffer = Buffer.from(sanitizedHtml, 'utf-8');
 
   const docxBuffer = await pool.run(async () => {
-    return await convertWithLibreOffice(htmlBuffer, 'html', 'docx');
+    return await convertWithLibreOffice(sanitizedBuffer, 'html', 'docx');
   });
 
   return {

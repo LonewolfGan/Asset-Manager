@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 import { marked } from 'marked';
 import { isGotenbergHealthy, convertHtmlWithGotenberg } from '../../lib/gotenberg.js';
 import { htmlToPdfBuffer } from '../../lib/html-to-pdf.js';
+import { sanitizeMarkdownHtml } from '../../lib/html-sanitize.js';
 import { logger } from '../../lib/logger.js';
 import { apiError } from '../../lib/errors.js';
 import { buildContentDisposition } from './convert-image.js';
@@ -161,7 +162,7 @@ export async function convertMarkdownToPdfBuffer(
   }
 
   const rawHtml = await marked(trimmed);
-  const sanitized = String(rawHtml).replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '');
+  const sanitized = sanitizeMarkdownHtml(String(rawHtml));
   const fullHtml = buildMarkdownHtmlDocument(sanitized, options);
 
   if (await isGotenbergHealthy()) {

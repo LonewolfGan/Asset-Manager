@@ -99,8 +99,33 @@ describe("Rate Limiter Security & IP Handling (TDD)", () => {
     assert.strictEqual(nextCount, 2);
   });
 
-  it("prioritizes cf-connecting-ip header over req.ip when deployed behind Cloudflare", async () => {
+  it("ignores spoofed cf-connecting-ip header by default when TRUST_CLOUDFLARE is not enabled", async () => {
     const limiter = makeRateLimiter(1, 60_000);
+    let nextCount = 0;
+    const next: NextFunction = () => { nextCount++; };
+
+    const req1 = {
+      path: "/spoof-test",
+      ip: "198.51.100.42",
+      headers: { "cf-connecting-ip": "1.2.3.4" },
+    } as unknown as Request;
+    const res1 = createMockRes();
+    await limiter(req1, res1.res as Response, next);
+    assert.strictEqual(nextCount, 1);
+
+    // Same req.ip with a different spoofed cf-connecting-ip must still be blocked
+    const req2 = {
+      path: "/spoof-test",
+      ip: "198.51.100.42",
+      headers: { "cf-connecting-ip": "5.6.7.8" },
+    } as unknown as Request;
+    const res2 = createMockRes();
+    await limiter(req2, res2.res as Response, next);
+    assert.strictEqual(res2.statusMock, 429);
+  });
+
+  it("prioritizes cf-connecting-ip header over req.ip when trustCloudflare is enabled", async () => {
+    const limiter = makeRateLimiter(1, 60_000, { trustCloudflare: true });
     let nextCount = 0;
     const next: NextFunction = () => { nextCount++; };
 

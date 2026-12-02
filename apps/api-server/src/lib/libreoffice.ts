@@ -21,11 +21,25 @@ const LO_TIMEOUT_MS = 120_000;
 function loWorkDir(id: string) { return join(tmpdir(), `lo-work-${id}`); }
 function loProfileDir(id: string) { return join(tmpdir(), `lo-profile-${id}`); }
 
+export const HARDENED_LO_ENV = {
+  ...process.env,
+  SAL_NO_EXT_HELP: "1",
+  SAL_USE_VCLPLUGIN: "svp",
+  // Neutralize outbound network proxy to prevent SSRF exfiltration
+  http_proxy: "",
+  https_proxy: "",
+  all_proxy: "",
+  HTTP_PROXY: "",
+  HTTPS_PROXY: "",
+  ALL_PROXY: "",
+  NO_PROXY: "*",
+};
+
 /**
  * Pre-generate a hardened LibreOffice user profile with disabled macros,
  * disabled Java runtime, disabled external plugins and lock checks.
  */
-async function prepareHardenedProfile(profileDir: string): Promise<void> {
+export async function prepareHardenedProfile(profileDir: string): Promise<void> {
   const userConfigDir = join(profileDir, "user");
   await mkdir(userConfigDir, { recursive: true });
 
@@ -51,7 +65,7 @@ async function prepareHardenedProfile(profileDir: string): Promise<void> {
 /**
  * Standard hardened CLI flags for headless LibreOffice conversions.
  */
-function getHardenedSofficeArgs(profileDir: string): string[] {
+export function getHardenedSofficeArgs(profileDir: string): string[] {
   return [
     "--headless", "--invisible", "--nologo", "--nodefault",
     "--nofirststartwizard", "--norestore", "--nolockcheck",

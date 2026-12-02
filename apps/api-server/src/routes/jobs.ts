@@ -23,6 +23,13 @@ export function getParamId(req: Request): string {
   return typeof val === "string" ? val.trim() : "";
 }
 
+const ALLOWED_TASK_TYPES = new Set([
+  "word-to-pdf",
+  "excel-to-pdf",
+  "pptx-to-pdf",
+  "document-convert",
+]);
+
 /**
  * POST /api/jobs/create
  * Accept document upload and queue for asynchronous background conversion (HTTP 202).
@@ -38,9 +45,15 @@ router.post(
       return;
     }
 
-    const taskType = (req.body?.taskType as any) ?? "word-to-pdf";
+    const rawTaskType = String(req.body?.taskType ?? "word-to-pdf").trim();
+    if (!ALLOWED_TASK_TYPES.has(rawTaskType)) {
+      apiError(res, 400, "INVALID_PARAM", `Unsupported task type: ${rawTaskType}`);
+      return;
+    }
+    const taskType = rawTaskType as "word-to-pdf" | "excel-to-pdf" | "pptx-to-pdf" | "document-convert";
     const targetFormat = String(req.body?.targetFormat ?? "pdf").toLowerCase().trim().replace(/^\./, "");
-    const originalName = req.file.originalname?.trim() || "document.docx";
+    const rawOriginalName = req.file.originalname?.trim() || "document.docx";
+    const originalName = rawOriginalName.split(/[/\\]/).pop() || "document.docx";
 
     if (!isValidTargetFormat(targetFormat)) {
       apiError(res, 400, "INVALID_PARAM", `Unsupported target format: ${targetFormat}`);

@@ -180,7 +180,22 @@ router.post("/tools/pptx-to-pdf", mediumRateLimit, upload.single("file"), guardD
     // Fallback: XML text extraction → pdfkit
     try {
       const { unzipSync } = await import("fflate");
-      const zipEntries = unzipSync(new Uint8Array(req.file.buffer));
+      const MAX_SLIDE_XML_BYTES = 5 * 1024 * 1024;
+      const MAX_TOTAL_SLIDE_XML_BYTES = 50 * 1024 * 1024;
+      let totalUncompressed = 0;
+      const zipEntries = unzipSync(new Uint8Array(req.file.buffer), {
+        filter(file) {
+          if (!/^ppt\/slides\/slide\d+\.xml$/.test(file.name)) return false;
+          if (file.originalSize > MAX_SLIDE_XML_BYTES) {
+            throw new Error("PPTX slide XML entry exceeds maximum allowed uncompressed size");
+          }
+          totalUncompressed += file.originalSize;
+          if (totalUncompressed > MAX_TOTAL_SLIDE_XML_BYTES) {
+            throw new Error("PPTX uncompressed slide content exceeds safety limit");
+          }
+          return true;
+        },
+      });
       const slideKeys = Object.keys(zipEntries)
         .filter((k) => /^ppt\/slides\/slide\d+\.xml$/.test(k))
         .sort((a, b) => {

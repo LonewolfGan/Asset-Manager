@@ -109,4 +109,34 @@ describe("Upload MIME Guard Security (TDD)", () => {
 
     assert.strictEqual(nextCalled, true);
   });
+
+  it("rejects executable binaries disguised with valid PDF extension and MIME", () => {
+    const mzReq = {
+      file: {
+        originalname: "invoice.pdf",
+        mimetype: "application/pdf",
+        size: 64,
+        buffer: Buffer.from([0x4d, 0x5a, 0x90, 0x00]),
+      } as Express.Multer.File,
+    } as Request;
+    const mockRes = createMockRes();
+    let nextCalled = false;
+    guardDocument(mzReq, mockRes.res as Response, () => { nextCalled = true; });
+    assert.strictEqual(nextCalled, false);
+    assert.strictEqual(mockRes.statusMock, 415);
+
+    const elfReq = {
+      file: {
+        originalname: "photo.png",
+        mimetype: "image/png",
+        size: 64,
+        buffer: Buffer.from([0x7f, 0x45, 0x4c, 0x46]),
+      } as Express.Multer.File,
+    } as Request;
+    const mockImgRes = createMockRes();
+    let imgNextCalled = false;
+    guardImage(elfReq, mockImgRes.res as Response, () => { imgNextCalled = true; });
+    assert.strictEqual(imgNextCalled, false);
+    assert.strictEqual(mockImgRes.statusMock, 415);
+  });
 });

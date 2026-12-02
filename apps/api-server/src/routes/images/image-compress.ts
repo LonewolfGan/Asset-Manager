@@ -23,7 +23,7 @@ const router = Router();
 // ─────────────────────────────────────────────────────────
 // POST /tools/image-compress
 // ─────────────────────────────────────────────────────────
-router.post("/tools/image-compress", upload.single("file"), guardImage, async (req, res) => {
+router.post("/tools/image-compress", defaultRateLimit, upload.single("file"), guardImage, async (req, res) => {
   if (!req.file) { apiError(res, 400, "NO_FILE", "No file uploaded"); return; }
 
   try {
@@ -86,7 +86,7 @@ router.post("/tools/image-compress", upload.single("file"), guardImage, async (r
 // ─────────────────────────────────────────────────────────
 // POST /tools/image-resize
 // ─────────────────────────────────────────────────────────
-router.post("/tools/image-resize", upload.single("file"), guardImage, async (req, res) => {
+router.post("/tools/image-resize", defaultRateLimit, upload.single("file"), guardImage, async (req, res) => {
   if (!req.file) { apiError(res, 400, "NO_FILE", "No file uploaded"); return; }
 
   try {
@@ -96,8 +96,13 @@ router.post("/tools/image-resize", upload.single("file"), guardImage, async (req
     const height = parseInt(String(req.body.height ?? "0")) || undefined;
     const percentage = parseFloat(String(req.body.percentage ?? "0")) || 0;
 
-    if ((width && width > 10000) || (height && height > 10000)) {
-      apiError(res, 400, "INVALID_PARAM", "Dimensions must not exceed 10,000 px.");
+    if ((width && (width <= 0 || width > 10000)) || (height && (height <= 0 || height > 10000))) {
+      apiError(res, 400, "INVALID_PARAM", "Dimensions must be between 1 and 10,000 px.");
+      return;
+    }
+
+    if (percentage > 500) {
+      apiError(res, 400, "INVALID_PARAM", "Resize percentage must not exceed 500%.");
       return;
     }
 
@@ -105,8 +110,8 @@ router.post("/tools/image-resize", upload.single("file"), guardImage, async (req
 
     if (percentage > 0) {
       const meta = await sharp(input).metadata();
-      const w = Math.round((meta.width ?? 1000) * percentage / 100);
-      const h = Math.round((meta.height ?? 1000) * percentage / 100);
+      const w = Math.min(10000, Math.max(1, Math.round((meta.width ?? 1000) * percentage / 100)));
+      const h = Math.min(10000, Math.max(1, Math.round((meta.height ?? 1000) * percentage / 100)));
       pipeline = sharp(input).resize(w, h);
     } else if (width || height) {
       pipeline = sharp(input).resize(width, height, { withoutEnlargement: false });
@@ -125,7 +130,7 @@ router.post("/tools/image-resize", upload.single("file"), guardImage, async (req
     res.set({
       "Content-Type": outMime,
       "X-Original-Size": String(input.length),
-      "Content-Disposition": `attachment; filename="${baseName}_resized.${ext}"`,
+      "Content-Disposition": buildContentDisposition(`${baseName}_resized.${ext}`, ext),
       "Cache-Control": "no-store",
     });
     res.send(output);

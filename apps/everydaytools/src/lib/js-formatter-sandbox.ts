@@ -7,89 +7,118 @@ export interface SandboxResult {
   error?: string;
 }
 
-export function runJsInSandbox(code: string, isFr: boolean): SandboxResult {
+const SANDBOX_TIMEOUT_MS = 5000;
+
+function stripBasicTypeScriptTypes(code: string): string {
+  return code
+    .replace(
+      /:\s*(?:string|number|boolean|any|void|unknown|never|Record<[^>]+>|Array<[^>]+>|\[[^\]]+\])(?=[,)=;])/g,
+      ''
+    )
+    .replace(/\bas\s+[a-zA-Z0-9_<>\[\]]+/g, '');
+}
+
+/**
+ * Executes user-supplied JavaScript inside an opaque-origin <iframe sandbox="allow-scripts">
+ * with postMessage bridge and hard timeout, preventing same-origin DOM/storage access.
+ */
+export function runJsInSandbox(code: string, isFr: boolean): Promise<SandboxResult> {
   if (!code.trim()) {
-    return { logs: [], duration: 0 };
+    return Promise.resolve({ logs: [], duration: 0 });
   }
 
-  const logs: ExecutionLog[] = [];
-  const startTime = performance.now();
-  const nowStr = () => new Date().toLocaleTimeString();
+  return new Promise<SandboxResult>((resolve) => {
+    const startTime = performance.now();
+    const runId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    const iframe = document.createElement('iframe');
+    iframe.setAttribute('sandbox', 'allow-scripts');
+    iframe.style.display = 'none';
 
-  const iframe = document.createElement('iframe');
-  iframe.style.display = 'none';
-  document.body.appendChild(iframe);
+    let settled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
 
-  try {
-    const win = iframe.contentWindow;
-    if (!win) {
-      throw new Error(
-        isFr
-          ? "Impossible d'initialiser le bac à sable d'exécution"
-          : 'Unable to initialize execution sandbox'
-      );
-    }
-
-    const formatArg = (a: unknown): string => {
-      if (typeof a === 'object' && a !== null) {
-        try {
-          return JSON.stringify(a, null, 2);
-        } catch {
-          return String(a);
-        }
+    const cleanup = () => {
+      if (timer !== undefined) {
+        clearTimeout(timer);
+        timer = undefined;
       }
-      return String(a);
+      window.removeEventListener('message', onMessage);
+      try {
+        iframe.remove();
+      } catch {
+        // Safely ignore if already detached
+      }
     };
 
-    const winConsole = (win as any).console;
-    if (winConsole) {
-      winConsole.log = (...args: unknown[]) => {
-        logs.push({ type: 'log', text: args.map(formatArg).join(' '), time: nowStr() });
-      };
-      winConsole.info = (...args: unknown[]) => {
-        logs.push({ type: 'info', text: args.map(formatArg).join(' '), time: nowStr() });
-      };
-      winConsole.warn = (...args: unknown[]) => {
-        logs.push({ type: 'warn', text: args.map(formatArg).join(' '), time: nowStr() });
-      };
-      winConsole.error = (...args: unknown[]) => {
-        logs.push({ type: 'error', text: args.map(formatArg).join(' '), time: nowStr() });
-      };
-    }
-
-    let codeToRun = code
-      .replace(
-        /:\s*(?:string|number|boolean|any|void|unknown|never|Record<[^>]+>|Array<[^>]+>|\[[^\]]+\])(?=[,)=;])/g,
-        ''
-      )
-      .replace(/\bas\s+[a-zA-Z0-9_<>\[\]]+/g, '');
-
-    const result = (win as any).eval(codeToRun);
-    const duration = Math.round((performance.now() - startTime) * 10) / 10;
-
-    if (result !== undefined) {
-      logs.push({
-        type: 'return',
-        text: `${isFr ? 'Valeur retournée' : 'Return value'} : ${formatArg(result)}`,
-        time: nowStr(),
+    const onMessage = (event: MessageEvent) => {
+      if (event.source !== iframe.contentWindow) return;
+      const payload = event.data;
+      if (!payload || payload.runId !== runId || payload.type !== 'SANDBOX_DONE') return;
+      if (settled) return;
+      settled = true;
+      cleanup();
+      resolve({
+        logs: Array.isArray(payload.logs) ? payload.logs : [],
+        duration: typeof payload.duration === 'number'
+          ? payload.duration
+          : Math.round((performance.now() - startTime) * 10) / 10,
+        error: typeof payload.error === 'string' ? payload.error : undefined,
       });
-    }
+    };
 
-    document.body.removeChild(iframe);
-    return { logs, duration, returnValue: result };
-  } catch (err: any) {
-    const duration = Math.round((performance.now() - startTime) * 10) / 10;
-    const errorMsg = err.name ? `${err.name}: ${err.message}` : String(err);
-    logs.push({
-      type: 'error',
-      text: errorMsg,
-      time: nowStr(),
-    });
-    try {
-      document.body.removeChild(iframe);
-    } catch {
-      // Safely ignore if already detached
+    window.addEventListener('message', onMessage);
+
+    timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      const timeoutMsg = isFr
+        ? 'TimeoutError: Exécution interrompue après 5 secondes'
+        : 'TimeoutError: Execution timed out after 5 seconds';
+      resolve({
+        logs: [{ type: 'error', text: timeoutMsg, time: new Date().toLocaleTimeString() }],
+        duration: SANDBOX_TIMEOUT_MS,
+        error: timeoutMsg,
+      });
+    }, SANDBOX_TIMEOUT_MS);
+
+    const safeUserCode = stripBasicTypeScriptTypes(code).replace(/<\/\s*script/gi, '<\\/script');
+
+    iframe.srcdoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><script>
+(function(){
+  var runId = ${JSON.stringify(runId)};
+  var logs = [];
+  var firstError = null;
+  var start = performance.now();
+  function nowStr(){ return new Date().toLocaleTimeString(); }
+  function fmt(a){
+    if (typeof a === 'object' && a !== null) {
+      try { return JSON.stringify(a, null, 2); } catch (e) { return String(a); }
     }
-    return { logs, duration, error: errorMsg };
+    return String(a);
   }
+  ['log','info','warn','error'].forEach(function(level){
+    console[level] = function(){
+      var args = Array.prototype.slice.call(arguments);
+      logs.push({ type: level, text: args.map(fmt).join(' '), time: nowStr() });
+    };
+  });
+  window.addEventListener('error', function(ev){
+    var msg = ev.error && ev.error.name ? (ev.error.name + ': ' + ev.error.message) : (ev.message || 'Execution error');
+    if (!firstError) firstError = msg;
+    logs.push({ type: 'error', text: msg, time: nowStr() });
+  });
+  window.__etFinishSandbox = function(){
+    var duration = Math.round((performance.now() - start) * 10) / 10;
+    window.parent.postMessage({ type: 'SANDBOX_DONE', runId: runId, logs: logs, duration: duration, error: firstError }, '*');
+  };
+})();
+<\/script></head><body><script>
+${safeUserCode}
+<\/script><script>
+window.__etFinishSandbox && window.__etFinishSandbox();
+<\/script></body></html>`;
+
+    document.body.appendChild(iframe);
+  });
 }
