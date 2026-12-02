@@ -24,6 +24,7 @@ describe('SSG Pre-renderer for High-Speed Bot Crawlability (TDD)', () => {
     expect(enHomeHtml).toContain('https://everydaytools.qzz.io/en');
     expect(enHomeHtml).toContain('<meta name="google-site-verification" content="-t5uVqiuzHP1lA1AINxnkZeHB7czfwjsqagVU-jLc4Y" />');
     expect(enHomeHtml).toContain('<meta name="msvalidate.01" content="97E4DD14C9298389AAA0DFCACFCB4A4D" />');
+    expect(enHomeHtml).toContain('<meta name="strix-verification" content="strix-verify-7adaf7f5bc4b3595c700cf7d18531c73" />');
 
     // Verify FR homepage
     const frHomePath = resolve(tmpOutDir, 'fr/index.html');
@@ -33,6 +34,7 @@ describe('SSG Pre-renderer for High-Speed Bot Crawlability (TDD)', () => {
     expect(frHomeHtml).toContain('https://everydaytools.qzz.io/fr');
     expect(frHomeHtml).toContain('<meta name="google-site-verification" content="-t5uVqiuzHP1lA1AINxnkZeHB7czfwjsqagVU-jLc4Y" />');
     expect(frHomeHtml).toContain('<meta name="msvalidate.01" content="97E4DD14C9298389AAA0DFCACFCB4A4D" />');
+    expect(frHomeHtml).toContain('<meta name="strix-verification" content="strix-verify-7adaf7f5bc4b3595c700cf7d18531c73" />');
 
     // Verify Tool Page: convert-pdf-to-word (EN)
     const enToolPath = resolve(tmpOutDir, 'en/convert-pdf-to-word/index.html');
