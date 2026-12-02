@@ -14,6 +14,15 @@ import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
 
+_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+if _SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPT_DIR)
+from _lo_hardening import (  # noqa: E402
+    get_hardened_lo_env,
+    get_hardened_soffice_args,
+    prepare_hardened_profile,
+)
+
 
 def inspect_pptx_metadata(pptx_path: str) -> dict:
     """
@@ -63,18 +72,10 @@ def convert_pptx_to_pdf(input_path: str, output_path: str) -> dict:
     os.makedirs(output_dir, exist_ok=True)
 
     with tempfile.TemporaryDirectory() as profile_dir:
-        env = os.environ.copy()
-        # Strip proxies to prevent SSRF
-        for key in ["http_proxy", "https_proxy", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "all_proxy"]:
-            env.pop(key, None)
+        prepare_hardened_profile(profile_dir)
+        env = get_hardened_lo_env()
 
-        cmd = [
-            "libreoffice",
-            "--headless",
-            "--nodefault",
-            "--nofirststartwizard",
-            "--nolockcheck",
-            f"-env:UserInstallation=file://{profile_dir}",
+        cmd = get_hardened_soffice_args(profile_dir) + [
             "--convert-to",
             "pdf:impress_pdf_Export",
             "--outdir",

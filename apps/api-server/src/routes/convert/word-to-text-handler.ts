@@ -1,14 +1,11 @@
 import type { Request, Response } from "express";
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
 import { writeFile, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import mammoth from "mammoth";
 import { defaultProcessPool } from "../../lib/process-pool.js";
+import { runHardenedSoffice } from "../../lib/libreoffice.js";
 import { apiError } from "../../lib/errors.js";
 import { buildContentDisposition } from "./convert-image.js";
-
-const execFileAsync = promisify(execFile);
 
 export interface WordToTextStats {
   words: number;
@@ -94,12 +91,13 @@ export async function convertWordToText(
           throw new Error("Conversion aborted");
         }
 
-        await execFileAsync(
-          "soffice",
-          ["--headless", "--convert-to", "txt:Text (encoded):UTF8", inputPath, "--outdir", ctx.workspaceDir],
+        await runHardenedSoffice(
+          ctx.workspaceDir,
+          ["--convert-to", "txt:Text (encoded):UTF8", "--outdir", ctx.workspaceDir, inputPath],
           {
-            signal: options?.signal ?? ctx.signal,
-            timeout: 30_000,
+            timeoutMs: 30_000,
+            signal: options?.signal,
+            poolSignal: ctx.signal,
             maxBuffer: 50 * 1024 * 1024,
           }
         );

@@ -1,20 +1,11 @@
 import type { Request, Response } from 'express';
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
 import { writeFile, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import mammoth from 'mammoth';
 import { defaultProcessPool } from '../../lib/process-pool.js';
-import { BIN } from '../../lib/binaries.js';
-import {
-  prepareHardenedProfile,
-  getHardenedSofficeArgs,
-  HARDENED_LO_ENV,
-} from '../../lib/libreoffice.js';
+import { runHardenedSoffice } from '../../lib/libreoffice.js';
 import { apiError } from '../../lib/errors.js';
 import { buildContentDisposition } from './convert-image.js';
-
-const execFileAsync = promisify(execFile);
 
 export interface WordToHtmlStats {
   words: number;
@@ -140,29 +131,14 @@ export async function convertWordToHtml(
     htmlContent = await defaultProcessPool.run(
       async (ctx) => {
         const workspaceDir = ctx.workspaceDir;
-        const profileDir = join(workspaceDir, 'lo-profile');
         const ext = isLegacyDoc ? 'doc' : 'docx';
         const inPath = join(workspaceDir, `input.${ext}`);
-        await Promise.all([
-          writeFile(inPath, inputBuffer),
-          prepareHardenedProfile(profileDir),
-        ]);
+        await writeFile(inPath, inputBuffer);
 
-        await execFileAsync(
-          BIN.soffice,
-          [
-            ...getHardenedSofficeArgs(profileDir),
-            '--convert-to',
-            'html:XHTML Writer File:UTF8',
-            '--outdir',
-            workspaceDir,
-            inPath,
-          ],
-          {
-            timeout: 30_000,
-            signal: ctx.signal,
-            env: HARDENED_LO_ENV,
-          }
+        await runHardenedSoffice(
+          workspaceDir,
+          ['--convert-to', 'html:XHTML Writer File:UTF8', '--outdir', workspaceDir, inPath],
+          { timeoutMs: 30_000, signal: options?.signal, poolSignal: ctx.signal }
         );
 
         const outPath = join(workspaceDir, 'input.html');

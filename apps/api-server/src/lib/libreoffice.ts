@@ -73,6 +73,69 @@ export function getHardenedSofficeArgs(profileDir: string): string[] {
   ];
 }
 
+export interface RunHardenedSofficeOptions {
+  profileDir?: string;
+  timeoutMs?: number;
+  signal?: AbortSignal;
+  poolSignal?: AbortSignal;
+  maxBuffer?: number;
+}
+
+function linkAbortSignal(signal: AbortSignal, controller: AbortController): () => void {
+  if (signal.aborted) {
+    controller.abort(signal.reason);
+    return () => {};
+  }
+  const onAbort = () => controller.abort(signal.reason);
+  signal.addEventListener("abort", onAbort, { once: true });
+  return () => signal.removeEventListener("abort", onAbort);
+}
+
+/**
+ * Execute headless LibreOffice (`BIN.soffice`) with an isolated pre-hardened profile
+ * (MacroSecurityLevel=3, Java/plugins/locking/proxies disabled) and merged abort signals.
+ */
+export async function runHardenedSoffice(
+  workspaceDir: string,
+  conversionArgs: string[],
+  options?: RunHardenedSofficeOptions,
+): Promise<void> {
+  const profileDir = options?.profileDir ?? join(workspaceDir, "lo-profile");
+  await prepareHardenedProfile(profileDir);
+
+  const signals = [options?.signal, options?.poolSignal].filter(
+    (s): s is AbortSignal => Boolean(s),
+  );
+  let effectiveSignal: AbortSignal | undefined;
+  let cleanupListeners: (() => void) | undefined;
+
+  if (signals.length === 1) {
+    effectiveSignal = signals[0];
+  } else if (signals.length > 1) {
+    const combined = new AbortController();
+    const cleanups = signals.map((sig) => linkAbortSignal(sig, combined));
+    cleanupListeners = () => {
+      for (const fn of cleanups) fn();
+    };
+    effectiveSignal = combined.signal;
+  }
+
+  try {
+    await execFileAsync(
+      BIN.soffice,
+      [...getHardenedSofficeArgs(profileDir), ...conversionArgs],
+      {
+        timeout: options?.timeoutMs ?? 30_000,
+        signal: effectiveSignal,
+        env: HARDENED_LO_ENV,
+        ...(options?.maxBuffer !== undefined ? { maxBuffer: options.maxBuffer } : {}),
+      },
+    );
+  } finally {
+    cleanupListeners?.();
+  }
+}
+
 export interface LibreOfficeConvertOptions {
   pdfa?: "PDF/A-1b" | "PDF/A-2b" | "PDF/A-3b" | boolean;
   landscape?: boolean;
@@ -167,19 +230,7 @@ export async function convertWithLibreOffice(
 
     await execFileAsync(BIN.soffice, args, {
       timeout: LO_TIMEOUT_MS,
-      env: {
-        ...process.env,
-        SAL_NO_EXT_HELP: "1",
-        SAL_USE_VCLPLUGIN: "svp",
-        // Neutralize outbound network proxy to prevent SSRF exfiltration
-        http_proxy: "",
-        https_proxy: "",
-        all_proxy: "",
-        HTTP_PROXY: "",
-        HTTPS_PROXY: "",
-        ALL_PROXY: "",
-        NO_PROXY: "*",
-      },
+      env: HARDENED_LO_ENV,
     });
 
     const outputPath = join(workDir, `input.${normTarget}`);
@@ -228,18 +279,7 @@ export async function convertPptxToImages(
 
     await execFileAsync(BIN.soffice, loArgs, {
       timeout: LO_TIMEOUT_MS,
-      env: {
-        ...process.env,
-        SAL_NO_EXT_HELP: "1",
-        SAL_USE_VCLPLUGIN: "svp",
-        http_proxy: "",
-        https_proxy: "",
-        all_proxy: "",
-        HTTP_PROXY: "",
-        HTTPS_PROXY: "",
-        ALL_PROXY: "",
-        NO_PROXY: "*",
-      },
+      env: HARDENED_LO_ENV,
     });
 
     // Verify PDF was created

@@ -1,14 +1,11 @@
 import type { Request, Response } from 'express';
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
 import { writeFile, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import mammoth from 'mammoth';
 import { defaultProcessPool, type ProcessContext } from '../../lib/process-pool.js';
+import { runHardenedSoffice } from '../../lib/libreoffice.js';
 import { apiError } from '../../lib/errors.js';
 import { buildContentDisposition } from './convert-image.js';
-
-const execFileAsync = promisify(execFile);
 
 export interface WordToEpubStats {
   words: number;
@@ -63,29 +60,28 @@ export async function convertWordToEpub(
   let rawText = '';
 
   if (options.isDoc) {
+    if (options.signal?.aborted) {
+      throw new Error('Conversion aborted');
+    }
     // Legacy binary .doc (Word 97-2003) via LibreOffice under ProcessPool
-    await defaultProcessPool.run(async (ctx: ProcessContext) => {
-      const workspaceDir = ctx.workspaceDir;
-      const inputDocPath = join(workspaceDir, 'input.doc');
-      await writeFile(inputDocPath, buffer);
+    await defaultProcessPool.run(
+      async (ctx: ProcessContext) => {
+        const workspaceDir = ctx.workspaceDir;
+        const inputDocPath = join(workspaceDir, 'input.doc');
+        await writeFile(inputDocPath, buffer);
 
-      await execFileAsync(
-        'soffice',
-        [
-          '--headless',
-          '--convert-to',
-          'html:XHTML Writer File:UTF8',
-          inputDocPath,
-          '--outdir',
+        await runHardenedSoffice(
           workspaceDir,
-        ],
-        { timeout: 30000, signal: options.signal }
-      );
+          ['--convert-to', 'html:XHTML Writer File:UTF8', '--outdir', workspaceDir, inputDocPath],
+          { timeoutMs: 30_000, signal: options.signal, poolSignal: ctx.signal }
+        );
 
-      const htmlPath = join(workspaceDir, 'input.html');
-      htmlBody = await readFile(htmlPath, 'utf-8');
-      rawText = htmlBody.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-    });
+        const htmlPath = join(workspaceDir, 'input.html');
+        htmlBody = await readFile(htmlPath, 'utf-8');
+        rawText = htmlBody.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+      },
+      { timeoutMs: 30_000 }
+    );
   } else {
     // Modern OOXML .docx via Mammoth
     const [htmlResult, textResult] = await Promise.all([

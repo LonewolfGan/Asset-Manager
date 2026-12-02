@@ -20,6 +20,15 @@ import subprocess
 import urllib.parse
 import xml.etree.ElementTree as ET
 
+_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+if _SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPT_DIR)
+from _lo_hardening import (  # noqa: E402
+    get_hardened_lo_env,
+    get_hardened_soffice_args,
+    prepare_hardened_profile,
+)
+
 MAX_ZIP_ENTRY_BYTES = 50 * 1024 * 1024
 MAX_ZIP_TOTAL_BYTES = 100 * 1024 * 1024
 
@@ -40,28 +49,6 @@ def sanitize_chapter_html(raw: str) -> str:
     cleaned = re.sub(r"\s+on[a-z]+\s*=\s*(?:\"[^\"]*\"|'[^']*'|[^\s>]+)", "", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"((?:src|href)\s*=\s*[\"'])\s*(?:javascript:|vbscript:|file:)[^\"']*", r"\1#", cleaned, flags=re.IGNORECASE)
     return cleaned
-
-
-def prepare_hardened_profile(profile_dir: str) -> None:
-    user_dir = os.path.join(profile_dir, "user")
-    os.makedirs(user_dir, exist_ok=True)
-    xcu = """<?xml version="1.0" encoding="UTF-8"?>
-<oor:items xmlns:oor="http://openoffice.org/2001/registry" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-  <item oor:path="/org.openoffice.Office.Common/Security/Scripting">
-    <prop oor:name="MacroSecurityLevel" oor:type="xs:int"><value>3</value></prop>
-    <prop oor:name="ExecutePlugins" oor:type="xs:boolean"><value>false</value></prop>
-    <prop oor:name="Warning" oor:type="xs:boolean"><value>false</value></prop>
-    <prop oor:name="Confirmation" oor:type="xs:boolean"><value>false</value></prop>
-  </item>
-  <item oor:path="/org.openoffice.Office.Java">
-    <prop oor:name="Enable" oor:type="xs:boolean"><value>false</value></prop>
-  </item>
-  <item oor:path="/org.openoffice.Office.Common/Misc">
-    <prop oor:name="UseLocking" oor:type="xs:boolean"><value>false</value></prop>
-  </item>
-</oor:items>"""
-    with open(os.path.join(user_dir, "registrymodifications.xcu"), "w", encoding="utf-8") as f:
-        f.write(xcu)
 
 
 def extract_epub_spine_and_content(epub_path: str) -> tuple[str, str, str]:
@@ -240,31 +227,15 @@ def convert_epub_to_word(epub_path: str, output_path: str, title: str = None, au
     with open(temp_html_path, "w", encoding="utf-8") as f:
         f.write(full_html)
 
-    soffice_bin = os.environ.get("LIBREOFFICE_PATH") or os.environ.get("SOFFICE_PATH") or "soffice"
-
-    # Hardened LibreOffice HTML -> DOCX conversion (macros & Java disabled)
-    cmd = [
-        soffice_bin,
-        "--headless",
-        "--invisible",
-        "--nologo",
-        "--nodefault",
-        "--nofirststartwizard",
-        "--norestore",
-        "--nolockcheck",
-        f"-env:UserInstallation=file://{profile_dir}",
+    # Hardened LibreOffice HTML -> DOCX conversion (macros, Java & proxies disabled)
+    cmd = get_hardened_soffice_args(profile_dir) + [
         "--convert-to",
         "docx:MS Word 2007 XML",
         temp_html_path,
         "--outdir",
         workdir,
     ]
-
-    env = dict(os.environ)
-    for k in ["http_proxy", "https_proxy", "all_proxy", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY"]:
-        env.pop(k, None)
-    env["NO_PROXY"] = "*"
-    env["SAL_NO_EXT_HELP"] = "1"
+    env = get_hardened_lo_env()
 
     try:
         proc = subprocess.run(cmd, capture_output=True, text=True, timeout=120, env=env)

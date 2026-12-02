@@ -14,6 +14,15 @@ import subprocess
 import tempfile
 import pymupdf
 
+_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+if _SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPT_DIR)
+from _lo_hardening import (  # noqa: E402
+    get_hardened_lo_env,
+    get_hardened_soffice_args,
+    prepare_hardened_profile,
+)
+
 
 def convert_pptx_to_images(
     input_path: str,
@@ -42,19 +51,10 @@ def convert_pptx_to_images(
 
     with tempfile.TemporaryDirectory() as temp_work_dir:
         profile_dir = os.path.join(temp_work_dir, "profile")
-        os.makedirs(profile_dir, exist_ok=True)
+        prepare_hardened_profile(profile_dir)
+        env = get_hardened_lo_env()
 
-        env = os.environ.copy()
-        for key in ["http_proxy", "https_proxy", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "all_proxy"]:
-            env.pop(key, None)
-
-        cmd = [
-            "libreoffice",
-            "--headless",
-            "--nodefault",
-            "--nofirststartwizard",
-            "--nolockcheck",
-            f"-env:UserInstallation=file://{profile_dir}",
+        cmd = get_hardened_soffice_args(profile_dir) + [
             "--convert-to",
             "pdf:impress_pdf_Export",
             "--outdir",

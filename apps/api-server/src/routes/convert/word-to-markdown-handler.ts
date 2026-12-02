@@ -1,15 +1,12 @@
 import type { Request, Response } from 'express';
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
 import { writeFile, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import mammoth from 'mammoth';
 import TurndownService from 'turndown';
 import { defaultProcessPool } from '../../lib/process-pool.js';
+import { runHardenedSoffice } from '../../lib/libreoffice.js';
 import { apiError } from '../../lib/errors.js';
 import { buildContentDisposition } from './convert-image.js';
-
-const execFileAsync = promisify(execFile);
 
 export interface WordToMarkdownStats {
   words: number;
@@ -146,14 +143,11 @@ export async function convertWordToMarkdown(
         const inPath = join(workspaceDir, `input.${ext}`);
         await writeFile(inPath, inputBuffer);
 
-        await execFileAsync('soffice', [
-          '--headless',
-          '--convert-to',
-          'html:XHTML Writer File:UTF8',
-          '--outdir',
+        await runHardenedSoffice(
           workspaceDir,
-          inPath,
-        ]);
+          ['--convert-to', 'html:XHTML Writer File:UTF8', '--outdir', workspaceDir, inPath],
+          { timeoutMs: 30_000, signal: options?.signal, poolSignal: ctx.signal }
+        );
 
         const outPath = join(workspaceDir, 'input.html');
         return await readFile(outPath, 'utf-8');
