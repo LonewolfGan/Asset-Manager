@@ -116,8 +116,11 @@ export default function Footer() {
               <img
                 src="/support_me_on_kofi_badge_red.png"
                 alt="Support me on Ko-fi"
+                width={672}
+                height={356}
                 style={{ width: '100%', maxWidth: 250, height: 'auto', display: 'block', borderRadius: 14 }}
                 loading="lazy"
+                decoding="async"
               />
             </a>
           </div>

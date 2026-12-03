@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=Geist+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700;800;900&display=swap');
 @import "tailwindcss";
 @source "../../lib/ui/src";
 @import "tw-animate-css";
@@ -67,9 +66,9 @@
 
   /* Hero section (light theme) */
   --hero-bg:            var(--bg-base);
-  --hero-watermark:     rgba(0,0,0,0.20);
+  --hero-watermark:     rgba(0,0,0,0.45);
   --hero-title:         #111111;
-  --hero-subtitle:      rgba(0,0,0,0.48);
+  --hero-subtitle:      rgba(0,0,0,0.64);
   --hero-tag-bg:        #eeeeec;
   --hero-tag-text:      #444444;
   --hero-tag-hover:     #e4e4e2;
@@ -215,9 +214,9 @@
 
   /* Hero section (dark theme) */
   --hero-bg:            var(--bg-base);
-  --hero-watermark:     rgba(255,255,255,0.16);
+  --hero-watermark:     rgba(255,255,255,0.45);
   --hero-title:         #f4f4f5;
-  --hero-subtitle:      rgba(255,255,255,0.45);
+  --hero-subtitle:      rgba(255,255,255,0.68);
   --hero-tag-bg:        rgba(255,255,255,0.08);
   --hero-tag-text:      #a1a1aa;
   --hero-tag-hover:     rgba(255,255,255,0.13);

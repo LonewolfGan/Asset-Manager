@@ -63,10 +63,12 @@ export function KofiButton({ className = '', forceFull = false }: KofiButtonProp
         aria-label="Buy Me a Coffee at ko-fi.com"
       >
         <img
-          height="36"
-          style={{ border: 0, height: 36 }}
+          width={143}
+          height={36}
+          style={{ border: 0, width: 143, height: 36 }}
           src="https://storage.ko-fi.com/cdn/kofi6.png?v=6"
           alt="Buy Me a Coffee at ko-fi.com"
+          decoding="async"
         />
       </a>
     );
@@ -83,11 +85,13 @@ export function KofiButton({ className = '', forceFull = false }: KofiButtonProp
     >
       {/* On desktop: official image badge */}
       <img
-        height="36"
-        style={{ border: 0, height: 36 }}
+        width={143}
+        height={36}
+        style={{ border: 0, width: 143, height: 36 }}
         src="https://storage.ko-fi.com/cdn/kofi6.png?v=6"
         alt="Buy Me a Coffee at ko-fi.com"
         className="hidden sm:inline-block"
+        decoding="async"
       />
       {/* On mobile: cup only */}
       <span className="sm:hidden inline-flex items-center justify-center w-[36px] h-[36px]">

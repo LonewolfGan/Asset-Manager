@@ -24,7 +24,7 @@ import {
 
 export function PageLoader() {
   return (
-    <div style={{ padding: "40px var(--tool-padding-x) 80px" }}>
+    <div style={{ padding: "40px var(--tool-padding-x) 80px", minHeight: "100vh" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 24 }}>
         <div className="skeleton" style={{ width: 36, height: 12, borderRadius: 4 }} />
         <div className="skeleton" style={{ width: 6, height: 6, borderRadius: "50%" }} />

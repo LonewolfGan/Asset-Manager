@@ -1,6 +1,7 @@
 import React, { lazy } from "react";
+import Home from "@/pages/index";
 
-export const Home = lazy(() => import("@/pages/index"));
+export { Home };
 
 // PDF Tools
 export const PdfToWord = lazy(() => import("@/pages/pdf-to-word"));
