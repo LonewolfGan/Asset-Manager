@@ -4,6 +4,11 @@ import { resolve } from 'path';
 import { prerenderSeoPages } from '../../../scripts/prerender-seo-pages';
 import { generateHomepageHtml, generateToolPageHtml } from '@/lib/seo-ssr';
 import { generateBlogPostHtml } from '@/lib/seo-blog-ssr';
+import React from 'react';
+import { renderToString } from 'react-dom/server';
+import { LocaleProvider } from '@/contexts/locale-context';
+import { HomeHero } from '@/components/home/HomeHero';
+import { HomeTrustSection } from '@/components/home/HomeTrustSection';
 
 const APP_ROOT = resolve(__dirname, '../../..');
 const REPO_ROOT = resolve(APP_ROOT, '../..');
@@ -71,5 +76,26 @@ describe('Canonical Deduplication & Full Sitemap Prerender Parity (TDD)', () => 
     const appVercel = JSON.parse(readFileSync(resolve(APP_ROOT, 'vercel.json'), 'utf-8'));
     expect(rootVercel.trailingSlash).toBe(false);
     expect(appVercel.trailingSlash).toBe(false);
+  });
+
+  it('strips SSR canonical and hreflang links in main.tsx before React 19 Helmet mounts to prevent runtime duplicates', () => {
+    const mainTsx = readFileSync(resolve(APP_ROOT, 'src/main.tsx'), 'utf-8');
+    expect(mainTsx).toContain('link[rel="canonical"]');
+    expect(mainTsx).toContain('link[rel="alternate"][hreflang]');
+    expect(mainTsx).not.toContain('link[rel="canonical"]:not([data-rh="true"])');
+  });
+
+  it('emits localized canonical links in HomeHero and HomeTrustSection instead of unprefixed routes', () => {
+    const heroHtml = renderToString(
+      React.createElement(LocaleProvider, null, React.createElement(HomeHero))
+    );
+    expect(heroHtml).toContain('href="/en/convert-csv-to-json"');
+    expect(heroHtml).not.toContain('href="/csv-to-json"');
+
+    const trustHtml = renderToString(
+      React.createElement(LocaleProvider, null, React.createElement(HomeTrustSection))
+    );
+    expect(trustHtml).toContain('href="/en/contact"');
+    expect(trustHtml).not.toContain('href="/contact"');
   });
 });

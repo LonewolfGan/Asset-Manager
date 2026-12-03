@@ -173,7 +173,7 @@ export function getCookiesEnglishSections(): LegalSection[] {
           For any questions concerning this policy or to exercise your GDPR rights of access, rectification, or objection,
           please consult our{" "}
           <Link
-            href="/privacy"
+            href="/en/privacy"
             className="text-foreground underline underline-offset-4 decoration-border/80 hover:decoration-foreground transition-colors font-medium"
           >
             Privacy Policy

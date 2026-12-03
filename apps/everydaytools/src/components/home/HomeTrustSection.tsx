@@ -10,12 +10,13 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { useLocale } from "@/hooks/use-locale";
+import { getLocalizedTrustPath } from "@/lib/localized-routes";
 
 const ICONS = [Zap, Cpu, ShieldCheck, Timer, KeyRound, FileCode];
 
 export function HomeTrustSection() {
-  const { t, isFr } = useLocale();
-  const contactPath = isFr ? "/fr/contact" : "/contact";
+  const { t, locale } = useLocale();
+  const contactPath = getLocalizedTrustPath("contact", locale);
   const items = t.home.trust.items ?? [];
 
   return (

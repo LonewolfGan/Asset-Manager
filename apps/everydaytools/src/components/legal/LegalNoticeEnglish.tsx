@@ -110,7 +110,7 @@ export function getLegalNoticeEnglishSections(): LegalSection[] {
           <p>
             For information on data subject rights under the GDPR or our anonymous metrics model, please consult our full{" "}
             <Link
-              href="/privacy"
+              href="/en/privacy"
               className="text-foreground underline underline-offset-4 decoration-border/80 hover:decoration-foreground transition-colors font-medium"
             >
               Privacy Policy

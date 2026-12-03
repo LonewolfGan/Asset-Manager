@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import { hasConsent, setConsent, resetConsent } from '@/lib/consent';
 import { useLocale } from '@/hooks/use-locale';
+import { getLocalizedTrustPath } from '@/lib/localized-routes';
 
 export default function CookieBanner() {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const [visible, setVisible] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -60,7 +61,7 @@ export default function CookieBanner() {
         <strong style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{t.cookie.neverUploaded}</strong>
         {'. '}
         <a
-          href="/privacy"
+          href={getLocalizedTrustPath('privacy', locale)}
           style={{
             color: 'var(--text-primary)',
             textDecoration: 'underline',

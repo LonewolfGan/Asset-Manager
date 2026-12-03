@@ -69,7 +69,7 @@ describe("HomeTrustSection Component Suite", () => {
     const html = renderSectionHtml("EN");
     expect(html).toContain("Missing a tool or a specific format?");
     expect(html).toContain("Get in touch");
-    expect(html).toContain('href="/contact"');
+    expect(html).toContain('href="/en/contact"');
     expect(html).toContain("rounded-full");
     expect(html).toContain("active:scale-[0.98]");
     // Background topological artifacts

@@ -176,7 +176,7 @@ export function getCookiesFrenchSections(): LegalSection[] {
           Pour toute question relative à l&apos;application de cette politique ou à l&apos;exercice de vos droits d&apos;accès,
           de rectification et d&apos;opposition, vous pouvez consulter notre{" "}
           <Link
-            href="/privacy"
+            href="/fr/privacy"
             className="text-foreground underline underline-offset-4 decoration-border/80 hover:decoration-foreground transition-colors font-medium"
           >
             Politique de confidentialité

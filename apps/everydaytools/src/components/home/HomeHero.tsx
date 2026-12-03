@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'wouter';
 import { useLocale } from '@/hooks/use-locale';
+import { getLocalizedToolPath } from '@/lib/localized-routes';
 
 export const HERO_TAGS = [
   { label: 'CSV to JSON', labelFr: 'CSV vers JSON', route: '/csv-to-json' },
@@ -22,7 +23,7 @@ export const HERO_TAGS = [
 ];
 
 export function HomeHero() {
-  const { t, isFr } = useLocale();
+  const { t, isFr, locale } = useLocale();
 
   return (
     <div
@@ -123,7 +124,7 @@ export function HomeHero() {
         <div style={{ overflow: 'hidden', width: '100%' }}>
           <div style={{ display: 'flex', gap: 8, width: 'fit-content', animation: 'et-scroll-left 36s linear infinite' }}>
             {[...HERO_TAGS, ...HERO_TAGS].map((tag, i) => (
-              <Link key={`r1-${i}`} href={tag.route} style={{ textDecoration: 'none', flexShrink: 0 }}>
+              <Link key={`r1-${i}`} href={getLocalizedToolPath(tag.route, locale)} style={{ textDecoration: 'none', flexShrink: 0 }}>
                 <span
                   className="hero-pill"
                   style={{
@@ -152,7 +153,7 @@ export function HomeHero() {
         <div style={{ overflow: 'hidden', width: '100%' }}>
           <div style={{ display: 'flex', gap: 8, width: 'fit-content', animation: 'et-scroll-right 42s linear infinite' }}>
             {[...HERO_TAGS, ...HERO_TAGS].map((tag, i) => (
-              <Link key={`r2-${i}`} href={tag.route} style={{ textDecoration: 'none', flexShrink: 0 }}>
+              <Link key={`r2-${i}`} href={getLocalizedToolPath(tag.route, locale)} style={{ textDecoration: 'none', flexShrink: 0 }}>
                 <span
                   className="hero-pill"
                   style={{
