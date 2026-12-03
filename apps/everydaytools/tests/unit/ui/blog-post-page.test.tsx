@@ -81,7 +81,7 @@ describe('BlogPost Page Integration (TDD Phase RED)', () => {
       const links = breadcrumb?.querySelectorAll('a');
       expect(links?.length).toBeGreaterThanOrEqual(2);
       const hrefs = Array.from(links || []).map((l) => l.getAttribute('href'));
-      expect(hrefs).toContain('/');
+      expect(hrefs).toContain('/en');
       expect(hrefs.some((h) => h?.includes('/blog'))).toBe(true);
     });
 

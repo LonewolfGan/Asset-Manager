@@ -107,7 +107,7 @@ export default function BlogIndex() {
       <div className="container-wide" style={{ paddingTop: 40, paddingBottom: 80 }}>
         {/* Breadcrumb */}
         <nav aria-label="Breadcrumb" style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 32, fontSize: 13, color: "var(--text-tertiary)" }}>
-          <Link href="/" style={{ color: "var(--text-tertiary)", textDecoration: "none" }}>
+          <Link href={`/${lang}`} style={{ color: "var(--text-tertiary)", textDecoration: "none" }}>
             {lang === "fr" ? "Accueil" : "Home"}
           </Link>
           <span>›</span>

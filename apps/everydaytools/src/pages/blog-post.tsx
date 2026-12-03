@@ -109,7 +109,7 @@ export default function BlogPost({ params }: BlogPostPageProps) {
           aria-label="Breadcrumb"
           className="flex items-center gap-2 mb-8 text-xs text-[var(--text-tertiary)] flex-wrap"
         >
-          <Link href="/" className="hover:text-[var(--text-primary)] transition-colors">
+          <Link href={`/${lang}`} className="hover:text-[var(--text-primary)] transition-colors">
             {homeLabel}
           </Link>
           <span aria-hidden="true" className="opacity-50">›</span>
