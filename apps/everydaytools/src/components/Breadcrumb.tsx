@@ -1,6 +1,7 @@
 import { Link } from "wouter";
 import { ChevronRight } from "lucide-react";
 import { useLocale } from "@/hooks/use-locale";
+import { getLocalizedHomePath } from "@/lib/localized-routes";
 import { TRANSLATIONS } from "@/i18n/translations";
 
 const TITLE_TO_SLUG: Record<string, string> = {};
@@ -16,7 +17,8 @@ Object.entries(TRANSLATIONS.FR.tools).forEach(([slug, { title }]) => {
 });
 
 export default function Breadcrumb({ items }: { items: string[] }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
+  const homeHref = getLocalizedHomePath(locale);
   const bc = t.nav.breadcrumb;
 
   const STATIC_MAP: Record<string, string> = {
@@ -81,7 +83,7 @@ export default function Breadcrumb({ items }: { items: string[] }) {
           <div key={i} style={{ display: "flex", alignItems: "center", gap: 6 }}>
             {i === 0 ? (
               <Link
-                href="/"
+                href={homeHref}
                 style={{
                   fontFamily: "var(--font-ui)",
                   fontSize: "var(--text-xs)",

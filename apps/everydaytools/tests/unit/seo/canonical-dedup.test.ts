@@ -9,6 +9,7 @@ import { renderToString } from 'react-dom/server';
 import { LocaleProvider } from '@/contexts/locale-context';
 import { HomeHero } from '@/components/home/HomeHero';
 import { HomeTrustSection } from '@/components/home/HomeTrustSection';
+import Breadcrumb from '@/components/Breadcrumb';
 
 const APP_ROOT = resolve(__dirname, '../../..');
 const REPO_ROOT = resolve(APP_ROOT, '../..');
@@ -97,5 +98,11 @@ describe('Canonical Deduplication & Full Sitemap Prerender Parity (TDD)', () => 
     );
     expect(trustHtml).toContain('href="/en/contact"');
     expect(trustHtml).not.toContain('href="/contact"');
+
+    const breadcrumbHtml = renderToString(
+      React.createElement(LocaleProvider, null, React.createElement(Breadcrumb, { items: ['Home', 'PDF Tools', 'Compress PDF'] }))
+    );
+    expect(breadcrumbHtml).toContain('href="/en"');
+    expect(breadcrumbHtml).not.toContain('href="/"');
   });
 });
