@@ -108,7 +108,7 @@ export function ToolCard({ tool }: ToolCardProps) {
                   padding: '2px 6px',
                   borderRadius: 'var(--radius-sm)',
                   background: ACCENT_BG,
-                  color: 'var(--accent)',
+                  color: 'var(--accent-accessible)',
                   lineHeight: 1.4,
                   letterSpacing: '0.07em',
                   textTransform: 'uppercase',

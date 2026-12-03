@@ -45,7 +45,7 @@ export function CategoryFilterBar({
           borderRadius: "var(--radius-pill)",
           border: `1px solid ${isAllActive ? "var(--accent)" : "var(--border)"}`,
           background: isAllActive ? "var(--accent)" : "var(--bg-surface)",
-          color: isAllActive ? "var(--accent-text)" : "var(--text-secondary)",
+          color: isAllActive ? "#111111" : "var(--text-secondary)",
           fontFamily: "var(--font-ui)",
           fontSize: "var(--text-xs)",
           fontWeight: isAllActive ? 600 : 500,

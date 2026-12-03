@@ -1,9 +1,3 @@
-import { initClientSentry } from "./lib/sentry";
-import { initPostHog } from "./lib/posthog";
-
-// Initialize Sentry error reporting & tracing before React root mounts
-initClientSentry();
-
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import "./index.css";
@@ -43,16 +37,30 @@ function initKofiWidget() {
   document.body.appendChild(s);
 }
 
-// Defer PostHog & Ko-fi widget initialization after critical render path
+// Defer Sentry, PostHog, and Ko-fi until first user gesture or post-load quiet window to eliminate Mobile TBT
 if (typeof window !== "undefined") {
+  let started = false;
+  const events = ["pointerdown", "keydown", "touchstart", "scroll"] as const;
   const runDeferred = () => {
-    void initPostHog();
+    if (started) return;
+    started = true;
+    for (const evt of events) {
+      window.removeEventListener(evt, runDeferred);
+    }
+    if ((import.meta.env.VITE_SENTRY_DSN as string | undefined)?.trim()) {
+      void import("./lib/sentry").then((m) => m.initClientSentry());
+    }
+    void import("./lib/posthog").then((m) => m.initPostHog());
     initKofiWidget();
   };
-  if ("requestIdleCallback" in window) {
-    window.requestIdleCallback(runDeferred);
+  for (const evt of events) {
+    window.addEventListener(evt, runDeferred, { once: true, passive: true });
+  }
+  const scheduleFallback = () => setTimeout(runDeferred, 7500);
+  if (document.readyState === "complete") {
+    scheduleFallback();
   } else {
-    setTimeout(runDeferred, 0);
+    window.addEventListener("load", scheduleFallback, { once: true });
   }
 }
 

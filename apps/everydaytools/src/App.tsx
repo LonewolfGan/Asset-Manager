@@ -77,8 +77,11 @@ function App() {
       if (el.type === 'range') updateRangeFill(el);
     }
     document.addEventListener('input', handleInput);
-    const observer = new MutationObserver(() => {
-      document.querySelectorAll<HTMLInputElement>('input[type="range"]').forEach(updateRangeFill);
+    const observer = new MutationObserver((mutations) => {
+      const hasAddedElement = mutations.some((m) => m.addedNodes.length > 0);
+      if (!hasAddedElement) return;
+      const ranges = document.querySelectorAll<HTMLInputElement>('input[type="range"]');
+      if (ranges.length > 0) ranges.forEach(updateRangeFill);
     });
     observer.observe(document.body, { childList: true, subtree: true });
     return () => {

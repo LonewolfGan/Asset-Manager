@@ -56,10 +56,11 @@
   --text-primary:   #111111;
   --text-secondary: #666666;
   --text-tertiary:  #767676;
-  --accent:         #FF6B35;
-  --accent-hover:   #E85A24;
-  --accent-subtle:  rgba(255, 107, 53, 0.10);
-  --accent-text:    #FFFFFF;
+  --accent:            #FF6B35;
+  --accent-hover:      #E85A24;
+  --accent-subtle:     rgba(255, 107, 53, 0.10);
+  --accent-text:       #FFFFFF;
+  --accent-accessible: #B53809;
   --danger:         #DC2626;
   --success:        #16A34A;
   --warning:        #D97706;
@@ -206,8 +207,9 @@
   --text-tertiary:  #71717a;
   --accent:         #FF6B35;
   --accent-hover:   #E85A24;
-  --accent-subtle:  rgba(255, 107, 53, 0.14);
-  --accent-text:    #FFFFFF;
+  --accent-subtle:     rgba(255, 107, 53, 0.14);
+  --accent-text:       #FFFFFF;
+  --accent-accessible: #FF8A5C;
   --danger:         #FF4444;
   --success:        #22C55E;
   --warning:        #F59E0B;
@@ -719,6 +721,8 @@ input[type="checkbox"]:focus-visible {
   flex-direction: column;
   align-items: flex-start;
   min-height: 200px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 200px;
 }
 @media (max-width: 1440px) { .tool-card { padding: 24px; } }
 @media (max-width: 768px)  { .tool-card { padding: 18px; } }
@@ -731,6 +735,7 @@ input[type="checkbox"]:focus-visible {
     gap: 12px;
     padding: 16px;
     min-height: auto;
+    contain-intrinsic-size: auto 96px;
   }
 }
 

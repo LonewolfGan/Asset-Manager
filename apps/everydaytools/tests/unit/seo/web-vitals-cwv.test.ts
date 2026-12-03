@@ -57,4 +57,24 @@ describe('Core Web Vitals & PageSpeed Fixes (TDD)', () => {
     expect(kofiHtml).toContain('width="143"');
     expect(kofiHtml).toContain('height="36"');
   });
+
+  it('defers Sentry, PostHog, and Ko-fi until user interaction or post-load timeout for low Mobile TBT', () => {
+    const mainTsx = readFileSync(resolve(APP_ROOT, 'src/main.tsx'), 'utf-8');
+    expect(mainTsx).not.toMatch(/^import\s+\{[^}]*initClientSentry[^}]*\}\s+from\s+["']\.\/lib\/sentry["']/m);
+    expect(mainTsx).toContain('pointerdown');
+    expect(mainTsx).toContain('keydown');
+    expect(mainTsx).toContain('7500');
+  });
+
+  it('uses content-visibility: auto for offscreen tool cards and accessible orange contrast tokens (A11y 100)', () => {
+    const css = readFileSync(resolve(APP_ROOT, 'src/index.css'), 'utf-8');
+    expect(css).toContain('content-visibility: auto');
+    expect(css).toContain('--accent-accessible:');
+
+    const toolCardSrc = readFileSync(resolve(APP_ROOT, 'src/components/home/ToolCard.tsx'), 'utf-8');
+    expect(toolCardSrc).toContain('var(--accent-accessible)');
+
+    const filterSrc = readFileSync(resolve(APP_ROOT, 'src/components/home/CategoryFilterBar.tsx'), 'utf-8');
+    expect(filterSrc).not.toContain('var(--accent-text)');
+  });
 });
