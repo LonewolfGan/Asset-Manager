@@ -9,6 +9,7 @@ import App from "./App";
 import "./index.css";
 
 document.getElementById("seo-ssr-style")?.remove();
+document.querySelectorAll('link[rel="canonical"]:not([data-rh="true"])').forEach((el) => el.remove());
 createRoot(document.getElementById("root")!).render(<App />);
 
 // Defer PostHog initialization after critical render path

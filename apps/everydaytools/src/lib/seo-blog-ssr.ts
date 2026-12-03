@@ -53,7 +53,7 @@ export function generateBlogPostHtml(slug: string, locale: Locale): string | nul
 
   // Tool cross-link target
   const mainTool = SEO_TOOLS.find((t) => t.internalSlug === post.relatedToolSlug);
-  const toolHref = mainTool ? `/${mainTool.slugs[locale]}` : `/${post.relatedToolSlug}`;
+  const toolHref = mainTool ? `/${locale}/${mainTool.slugs[locale]}` : `/${locale}/${post.relatedToolSlug}`;
 
   const articleSchema = {
     "@context": "https://schema.org",
@@ -84,10 +84,10 @@ export function generateBlogPostHtml(slug: string, locale: Locale): string | nul
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${escHtml(title)} | EverydayTools Hub</title>
   <meta name="description" content="${escHtml(description)}" />
-  <link rel="canonical" href="${escHtml(canonical)}" />
-  <link rel="alternate" hreflang="en" href="${escHtml(enUrl)}" />
-  <link rel="alternate" hreflang="fr" href="${escHtml(frUrl)}" />
-  <link rel="alternate" hreflang="x-default" href="${escHtml(enUrl)}" />
+  <link rel="canonical" href="${escHtml(canonical)}" data-rh="true" />
+  <link rel="alternate" hreflang="en" href="${escHtml(enUrl)}" data-rh="true" />
+  <link rel="alternate" hreflang="fr" href="${escHtml(frUrl)}" data-rh="true" />
+  <link rel="alternate" hreflang="x-default" href="${escHtml(enUrl)}" data-rh="true" />
   <meta property="og:title" content="${escHtml(title)}" />
   <meta property="og:description" content="${escHtml(description)}" />
   <meta property="og:url" content="${escHtml(canonical)}" />

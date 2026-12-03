@@ -43,8 +43,8 @@ describe("NavDropdown Component Preservation", () => {
     );
 
     expect(html).toContain('role="menu"');
-    expect(html).toContain("/pdf-merge");
-    expect(html).toContain("/pdf-split");
+    expect(html).toContain("/en/merge-pdf");
+    expect(html).toContain("/en/split-pdf");
     expect(html).toContain('grid-template-columns:1fr 1fr');
   });
 });

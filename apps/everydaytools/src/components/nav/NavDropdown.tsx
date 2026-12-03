@@ -1,6 +1,7 @@
 import React, { useRef } from "react";
 import { Link } from "wouter";
 import { useLocale } from "@/hooks/use-locale";
+import { getLocalizedToolPath } from "@/lib/localized-routes";
 import { SLUG_ICON_MAP, type NavGroupDef } from "@/config/top-nav-groups";
 
 export interface NavDropdownProps {
@@ -20,11 +21,11 @@ export function NavDropdown({
   clearTimer,
   currentPath,
 }: NavDropdownProps) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const panelRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const allLinks = group.pairs.flatMap((p) => p.filter(Boolean)) as { href: string }[];
-  const isActive = allLinks.some((l) => l.href === currentPath);
+  const isActive = allLinks.some((l) => l.href === currentPath || getLocalizedToolPath(l.href, locale) === currentPath);
   const groupLabel = (t.nav.groups as Record<string, string>)[group.id] ?? group.id;
 
   const handlePanelKeyDown = (e: React.KeyboardEvent) => {
@@ -154,9 +155,13 @@ export function NavDropdown({
               ) : (
                 pair.map((entry, li) =>
                   entry ? (
+                    (() => {
+                      const targetHref = getLocalizedToolPath(entry.href, locale);
+                      const isEntryActive = currentPath === entry.href || currentPath === targetHref;
+                      return (
                     <Link
                       key={`${pi}-${li}`}
-                      href={entry.href}
+                      href={targetHref}
                       role="menuitem"
                       onClick={onClose}
                       style={{
@@ -167,12 +172,12 @@ export function NavDropdown({
                         padding: "0 10px",
                         fontFamily: "var(--font-ui)",
                         fontSize: "var(--text-sm)",
-                        color: currentPath === entry.href ? "var(--accent)" : "var(--text-secondary)",
+                        color: isEntryActive ? "var(--accent)" : "var(--text-secondary)",
                         textDecoration: "none",
                         borderRadius: "var(--radius-md)",
                         whiteSpace: "nowrap",
                         transition: "background 120ms ease, color 120ms ease",
-                        fontWeight: currentPath === entry.href ? 500 : 400,
+                        fontWeight: isEntryActive ? 500 : 400,
                         overflow: "visible",
                       }}
                       onMouseEnter={(e) => {
@@ -182,7 +187,7 @@ export function NavDropdown({
                       onMouseLeave={(e) => {
                         (e.currentTarget as HTMLElement).style.background = "transparent";
                         (e.currentTarget as HTMLElement).style.color =
-                          currentPath === entry.href ? "var(--accent)" : "var(--text-secondary)";
+                          isEntryActive ? "var(--accent)" : "var(--text-secondary)";
                       }}
                     >
                       {(() => {
@@ -191,6 +196,8 @@ export function NavDropdown({
                       })()}
                       {linkLabel(entry.href)}
                     </Link>
+                      );
+                    })()
                   ) : (
                     <div key={`${pi}-${li}`} />
                   )

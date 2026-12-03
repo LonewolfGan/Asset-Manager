@@ -5,6 +5,7 @@ import { SEO_TOOLS, type Locale } from '../src/config/tools-seo-data';
 import { BLOG_POSTS } from '../src/config/blog-data';
 import { generateToolPageHtml, generateHomepageHtml } from '../src/lib/seo-ssr';
 import { generateBlogPostHtml } from '../src/lib/seo-blog-ssr';
+import { TRUST_PAGE_SPECS, generateBlogIndexHtml, generateTrustPageHtml } from '../src/lib/seo-pages-ssr';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -73,16 +74,39 @@ export function prerenderSeoPages(targetDir: string): number {
       }
     }
 
-    // 3. Prerender each localized blog post with rich article schema & tool cross-link
+    // 3. Prerender localized blog index page (/en/blog and /fr/blog)
+    const blogIndexDir = resolve(homeDir, 'blog');
+    mkdirSync(blogIndexDir, { recursive: true });
+    writeFileSync(
+      resolve(blogIndexDir, 'index.html'),
+      hydrateWithSpaShell(generateBlogIndexHtml(locale), viteHeadAssets),
+      'utf-8'
+    );
+    count++;
+
+    // 4. Prerender each localized blog post with rich article schema & tool cross-link
     for (const post of BLOG_POSTS) {
       const slug = post.slug[locale];
       const postHtml = generateBlogPostHtml(slug, locale);
       if (postHtml) {
-        const postDir = resolve(homeDir, 'blog', slug);
+        const postDir = resolve(blogIndexDir, slug);
         mkdirSync(postDir, { recursive: true });
         writeFileSync(resolve(postDir, 'index.html'), hydrateWithSpaShell(postHtml, viteHeadAssets), 'utf-8');
         count++;
       }
+    }
+
+    // 5. Prerender localized trust, legal, and changelog pages
+    for (const spec of TRUST_PAGE_SPECS) {
+      const slug = locale === 'fr' ? spec.frSlug : spec.enSlug;
+      const trustDir = resolve(homeDir, slug);
+      mkdirSync(trustDir, { recursive: true });
+      writeFileSync(
+        resolve(trustDir, 'index.html'),
+        hydrateWithSpaShell(generateTrustPageHtml(spec, locale), viteHeadAssets),
+        'utf-8'
+      );
+      count++;
     }
   }
 

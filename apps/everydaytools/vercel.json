@@ -2,6 +2,7 @@
   "buildCommand": "pnpm --filter @workspace/everydaytools run build",
   "outputDirectory": "dist/public",
   "framework": null,
+  "trailingSlash": false,
   "headers": [
     {
       "source": "/(.*)",

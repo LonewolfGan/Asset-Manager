@@ -1,6 +1,8 @@
 import React from 'react';
 import { Link } from 'wouter';
 import type { LucideIcon } from 'lucide-react';
+import { useLocale } from '@/hooks/use-locale';
+import { getLocalizedToolPath } from '@/lib/localized-routes';
 
 export interface SearchResultItemProps {
   slug: string;
@@ -23,9 +25,10 @@ export const SearchResultRow: React.FC<SearchResultItemProps> = ({
   onNavigate,
   onMouseEnter,
 }) => {
+  const { locale } = useLocale();
   return (
     <Link
-      href={`/${slug}`}
+      href={getLocalizedToolPath(slug, locale)}
       data-testid="search-result-item"
       role="option"
       aria-selected={isActive}

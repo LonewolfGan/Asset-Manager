@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { useTheme } from "@/hooks/use-theme";
 import { useLocale } from "@/hooks/use-locale";
+import { getLocalizedToolPath } from "@/lib/localized-routes";
 import { trackLanguageChanged } from "@/lib/analytics";
 import { GROUPS, SLUG_ICON_MAP } from "@/config/top-nav-groups";
 import { BrandLogo } from "@/components/brand/BrandLogo";
@@ -86,12 +87,16 @@ export function MobileDrawer({ open, onClose, onOpenSearch, currentPath }: Mobil
                 </button>
                 {isExpanded && (
                   <div style={{ paddingBottom: 6 }}>
-                    {allLinks.map((entry) => (
-                      <Link key={entry.href} href={entry.href} onClick={onClose} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 28px", fontFamily: "var(--font-ui)", fontSize: "var(--text-sm)", color: currentPath === entry.href ? "var(--accent)" : "var(--text-secondary)", textDecoration: "none", fontWeight: currentPath === entry.href ? 500 : 400, overflow: "visible" }}>
+                    {allLinks.map((entry) => {
+                      const targetHref = getLocalizedToolPath(entry.href, locale);
+                      const isEntryActive = currentPath === entry.href || currentPath === targetHref;
+                      return (
+                      <Link key={entry.href} href={targetHref} onClick={onClose} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 28px", fontFamily: "var(--font-ui)", fontSize: "var(--text-sm)", color: isEntryActive ? "var(--accent)" : "var(--text-secondary)", textDecoration: "none", fontWeight: isEntryActive ? 500 : 400, overflow: "visible" }}>
                         {(() => { const I = SLUG_ICON_MAP[entry.href.slice(1)]; return I ? <I size={15} strokeWidth={1.5} style={{ flexShrink: 0 }} /> : null; })()}
                         {linkLabel(entry.href)}
                       </Link>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
               </div>

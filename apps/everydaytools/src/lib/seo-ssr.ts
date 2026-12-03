@@ -313,10 +313,10 @@ export function generateToolPageHtml(localeSlug: string, locale: Locale): string
   <meta name="google-site-verification" content="-t5uVqiuzHP1lA1AINxnkZeHB7czfwjsqagVU-jLc4Y" />
   <meta name="msvalidate.01" content="97E4DD14C9298389AAA0DFCACFCB4A4D" />
   <meta name="strix-verification" content="strix-verify-7adaf7f5bc4b3595c700cf7d18531c73" />
-  <link rel="canonical" href="${escHtml(canonical)}" />
-  <link rel="alternate" hreflang="en" href="${escHtml(enUrl)}" />
-  <link rel="alternate" hreflang="fr" href="${escHtml(frUrl)}" />
-  <link rel="alternate" hreflang="x-default" href="${escHtml(enUrl)}" />
+  <link rel="canonical" href="${escHtml(canonical)}" data-rh="true" />
+  <link rel="alternate" hreflang="en" href="${escHtml(enUrl)}" data-rh="true" />
+  <link rel="alternate" hreflang="fr" href="${escHtml(frUrl)}" data-rh="true" />
+  <link rel="alternate" hreflang="x-default" href="${escHtml(enUrl)}" data-rh="true" />
   <meta property="og:title" content="${escHtml(title)}" />
   <meta property="og:description" content="${escHtml(description)}" />
   <meta property="og:url" content="${escHtml(canonical)}" />
@@ -485,10 +485,10 @@ export function generateHomepageHtml(locale: Locale): string {
   <meta name="google-site-verification" content="-t5uVqiuzHP1lA1AINxnkZeHB7czfwjsqagVU-jLc4Y" />
   <meta name="msvalidate.01" content="97E4DD14C9298389AAA0DFCACFCB4A4D" />
   <meta name="strix-verification" content="strix-verify-7adaf7f5bc4b3595c700cf7d18531c73" />
-  <link rel="canonical" href="${escHtml(canonical)}" />
-  <link rel="alternate" hreflang="en" href="${BASE_URL}/en" />
-  <link rel="alternate" hreflang="fr" href="${BASE_URL}/fr" />
-  <link rel="alternate" hreflang="x-default" href="${BASE_URL}/en" />
+  <link rel="canonical" href="${escHtml(canonical)}" data-rh="true" />
+  <link rel="alternate" hreflang="en" href="${BASE_URL}/en" data-rh="true" />
+  <link rel="alternate" hreflang="fr" href="${BASE_URL}/fr" data-rh="true" />
+  <link rel="alternate" hreflang="x-default" href="${BASE_URL}/en" data-rh="true" />
   <meta property="og:title" content="${escHtml(title)}" />
   <meta property="og:description" content="${escHtml(description)}" />
   <meta property="og:url" content="${escHtml(canonical)}" />

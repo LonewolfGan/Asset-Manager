@@ -59,7 +59,7 @@ describe('SSG Pre-renderer for High-Speed Bot Crawlability (TDD)', () => {
     const enBlogHtml = readFileSync(enBlogPath, 'utf-8');
     expect(enBlogHtml).toContain('How to Convert a PDF to Word');
     expect(enBlogHtml).toContain('@type":"Article"');
-    expect(enBlogHtml).toContain('href="/convert-pdf-to-word"');
+    expect(enBlogHtml).toContain('href="/en/convert-pdf-to-word"');
 
     // Clean up temporary test files
     rmSync(tmpOutDir, { recursive: true, force: true });

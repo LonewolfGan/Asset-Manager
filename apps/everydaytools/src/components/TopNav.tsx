@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { useTheme } from "@/hooks/use-theme";
 import { useLocale } from "@/hooks/use-locale";
+import { getLocalizedHomePath } from "@/lib/localized-routes";
 import { trackLanguageChanged } from "@/lib/analytics";
 import SearchModal from "@/components/SearchModal";
 import { GROUPS } from "@/config/top-nav-groups";
@@ -69,7 +70,7 @@ export default function TopNav() {
           style={{ padding: "0 clamp(16px, 4vw, 24px)", height: 56, display: "flex", alignItems: "center", gap: 0 }}
         >
           {/* Logo */}
-          <Link href="/" style={{ display: "flex", alignItems: "center", gap: 9, textDecoration: "none", flexShrink: 0, marginRight: 32, color: "var(--text-primary)" }}>
+          <Link href={getLocalizedHomePath(locale)} style={{ display: "flex", alignItems: "center", gap: 9, textDecoration: "none", flexShrink: 0, marginRight: 32, color: "var(--text-primary)" }}>
             <BrandLogo size={28} />
             <span style={{ fontFamily: "var(--font-display)", fontSize: "var(--text-base)", fontWeight: 600, color: "var(--text-primary)", letterSpacing: "-0.02em", lineHeight: 1 }}>
               EverydayTools

@@ -12,7 +12,7 @@ describe("SEO Blog Static Site Generator (TDD)", () => {
     expect(html).toContain("https://everydaytools.qzz.io/fr/blog/comment-convertir-pdf-en-word");
     expect(html).toContain("application/ld+json");
     expect(html).toContain("\"@type\":\"Article\"");
-    expect(html).toContain("href=\"/convert-pdf-to-word\"");
+    expect(html).toContain("href=\"/en/convert-pdf-to-word\"");
     expect(html).toContain("https://everydaytools.qzz.io/og/home-en.png");
   });
 

@@ -2,6 +2,7 @@ import { Link } from 'wouter';
 import { useLocale } from '@/hooks/use-locale';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { BrandLogo } from '@/components/brand/BrandLogo';
+import { getLocalizedHomePath, getLocalizedToolPath, getLocalizedTrustPath } from '@/lib/localized-routes';
 
 const TOOL_COLUMNS_KEYS = [
   {
@@ -40,17 +41,17 @@ const TOOL_COLUMNS_KEYS = [
 ];
 
 export default function Footer() {
-  const { t, isFr } = useLocale();
+  const { t, locale } = useLocale();
   const isMobile = useIsMobile();
 
   const footerLinks = [
-    { label: isFr ? 'Contact' : 'Contact', href: isFr ? '/fr/contact' : '/contact' },
-    { label: t.footer.changelog, href: isFr ? '/fr/changelog' : '/changelog' },
-    { label: t.footer.legalNotice, href: isFr ? '/fr/mentions-legales' : '/legal-notice' },
-    { label: t.footer.privacyPolicy, href: isFr ? '/fr/privacy' : '/privacy' },
-    { label: t.footer.termsOfService, href: isFr ? '/fr/terms' : '/terms' },
-    { label: t.footer.cookiePolicy, href: isFr ? '/fr/cookies' : '/cookies' },
-    { label: t.footer.security, href: isFr ? '/fr/security' : '/security' },
+    { label: 'Contact', href: getLocalizedTrustPath('contact', locale) },
+    { label: t.footer.changelog, href: getLocalizedTrustPath('changelog', locale) },
+    { label: t.footer.legalNotice, href: getLocalizedTrustPath('legal-notice', locale) },
+    { label: t.footer.privacyPolicy, href: getLocalizedTrustPath('privacy', locale) },
+    { label: t.footer.termsOfService, href: getLocalizedTrustPath('terms', locale) },
+    { label: t.footer.cookiePolicy, href: getLocalizedTrustPath('cookies', locale) },
+    { label: t.footer.security, href: getLocalizedTrustPath('security', locale) },
   ];
 
   const manageConsent = () => {
@@ -82,7 +83,7 @@ export default function Footer() {
           flexDirection: 'column',
           gap: 14,
         }}>
-          <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, textDecoration: 'none', width: 'fit-content', color: 'var(--text-primary)' }}>
+          <Link href={getLocalizedHomePath(locale)} style={{ display: 'inline-flex', alignItems: 'center', gap: 10, textDecoration: 'none', width: 'fit-content', color: 'var(--text-primary)' }}>
             <BrandLogo size={28} />
             <span style={{
               fontFamily: 'var(--font-display)',
@@ -137,7 +138,7 @@ export default function Footer() {
               {col.links.map((l) => (
                 <li key={l.href}>
                   <Link
-                    href={l.href}
+                    href={getLocalizedToolPath(l.slug, locale)}
                     style={{
                       fontSize: 'var(--text-sm)',
                       color: 'var(--text-secondary)',

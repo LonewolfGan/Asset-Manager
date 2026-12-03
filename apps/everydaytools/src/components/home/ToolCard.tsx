@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'wouter';
 import { useLocale } from '@/hooks/use-locale';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { getLocalizedToolPath } from '@/lib/localized-routes';
 import { ACCENT_BG, ACCENT_BORDER, type DashTool, type CategoryDef } from '@/lib/home-tools-data';
 
 export interface ToolCardProps {
@@ -10,15 +11,16 @@ export interface ToolCardProps {
 }
 
 export function ToolCard({ tool }: ToolCardProps) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const isMobile = useIsMobile();
   const { Icon } = tool;
   const tl = t.tools[tool.slug];
   const name = tl?.title ?? tool.name;
   const description = tl?.description ?? tool.description;
+  const href = getLocalizedToolPath(tool.slug, locale);
 
   return (
-    <Link href={tool.route} style={{ textDecoration: 'none', display: 'block' }}>
+    <Link href={href} style={{ textDecoration: 'none', display: 'block' }}>
       <article
         data-testid="tool-card"
         className="tool-card"
