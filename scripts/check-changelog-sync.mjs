@@ -5,7 +5,7 @@
  * when tools are added or removed in apps/everydaytools/src/config/tools.config.ts.
  */
 
-import { execSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -31,9 +31,12 @@ export function evaluateChangelogRequirement({ baseToolsSource, headToolsSource,
   return { ok: changelogUpdated, added, removed };
 }
 
-function tryGit(cmd) {
+function tryGit(args) {
   try {
-    return execSync(cmd, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+    return execFileSync("git", args, {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
   } catch {
     return null;
   }
@@ -43,10 +46,14 @@ function resolveBaseRef() {
   if (process.env.GITHUB_BASE_REF) {
     return `origin/${process.env.GITHUB_BASE_REF}`;
   }
-  const upstream = tryGit("git rev-parse --abbrev-ref --symbolic-full-name @{u}");
+  const eventBefore = process.env.GITHUB_EVENT_BEFORE?.trim();
+  if (eventBefore && !/^0+$/.test(eventBefore) && tryGit(["rev-parse", "--verify", eventBefore])) {
+    return eventBefore;
+  }
+  const upstream = tryGit(["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"]);
   if (upstream) return upstream;
-  if (tryGit("git rev-parse --verify origin/main")) return "origin/main";
-  if (tryGit("git rev-parse --verify HEAD~1")) return "HEAD~1";
+  if (tryGit(["rev-parse", "--verify", "origin/main"])) return "origin/main";
+  if (tryGit(["rev-parse", "--verify", "HEAD~1"])) return "HEAD~1";
   return null;
 }
 
@@ -57,8 +64,13 @@ function runCli() {
     return;
   }
 
-  const mergeBase = tryGit(`git merge-base ${baseRef} HEAD`) ?? baseRef;
-  const diffOutput = tryGit(`git diff --name-only ${mergeBase}..HEAD`) ?? "";
+  const headSha = tryGit(["rev-parse", "HEAD"]);
+  let mergeBase = tryGit(["merge-base", baseRef, "HEAD"]) ?? baseRef;
+  if (headSha && mergeBase === headSha && tryGit(["rev-parse", "--verify", "HEAD~1"])) {
+    mergeBase = "HEAD~1";
+  }
+
+  const diffOutput = tryGit(["diff", "--name-only", `${mergeBase}..HEAD`]) ?? "";
   const changedFiles = diffOutput ? diffOutput.split("\n").filter(Boolean) : [];
 
   if (!changedFiles.includes(TOOLS_CONFIG_PATH)) {
@@ -66,13 +78,14 @@ function runCli() {
     return;
   }
 
-  const baseToolsSource = tryGit(`git show ${mergeBase}:${TOOLS_CONFIG_PATH}`);
+  const baseToolsSource = tryGit(["show", `${mergeBase}:${TOOLS_CONFIG_PATH}`]);
   if (baseToolsSource === null) {
     console.log("✔ Changelog sync OK (initial tools catalog commit).");
     return;
   }
 
-  const headToolsSource = tryGit(`git show HEAD:${TOOLS_CONFIG_PATH}`) ?? readFileSync(TOOLS_CONFIG_PATH, "utf8");
+  const headToolsSource =
+    tryGit(["show", `HEAD:${TOOLS_CONFIG_PATH}`]) ?? readFileSync(TOOLS_CONFIG_PATH, "utf8");
   const result = evaluateChangelogRequirement({ baseToolsSource, headToolsSource, changedFiles });
 
   if (!result.ok) {

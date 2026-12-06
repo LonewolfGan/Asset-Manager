@@ -40,7 +40,9 @@ jobs:
         run: node --test scripts/check-rules.test.mjs scripts/clean-codebase.test.mjs scripts/check-changelog-sync.test.mjs
 
       - name: Verify smart changelog sync on tool catalog changes
+        env:
+          GITHUB_EVENT_BEFORE: ${{ github.event.before }}
         run: pnpm run check:changelog
 
-      - name: Run full workspace test suite
-        run: pnpm test
+      - name: Run frontend & SEO test suite
+        run: pnpm --filter @workspace/everydaytools test

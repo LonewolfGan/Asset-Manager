@@ -21,7 +21,10 @@ function resolveDefaultHost() {
   const envUrl = process.env.VITE_SITE_URL?.trim();
   if (envUrl) {
     try {
-      return new URL(envUrl).hostname;
+      const parsed = new URL(envUrl);
+      if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+        return parsed.hostname;
+      }
     } catch {
       // fall through to site.config.ts
     }
@@ -61,8 +64,18 @@ export function getIndexNowKey(publicDir = resolve(ROOT, 'public')) {
  * Extracts all unique URLs from sitemap XML content and ensures root URL is included.
  */
 export function extractUrlsFromSitemapXml(xmlContent, host = DEFAULT_HOST) {
-  const locMatches = [...xmlContent.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
-  const urls = new Set(locMatches);
+  const urls = new Set();
+  for (const m of xmlContent.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+    const raw = m[1].trim();
+    try {
+      const parsed = new URL(raw);
+      if (parsed.protocol === 'https:' && parsed.hostname === host) {
+        urls.add(raw);
+      }
+    } catch {
+      // ignore malformed sitemap URLs
+    }
+  }
   urls.add(`https://${host}/`);
   return Array.from(urls);
 }
@@ -84,7 +97,13 @@ export function getIndexNowUrls(sitemapPath = resolve(ROOT, 'public/sitemap.xml'
  */
 export async function getLiveSitemapUrls(host = DEFAULT_HOST) {
   const sitemapUrl = `https://${host}/sitemap.xml`;
-  const res = await fetch(sitemapUrl);
+  const res = await fetch(sitemapUrl, {
+    headers: {
+      Accept: 'application/xml,text/xml;q=0.9,*/*;q=0.8',
+      'User-Agent': `EverydayTools-IndexNow-Bot/1.0 (+https://${host})`,
+    },
+    signal: AbortSignal.timeout(15_000),
+  });
   if (!res.ok) {
     throw new Error(`Failed to fetch live sitemap at ${sitemapUrl} (HTTP ${res.status})`);
   }
@@ -150,6 +169,7 @@ export async function submitToIndexNow({
         'Content-Type': 'application/json; charset=utf-8',
       },
       body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(15_000),
     });
 
     if (res.status === 200 || res.status === 202) {
