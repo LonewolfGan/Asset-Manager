@@ -45,7 +45,7 @@ export const getSecurityEnglishSections = (): LegalSection[] => [
     content: (
       <>
         <p>
-          EverydayTools Hub implements strict isolation and least-privilege principles across every layer of execution:
+          {SITE_CONFIG.name} implements strict isolation and least-privilege principles across every layer of execution:
         </p>
         <ul>
           <li>

@@ -1,6 +1,6 @@
 # EverydayTools Hub - Full Specification
 
-> Comprehensive technical specification, MIME types, processing pipelines, and agent ingestion guidelines for EverydayTools Hub.
+> Comprehensive technical specification, routes, supported formats, and agent ingestion guidelines for EverydayTools Hub (114 active tools).
 
 - Website: https://everydaytools.qzz.io
 - Status: Production Ready
@@ -14,50 +14,159 @@
 ## 1. File Handling & Zero-Retention Security Policy
 
 - **Zero-Retention Security Policy:** Strict zero-retention guarantee for all operations.
-- **Client-Side Processing:** Files selected by the user are loaded directly into browser memory (ArrayBuffer/Blob). They are transformed locally by WebAssembly compiled binaries (e.g. `pdf-lib`, `@jsquash/avif`, `docx`, `mammoth`, `onnxruntime-web`).
-- **No Data Retention:** Files processed in the browser never leave the user's computer. When the browser tab is closed, all buffers in RAM are purged.
-- **Headless Fallback (When applicable):** For advanced server-side operations (e.g., complex PDF/A-2b conversions or heavy OCR), files are sent via TLS 1.3 encrypted connection directly to an isolated ephemeral workspace. Workspaces are immediately purged upon task completion, with automatic eviction for orphaned temporary slots.
+- **Client-Side Processing:** Files selected for local tools are loaded into browser memory (ArrayBuffer/Blob) and transformed via WebAssembly compiled libraries (e.g. `pdf-lib`, `@jsquash/avif`, `docx`, `mammoth`, `onnxruntime-web`, `application/pdf`).
+- **Headless Fallback (When applicable):** For heavy server-side conversions (e.g., complex PDF/A-2b or LibreOffice workflows), files travel over TLS 1.3 to an isolated ephemeral workspace purged immediately upon completion or within 15 minutes.
 - **No Analytics on Content:** File contents, file names, and converted outputs are never tracked, stored, or sent to telemetry services.
 
 ---
 
-## 2. Exhaustive Tool Catalog & Technical Matrix
+## 2. Exhaustive Tool Catalog (114 Active Tools)
 
-### Document & PDF Matrix
-| Tool Name | English Route | French Route | Input Formats | Output Formats | Primary Engine |
-|---|---|---|---|---|---|
-| Convert PDF to Word | `/en/convert-pdf-to-word` | `/fr/convertir-pdf-en-word` | `application/pdf` | `application/vnd.openxmlformats-officedocument.wordprocessingml.document` (.docx) | PDF.js + docx AST generator |
-| Convert PDF to Text | `/en/convert-pdf-to-text` | `/fr/convertir-pdf-en-texte` | `application/pdf` | `text/plain` (.txt) | PDF.js layout parser |
-| Convert PDF to HTML | `/en/convert-pdf-to-html` | `/fr/convertir-pdf-en-html` | `application/pdf` | `text/html` (.html) | Semantic HTML builder |
-| Convert PDF to EPUB | `/en/convert-pdf-to-epub` | `/fr/convertir-pdf-en-epub` | `application/pdf` | `application/epub+zip` (.epub) | epub-gen-memory reflow engine |
-| Compress PDF | `/en/compress-pdf` | `/fr/compresser-pdf` | `application/pdf` | `application/pdf` | WebAssembly QPDF / Ghostscript DPI optimizer |
-| Merge PDF | `/en/merge-pdf` | `/fr/fusionner-pdf` | `application/pdf` (multiple) | `application/pdf` | pdf-lib in-memory page stitcher |
-| Split PDF | `/en/split-pdf` | `/fr/diviser-pdf` | `application/pdf` | `application/zip` or `application/pdf` | pdf-lib page range extractor |
-| Rotate PDF | `/en/rotate-pdf` | `/fr/faire-pivoter-pdf` | `application/pdf` | `application/pdf` | pdf-lib 90°/180°/270° transformer |
-| Protect PDF | `/en/protect-pdf` | `/fr/proteger-pdf` | `application/pdf` | `application/pdf` | AES-256 password encryptor |
-| Unlock PDF | `/en/unlock-pdf` | `/fr/deverrouiller-pdf` | `application/pdf` | `application/pdf` | Decryption handler |
-| Watermark PDF | `/en/watermark-pdf` | `/fr/filigrane-pdf` | `application/pdf` | `application/pdf` | Canvas / pdf-lib matrix stamper |
-| Convert PDF to PDF/A | `/en/convert-pdf-to-pdfa` | `/fr/convertir-pdf-en-pdfa` | `application/pdf` | `application/pdf` (PDF/A-1b, PDF/A-2b) | ISO 19005 compliant archiver |
-| Word to Text | `/en/convert-word-to-text` | `/fr/convertir-word-en-texte` | `.docx`, `.doc` | `text/plain` | mammoth parser |
-| Word to HTML | `/en/convert-word-to-html` | `/fr/convertir-word-en-html` | `.docx` | `text/html` | mammoth HTML generator |
-| Markdown to PDF | `/en/convert-markdown-to-pdf` | `/fr/convertir-markdown-en-pdf` | `text/markdown`, `.md` | `application/pdf` | marked + jsPDF printer |
-| Markdown to DOCX | `/en/convert-markdown-to-docx` | `/fr/convertir-markdown-en-docx` | `text/markdown`, `.md` | `.docx` | AST docx compiler |
+### PDF Tools
+| Tool Name | English Route | French Route | Formats | Description |
+|---|---|---|---|---|
+| PDF to Word | `/en/convert-pdf-to-word` | `/fr/convertir-pdf-en-word` | PDF, DOCX | Converts your PDF into an editable DOCX file. Good for filling out forms or editing documents someone sent you without the source file. |
+| PDF to Text | `/en/convert-pdf-to-text` | `/fr/convertir-pdf-en-texte` | PDF, TXT | Pulls all the text out of a PDF into a plain .txt file. Strips all formatting. Useful when you just need the words without the layout. |
+| PDF to HTML | `/en/convert-pdf-to-html` | `/fr/convertir-pdf-en-html` | PDF, HTML | Converts PDF content into HTML markup you can paste into a webpage or CMS. Results vary depending on how the original PDF was structured. |
+| PDF to EPUB | `/en/convert-pdf-to-epub` | `/fr/convertir-pdf-en-epub` | PDF, EPUB | Turns a PDF into an EPUB file readable on Kindle, Apple Books, or any e-reader. Works best on text-heavy documents without complex layouts. |
+| Compress PDF | `/en/compress-pdf` | `/fr/compresser-pdf` | PDF | Reduces PDF file size without visibly degrading the content. Good for trimming files that are too large to email or upload. |
+| Merge PDFs | `/en/merge-pdf` | `/fr/fusionner-pdf` | PDF | Combines multiple PDF files into one document. Drag to reorder them before merging if the sequence matters. |
+| Split PDF | `/en/split-pdf` | `/fr/diviser-pdf` | PDF | Breaks a PDF into individual pages or custom page ranges. Useful when you only need one section from a long document. |
+| Rotate PDF | `/en/rotate-pdf` | `/fr/pivoter-pdf` | PDF | Rotates PDF pages 90, 180, or 270 degrees. Fixes scanned documents that came out sideways. |
+| Unlock PDF | `/en/unlock-pdf` | `/fr/deverrouiller-pdf` | PDF | Removes owner-level restrictions from a PDF, such as copy-paste blocks or print bans. Does not bypass passwords required to open the file. |
+| Protect PDF | `/en/protect-pdf` | `/fr/proteger-pdf` | PDF | Locks a PDF with a password of your choosing. Anyone who tries to open it will need to enter the password you set. |
+| Add Page Numbers | `/en/add-page-numbers-pdf` | `/fr/ajouter-numeros-page-pdf` | PDF | Adds page numbers to every page of a PDF. You can set the starting number, position, and font size. |
+| Watermark PDF | `/en/watermark-pdf` | `/fr/filigraner-pdf` | PDF | Stamps a text watermark across every page of a PDF. You control the text, size, opacity, and rotation angle. |
+| PDF to Image | `/en/convert-pdf-to-image` | `/fr/convertir-pdf-en-image` | PDF, PNG | Exports each page of a PDF as a PNG or JPEG image. Useful for thumbnails, previews, or sharing individual pages without sending the whole file. |
+| PDF to Excel | `/en/convert-pdf-to-excel` | `/fr/convertir-pdf-en-excel` | PDF, XLSX | Tries to pull tables out of a PDF and put them into an Excel spreadsheet. Works well on structured data; messier on scanned or oddly formatted PDFs. |
+| Reorder PDF Pages | `/en/reorder-pdf-pages` | `/fr/reorganiser-pages-pdf` | PDF | Lets you drag PDF pages into a new order and remove any you do not want. Download the rearranged result when done. |
+| OCR - Image to Text | `/en/ocr-image-to-text` | `/fr/ocr-image-en-texte` | IMG, TXT | Reads text out of images and scanned documents using Tesseract.js with automatic cleanup and zero data retention. |
+| PDF to PDF/A | `/en/convert-pdf-to-pdfa` | `/fr/convertir-pdf-en-pdfa` | PDF | Converts PDF documents into ISO-standardized PDF/A-2b format for guaranteed long-term preservation. |
+| Repair PDF | `/en/repair-pdf` | `/fr/reparer-pdf` | PDF | Recovers and repairs corrupted, broken, or unreadable PDF documents. |
+| PDF OCR | `/en/pdf-ocr` | `/fr/pdf-ocr` | PDF, TXT | Extracts editable text from scanned PDF documents and document images. |
+| Edit PDF Metadata | `/en/edit-pdf-metadata` | `/fr/modifier-metadonnees-pdf` | PDF | Views and updates PDF Title, Author, Subject, Keywords, Creator, and Producer properties. |
+| PDF to Markdown | `/en/convert-pdf-to-markdown` | `/fr/convertir-pdf-en-markdown` | PDF, MD | Converts PDF documents into clean, structured Markdown syntax. |
+| EPUB to PDF | `/en/convert-epub-to-pdf` | `/fr/convertir-epub-en-pdf` | EPUB, PDF | Converts EPUB e-books into standard PDF documents readable anywhere. |
+| PDF to ODT | `/en/convert-pdf-to-odt` | `/fr/convertir-pdf-en-odt` | PDF, ODT | Converts PDF documents into OpenDocument Text (ODT) files. |
+| PDF to RTF | `/en/convert-pdf-to-rtf` | `/fr/convertir-pdf-en-rtf` | PDF, RTF | Converts PDF documents into Rich Text Format (RTF) files. |
 
-### Image Processing Matrix
-| Tool Name | English Route | French Route | Input MIME Types | Output MIME Types | Primary Engine |
-|---|---|---|---|---|---|
-| Image Converter | `/en/convert-images-online` | `/fr/convertir-des-images-en-ligne` | `image/png`, `image/jpeg`, `image/webp`, `image/avif`, `image/gif`, `image/bmp`, `image/svg+xml` | Same matrix | HTML5 Canvas / JSQuash / Sharp |
-| HEIC to JPG | `/en/convert-heic-to-jpg` | `/fr/convertir-heic-en-jpg` | `image/heic`, `image/heif` | `image/jpeg`, `image/png` | heic2any WebAssembly decoder |
-| Compress Image | `/en/compress-image` | `/fr/compresser-image` | `image/png`, `image/jpeg`, `image/webp` | Same with reduced bytes | Client-side Canvas quality slider |
-| Resize Image | `/en/resize-image` | `/fr/redimensionner-image` | Any bitmap image | Configured dimensions | Lanczos / bilinear resampling |
-| Crop Image | `/en/crop-image` | `/fr/recadrer-image` | Any bitmap image | Cropped selection | Interactive aspect ratio viewport |
-| Background Remover | `/en/remove-background` | `/fr/supprimer-fond-image` | `image/png`, `image/jpeg`, `image/webp` | `image/png` with alpha transparency | ONNX Runtime Web (`isnet-general-use`) |
+### Word & Document Tools
+| Tool Name | English Route | French Route | Formats | Description |
+|---|---|---|---|---|
+| Word to PDF | `/en/convert-word-to-pdf` | `/fr/convertir-word-en-pdf` | DOCX, PDF | Converts DOCX files to PDF in your browser. Useful for sharing documents that should look the same regardless of what software the recipient uses. |
+| Word to Text | `/en/convert-word-to-text` | `/fr/convertir-word-en-texte` | DOCX, TXT | Pulls the plain text out of a DOCX file. Strips all formatting, styles, and layout: just the words. |
+| Word to HTML | `/en/convert-word-to-html` | `/fr/convertir-word-en-html` | DOCX, HTML | Converts a DOCX file to HTML markup. Helpful when you are putting document content into a webpage or blog post. |
+| Word to EPUB | `/en/convert-word-to-epub` | `/fr/convertir-word-en-epub` | DOCX, EPUB | Turns a DOCX document into an EPUB e-book. Best results with straightforward documents that use headings and paragraphs. |
+| Word to Markdown | `/en/convert-word-to-markdown` | `/fr/convertir-word-en-markdown` | DOCX, MD | Converts DOCX files to Markdown. Translates headings, bold, italic, lists, and tables where the structure allows. |
+| HTML to Markdown | `/en/convert-html-to-markdown` | `/fr/convertir-html-en-markdown` | HTML, MD | Converts HTML into clean Markdown text. Strips tags and turns the structure into readable Markdown syntax. |
+| Markdown to PDF | `/en/convert-markdown-to-pdf` | `/fr/convertir-markdown-en-pdf` | MD, PDF | Renders a Markdown file as a PDF document. Supports headings, lists, tables, and code blocks. |
+| Markdown to Word | `/en/convert-markdown-to-word` | `/fr/convertir-markdown-en-word` | MD, DOCX | Converts a Markdown file to a Word document. Useful when you write in Markdown but need to send a .docx file. |
+| HTML to PDF | `/en/convert-html-to-pdf` | `/fr/convertir-html-en-pdf` | HTML, PDF | Converts an HTML page or snippet to a PDF. Paste your HTML, see the preview, and download the result. |
+| Text to PDF | `/en/convert-text-to-pdf` | `/fr/convertir-texte-en-pdf` | TXT, PDF | Converts plain text to a properly formatted PDF. Wraps long lines and sets sensible margins automatically. |
+| Text to Word | `/en/convert-text-to-word` | `/fr/convertir-texte-en-word` | TXT, DOCX | Turns a plain .txt file into a Word document. Useful when someone needs a .docx but the content is already in a text file. |
+| ODT to PDF | `/en/convert-odt-to-pdf` | `/fr/convertir-odt-en-pdf` | ODT, PDF | Converts OpenDocument ODT files to PDF with full layout fidelity. |
+| RTF to PDF | `/en/convert-rtf-to-pdf` | `/fr/convertir-rtf-en-pdf` | RTF, PDF | Converts Rich Text Format RTF documents to PDF. |
+| HTML to Word | `/en/convert-html-to-word` | `/fr/convertir-html-en-word` | HTML, DOCX | Converts HTML documents and web snippets into editable DOCX Word files. |
+| EPUB to Word | `/en/convert-epub-to-word` | `/fr/convertir-epub-en-word` | EPUB, DOCX | Converts EPUB e-books into editable DOCX Word documents. |
 
-### Privacy & Audit Tools
-| Tool Name | English Route | French Route | Features |
-|---|---|---|---|
-| Metadata Cleaner | `/en/metadata-cleaner` | `/fr/nettoyer-metadonnees` | Parses EXIF, IPTC, XMP, GPS coordinates, serial numbers, and removes all metadata with 1-click strip. |
-| AI Text Scrubber | `/en/ai-text-scrubber` | `/fr/nettoyer-texte-ia` | Strips zero-width spaces, hidden Unicode tokens, and normalizes AI-generated cliché typography. |
+### Excel & CSV Spreadsheets
+| Tool Name | English Route | French Route | Formats | Description |
+|---|---|---|---|---|
+| Excel to PDF | `/en/convert-excel-to-pdf` | `/fr/convertir-excel-en-pdf` | XLSX, PDF | Converts Excel spreadsheets to PDF cleanly. Each sheet becomes a page in the output file. |
+| Excel to CSV | `/en/convert-excel-to-csv` | `/fr/convertir-excel-en-csv` | XLSX, CSV | Exports Excel sheets as comma-separated CSV files. One sheet becomes one CSV file. |
+| CSV to Excel | `/en/convert-csv-to-excel` | `/fr/convertir-csv-en-excel` | CSV, XLSX | Converts a CSV file into an Excel .xlsx workbook. Column types are detected automatically where possible. |
+| CSV to JSON | `/en/convert-csv-to-json` | `/fr/convertir-csv-en-json` | CSV, JSON | Converts CSV spreadsheet files into structured JSON objects or arrays. |
+| JSON to CSV | `/en/convert-json-to-csv` | `/fr/convertir-json-en-csv` | JSON, CSV | Converts JSON data structures and arrays into CSV spreadsheet format in your browser. |
+| CSV Viewer | `/en/csv-file-viewer` | `/fr/visualiseur-fichier-csv` | CSV | Loads a CSV and displays it as a sortable table. Nothing gets uploaded: the file stays in your browser the whole time. |
+| CSV Editor | `/en/online-csv-editor` | `/fr/editeur-csv-en-ligne` | CSV, XLSX | Online interactive spreadsheet grid to edit, manage columns, and export CSV/Excel files. |
+
+### PowerPoint & Presentations
+| Tool Name | English Route | French Route | Formats | Description |
+|---|---|---|---|---|
+| PowerPoint to PDF | `/en/convert-powerpoint-to-pdf` | `/fr/convertir-powerpoint-en-pdf` | PPTX, PDF | Converts PowerPoint files to PDF in your browser. Each slide becomes a page in the resulting document. |
+| PowerPoint to Images | `/en/convert-powerpoint-to-images` | `/fr/convertir-powerpoint-en-images` | PPTX, PNG | Exports each slide in a PowerPoint as a PNG image. Downloads as a ZIP file with all slides included. |
+| PDF to PowerPoint | `/en/convert-pdf-to-powerpoint` | `/fr/convertir-pdf-en-powerpoint` | PDF, PPTX | Converts each page of a PDF into a PowerPoint slide. Each page is placed as an image on its own slide. |
+
+### Image Tools
+| Tool Name | English Route | French Route | Formats | Description |
+|---|---|---|---|---|
+| HEIC to JPG | `/en/convert-heic-to-jpg` | `/fr/convertir-heic-en-jpg` | HEIC, JPG | Converts iPhone HEIC photos to JPEG. HEIC is common on Apple devices but most other apps and websites still do not open it. |
+| HEIC to PNG | `/en/convert-heic-to-png` | `/fr/convertir-heic-en-png` | HEIC, PNG | Converts HEIC photos to PNG format. PNG gives lossless quality and works in basically every image viewer. |
+| HEIC to WebP | `/en/convert-heic-to-webp` | `/fr/convertir-heic-en-webp` | HEIC, WEBP | Converts HEIC photos to WebP. WebP gives smaller file sizes than JPEG with similar visual quality. |
+| HEIC to PDF | `/en/convert-heic-to-pdf` | `/fr/convertir-heic-en-pdf` | HEIC, PDF | Packages HEIC photos into a PDF document. Useful for sharing iPhone photos with people who need a PDF specifically. |
+| Compress Image | `/en/compress-image` | `/fr/compresser-image` | JPG, PNG, WEBP | Reduces image file size using a quality slider. Shows you the before and after file size as you adjust. |
+| Resize Image | `/en/resize-image` | `/fr/redimensionner-image` | PNG, JPG, WEBP | Resizes images by pixel dimensions or by percentage. You can lock the aspect ratio or stretch it freely. |
+| Crop Image | `/en/crop-image` | `/fr/recadrer-image` | PNG, JPG, WEBP | Crops images using drag handles. Includes common aspect ratio presets like 1:1, 16:9, and 4:3. |
+| Image to PDF | `/en/convert-image-to-pdf` | `/fr/convertir-image-en-pdf` | IMG, PDF | Combines one or more images into a single PDF. Add multiple images and reorder them before generating. |
+| Background Remover | `/en/remove-image-background` | `/fr/supprimer-fond-image` | PNG, JPG | Removes image backgrounds using an AI model that runs on your device. The model downloads once and processes everything locally: nothing is sent to a server. |
+| Flip & Rotate Image | `/en/flip-and-rotate-image` | `/fr/retourner-pivoter-image` | PNG, JPG, WEBP | Flips images horizontally or vertically, or rotates them by any angle. Useful for fixing phone photos that came out sideways. |
+| Add Watermark | `/en/add-watermark-to-image` | `/fr/ajouter-filigrane-image` | PNG, JPG, WEBP | Adds a text watermark to an image. You control the position, font size, opacity, and color. |
+| Favicon Generator | `/en/favicon-generator` | `/fr/generateur-favicon` | PNG, ICO | Generates a full set of favicon files from any image. Downloads as a ZIP with PNG sizes and an .ico file ready to use. |
+| PNG to WebP | `/en/convert-png-to-webp` | `/fr/convertir-png-en-webp` | PNG, WEBP | Converts PNG images to WebP. WebP is smaller than PNG for most images while still looking lossless at high quality settings. |
+| JPG to WebP | `/en/convert-jpg-to-webp` | `/fr/convertir-jpg-en-webp` | JPG, WEBP | Converts JPEG images to WebP. WebP usually compresses better than JPEG at the same visual quality. |
+| GIF to WebP | `/en/convert-gif-to-webp` | `/fr/convertir-gif-en-webp` | GIF, WEBP | Converts GIF images to WebP. WebP supports animation and is typically smaller than an equivalent GIF. |
+| BMP to WebP | `/en/convert-bmp-to-webp` | `/fr/convertir-bmp-en-webp` | BMP, WEBP | Converts BMP images to WebP. BMP files are large and uncompressed; WebP is much more practical for sharing. |
+| TIFF to WebP | `/en/convert-tiff-to-webp` | `/fr/convertir-tiff-en-webp` | TIFF, WEBP | Converts TIFF images to WebP. Good for shrinking scanned documents or images from photography workflows. |
+| WebP to PNG | `/en/convert-webp-to-png` | `/fr/convertir-webp-en-png` | WEBP, PNG | Converts WebP images to PNG. Useful when you need a format that older tools or browsers still recognize. |
+| WebP to JPG | `/en/convert-webp-to-jpg` | `/fr/convertir-webp-en-jpg` | WEBP, JPG | Converts WebP to JPEG. JPEG opens in any photo app or browser without exception. |
+| WebP to PDF | `/en/convert-webp-to-pdf` | `/fr/convertir-webp-en-pdf` | WEBP, PDF | Embeds a WebP image in a PDF document. Useful for sharing images as a fixed-layout file. |
+| WebP to AVIF | `/en/convert-webp-to-avif` | `/fr/convertir-webp-en-avif` | WEBP, AVIF | Converts WebP to AVIF. AVIF can compress further than WebP with similar visual quality. |
+| JPG to AVIF | `/en/convert-jpg-to-avif` | `/fr/convertir-jpg-en-avif` | JPG, AVIF | Converts JPEG to AVIF. AVIF typically produces smaller files than JPEG at the same visual quality. |
+| PNG to AVIF | `/en/convert-png-to-avif` | `/fr/convertir-png-en-avif` | PNG, AVIF | Converts PNG to AVIF. AVIF handles both lossy and lossless compression, and is worth trying on large images. |
+| AVIF to JPG | `/en/convert-avif-to-jpg` | `/fr/convertir-avif-en-jpg` | AVIF, JPG | Converts AVIF images to JPEG. JPEG works in any browser or photo app, unlike AVIF. |
+| AVIF to PNG | `/en/convert-avif-to-png` | `/fr/convertir-avif-en-png` | AVIF, PNG | Converts AVIF to PNG. PNG is lossless and opens in every modern image viewer. |
+| JPG to PNG | `/en/convert-jpg-to-png` | `/fr/convertir-jpg-en-png` | JPG, PNG | Converts JPEG to PNG. PNG is lossless and supports transparency, while JPEG handles neither. |
+| PNG to JPG | `/en/convert-png-to-jpg` | `/fr/convertir-png-en-jpg` | PNG, JPG | Converts PNG to JPEG. JPEG produces smaller files for photos, though it discards some detail in the process. |
+| PNG to SVG | `/en/convert-png-to-svg` | `/fr/convertir-png-en-svg` | PNG, SVG | Wraps a PNG image inside an SVG container. The image stays raster: this is for embedding in SVG workflows, not for vectorizing. |
+| SVG to PNG | `/en/convert-svg-to-png` | `/fr/convertir-svg-en-png` | SVG, PNG | Rasterizes an SVG to PNG. Set the output dimensions and the vector is drawn at that pixel resolution. |
+| GIF to PNG | `/en/convert-gif-to-png` | `/fr/convertir-gif-en-png` | GIF, PNG | Extracts the first frame of a GIF as a PNG image. Useful when you need a still from an animated file. |
+| BMP to JPG | `/en/convert-bmp-to-jpg` | `/fr/convertir-bmp-en-jpg` | BMP, JPG | Converts BMP to JPEG. BMP files are uncompressed and large; JPEG handles photos at a fraction of the size. |
+| TIFF to JPG | `/en/convert-tiff-to-jpg` | `/fr/convertir-tiff-en-jpg` | TIFF, JPG | Converts TIFF to JPEG. TIFF is common in photography and scanning, but JPEG is more practical for sharing. |
+| TIFF to PNG | `/en/convert-tiff-to-png` | `/fr/convertir-tiff-en-png` | TIFF, PNG | Converts TIFF to PNG. PNG keeps lossless quality and opens in any modern image viewer. |
+| JPG to PDF | `/en/convert-jpg-to-pdf` | `/fr/convertir-jpg-en-pdf` | JPG, PDF | Packages a JPEG image into a PDF file. Common for sharing photos through systems that only accept PDFs. |
+| PNG to PDF | `/en/convert-png-to-pdf` | `/fr/convertir-png-en-pdf` | PNG, PDF | Packages a PNG image into a PDF file. Common for exporting screenshots or diagrams in a fixed-layout format. |
+| Image Upscaler | `/en/image-upscaler` | `/fr/agrandir-image` | PNG, JPG, WEBP | Enlarges images by 2x or 4x with sharp detail preservation and unsharp masking. |
+| Image Filters & Effects | `/en/image-filters` | `/fr/filtres-image` | PNG, JPG, WEBP | Applies grayscale, sepia, invert, blur, brightness, contrast, and hue effects in real time. |
+| PNG to GIF | `/en/convert-png-to-gif` | `/fr/convertir-png-en-gif` | PNG, GIF | Converts PNG images into standard GIF format. |
+| WebP to GIF | `/en/convert-webp-to-gif` | `/fr/convertir-webp-en-gif` | WEBP, GIF | Converts WebP images into standard GIF format. |
+
+### Privacy & Metadata Tools
+| Tool Name | English Route | French Route | Formats | Description |
+|---|---|---|---|---|
+| Metadata Cleaner | `/en/clean-file-metadata` | `/fr/nettoyer-metadonnees-fichier` | PDF, JPG, PNG | Strips EXIF, XMP, and document metadata from photos and PDFs before you share them. Removes GPS coordinates, device details, or author names embedded in files. |
+| AI Text Scrubber | `/en/remove-ai-text-watermarks` | `/fr/supprimer-filigranes-texte-ia` | TXT | Removes invisible Unicode characters and patterns that some AI detection tools flag. Paste your text, clean it, and copy the result. |
+| File Checksum | `/en/file-checksum-calculator` | `/fr/calculateur-checksum-fichier` | Text / Utility | Calculates SHA-256, SHA-1, SHA-384, or SHA-512 checksums for any file. Compare the result against a published hash to confirm a download was not corrupted. |
+
+### Text & Developer Utilities
+| Tool Name | English Route | French Route | Formats | Description |
+|---|---|---|---|---|
+| JSON Formatter | `/en/json-formatter-validator` | `/fr/formateur-validateur-json` | JSON | Formats and validates JSON in your browser. Also minifies it: paste pretty-printed JSON and get a compact single-line version, or the reverse. |
+| HTML Formatter | `/en/html-formatter-beautifier` | `/fr/formateur-html-beautifier` | HTML | Formats messy HTML into readable, indented code. Also minifies it when you need to strip whitespace before shipping. |
+| Base64 Encoder / Decoder | `/en/base64-encoder-decoder` | `/fr/encodeur-decodeur-base64` | Text / Utility | Encodes text or files to Base64, or decodes Base64 back to readable text. Common in email attachments, data URIs, and API authentication headers. |
+| URL Encoder / Decoder | `/en/url-encoder-decoder` | `/fr/encodeur-decodeur-url` | Text / Utility | Encodes and decodes URL components in real time. Useful for dealing with query strings that contain special characters. |
+| Word & Character Counter | `/en/word-character-counter` | `/fr/compteur-mots-caracteres` | Text / Utility | Counts words, characters, sentences, and paragraphs as you type. Also gives a reading time estimate based on average reading pace. |
+| Lorem Ipsum Generator | `/en/lorem-ipsum-generator` | `/fr/generateur-lorem-ipsum` | Text / Utility | Generates placeholder text for designs or prototypes. Set how many paragraphs, sentences, or words you need. |
+| JSON Diff | `/en/json-diff` | `/fr/comparateur-json` | JSON | Compares two JSON payloads side-by-side to highlight additions, deletions, and modifications. |
+| CSS Formatter & Minifier | `/en/css-formatter` | `/fr/formateur-css` | CSS | Minifies stylesheets for fast loading or beautifies compressed CSS into readable blocks. |
+| JS / TS Beautifier | `/en/js-beautifier` | `/fr/formateur-javascript` | JS, TS | Cleans and formats JavaScript and TypeScript code with standard indentation. |
+| Markdown Live Editor | `/en/markdown-live-editor` | `/fr/editeur-markdown-en-ligne` | MD, HTML | Live split-screen Markdown editor with real-time HTML preview and export. |
+| Text Diff Checker | `/en/text-diff-checker` | `/fr/comparateur-de-texte` | TXT | Compares two text snippets to highlight additions, deletions, and modifications. |
+| Regex Tester | `/en/regex-tester` | `/fr/testeur-regex` | Text / Utility | Tests regular expressions with real-time matching, groups extraction, and string replacement. |
+| JWT Token Decoder | `/en/jwt-decoder` | `/fr/decodeur-jwt` | Text / Utility | Decodes JSON Web Tokens (header, payload, claims) and checks expiration securely. |
+| Barcode Generator | `/en/barcode-generator` | `/fr/generateur-code-barres` | SVG, PNG | Generates CODE128, EAN-13, UPC-A, and CODE39 barcodes as vector SVG or PNG. |
+| Hash Generator | `/en/hash-generator` | `/fr/generateur-de-hash` | Text / Utility | Computes SHA-256, SHA-512, SHA-384, and SHA-1 hashes simultaneously using SubtleCrypto. |
+| UUID Generator | `/en/uuid-generator` | `/fr/generateur-uuid` | Text / Utility | Generates cryptographic RFC 4122 v4 UUIDs in bulk with custom options. |
+| Color Converter | `/en/color-converter` | `/fr/convertisseur-de-couleur` | Text / Utility | Converts colors between HEX, RGB, HSL, and CMYK color spaces with live preview. |
+| Color Palette Generator | `/en/color-palette-generator` | `/fr/generateur-palette-couleur` | Text / Utility | Generates balanced color harmonies and exports CSS/HEX color codes. |
+
+### Calculators & Generators
+| Tool Name | English Route | French Route | Formats | Description |
+|---|---|---|---|---|
+| Password Generator | `/en/password-generator` | `/fr/generateur-mot-de-passe` | Text / Utility | Generates cryptographically random passwords using your browser's built-in secure randomness. Shows entropy in bits so you can see how strong each password actually is. |
+| Unit Converter | `/en/unit-converter` | `/fr/convertisseur-unites` | Text / Utility | Converts between 200+ units across 13 categories: length, weight, temperature, area, volume, speed, and more. Results update as you type. |
+| Currency Converter | `/en/currency-converter` | `/fr/convertisseur-devises` | Text / Utility | Live exchange rates for 170 currencies, refreshed hourly. Falls back to cached rates if you are offline or the API is slow. |
+| QR Code Generator | `/en/qr-code-generator` | `/fr/generateur-qr-code` | Text / Utility | Creates QR codes from URLs, plain text, Wi-Fi credentials, or contact cards. Download as PNG or SVG. |
+| Internet Speed Test | `/en/internet-speed-test` | `/fr/test-debit-internet` | Text / Utility | Measures internet download speeds and response ping latency in real time. |
 
 ---
 

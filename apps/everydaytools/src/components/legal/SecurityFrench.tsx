@@ -45,7 +45,7 @@ export const getSecurityFrenchSections = (): LegalSection[] => [
     content: (
       <>
         <p>
-          EverydayTools Hub applique le principe du moindre privilège et de l&apos;isolation stricte à chaque étape du cycle de traitement :
+          {SITE_CONFIG.name} applique le principe du moindre privilège et de l&apos;isolation stricte à chaque étape du cycle de traitement :
         </p>
         <ul>
           <li>

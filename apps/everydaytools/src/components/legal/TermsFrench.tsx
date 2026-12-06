@@ -9,7 +9,7 @@ export const getTermsFrenchSections = (): LegalSection[] => [
     content: (
       <>
         <p>
-          En accédant à EverydayTools Hub ou en utilisant l&apos;un quelconque de nos outils, vous acceptez sans réserve
+          En accédant à {SITE_CONFIG.name} ou en utilisant l&apos;un quelconque de nos outils, vous acceptez sans réserve
           d&apos;être lié par les présentes Conditions d&apos;utilisation.
         </p>
         <p>
@@ -25,7 +25,7 @@ export const getTermsFrenchSections = (): LegalSection[] => [
     content: (
       <>
         <p>
-          EverydayTools Hub met à disposition une collection d&apos;outils de productivité numérique couvrant la manipulation
+          {SITE_CONFIG.name} met à disposition une collection d&apos;outils de productivité numérique couvrant la manipulation
           de documents (PDF), la conversion de formats visuels et audio, l&apos;optimisation de données et le calcul utilitaire.
         </p>
         <p>
@@ -72,7 +72,7 @@ export const getTermsFrenchSections = (): LegalSection[] => [
     title: '4. Utilisation acceptable',
     content: (
       <>
-        <p>Vous vous engagez à utiliser EverydayTools Hub de manière éthique et respectueuse :</p>
+        <p>Vous vous engagez à utiliser {SITE_CONFIG.name} de manière éthique et respectueuse :</p>
         <ul>
           <li>Ne pas soumettre de contenus illicites, haineux ou portant atteinte aux droits de tiers.</li>
           <li>Ne pas tenter de perturber, surcharger ou dégrader les infrastructures du service (attaques DoS/DDoS).</li>
@@ -88,7 +88,7 @@ export const getTermsFrenchSections = (): LegalSection[] => [
     content: (
       <>
         <p>
-          Le design, l&apos;ergonomie, le code source propre à la plateforme, la marque et l&apos;identité visuelle d&apos;EverydayTools Hub
+          Le design, l&apos;ergonomie, le code source propre à la plateforme, la marque et l&apos;identité visuelle d&apos;{SITE_CONFIG.name}
           sont protégés par le droit de la propriété intellectuelle.
         </p>
         <p>
@@ -119,7 +119,7 @@ export const getTermsFrenchSections = (): LegalSection[] => [
     content: (
       <>
         <p>
-          Dans la mesure maximale permise par la législation applicable, EverydayTools Hub ne pourra être tenu responsable
+          Dans la mesure maximale permise par la législation applicable, {SITE_CONFIG.name} ne pourra être tenu responsable
           des dommages directs, indirects ou fortuits (y compris la perte de données ou le manque à gagner) résultant de l&apos;utilisation
           ou de l&apos;impossibilité d&apos;utiliser nos utilitaires.
         </p>

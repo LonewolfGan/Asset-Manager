@@ -18,7 +18,7 @@ describe("Check Rules i18n Detection (TDD - P5)", () => {
   });
 
   it("detects useLocale via delegated workflow hook", () => {
-    const workflowContent = `import { useExcelToPdfWorkflow } from '@/hooks/use-excel-to-pdf-workflow';\nexport default function ExcelToPdf() {}`;
+    const workflowContent = `import { usePdfToPptxWorkflow } from '@/hooks/use-pdf-to-pptx-workflow';\nexport default function PdfToPptx() {}`;
     assert.strictEqual(checkPageLocaleUsage(workflowContent), true);
   });
 
@@ -82,10 +82,10 @@ describe("Anti-Monolith & SRP Guardrail (< 400 LOC)", () => {
     assert.match(res.message, /Anti-Monolith violation/);
   });
 
-  it("exempts declarative dictionaries and registries", () => {
+  it("blocks oversized config and i18n monoliths once un-exempted", () => {
     const seoRes = checkLocLimit("apps/everydaytools/src/config/tools-seo-data.ts", 8000);
-    assert.strictEqual(seoRes.ok, true);
+    assert.strictEqual(seoRes.ok, false);
     const transRes = checkLocLimit("apps/everydaytools/src/i18n/translations.ts", 4500);
-    assert.strictEqual(transRes.ok, true);
+    assert.strictEqual(transRes.ok, false);
   });
 });

@@ -9,7 +9,7 @@ export const getPrivacyFrenchSections = (): LegalSection[] => [
     content: (
       <>
         <p>
-          EverydayTools Hub repose sur un engagement technique strict : la protection intégrale de votre vie privée et de la souveraineté de vos fichiers.
+          {SITE_CONFIG.name} repose sur un engagement technique strict : la protection intégrale de votre vie privée et de la souveraineté de vos fichiers.
         </p>
         <p>
           Notre modèle repose sur une ingénierie locale prioritaire. Les outils du quotidien (calculs, formateurs, encodeurs, manipulation de texte)
@@ -50,7 +50,7 @@ export const getPrivacyFrenchSections = (): LegalSection[] => [
     content: (
       <>
         <p>
-          EverydayTools Hub n&apos;intègre aucune régie publicitaire, aucun cookie de pistage tiers et aucun tracker invasif.
+          {SITE_CONFIG.name} n&apos;intègre aucune régie publicitaire, aucun cookie de pistage tiers et aucun tracker invasif.
         </p>
         <p>
           Pour mesurer la fréquentation globale de la plateforme de manière éthique, nous utilisons une télémétrie anonyme et agrégée respectueuse des

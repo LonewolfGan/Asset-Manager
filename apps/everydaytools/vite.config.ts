@@ -3,6 +3,20 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "path";
 import type { ViteDevServer, Plugin } from "vite";
+import { SITE_CONFIG } from "./src/config/site.config";
+
+function siteConfigHtmlPlugin(): Plugin {
+  return {
+    name: "site-config-html",
+    transformIndexHtml(html: string) {
+      return html
+        .replace(/%SITE_NAME%/g, SITE_CONFIG.name)
+        .replace(/%SITE_SHORT_NAME%/g, SITE_CONFIG.shortName)
+        .replace(/%SITE_URL%/g, SITE_CONFIG.url)
+        .replace(/%PLAUSIBLE_DOMAIN%/g, SITE_CONFIG.analytics.plausibleDomain);
+    },
+  };
+}
 
 const ORT_VERSION = "1.26.0";
 const ORT_CDN = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_VERSION}/dist/`;
@@ -88,6 +102,7 @@ function seoSsrPlugin() {
 export default defineConfig({
   base: basePath,
   plugins: [
+    siteConfigHtmlPlugin(),
     cdnWasmPlugin(),
     seoSsrPlugin(),
     react(),

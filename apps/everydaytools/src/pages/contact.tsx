@@ -1,6 +1,7 @@
 import React from "react";
-import { Helmet } from "react-helmet-async";
 import { useLocale } from "@/hooks/use-locale";
+import { SITE_CONFIG } from "@/config/site.config";
+import { SeoHead } from "@/components/SeoHead";
 import { ContactHero } from "@/components/contact/ContactHero";
 import { ContactDirectChannels } from "@/components/contact/ContactDirectChannels";
 import { ContactConsole } from "@/components/contact/ContactConsole";
@@ -10,24 +11,22 @@ export default function Contact() {
   const { isFr } = useLocale();
 
   const pageTitle = isFr
-    ? "Contact & Assistance | EverydayTools Hub"
-    : "Contact & Support | EverydayTools Hub";
+    ? `Contact & Assistance | ${SITE_CONFIG.name}`
+    : `Contact & Support | ${SITE_CONFIG.name}`;
 
   const pageDescription = isFr
-    ? "Contactez l'équipe EverydayTools : support, signalement d'anomalies, questions de confidentialité et partenariats. Réponse sous 24h ouvrées."
-    : "Get in touch with the EverydayTools team: technical support, bug reports, privacy inquiries, and partnerships. Response within 24h.";
+    ? `Contactez l'équipe ${SITE_CONFIG.shortName} : support, signalement d'anomalies, questions de confidentialité et partenariats. Réponse sous 24h ouvrées.`
+    : `Get in touch with the ${SITE_CONFIG.shortName} team: technical support, bug reports, privacy inquiries, and partnerships. Response within 24h.`;
 
   return (
     <>
-      <Helmet>
-        <title>{pageTitle}</title>
-        <meta name="description" content={pageDescription} />
-        <meta name="robots" content="index, follow" />
-        <link rel="canonical" href={`https://everydaytools.qzz.io${isFr ? "/fr/contact" : "/en/contact"}`} />
-        <link rel="alternate" hrefLang="en" href="https://everydaytools.qzz.io/en/contact" />
-        <link rel="alternate" hrefLang="fr" href="https://everydaytools.qzz.io/fr/contact" />
-        <link rel="alternate" hrefLang="x-default" href="https://everydaytools.qzz.io/en/contact" />
-      </Helmet>
+      <SeoHead
+        title={pageTitle}
+        description={pageDescription}
+        enPath="/en/contact"
+        frPath="/fr/contact"
+        isFr={isFr}
+      />
 
       <div className="w-full min-h-[calc(100vh-140px)] bg-transparent text-foreground">
         {/* Top Header in container-wide — identical structure & breathing to ToolPageLayout */}

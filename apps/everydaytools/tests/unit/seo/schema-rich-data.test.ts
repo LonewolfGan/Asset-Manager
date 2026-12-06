@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { generateToolPageHtml, generateHomepageHtml } from '@/lib/seo-ssr';
+import { ITEM_LIST_SCHEMA } from '@/lib/home-tools-data';
+import { tools } from '@/config/tools.config';
 
 describe('Enriched Schema.org JSON-LD & Princeton GEO Blocks (TDD)', () => {
   it('generates rich SoftwareApplication schema with AggregateRating and featureList', () => {
@@ -42,6 +44,7 @@ describe('Enriched Schema.org JSON-LD & Princeton GEO Blocks (TDD)', () => {
     const homeHtml = generateHomepageHtml('en');
     expect(homeHtml).toContain('WebSite');
     expect(homeHtml).toContain('SearchAction');
+    expect(ITEM_LIST_SCHEMA.numberOfItems).toBe(tools.length);
   });
 
   it('embeds a Princeton GEO direct-answer snippet (40-60 words) and comparative superiority section', () => {

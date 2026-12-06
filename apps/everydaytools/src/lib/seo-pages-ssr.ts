@@ -1,5 +1,7 @@
 import { BLOG_POSTS } from "../config/blog-data";
 import { type Locale } from "../config/tools-seo-data";
+import { tools } from "../config/tools.config";
+import { SITE_CONFIG } from "../config/site.config";
 import { sharedCss, buildNav, buildFooter, escHtml, safeJsonLd, BASE_URL } from "./seo-ssr";
 
 export interface TrustPageSpec {
@@ -17,12 +19,12 @@ export const TRUST_PAGE_SPECS: TrustPageSpec[] = [
     key: "contact",
     enSlug: "contact",
     frSlug: "contact",
-    title: { en: "Contact | EverydayTools Hub", fr: "Contact | EverydayTools Hub" },
+    title: { en: `Contact | ${SITE_CONFIG.name}`, fr: `Contact | ${SITE_CONFIG.name}` },
     description: {
-      en: "Contact the EverydayTools Hub team for bug reports, privacy questions, or tool requests.",
-      fr: "Contacter l'équipe EverydayTools Hub pour signaler un bug, poser une question ou suggérer un outil.",
+      en: `Contact the ${SITE_CONFIG.name} team for bug reports, privacy questions, or tool requests.`,
+      fr: `Contacter l'équipe ${SITE_CONFIG.name} pour signaler un bug, poser une question ou suggérer un outil.`,
     },
-    h1: { en: "Contact EverydayTools Hub", fr: "Contacter EverydayTools Hub" },
+    h1: { en: `Contact ${SITE_CONFIG.name}`, fr: `Contacter ${SITE_CONFIG.name}` },
     summary: {
       en: "Reach out for bug reports, feature requests, or security and GDPR questions.",
       fr: "Écrivez-nous pour signaler un bug, demander un outil ou poser une question sécurité et RGPD.",
@@ -32,10 +34,10 @@ export const TRUST_PAGE_SPECS: TrustPageSpec[] = [
     key: "privacy",
     enSlug: "privacy",
     frSlug: "privacy",
-    title: { en: "Privacy Policy | EverydayTools Hub", fr: "Politique de confidentialité | EverydayTools Hub" },
+    title: { en: `Privacy Policy | ${SITE_CONFIG.name}`, fr: `Politique de confidentialité | ${SITE_CONFIG.name}` },
     description: {
-      en: "Privacy Policy and GDPR commitments for EverydayTools Hub: browser-local first and zero permanent file retention.",
-      fr: "Politique de confidentialité et engagements RGPD EverydayTools Hub : traitement local prioritaire et zéro stockage permanent.",
+      en: `Privacy Policy and GDPR commitments for ${SITE_CONFIG.name}: browser-local first and zero permanent file retention.`,
+      fr: `Politique de confidentialité et engagements RGPD ${SITE_CONFIG.name} : traitement local prioritaire et zéro stockage permanent.`,
     },
     h1: { en: "Privacy Policy", fr: "Politique de confidentialité" },
     summary: {
@@ -47,10 +49,10 @@ export const TRUST_PAGE_SPECS: TrustPageSpec[] = [
     key: "terms",
     enSlug: "terms",
     frSlug: "terms",
-    title: { en: "Terms of Service | EverydayTools Hub", fr: "Conditions d'utilisation | EverydayTools Hub" },
+    title: { en: `Terms of Service | ${SITE_CONFIG.name}`, fr: `Conditions d'utilisation | ${SITE_CONFIG.name}` },
     description: {
-      en: "Terms of Service for using EverydayTools Hub's 114 free file, image, and developer utilities.",
-      fr: "Conditions générales d'utilisation des 114 outils gratuits EverydayTools Hub.",
+      en: `Terms of Service for using ${SITE_CONFIG.name}'s ${tools.length} free file, image, and developer utilities.`,
+      fr: `Conditions générales d'utilisation des ${tools.length} outils gratuits ${SITE_CONFIG.name}.`,
     },
     h1: { en: "Terms of Service", fr: "Conditions d'utilisation" },
     summary: {
@@ -62,10 +64,10 @@ export const TRUST_PAGE_SPECS: TrustPageSpec[] = [
     key: "security",
     enSlug: "security",
     frSlug: "security",
-    title: { en: "Security & Disclosure | EverydayTools Hub", fr: "Sécurité & Signalement | EverydayTools Hub" },
+    title: { en: `Security & Disclosure | ${SITE_CONFIG.name}`, fr: `Sécurité & Signalement | ${SITE_CONFIG.name}` },
     description: {
-      en: "Security practices, sandbox isolation, and responsible vulnerability disclosure at EverydayTools Hub.",
-      fr: "Pratiques de sécurité, isolation des conteneurs et signalement responsable sur EverydayTools Hub.",
+      en: `Security practices, sandbox isolation, and responsible vulnerability disclosure at ${SITE_CONFIG.name}.`,
+      fr: `Pratiques de sécurité, isolation des conteneurs et signalement responsable sur ${SITE_CONFIG.name}.`,
     },
     h1: { en: "Security & Responsible Disclosure", fr: "Sécurité & Signalement Responsable" },
     summary: {
@@ -77,10 +79,10 @@ export const TRUST_PAGE_SPECS: TrustPageSpec[] = [
     key: "legal-notice",
     enSlug: "legal-notice",
     frSlug: "mentions-legales",
-    title: { en: "Legal Notice | EverydayTools Hub", fr: "Mentions légales | EverydayTools Hub" },
+    title: { en: `Legal Notice | ${SITE_CONFIG.name}`, fr: `Mentions légales | ${SITE_CONFIG.name}` },
     description: {
-      en: "Statutory legal notice, publisher details, and hosting infrastructure for EverydayTools Hub.",
-      fr: "Mentions légales obligatoires, éditeur et hébergeur du service EverydayTools Hub.",
+      en: `Statutory legal notice, publisher details, and hosting infrastructure for ${SITE_CONFIG.name}.`,
+      fr: `Mentions légales obligatoires, éditeur et hébergeur du service ${SITE_CONFIG.name}.`,
     },
     h1: { en: "Legal Notice", fr: "Mentions légales" },
     summary: {
@@ -92,10 +94,10 @@ export const TRUST_PAGE_SPECS: TrustPageSpec[] = [
     key: "cookies",
     enSlug: "cookies",
     frSlug: "cookies",
-    title: { en: "Cookie & Tracker Policy | EverydayTools Hub", fr: "Politique des cookies et traceurs | EverydayTools Hub" },
+    title: { en: `Cookie & Tracker Policy | ${SITE_CONFIG.name}`, fr: `Politique des cookies et traceurs | ${SITE_CONFIG.name}` },
     description: {
-      en: "Transparent inventory of localStorage keys and privacy-first analytics used by EverydayTools Hub.",
-      fr: "Inventaire transparent du stockage local (thème, langue, consentement) et mesure d'audience respectueuse sur EverydayTools Hub.",
+      en: `Transparent inventory of localStorage keys and privacy-first analytics used by ${SITE_CONFIG.name}.`,
+      fr: `Inventaire transparent du stockage local (thème, langue, consentement) et mesure d'audience respectueuse sur ${SITE_CONFIG.name}.`,
     },
     h1: { en: "Cookie & Tracker Policy", fr: "Politique des cookies et traceurs" },
     summary: {
@@ -107,15 +109,15 @@ export const TRUST_PAGE_SPECS: TrustPageSpec[] = [
     key: "changelog",
     enSlug: "changelog",
     frSlug: "changelog",
-    title: { en: "Changelog | EverydayTools Hub", fr: "Mises à jour | EverydayTools Hub" },
+    title: { en: `Changelog | ${SITE_CONFIG.name}`, fr: `Mises à jour | ${SITE_CONFIG.name}` },
     description: {
-      en: "Release history and product updates for EverydayTools Hub: new tools, performance upgrades, and privacy enhancements.",
-      fr: "Historique des versions et mises à jour d'EverydayTools Hub : nouveaux outils, gains de rapidité et confidentialité.",
+      en: `Release history and product updates for ${SITE_CONFIG.name}: new tools, performance upgrades, and privacy enhancements.`,
+      fr: `Historique des versions et mises à jour d'${SITE_CONFIG.name} : nouveaux outils, gains de rapidité et confidentialité.`,
     },
     h1: { en: "Changelog & Releases", fr: "Mises à jour & Nouveautés" },
     summary: {
-      en: "Follow every release from v2.0.0 to v2.5.0 across 114 tools, hybrid AI cutout, OCR improvements, and SSG indexing.",
-      fr: "Suivez toutes les versions de la v2.0.0 à la v2.5.0 : 114 outils actifs, détourage IA hybride, OCR multilingue et indexation complète.",
+      en: `Follow every release from v2.0.0 to v2.5.0 across ${tools.length} tools, hybrid AI cutout, OCR improvements, and SSG indexing.`,
+      fr: `Suivez toutes les versions de la v2.0.0 à la v2.5.0 : ${tools.length} outils actifs, détourage IA hybride, OCR multilingue et indexation complète.`,
     },
   },
 ];
@@ -142,7 +144,7 @@ export function generateTrustPageHtml(spec: TrustPageSpec, locale: Locale): stri
   <meta property="og:description" content="${escHtml(spec.description[locale])}" />
   <meta property="og:url" content="${escHtml(canonical)}" />
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="EverydayTools Hub" />
+  <meta property="og:site_name" content="${escHtml(SITE_CONFIG.name)}" />
   <meta property="og:locale" content="${ogLocale}" />
   <meta property="og:image" content="${BASE_URL}/og/home-${locale}.png" />
   <meta name="robots" content="index, follow" />
@@ -167,7 +169,7 @@ export function generateBlogIndexHtml(locale: Locale): string {
   const enUrl = `${BASE_URL}/en/blog`;
   const frUrl = `${BASE_URL}/fr/blog`;
   const ogLocale = locale === "fr" ? "fr_FR" : "en_US";
-  const title = locale === "fr" ? "Blog & Guides Pratiques | EverydayTools Hub" : "Blog & Practical Guides | EverydayTools Hub";
+  const title = locale === "fr" ? `Blog & Guides Pratiques | ${SITE_CONFIG.name}` : `Blog & Practical Guides | ${SITE_CONFIG.name}`;
   const description = locale === "fr"
     ? "Guides pratiques gratuits pour convertir, compresser, sécuriser et optimiser vos fichiers et images en ligne."
     : "Practical guides and tutorials to convert, compress, secure, and optimize documents, images, and code online.";
@@ -200,7 +202,7 @@ export function generateBlogIndexHtml(locale: Locale): string {
   <meta property="og:description" content="${escHtml(description)}" />
   <meta property="og:url" content="${escHtml(canonical)}" />
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="EverydayTools Hub" />
+  <meta property="og:site_name" content="${escHtml(SITE_CONFIG.name)}" />
   <meta property="og:locale" content="${ogLocale}" />
   <meta property="og:image" content="${BASE_URL}/og/home-${locale}.png" />
   <meta name="robots" content="index, follow" />

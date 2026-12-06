@@ -11,14 +11,14 @@ export function getLegalNoticeEnglishSections(): LegalSection[] {
       content: (
         <>
           <p>
-            The website <strong>EverydayTools Hub</strong> (accessible at{" "}
+            The website <strong>{SITE_CONFIG.name}</strong> (accessible at{" "}
             <a
               href={SITE_CONFIG.url}
               className="text-foreground underline underline-offset-4 decoration-border/80 hover:decoration-foreground transition-colors font-mono font-medium"
             >
               {SITE_CONFIG.domain}
             </a>
-            ) is published by the EverydayTools Hub open technical collective, dedicated to providing free,
+            ) is published by the {SITE_CONFIG.name} open technical collective, dedicated to providing free,
             accessible, and privacy-first digital file utilities.
           </p>
           <p>
@@ -38,7 +38,7 @@ export function getLegalNoticeEnglishSections(): LegalSection[] {
       title: "2. Editorial & Publication Director",
       content: (
         <p>
-          The publication director and editorial coordinator is the EverydayTools Hub core team, reachable
+          The publication director and editorial coordinator is the {SITE_CONFIG.name} core team, reachable
           directly via email at:{" "}
           <a
             href={`mailto:${SITE_CONFIG.emails.contact}`}
@@ -87,7 +87,7 @@ export function getLegalNoticeEnglishSections(): LegalSection[] {
       content: (
         <>
           <p>
-            All website structure, branding, interface components, and custom scripts are the property of EverydayTools Hub
+            All website structure, branding, interface components, and custom scripts are the property of {SITE_CONFIG.name}
             or used under approved open-source licenses (MIT, Apache 2.0).
           </p>
           <p>
@@ -104,7 +104,7 @@ export function getLegalNoticeEnglishSections(): LegalSection[] {
       content: (
         <>
           <p>
-            EverydayTools operates under a strict Privacy-by-Design architecture: uploaded files are never permanently stored.
+            {SITE_CONFIG.shortName} operates under a strict Privacy-by-Design architecture: uploaded files are never permanently stored.
             All processing workspaces are automatically purged within 15 minutes of completion.
           </p>
           <p>
@@ -148,7 +148,7 @@ export const LegalNoticeEnglish: React.FC = () => {
       effectiveDate="November 7, 2026"
       summaryTitle="Summary (Statutory Disclosure)"
       summaryPoints={[
-        "Publisher: EverydayTools Hub, free and open-source utility collective.",
+        `Publisher: ${SITE_CONFIG.name}, free and open-source utility collective.`,
         "Hosting Provider: Oracle Cloud Infrastructure (Oracle France SAS, 92700 Colombes).",
         "Zero permanent storage: automatic eviction of all temporary files within 15 minutes.",
         "Full GDPR compliance: zero personal data selling, zero third-party ad tracking.",

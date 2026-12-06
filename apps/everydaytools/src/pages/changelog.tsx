@@ -1,7 +1,8 @@
 import React from "react";
-import { Helmet } from "react-helmet-async";
 import { Link } from "wouter";
 import { useLocale } from "@/hooks/use-locale";
+import { SITE_CONFIG } from "@/config/site.config";
+import { SeoHead } from "@/components/SeoHead";
 import { CHANGELOG_RELEASES } from "@/config/changelog-data";
 import { Timeline, TimelineEntry } from "@/components/ui/timeline";
 import Breadcrumb from "@/components/Breadcrumb";
@@ -70,22 +71,17 @@ export function Changelog() {
 
   return (
     <>
-      <Helmet>
-        <title>{isFr ? "Mises à jour | EverydayTools Hub" : "Changelog | EverydayTools Hub"}</title>
-        <meta
-          name="description"
-          content={
-            isFr
-              ? "Journal des évolutions d'EverydayTools Hub : nouveaux moteurs natifs, optimisation des performances et respect de votre vie privée."
-              : "Product changelog for EverydayTools Hub: native conversion engines, speed optimizations, and privacy hardening."
-          }
-        />
-        <meta name="robots" content="index, follow" />
-        <link rel="canonical" href={`https://everydaytools.qzz.io${isFr ? "/fr/changelog" : "/en/changelog"}`} />
-        <link rel="alternate" hrefLang="en" href="https://everydaytools.qzz.io/en/changelog" />
-        <link rel="alternate" hrefLang="fr" href="https://everydaytools.qzz.io/fr/changelog" />
-        <link rel="alternate" hrefLang="x-default" href="https://everydaytools.qzz.io/en/changelog" />
-      </Helmet>
+      <SeoHead
+        title={isFr ? `Mises à jour | ${SITE_CONFIG.name}` : `Changelog | ${SITE_CONFIG.name}`}
+        description={
+          isFr
+            ? `Journal des évolutions d'${SITE_CONFIG.name} : nouveaux moteurs natifs, optimisation des performances et respect de votre vie privée.`
+            : `Product changelog for ${SITE_CONFIG.name}: native conversion engines, speed optimizations, and privacy hardening.`
+        }
+        enPath="/en/changelog"
+        frPath="/fr/changelog"
+        isFr={isFr}
+      />
 
       <main className="w-full min-h-[calc(100vh-140px)] bg-transparent text-foreground">
         <div className="container-wide" style={{ paddingTop: "28px", paddingBottom: "96px" }}>
@@ -100,8 +96,8 @@ export function Changelog() {
             </h1>
             <p className="text-base sm:text-lg text-muted-foreground font-normal max-w-2xl mt-3 text-pretty leading-relaxed">
               {isFr
-                ? "L'évolution continue d'EverydayTools Hub : nouveaux moteurs natifs, gains de rapidité et renforcement de la confidentialité."
-                : "Continuous evolution of EverydayTools Hub: native engines, performance speedups, and privacy hardening."}
+                ? `L'évolution continue d'${SITE_CONFIG.name} : nouveaux moteurs natifs, gains de rapidité et renforcement de la confidentialité.`
+                : `Continuous evolution of ${SITE_CONFIG.name}: native engines, performance speedups, and privacy hardening.`}
             </p>
           </header>
 

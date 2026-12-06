@@ -1,8 +1,9 @@
 # EverydayTools Hub
 
-> EverydayTools Hub is a privacy-first suite of free online tools for converting, compressing, editing, and inspecting documents, images, and files. Client-side processing runs in browser RAM via WebAssembly and Web Workers whenever possible, while heavy conversions run in isolated ephemeral sandboxes with zero data retention and no account required.
+> EverydayTools Hub is a privacy-first suite of 114 free online tools for converting, compressing, editing, and inspecting documents, images, and files. Client-side processing runs in browser RAM via WebAssembly and Web Workers whenever possible, while heavy conversions run in isolated ephemeral sandboxes with zero data retention and no account required.
 
 - Canonical URL: https://everydaytools.qzz.io
+- Total Active Tools: 114
 - Licensing: Free for commercial and personal use
 - Pricing: $0 / Free Forever (see [Pricing Details](https://everydaytools.qzz.io/pricing.md))
 - Full Technical Specification: [llms-full.txt](https://everydaytools.qzz.io/llms-full.txt)
@@ -12,36 +13,61 @@
 ## Core Capabilities & Tool Categories
 
 ### PDF Tools
-- [Convert PDF to Word](https://everydaytools.qzz.io/en/convert-pdf-to-word): Convert PDF documents into editable Microsoft Word (.docx) files.
-- [Convert PDF to Images](https://everydaytools.qzz.io/en/convert-pdf-to-image): Extract or convert PDF pages to high-resolution PNG, JPG, or WebP.
-- [Compress PDF](https://everydaytools.qzz.io/en/compress-pdf): Reduce PDF file sizes with customizable quality tiers.
-- [Merge PDF](https://everydaytools.qzz.io/en/merge-pdf): Combine multiple PDF documents into a single ordered PDF.
-- [Split PDF](https://everydaytools.qzz.io/en/split-pdf): Separate PDF pages into individual documents or extract page ranges.
-- [Rotate PDF](https://everydaytools.qzz.io/en/rotate-pdf): Rotate pages permanently clockwise, counter-clockwise, or 180 degrees.
-- [Protect PDF](https://everydaytools.qzz.io/en/protect-pdf): Encrypt PDF documents with military-grade AES-256 passwords.
-- [Unlock PDF](https://everydaytools.qzz.io/en/unlock-pdf): Remove password protection and printing/editing restrictions from PDFs.
-- [Watermark PDF](https://everydaytools.qzz.io/en/watermark-pdf): Add text or image stamps, copyright marks, and page numbers.
-- [Convert PDF to PDF/A](https://everydaytools.qzz.io/en/convert-pdf-to-pdfa): Standardize PDFs for long-term archiving (PDF/A-1b, PDF/A-2b).
-- [Convert PDF to EPUB](https://everydaytools.qzz.io/en/convert-pdf-to-epub): Transform PDF documents into reflowable e-books.
-- [Convert PDF to Text](https://everydaytools.qzz.io/en/convert-pdf-to-text): Extract raw and formatted plain text from PDF pages.
+- [PDF to Word](https://everydaytools.qzz.io/en/convert-pdf-to-word): Converts your PDF into an editable DOCX file. Good for filling out forms or editing documents someone sent you without the source file.
+- [PDF to Text](https://everydaytools.qzz.io/en/convert-pdf-to-text): Pulls all the text out of a PDF into a plain .txt file. Strips all formatting. Useful when you just need the words without the layout.
+- [PDF to HTML](https://everydaytools.qzz.io/en/convert-pdf-to-html): Converts PDF content into HTML markup you can paste into a webpage or CMS. Results vary depending on how the original PDF was structured.
+- [PDF to EPUB](https://everydaytools.qzz.io/en/convert-pdf-to-epub): Turns a PDF into an EPUB file readable on Kindle, Apple Books, or any e-reader. Works best on text-heavy documents without complex layouts.
+- [Compress PDF](https://everydaytools.qzz.io/en/compress-pdf): Reduces PDF file size without visibly degrading the content. Good for trimming files that are too large to email or upload.
+- [Merge PDFs](https://everydaytools.qzz.io/en/merge-pdf): Combines multiple PDF files into one document. Drag to reorder them before merging if the sequence matters.
+
+### Word & Document Tools
+- [Word to PDF](https://everydaytools.qzz.io/en/convert-word-to-pdf): Converts DOCX files to PDF in your browser. Useful for sharing documents that should look the same regardless of what software the recipient uses.
+- [Word to Text](https://everydaytools.qzz.io/en/convert-word-to-text): Pulls the plain text out of a DOCX file. Strips all formatting, styles, and layout: just the words.
+- [Word to HTML](https://everydaytools.qzz.io/en/convert-word-to-html): Converts a DOCX file to HTML markup. Helpful when you are putting document content into a webpage or blog post.
+- [Word to EPUB](https://everydaytools.qzz.io/en/convert-word-to-epub): Turns a DOCX document into an EPUB e-book. Best results with straightforward documents that use headings and paragraphs.
+- [Word to Markdown](https://everydaytools.qzz.io/en/convert-word-to-markdown): Converts DOCX files to Markdown. Translates headings, bold, italic, lists, and tables where the structure allows.
+- [HTML to Markdown](https://everydaytools.qzz.io/en/convert-html-to-markdown): Converts HTML into clean Markdown text. Strips tags and turns the structure into readable Markdown syntax.
+
+### Excel & CSV Spreadsheets
+- [Excel to PDF](https://everydaytools.qzz.io/en/convert-excel-to-pdf): Converts Excel spreadsheets to PDF cleanly. Each sheet becomes a page in the output file.
+- [Excel to CSV](https://everydaytools.qzz.io/en/convert-excel-to-csv): Exports Excel sheets as comma-separated CSV files. One sheet becomes one CSV file.
+- [CSV to Excel](https://everydaytools.qzz.io/en/convert-csv-to-excel): Converts a CSV file into an Excel .xlsx workbook. Column types are detected automatically where possible.
+- [CSV to JSON](https://everydaytools.qzz.io/en/convert-csv-to-json): Converts CSV spreadsheet files into structured JSON objects or arrays.
+- [JSON to CSV](https://everydaytools.qzz.io/en/convert-json-to-csv): Converts JSON data structures and arrays into CSV spreadsheet format in your browser.
+- [CSV Viewer](https://everydaytools.qzz.io/en/csv-file-viewer): Loads a CSV and displays it as a sortable table. Nothing gets uploaded: the file stays in your browser the whole time.
+
+### PowerPoint & Presentations
+- [PowerPoint to PDF](https://everydaytools.qzz.io/en/convert-powerpoint-to-pdf): Converts PowerPoint files to PDF in your browser. Each slide becomes a page in the resulting document.
+- [PowerPoint to Images](https://everydaytools.qzz.io/en/convert-powerpoint-to-images): Exports each slide in a PowerPoint as a PNG image. Downloads as a ZIP file with all slides included.
+- [PDF to PowerPoint](https://everydaytools.qzz.io/en/convert-pdf-to-powerpoint): Converts each page of a PDF into a PowerPoint slide. Each page is placed as an image on its own slide.
 
 ### Image Tools
-- [Image Converter](https://everydaytools.qzz.io/en/convert-images-online): Convert between PNG, JPEG, WebP, AVIF, GIF, SVG, and ICO.
-- [Convert HEIC to JPG](https://everydaytools.qzz.io/en/convert-heic-to-jpg): Convert Apple iPhone HEIC/HEIF photos to universal JPEG/PNG.
-- [Compress Image](https://everydaytools.qzz.io/en/compress-image): Compress PNG, JPEG, and WebP images with Pareto compression.
-- [Resize Image](https://everydaytools.qzz.io/en/resize-image): Scale dimensions proportionally or to custom pixel dimensions.
-- [Crop Image](https://everydaytools.qzz.io/en/crop-image): Interactive aspect ratio cropping (1:1, 16:9, 4:3, custom).
-- [Background Remover](https://everydaytools.qzz.io/en/remove-background): AI-powered foreground separation with local ONNX models and optional zero-retention fallback.
+- [HEIC to JPG](https://everydaytools.qzz.io/en/convert-heic-to-jpg): Converts iPhone HEIC photos to JPEG. HEIC is common on Apple devices but most other apps and websites still do not open it.
+- [HEIC to PNG](https://everydaytools.qzz.io/en/convert-heic-to-png): Converts HEIC photos to PNG format. PNG gives lossless quality and works in basically every image viewer.
+- [HEIC to WebP](https://everydaytools.qzz.io/en/convert-heic-to-webp): Converts HEIC photos to WebP. WebP gives smaller file sizes than JPEG with similar visual quality.
+- [HEIC to PDF](https://everydaytools.qzz.io/en/convert-heic-to-pdf): Packages HEIC photos into a PDF document. Useful for sharing iPhone photos with people who need a PDF specifically.
+- [Compress Image](https://everydaytools.qzz.io/en/compress-image): Reduces image file size using a quality slider. Shows you the before and after file size as you adjust.
+- [Resize Image](https://everydaytools.qzz.io/en/resize-image): Resizes images by pixel dimensions or by percentage. You can lock the aspect ratio or stretch it freely.
 
 ### Privacy & Metadata Tools
-- [Metadata Cleaner](https://everydaytools.qzz.io/en/metadata-cleaner): Inspect and strip EXIF, GPS location, camera serials, and author tags.
-- [AI Text Scrubber](https://everydaytools.qzz.io/en/ai-text-scrubber): Remove zero-width characters, AI clichés, and formatting artifacts.
+- [Metadata Cleaner](https://everydaytools.qzz.io/en/clean-file-metadata): Strips EXIF, XMP, and document metadata from photos and PDFs before you share them. Removes GPS coordinates, device details, or author names embedded in files.
+- [AI Text Scrubber](https://everydaytools.qzz.io/en/remove-ai-text-watermarks): Removes invisible Unicode characters and patterns that some AI detection tools flag. Paste your text, clean it, and copy the result.
+- [File Checksum](https://everydaytools.qzz.io/en/file-checksum-calculator): Calculates SHA-256, SHA-1, SHA-384, or SHA-512 checksums for any file. Compare the result against a published hash to confirm a download was not corrupted.
 
-### Calculators & Utilities
-- [Password Generator](https://everydaytools.qzz.io/en/password-generator): Cryptographically secure entropy-based password creation.
-- [Speed Test](https://everydaytools.qzz.io/en/speed-test): Measure download, upload, ping, and jitter directly in the browser.
-- [Unit Converter](https://everydaytools.qzz.io/en/unit-converter): Precision unit conversions across length, mass, temperature, and data.
-- [Currency Converter](https://everydaytools.qzz.io/en/currency-converter): Live and cached currency exchange rate calculations.
+### Text & Developer Utilities
+- [JSON Formatter](https://everydaytools.qzz.io/en/json-formatter-validator): Formats and validates JSON in your browser. Also minifies it: paste pretty-printed JSON and get a compact single-line version, or the reverse.
+- [HTML Formatter](https://everydaytools.qzz.io/en/html-formatter-beautifier): Formats messy HTML into readable, indented code. Also minifies it when you need to strip whitespace before shipping.
+- [Base64 Encoder / Decoder](https://everydaytools.qzz.io/en/base64-encoder-decoder): Encodes text or files to Base64, or decodes Base64 back to readable text. Common in email attachments, data URIs, and API authentication headers.
+- [URL Encoder / Decoder](https://everydaytools.qzz.io/en/url-encoder-decoder): Encodes and decodes URL components in real time. Useful for dealing with query strings that contain special characters.
+- [Word & Character Counter](https://everydaytools.qzz.io/en/word-character-counter): Counts words, characters, sentences, and paragraphs as you type. Also gives a reading time estimate based on average reading pace.
+- [Lorem Ipsum Generator](https://everydaytools.qzz.io/en/lorem-ipsum-generator): Generates placeholder text for designs or prototypes. Set how many paragraphs, sentences, or words you need.
+
+### Calculators & Generators
+- [Password Generator](https://everydaytools.qzz.io/en/password-generator): Generates cryptographically random passwords using your browser's built-in secure randomness. Shows entropy in bits so you can see how strong each password actually is.
+- [Unit Converter](https://everydaytools.qzz.io/en/unit-converter): Converts between 200+ units across 13 categories: length, weight, temperature, area, volume, speed, and more. Results update as you type.
+- [Currency Converter](https://everydaytools.qzz.io/en/currency-converter): Live exchange rates for 170 currencies, refreshed hourly. Falls back to cached rates if you are offline or the API is slow.
+- [QR Code Generator](https://everydaytools.qzz.io/en/qr-code-generator): Creates QR codes from URLs, plain text, Wi-Fi credentials, or contact cards. Download as PNG or SVG.
+- [Internet Speed Test](https://everydaytools.qzz.io/en/internet-speed-test): Measures internet download speeds and response ping latency in real time.
 
 ## Privacy & Security Guarantees
 - Client-first & zero-retention architecture: Lightweight tools run directly in browser RAM via WebAssembly; heavy conversions execute in isolated ephemeral containers purged immediately after completion.

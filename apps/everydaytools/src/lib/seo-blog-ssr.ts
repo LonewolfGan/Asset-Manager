@@ -1,5 +1,6 @@
 import { BLOG_POSTS, type BlogPost, type ContentBlock } from "../config/blog-data";
 import { SEO_TOOLS, type Locale } from "../config/tools-seo-data";
+import { SITE_CONFIG } from "../config/site.config";
 import { sharedCss, buildNav, buildFooter, escHtml, safeJsonLd, BASE_URL } from "./seo-ssr";
 
 export const DEDICATED_BLOG_OG_SLUGS = new Set<string>();
@@ -63,10 +64,10 @@ export function generateBlogPostHtml(slug: string, locale: Locale): string | nul
     url: canonical,
     datePublished: post.publishedAt,
     dateModified: post.publishedAt,
-    author: { "@type": "Organization", name: "EverydayTools Hub", url: BASE_URL },
+    author: { "@type": "Organization", name: SITE_CONFIG.name, url: BASE_URL },
     publisher: {
       "@type": "Organization",
-      name: "EverydayTools Hub",
+      name: SITE_CONFIG.name,
       url: BASE_URL,
       logo: { "@type": "ImageObject", url: `${BASE_URL}/favicon.svg` },
     },
@@ -82,7 +83,7 @@ export function generateBlogPostHtml(slug: string, locale: Locale): string | nul
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${escHtml(title)} | EverydayTools Hub</title>
+  <title>${escHtml(title)} | ${escHtml(SITE_CONFIG.name)}</title>
   <meta name="description" content="${escHtml(description)}" />
   <link rel="canonical" href="${escHtml(canonical)}" data-rh="true" />
   <link rel="alternate" hreflang="en" href="${escHtml(enUrl)}" data-rh="true" />
@@ -92,7 +93,7 @@ export function generateBlogPostHtml(slug: string, locale: Locale): string | nul
   <meta property="og:description" content="${escHtml(description)}" />
   <meta property="og:url" content="${escHtml(canonical)}" />
   <meta property="og:type" content="article" />
-  <meta property="og:site_name" content="EverydayTools Hub" />
+  <meta property="og:site_name" content="${escHtml(SITE_CONFIG.name)}" />
   <meta property="og:locale" content="${ogLocale}" />
   <meta property="og:image" content="${getBlogOgImageUrl(locale, post.slug[locale])}" />
   <meta property="og:image:width" content="1200" />

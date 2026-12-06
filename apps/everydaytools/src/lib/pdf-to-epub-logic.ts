@@ -1,5 +1,6 @@
 import { downloadBlob } from '@/lib/download';
 import type { ConversionFormat } from '@/components/conversion';
+import { SITE_CONFIG } from '@/config/site.config';
 
 export interface PdfToEpubResult {
   blob: Blob;
@@ -103,7 +104,7 @@ export async function convertPdfToEpub(file: File, isFr = false): Promise<PdfToE
     epubBuffer = await epubGen(
       {
         title: bookTitle,
-        author: 'EverydayTools',
+        author: SITE_CONFIG.shortName,
       },
       chapters
     );
@@ -112,7 +113,7 @@ export async function convertPdfToEpub(file: File, isFr = false): Promise<PdfToE
     const epubInstance = new EPubClass(
       {
         title: bookTitle,
-        author: 'EverydayTools',
+        author: SITE_CONFIG.shortName,
       },
       chapters
     );

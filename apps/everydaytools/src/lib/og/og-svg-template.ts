@@ -1,4 +1,5 @@
 import type { OgCardData } from "./og-types";
+import { SITE_CONFIG } from "../../config/site.config";
 
 // Unicode property escape regex matching all emojis, flags, keycaps, and pictographs
 const EMOJI_REGEX = /[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{FE00}-\u{FE0F}\u{200D}]/gu;
@@ -100,10 +101,10 @@ export function generateOgSvg(data: OgCardData): string {
     <rect x="8" y="23" width="20" height="4" rx="1.5" fill="#FFFFFF"/>
 
     <!-- Brand Typography -->
-    <text x="48" y="25" fill="#FAFAFA" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, sans-serif" font-size="20" font-weight="600" letter-spacing="-0.02em">EverydayTools</text>
+    <text x="48" y="25" fill="#FAFAFA" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, sans-serif" font-size="20" font-weight="600" letter-spacing="-0.02em">${SITE_CONFIG.shortName}</text>
 
     <!-- Subdued Domain Indicator -->
-    <text x="1032" y="24" fill="#52525b" font-family="monospace" font-size="13" font-weight="500" letter-spacing="0.05em" text-anchor="end">everydaytools.qzz.io</text>
+    <text x="1032" y="24" fill="#52525b" font-family="monospace" font-size="13" font-weight="500" letter-spacing="0.05em" text-anchor="end">${SITE_CONFIG.domain}</text>
   </g>
 
   <!-- Hairline Separator under Header -->

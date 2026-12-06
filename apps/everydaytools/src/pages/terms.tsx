@@ -1,9 +1,10 @@
-import { Helmet } from 'react-helmet-async';
 import { useLocale } from '@/hooks/use-locale';
+import { SeoHead } from '@/components/SeoHead';
 import { LegalPageLayout } from '@/components/legal/LegalPageLayout';
 import { getTermsFrenchSections } from '@/components/legal/TermsFrench';
 import { getTermsEnglishSections } from '@/components/legal/TermsEnglish';
 import { SITE_CONFIG } from '@/config/site.config';
+import { tools } from '@/config/tools.config';
 
 export default function Terms() {
   const { isFr } = useLocale();
@@ -12,22 +13,17 @@ export default function Terms() {
 
   return (
     <>
-      <Helmet>
-        <title>{isFr ? "Conditions d'utilisation | EverydayTools Hub" : "Terms of Service | EverydayTools Hub"}</title>
-        <meta
-          name="description"
-          content={
-            isFr
-              ? "Conditions d'utilisation d'EverydayTools Hub : cadre d'utilisation libre, traitement éphémère et respect absolu de vos données."
-              : "Terms of Service for EverydayTools Hub: free access, ephemeral data processing, and full file sovereignty."
-          }
-        />
-        <meta name="robots" content="index, follow" />
-        <link rel="canonical" href={`https://everydaytools.qzz.io${isFr ? '/fr/terms' : '/en/terms'}`} />
-        <link rel="alternate" hrefLang="en" href="https://everydaytools.qzz.io/en/terms" />
-        <link rel="alternate" hrefLang="fr" href="https://everydaytools.qzz.io/fr/terms" />
-        <link rel="alternate" hrefLang="x-default" href="https://everydaytools.qzz.io/en/terms" />
-      </Helmet>
+      <SeoHead
+        title={isFr ? `Conditions d'utilisation | ${SITE_CONFIG.name}` : `Terms of Service | ${SITE_CONFIG.name}`}
+        description={
+          isFr
+            ? `Conditions d'utilisation d'${SITE_CONFIG.name} : cadre d'utilisation libre, traitement éphémère et respect absolu de vos données.`
+            : `Terms of Service for ${SITE_CONFIG.name}: free access, ephemeral data processing, and full file sovereignty.`
+        }
+        enPath="/en/terms"
+        frPath="/fr/terms"
+        isFr={isFr}
+      />
 
       <LegalPageLayout
         title={isFr ? "Conditions d'utilisation" : "Terms of Service"}
@@ -36,14 +32,14 @@ export default function Terms() {
         summaryPoints={
           isFr
             ? [
-                "Accès 100% gratuit et sans compte requis pour l'ensemble des 114 outils.",
+                `Accès 100% gratuit et sans compte requis pour l'ensemble des ${tools.length} outils.`,
                 "Traitement éphémère : vos fichiers sont traités en mémoire locale ou purgés automatiquement sous 15 minutes sur nos serveurs.",
                 "Vous conservez l'entière propriété intellectuelle et les droits d'auteur sur vos fichiers traités.",
                 "Usage responsable : interdiction formelle des scripts abusifs, surcharges et contenus malveillants.",
                 "Transparence totale : aucune conservation de fichier, aucune revente de données.",
               ]
             : [
-                "100% free access with no account, subscription, or credit card required across all 114 tools.",
+                `100% free access with no account, subscription, or credit card required across all ${tools.length} tools.`,
                 "Ephemeral processing: files are kept in local memory or isolated in temporary sandboxes wiped within 15 minutes.",
                 "Full ownership: you retain 100% copyright and intellectual property rights over your data.",
                 "Responsible usage: automated abuse, scraping, and harmful payloads are strictly prohibited.",

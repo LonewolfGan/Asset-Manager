@@ -9,7 +9,7 @@ export const getTermsEnglishSections = (): LegalSection[] => [
     content: (
       <>
         <p>
-          By accessing EverydayTools Hub or using any of our tools, you agree to be bound by these Terms of Service.
+          By accessing {SITE_CONFIG.name} or using any of our tools, you agree to be bound by these Terms of Service.
         </p>
         <p>
           If you do not agree to these terms, please do not use the service. Access to our tools is free and does not
@@ -24,7 +24,7 @@ export const getTermsEnglishSections = (): LegalSection[] => [
     content: (
       <>
         <p>
-          EverydayTools Hub provides a curated collection of digital productivity utilities, including PDF manipulation,
+          {SITE_CONFIG.name} provides a curated collection of digital productivity utilities, including PDF manipulation,
           multimedia conversion, data optimization, and developer calculators.
         </p>
         <p>
@@ -71,7 +71,7 @@ export const getTermsEnglishSections = (): LegalSection[] => [
     title: '4. Acceptable use',
     content: (
       <>
-        <p>You agree to use EverydayTools Hub responsibly and ethically:</p>
+        <p>You agree to use {SITE_CONFIG.name} responsibly and ethically:</p>
         <ul>
           <li>Do not submit malicious files, harmful payloads, or unlawful materials.</li>
           <li>Do not attempt to disrupt, overload, or degrade the platform infrastructure through automated denial-of-service attacks.</li>
@@ -87,7 +87,7 @@ export const getTermsEnglishSections = (): LegalSection[] => [
     content: (
       <>
         <p>
-          EverydayTools Hub&apos;s source code, application interface, branding, and design elements are protected by intellectual
+          {SITE_CONFIG.name}&apos;s source code, application interface, branding, and design elements are protected by intellectual
           property rights.
         </p>
         <p>
@@ -117,7 +117,7 @@ export const getTermsEnglishSections = (): LegalSection[] => [
     content: (
       <>
         <p>
-          To the maximum extent permitted by applicable law, EverydayTools Hub and its maintainers shall not be liable for any
+          To the maximum extent permitted by applicable law, {SITE_CONFIG.name} and its maintainers shall not be liable for any
           indirect, incidental, or consequential damages (including loss of data or revenue) arising out of the use or inability
           to use our tools.
         </p>

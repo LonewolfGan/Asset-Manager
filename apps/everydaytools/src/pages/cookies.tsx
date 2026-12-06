@@ -1,6 +1,6 @@
 import React from "react";
-import { Helmet } from "react-helmet-async";
 import { useLocale } from "@/hooks/use-locale";
+import { SeoHead } from "@/components/SeoHead";
 import { LegalPageLayout } from "@/components/legal/LegalPageLayout";
 import { getCookiesFrenchSections } from "@/components/legal/CookiesFrench";
 import { getCookiesEnglishSections } from "@/components/legal/CookiesEnglish";
@@ -25,22 +25,17 @@ export function Cookies() {
 
   return (
     <>
-      <Helmet>
-        <title>{isFr ? "Politique des cookies et traceurs | EverydayTools Hub" : "Cookie & Tracker Policy | EverydayTools Hub"}</title>
-        <meta
-          name="description"
-          content={
-            isFr
-              ? "Politique de transparence sur les cookies et le stockage local d'EverydayTools Hub, conforme CNIL et RGPD."
-              : "Transparency policy regarding cookies and client-side storage for EverydayTools Hub, compliant with CNIL and GDPR."
-          }
-        />
-        <meta name="robots" content="index, follow" />
-        <link rel="canonical" href={`https://everydaytools.qzz.io${isFr ? "/fr/cookies" : "/en/cookies"}`} />
-        <link rel="alternate" hrefLang="en" href="https://everydaytools.qzz.io/en/cookies" />
-        <link rel="alternate" hrefLang="fr" href="https://everydaytools.qzz.io/fr/cookies" />
-        <link rel="alternate" hrefLang="x-default" href="https://everydaytools.qzz.io/en/cookies" />
-      </Helmet>
+      <SeoHead
+        title={isFr ? `Politique des cookies et traceurs | ${SITE_CONFIG.name}` : `Cookie & Tracker Policy | ${SITE_CONFIG.name}`}
+        description={
+          isFr
+            ? `Politique de transparence sur les cookies et le stockage local d'${SITE_CONFIG.name}, conforme CNIL et RGPD.`
+            : `Transparency policy regarding cookies and client-side storage for ${SITE_CONFIG.name}, compliant with CNIL and GDPR.`
+        }
+        enPath="/en/cookies"
+        frPath="/fr/cookies"
+        isFr={isFr}
+      />
       <LegalPageLayout
         title={isFr ? "Politique des cookies et traceurs" : "Cookie & Tracker Policy"}
         effectiveDate={isFr ? "7 novembre 2026" : "November 7, 2026"}

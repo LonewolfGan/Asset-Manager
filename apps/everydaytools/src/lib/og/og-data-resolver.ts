@@ -1,5 +1,7 @@
 import type { OgCardData } from "./og-types";
 import type { ToolSeoEntry, Locale } from "../../config/tools-seo-data";
+import { tools } from "../../config/tools.config";
+import { SITE_CONFIG } from "../../config/site.config";
 import type { BlogPost } from "../../config/blog-data";
 
 function inferCategory(slug: string, locale: Locale): string {
@@ -75,12 +77,12 @@ export function resolveBlogOgData(post: BlogPost, locale: Locale): OgCardData {
 
 export function resolveHomeOgData(locale: Locale): OgCardData {
   const title = locale === "fr"
-    ? "EverydayTools Hub : Outils Documents et Médias 100% Privés dans votre Navigateur"
-    : "EverydayTools Hub: Private, In-Browser Developer and Document Utilities";
+    ? `${SITE_CONFIG.name} : Outils Documents et Médias 100% Privés dans votre Navigateur`
+    : `${SITE_CONFIG.name}: Private, In-Browser Developer and Document Utilities`;
   const category = "PLATFORM HUB";
   const badges = locale === "fr"
-    ? ["85+ OUTILS LOCAUX", "ZERO STOCKAGE CLOUD", "GRATUIT ET SANS COMPTE"]
-    : ["85+ LOCAL TOOLS", "ZERO CLOUD RETENTION", "FREE & NO SIGNUP"];
+    ? [`${tools.length} OUTILS LOCAUX`, "ZERO STOCKAGE CLOUD", "GRATUIT ET SANS COMPTE"]
+    : [`${tools.length} LOCAL TOOLS`, "ZERO CLOUD RETENTION", "FREE & NO SIGNUP"];
 
   return {
     type: "home",

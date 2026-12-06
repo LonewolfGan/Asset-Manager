@@ -2,6 +2,7 @@ import { Link } from 'wouter';
 import { useLocale } from '@/hooks/use-locale';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { BrandLogo } from '@/components/brand/BrandLogo';
+import { SITE_CONFIG } from '@/config/site.config';
 import { getLocalizedHomePath, getLocalizedToolPath, getLocalizedTrustPath } from '@/lib/localized-routes';
 
 const TOOL_COLUMNS_KEYS = [
@@ -92,7 +93,7 @@ export default function Footer() {
               color: 'var(--text-primary)',
               letterSpacing: '-0.02em',
             }}>
-              EverydayTools
+              {SITE_CONFIG.shortName}
             </span>
           </Link>
           <p style={{
@@ -106,7 +107,7 @@ export default function Footer() {
           </p>
           <div style={{ marginTop: 16, width: '100%', maxWidth: 250 }}>
             <a
-              href="https://ko-fi.com/everydaytools"
+              href={SITE_CONFIG.social.kofiUrl}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Support me on Ko-fi"
@@ -174,7 +175,7 @@ export default function Footer() {
         }}
       >
         <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)' }}>
-          &copy; {new Date().getFullYear()} EverydayTools Hub. {t.footer.rights}
+          &copy; {new Date().getFullYear()} {SITE_CONFIG.name}. {t.footer.rights}
         </span>
         <nav style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: isMobile ? '8px 20px' : 24 }}>
           {footerLinks.map((l) => (
@@ -236,7 +237,7 @@ export default function Footer() {
             maskSize: '7px 7px',
           }}
         >
-          EVERYDAYTOOLS
+          {SITE_CONFIG.shortName.toUpperCase()}
         </span>
       </div>
     </footer>

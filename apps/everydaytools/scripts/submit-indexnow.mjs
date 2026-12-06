@@ -16,7 +16,26 @@ import { fileURLToPath } from 'url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
-const DEFAULT_HOST = 'everydaytools.qzz.io';
+
+function resolveDefaultHost() {
+  const envUrl = process.env.VITE_SITE_URL?.trim();
+  if (envUrl) {
+    try {
+      return new URL(envUrl).hostname;
+    } catch {
+      // fall through to site.config.ts
+    }
+  }
+  const configPath = resolve(ROOT, 'src/config/site.config.ts');
+  if (existsSync(configPath)) {
+    const src = readFileSync(configPath, 'utf-8');
+    const match = src.match(/const\s+DEFAULT_DOMAIN\s*=\s*["']([^"']+)["']/);
+    if (match) return match[1];
+  }
+  return 'everydaytools.qzz.io';
+}
+
+const DEFAULT_HOST = resolveDefaultHost();
 const INDEXNOW_API_ENDPOINT = 'https://api.indexnow.org/indexnow';
 
 /**
@@ -39,6 +58,16 @@ export function getIndexNowKey(publicDir = resolve(ROOT, 'public')) {
 }
 
 /**
+ * Extracts all unique URLs from sitemap XML content and ensures root URL is included.
+ */
+export function extractUrlsFromSitemapXml(xmlContent, host = DEFAULT_HOST) {
+  const locMatches = [...xmlContent.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
+  const urls = new Set(locMatches);
+  urls.add(`https://${host}/`);
+  return Array.from(urls);
+}
+
+/**
  * Extracts all unique URLs from sitemap.xml and ensures root URL is included.
  */
 export function getIndexNowUrls(sitemapPath = resolve(ROOT, 'public/sitemap.xml'), host = DEFAULT_HOST) {
@@ -47,12 +76,20 @@ export function getIndexNowUrls(sitemapPath = resolve(ROOT, 'public/sitemap.xml'
   }
 
   const xmlContent = readFileSync(sitemapPath, 'utf-8');
-  const locMatches = [...xmlContent.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
+  return extractUrlsFromSitemapXml(xmlContent, host);
+}
 
-  const urls = new Set(locMatches);
-  urls.add(`https://${host}/`);
-
-  return Array.from(urls);
+/**
+ * Fetches live sitemap.xml from production host after deploy.
+ */
+export async function getLiveSitemapUrls(host = DEFAULT_HOST) {
+  const sitemapUrl = `https://${host}/sitemap.xml`;
+  const res = await fetch(sitemapUrl);
+  if (!res.ok) {
+    throw new Error(`Failed to fetch live sitemap at ${sitemapUrl} (HTTP ${res.status})`);
+  }
+  const xmlContent = await res.text();
+  return extractUrlsFromSitemapXml(xmlContent, host);
 }
 
 /**
@@ -80,10 +117,13 @@ export async function submitToIndexNow({
   urls,
   endpoint = INDEXNOW_API_ENDPOINT,
   dryRun = false,
+  live = false,
 } = {}) {
   const publicDir = resolve(ROOT, 'public');
   const resolvedKey = key || getIndexNowKey(publicDir);
-  const resolvedUrls = urls || getIndexNowUrls(resolve(publicDir, 'sitemap.xml'), host);
+  const resolvedUrls =
+    urls ||
+    (live ? await getLiveSitemapUrls(host) : getIndexNowUrls(resolve(publicDir, 'sitemap.xml'), host));
 
   const payload = buildIndexNowPayload({
     host,
@@ -136,7 +176,8 @@ export async function submitToIndexNow({
 const isCLI = process.argv[1] && process.argv[1].endsWith('submit-indexnow.mjs');
 if (isCLI) {
   const isDryRun = process.argv.includes('--dry-run');
-  submitToIndexNow({ dryRun: isDryRun })
+  const isLive = process.argv.includes('--live');
+  submitToIndexNow({ dryRun: isDryRun, live: isLive })
     .then((result) => {
       if (!result.ok && !isDryRun && result.status !== 403) {
         process.exitCode = 1;

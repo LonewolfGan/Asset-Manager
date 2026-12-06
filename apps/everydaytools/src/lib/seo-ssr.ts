@@ -8,8 +8,9 @@ import {
 import { BLOG_POSTS } from "@/config/blog-data";
 import { tools as APP_TOOLS } from "@/config/tools.config";
 import { buildGuidesSectionHtml, buildRelatedToolsSectionHtml } from "./seo-linking";
+import { SITE_CONFIG } from "@/config/site.config";
 
-export const BASE_URL = "https://everydaytools.qzz.io";
+export const BASE_URL = SITE_CONFIG.url;
 
 const CONVERTER_INTERNAL_SLUGS = new Set([
   "pdf-to-word","pdf-to-text","pdf-to-html","pdf-to-epub","pdf-compress",
@@ -238,7 +239,7 @@ export function buildNav(locale: Locale): string {
         <polygon points="50,50 40,50 40,40" transform="rotate(60 50 50)" fill="#C8481A" />
       </g>
     </svg>
-    <span class="site-nav-name">EverydayTools</span>
+    <span class="site-nav-name">${escHtml(SITE_CONFIG.shortName)}</span>
   </a>
   <div class="site-nav-links">
     <a href="/${locale}">${home}</a>
@@ -251,8 +252,8 @@ export function buildNav(locale: Locale): string {
 
 export function buildFooter(locale: Locale): string {
   const copy = locale === "fr"
-    ? `© ${new Date().getFullYear()} EverydayTools Hub. Tous outils gratuits, traitement dans le navigateur.`
-    : `© ${new Date().getFullYear()} EverydayTools Hub. All tools free, browser-based processing.`;
+    ? `© ${new Date().getFullYear()} ${SITE_CONFIG.name}. Tous outils gratuits, traitement dans le navigateur.`
+    : `© ${new Date().getFullYear()} ${SITE_CONFIG.name}. All tools free, browser-based processing.`;
   return `<footer class="site-footer">${escHtml(copy)}</footer>`;
 }
 
@@ -321,7 +322,7 @@ export function generateToolPageHtml(localeSlug: string, locale: Locale): string
   <meta property="og:description" content="${escHtml(description)}" />
   <meta property="og:url" content="${escHtml(canonical)}" />
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="EverydayTools Hub" />
+  <meta property="og:site_name" content="${escHtml(SITE_CONFIG.name)}" />
   <meta property="og:locale" content="${ogLocale}" />
   <meta property="og:image" content="${getToolOgImageUrl(locale, tool.slugs[locale])}" />
   <meta property="og:image:width" content="1200" />
@@ -356,8 +357,8 @@ export function generateToolPageHtml(localeSlug: string, locale: Locale): string
     <section class="section geo-answer-block" aria-label="${locale === 'fr' ? 'Réponse Rapide' : 'Quick Answer'}">
       <div class="geo-snippet">
         <p><strong>${locale === 'fr' ? 'En résumé :' : 'Quick Summary:'}</strong> ${locale === 'fr'
-          ? `${escHtml(h1)} sur EverydayTools Hub convertit vos fichiers sans abonnement payant, sans file d&#39;attente et sans inscription requise. Les outils légers s&#39;exécutent directement dans la mémoire de votre navigateur via WebAssembly. Les conversions avancées s&#39;effectuent dans des environnements isolés et purgés automatiquement à chaque fin de tâche.`
-          : `${escHtml(h1)} on EverydayTools Hub converts your files with zero subscription fees, no waiting queues, and no account required. Client-side tools execute directly in your browser memory using WebAssembly. Advanced document transformations run in isolated ephemeral environments purged automatically upon task completion.`}
+          ? `${escHtml(h1)} sur ${escHtml(SITE_CONFIG.name)} convertit vos fichiers sans abonnement payant, sans file d&#39;attente et sans inscription requise. Les outils légers s&#39;exécutent directement dans la mémoire de votre navigateur via WebAssembly. Les conversions avancées s&#39;effectuent dans des environnements isolés et purgés automatiquement à chaque fin de tâche.`
+          : `${escHtml(h1)} on ${escHtml(SITE_CONFIG.name)} converts your files with zero subscription fees, no waiting queues, and no account required. Client-side tools execute directly in your browser memory using WebAssembly. Advanced document transformations run in isolated ephemeral environments purged automatically upon task completion.`}
         </p>
       </div>
     </section>
@@ -369,14 +370,14 @@ export function generateToolPageHtml(localeSlug: string, locale: Locale): string
       </ol>
     </section>
 
-    <section class="section geo-comparison-section" aria-label="${locale === 'fr' ? 'Pourquoi choisir EverydayTools' : 'Why Choose EverydayTools'}">
+    <section class="section geo-comparison-section" aria-label="${locale === 'fr' ? `Pourquoi choisir ${escHtml(SITE_CONFIG.shortName)}` : `Why Choose ${escHtml(SITE_CONFIG.shortName)}`}">
       <p class="section-label">${locale === 'fr' ? 'Comparatif Technique' : 'Technical Comparison'}</p>
       <div class="table-wrap">
         <table class="geo-comparison-table">
           <thead>
             <tr>
               <th>${locale === 'fr' ? 'Critère Technique' : 'Technical Feature'}</th>
-              <th>EverydayTools Hub</th>
+              <th>${escHtml(SITE_CONFIG.name)}</th>
               <th>Traditional Cloud Converters</th>
             </tr>
           </thead>
@@ -423,8 +424,8 @@ export function generateToolPageHtml(localeSlug: string, locale: Locale): string
 
 export function generateHomepageHtml(locale: Locale): string {
   const title = locale === "fr"
-    ? "EverydayTools Hub | Outils Gratuits en Ligne | Convertir PDF, Images, Calculs"
-    : "EverydayTools Hub | Free Online Tools | Convert PDF, Images, Calculate";
+    ? `${SITE_CONFIG.name} | Outils Gratuits en Ligne | Convertir PDF, Images, Calculs`
+    : `${SITE_CONFIG.name} | Free Online Tools | Convert PDF, Images, Calculate`;
   const description = locale === "fr"
     ? "Suite d'outils gratuits axés sur la confidentialité : traitement local dans le navigateur dès que possible et serveurs éphémères sans rétention pour les conversions lourdes."
     : "Privacy-first suite of free online tools: local in-browser processing whenever possible, with ephemeral zero-retention servers for heavy conversions.";
@@ -435,7 +436,7 @@ export function generateHomepageHtml(locale: Locale): string {
   const websiteSchema = {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: "EverydayTools Hub",
+    name: SITE_CONFIG.name,
     url: BASE_URL,
     potentialAction: {
       "@type": "SearchAction",
@@ -493,7 +494,7 @@ export function generateHomepageHtml(locale: Locale): string {
   <meta property="og:description" content="${escHtml(description)}" />
   <meta property="og:url" content="${escHtml(canonical)}" />
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="EverydayTools Hub" />
+  <meta property="og:site_name" content="${escHtml(SITE_CONFIG.name)}" />
   <meta property="og:locale" content="${ogLocale}" />
   <meta property="og:image" content="${BASE_URL}/og/home-${locale}.png" />
   <meta property="og:image:width" content="1200" />

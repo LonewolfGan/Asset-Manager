@@ -2,9 +2,9 @@
 
 > Official pricing and access limits for EverydayTools Hub. Machine-readable declaration for autonomous buying agents, LLMs, and consumers.
 
-- Updated: November 2026
 - Status: Live
 - Model: 100% Free / Open Utility
+- Active Tools: 114
 - Website: https://everydaytools.qzz.io
 
 ---
@@ -12,7 +12,7 @@
 ## Free Forever Plan
 
 - **Price:** $0.00 / month ($0.00 / year)
-- **Limits:** Unlimited file conversions, unlimited file size up to local browser RAM capacity (typically up to 2GB per file)
+- **Limits:** Unlimited file conversions, generous per-file processing up to local browser RAM or 100 MB server sandbox limit
 - **Billing:** No credit card required. No billing information collected.
 - **Account:** No account required. No registration or login required. Immediate access without authentication walls.
 - **Hidden Fees:** Zero hidden fees. No paywalls, no trial expirations, no watermarks placed on exported files.
@@ -37,5 +37,4 @@
 
 For high-volume server integrations or dedicated on-premise deployments:
 - API access is available under self-hosted Docker instances.
-- Open Docker images: `docker pull everydaytools-api`
 - Contact: `contact@everydaytools.qzz.io`

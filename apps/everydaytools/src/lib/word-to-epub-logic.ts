@@ -1,6 +1,7 @@
 import mammoth from 'mammoth';
 import type { ConversionFormat } from '@/components/conversion';
 import { downloadBlob } from '@/lib/download';
+import { SITE_CONFIG } from '@/config/site.config';
 
 export interface WordToEpubResult {
   blob: Blob;
@@ -108,7 +109,7 @@ export async function convertWordToEpub(file: File, isFr = false): Promise<WordT
     epubBuffer = await epubGen(
       {
         title: bookTitle,
-        author: 'EverydayTools',
+        author: SITE_CONFIG.shortName,
       },
       chapters
     );
@@ -117,7 +118,7 @@ export async function convertWordToEpub(file: File, isFr = false): Promise<WordT
     const epubInstance = new EPubClass(
       {
         title: bookTitle,
-        author: 'EverydayTools',
+        author: SITE_CONFIG.shortName,
       },
       chapters
     );

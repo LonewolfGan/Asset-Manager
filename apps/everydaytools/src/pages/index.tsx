@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import { Helmet } from "react-helmet-async";
 import { useLocale } from "@/hooks/use-locale";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { SITE_CONFIG } from "@/config/site.config";
 import {
   WEBSITE_SCHEMA,
   ORGANIZATION_SCHEMA,
@@ -47,10 +48,10 @@ export default function DashboardHome() {
   return (
     <>
       <Helmet>
-        <link rel="canonical" href={`https://everydaytools.qzz.io/${locale.toLowerCase()}`} />
-        <link rel="alternate" hrefLang="en" href="https://everydaytools.qzz.io/en" />
-        <link rel="alternate" hrefLang="fr" href="https://everydaytools.qzz.io/fr" />
-        <link rel="alternate" hrefLang="x-default" href="https://everydaytools.qzz.io/en" />
+        <link rel="canonical" href={`${SITE_CONFIG.url}/${locale.toLowerCase()}`} />
+        <link rel="alternate" hrefLang="en" href={`${SITE_CONFIG.url}/en`} />
+        <link rel="alternate" hrefLang="fr" href={`${SITE_CONFIG.url}/fr`} />
+        <link rel="alternate" hrefLang="x-default" href={`${SITE_CONFIG.url}/en`} />
         <script type="application/ld+json">{JSON.stringify(WEBSITE_SCHEMA)}</script>
         <script type="application/ld+json">{JSON.stringify(ORGANIZATION_SCHEMA)}</script>
         <script type="application/ld+json">{JSON.stringify(ITEM_LIST_SCHEMA)}</script>

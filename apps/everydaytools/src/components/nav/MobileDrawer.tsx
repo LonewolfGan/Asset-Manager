@@ -7,6 +7,7 @@ import { trackLanguageChanged } from "@/lib/analytics";
 import { GROUPS, SLUG_ICON_MAP } from "@/config/top-nav-groups";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { KofiButton } from "@/components/KofiButton";
+import { SITE_CONFIG } from "@/config/site.config";
 
 export interface MobileDrawerProps {
   open: boolean;
@@ -41,7 +42,7 @@ export function MobileDrawer({ open, onClose, onOpenSearch, currentPath }: Mobil
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 20px", borderBottom: "1px solid var(--border)" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <BrandLogo size={22} />
-            <span style={{ fontFamily: "var(--font-display)", fontSize: "var(--text-sm)", fontWeight: 600, color: "var(--text-primary)", letterSpacing: "-0.02em" }}>EverydayTools</span>
+            <span style={{ fontFamily: "var(--font-display)", fontSize: "var(--text-sm)", fontWeight: 600, color: "var(--text-primary)", letterSpacing: "-0.02em" }}>{SITE_CONFIG.shortName}</span>
           </div>
           <button onClick={onClose} aria-label="Close menu" style={{ background: "none", border: "none", cursor: "pointer", padding: 4, color: "var(--text-secondary)", transition: "color 120ms ease" }}>
             <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>

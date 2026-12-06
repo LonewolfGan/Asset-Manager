@@ -10,6 +10,7 @@ import { NavDropdown } from "@/components/nav/NavDropdown";
 import { MobileDrawer } from "@/components/nav/MobileDrawer";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { KofiButton } from "@/components/KofiButton";
+import { SITE_CONFIG } from "@/config/site.config";
 
 function useOutsideClick(ref: React.RefObject<HTMLElement | null>, handler: () => void) {
   useEffect(() => {
@@ -73,7 +74,7 @@ export default function TopNav() {
           <Link href={getLocalizedHomePath(locale)} style={{ display: "flex", alignItems: "center", gap: 9, textDecoration: "none", flexShrink: 0, marginRight: 32, color: "var(--text-primary)" }}>
             <BrandLogo size={28} />
             <span style={{ fontFamily: "var(--font-display)", fontSize: "var(--text-base)", fontWeight: 600, color: "var(--text-primary)", letterSpacing: "-0.02em", lineHeight: 1 }}>
-              EverydayTools
+              {SITE_CONFIG.shortName}
             </span>
           </Link>
 

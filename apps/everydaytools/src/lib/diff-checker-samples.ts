@@ -1,6 +1,8 @@
 /**
  * Sample datasets for rapid comparison testing in Diff Checker
  */
+import { SITE_CONFIG } from '@/config/site.config';
+
 export const DIFF_SAMPLES = {
   text: {
     name: 'Texte narratif',
@@ -31,13 +33,13 @@ Cette version finale a été publiée en 2026.`,
   json: {
     name: 'Fichier JSON',
     a: `{
-  "name": "EverydayTools",
+  "name": "${SITE_CONFIG.shortName}",
   "version": "1.0.0",
   "features": ["pdf", "images"],
   "debug": true
 }`,
     b: `{
-  "name": "EverydayTools Pro",
+  "name": "${SITE_CONFIG.shortName} Pro",
   "version": "2.0.0",
   "features": ["pdf", "images", "formatters", "calculators"],
   "debug": false,

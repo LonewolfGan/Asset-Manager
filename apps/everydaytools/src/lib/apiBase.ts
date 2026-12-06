@@ -5,7 +5,7 @@
  *               → empty string → Vite proxy forwards /api/* to localhost:3001.
  *
  * Production (Vercel frontend + separate backend):
- *   Set VITE_API_URL=https://api.everydaytools.qzz.io in your Vercel
+ *   Set VITE_API_URL=https://api.<your-site-domain> in your Vercel
  *   environment variables. All /api/* calls will go to the production backend.
  *   VITE_API_BASE_URL is kept as a legacy alias.
  */
@@ -28,7 +28,7 @@ export async function apiUpload(path: string, formData: FormData): Promise<Respo
 /**
  * Use for pages with direct fetch('/api/...') calls.
  * apiUrl('/api/tools/pdf-compress') → '' + '/api/tools/pdf-compress' (dev)
- *                                   → 'https://api.everydaytools.qzz.io/api/tools/...' (prod)
+ *                                   → 'https://api.<your-site-domain>/api/tools/...' (prod)
  */
 export function apiUrl(path: string): string {
   return `${_host}${path}`;

@@ -15,6 +15,7 @@ import {
 import { renderQrToCanvas } from '@/lib/qr-code-canvas';
 import { exportQrPng, exportQrSvg, copyQrImageToClipboard } from '@/lib/qr-code-export';
 import { getAvailableIconSwatches } from '@/lib/qr-code-swatches';
+import { SITE_CONFIG } from '@/config/site.config';
 import { useQrIconPicker } from './use-qr-icon-picker';
 import { useQrHistory, QrHistorySnapshot } from './use-qr-history';
 
@@ -33,17 +34,17 @@ export function useQrCodeGeneratorState(options?: UseQrCodeGeneratorStateOptions
 
   // Mode Selection & Payload Inputs
   const [mode, setMode] = useState<InputMode>('url');
-  const [url, setUrl] = useState('https://everydaytools.qzz.io');
-  const [rawText, setRawText] = useState('EverydayTools — Fast, secure, privacy-first web utilities.');
+  const [url, setUrl] = useState(SITE_CONFIG.url);
+  const [rawText, setRawText] = useState(`${SITE_CONFIG.shortName} — Fast, secure, privacy-first web utilities.`);
   const [wifiSsid, setWifiSsid] = useState('Studio_Network_5G');
   const [wifiPass, setWifiPass] = useState('EverydaySecure2026');
   const [wifiEnc, setWifiEnc] = useState<WifiEnc>('WPA');
   const [showWifiPass, setShowWifiPass] = useState(false);
   const [vcardName, setVcardName] = useState('Alexandre Martin');
   const [vcardOrg, setVcardOrg] = useState('Design Studio');
-  const [vcardEmail, setVcardEmail] = useState('alexandre@everydaytools.app');
+  const [vcardEmail, setVcardEmail] = useState(SITE_CONFIG.emails.contact);
   const [vcardPhone, setVcardPhone] = useState('+33 6 12 34 56 78');
-  const [vcardUrl, setVcardUrl] = useState('https://everydaytools.qzz.io');
+  const [vcardUrl, setVcardUrl] = useState(SITE_CONFIG.url);
 
   // Styling & Customization States
   const [dotStyle, setDotStyle] = useState<DotStyle>('rounded');
@@ -84,16 +85,16 @@ export function useQrCodeGeneratorState(options?: UseQrCodeGeneratorStateOptions
 
   const initialSnapshot = useMemo<QrHistorySnapshot>(() => ({
     mode: 'url',
-    url: 'https://everydaytools.qzz.io',
-    rawText: 'EverydayTools — Fast, secure, privacy-first web utilities.',
+    url: SITE_CONFIG.url,
+    rawText: `${SITE_CONFIG.shortName} — Fast, secure, privacy-first web utilities.`,
     wifiSsid: 'Studio_Network_5G',
     wifiPass: 'EverydaySecure2026',
     wifiEnc: 'WPA',
     vcardName: 'Alexandre Martin',
     vcardOrg: 'Design Studio',
-    vcardEmail: 'alexandre@everydaytools.app',
+    vcardEmail: SITE_CONFIG.emails.contact,
     vcardPhone: '+33 6 12 34 56 78',
-    vcardUrl: 'https://everydaytools.qzz.io',
+    vcardUrl: SITE_CONFIG.url,
     fgColor: '#09090b',
     bgColor: '#ffffff',
     dotStyle: 'rounded',

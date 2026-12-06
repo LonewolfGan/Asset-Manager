@@ -1,4 +1,5 @@
 import React from 'react';
+import { SITE_CONFIG } from '@/config/site.config';
 
 /**
  * Official Ko-fi Cup Vector Icon
@@ -55,7 +56,7 @@ export function KofiButton({ className = '', forceFull = false }: KofiButtonProp
   if (forceFull) {
     return (
       <a
-        href="https://ko-fi.com/Q8M02AM18W"
+        href={SITE_CONFIG.social.kofiUrl}
         target="_blank"
         rel="noopener noreferrer"
         className={`inline-flex items-center active:scale-[0.98] transition-transform ${className}`}
@@ -76,7 +77,7 @@ export function KofiButton({ className = '', forceFull = false }: KofiButtonProp
 
   return (
     <a
-      href="https://ko-fi.com/Q8M02AM18W"
+      href={SITE_CONFIG.social.kofiUrl}
       target="_blank"
       rel="noopener noreferrer"
       className={`inline-flex items-center active:scale-[0.98] transition-transform ${className}`}

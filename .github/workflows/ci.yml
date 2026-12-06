@@ -1,0 +1,46 @@
+name: CI Verification & SEO Sync
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Hygiene, design rules & workspace typecheck
+        run: pnpm run check
+
+      - name: Verify generated SEO & AI discovery assets are in sync
+        run: pnpm run sync:seo:check
+
+      - name: Run repository script tests
+        run: node --test scripts/check-rules.test.mjs scripts/clean-codebase.test.mjs scripts/check-changelog-sync.test.mjs
+
+      - name: Verify smart changelog sync on tool catalog changes
+        run: pnpm run check:changelog
+
+      - name: Run full workspace test suite
+        run: pnpm test

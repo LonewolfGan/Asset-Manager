@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import React, { act } from 'react';
 import { createRoot, Root } from 'react-dom/client';
+import { SITE_CONFIG } from '@/config/site.config';
 import { KofiButton } from '@/components/KofiButton';
 import TopNav from '@/components/TopNav';
 import Footer from '@/components/Footer';
@@ -45,7 +46,7 @@ describe('Ko-fi Integration Suite (Header Official Badge / Mobile Cup & Footer R
 
     const link = container.querySelector('a');
     expect(link).not.toBeNull();
-    expect(link!.getAttribute('href')).toBe('https://ko-fi.com/Q8M02AM18W');
+    expect(link!.getAttribute('href')).toBe(SITE_CONFIG.social.kofiUrl);
     expect(link!.getAttribute('target')).toBe('_blank');
     expect(link!.getAttribute('rel')).toContain('noopener');
     expect(link!.getAttribute('rel')).toContain('noreferrer');
@@ -84,7 +85,7 @@ describe('Ko-fi Integration Suite (Header Official Badge / Mobile Cup & Footer R
         React.createElement(LocaleProvider, null, React.createElement(TopNav))
       );
     });
-    const kofiLink = container.querySelector('a[href="https://ko-fi.com/Q8M02AM18W"]');
+    const kofiLink = container.querySelector(`a[href="${SITE_CONFIG.social.kofiUrl}"]`);
     expect(kofiLink).not.toBeNull();
   });
 

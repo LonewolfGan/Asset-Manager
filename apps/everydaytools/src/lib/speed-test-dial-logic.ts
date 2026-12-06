@@ -1,3 +1,5 @@
+import { SITE_CONFIG } from '@/config/site.config';
+
 export interface DialTick {
   val: number;
   label: string;
@@ -57,7 +59,7 @@ export function formatSpeedReportSummary({
   isFr,
 }: SpeedReportOptions): string {
   return [
-    `everydaytools.qzz.io - ${isFr ? 'Test de Débit Internet' : 'Internet Speed Test'}`,
+    `${SITE_CONFIG.domain} - ${isFr ? 'Test de Débit Internet' : 'Internet Speed Test'}`,
     `• ${isFr ? 'Téléchargement' : 'Download'} : ${downloadSpeed.toFixed(1)} Mbps`,
     `• ${isFr ? 'Envoi' : 'Upload'} : ${uploadSpeed.toFixed(1)} Mbps`,
     `• ${isFr ? 'Latence (Ping)' : 'Latency (Ping)'} : ${ping} ms (${getLatencyVerdict(ping, isFr)})`,

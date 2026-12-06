@@ -57,7 +57,7 @@ export const tools = [
   {slug: 'txt-to-docx', title: 'Text to Word', description: 'Turns a plain .txt file into a Word document. Useful when someone needs a .docx but the content is already in a text file.', category: 'word', icon: FilePlus, formats: ['TXT','DOCX']},
 
   // Excel & Spreadsheets
-  {slug: 'excel-to-pdf', title: 'Excel to PDF', description: 'Converts Excel spreadsheets to PDF entirely in your browser. Each sheet becomes a page in the output file.', category: 'excel', icon: FileSpreadsheet, formats: ['XLSX','PDF']},
+  {slug: 'excel-to-pdf', title: 'Excel to PDF', description: 'Converts Excel spreadsheets to PDF cleanly. Each sheet becomes a page in the output file.', category: 'excel', icon: FileSpreadsheet, formats: ['XLSX','PDF']},
   {slug: 'excel-to-csv', title: 'Excel to CSV', description: 'Exports Excel sheets as comma-separated CSV files. One sheet becomes one CSV file.', category: 'excel', icon: AlignJustify, formats: ['XLSX','CSV']},
   {slug: 'csv-to-excel', title: 'CSV to Excel', description: 'Converts a CSV file into an Excel .xlsx workbook. Column types are detected automatically where possible.', category: 'excel', icon: LayoutGrid, formats: ['CSV','XLSX']},
   {slug: 'csv-to-json', title: 'CSV to JSON', description: 'Converts CSV spreadsheet files into structured JSON objects or arrays.', category: 'excel', icon: FileSpreadsheet, formats: ['CSV','JSON']},

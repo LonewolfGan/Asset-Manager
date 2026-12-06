@@ -1,0 +1,27 @@
+name: IndexNow Submit
+
+on:
+  deployment_status:
+  workflow_dispatch:
+
+jobs:
+  submit-indexnow:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' &&
+       github.event.deployment_status.environment == 'Production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout deployed commit
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Submit live sitemap URLs to IndexNow
+        run: node apps/everydaytools/scripts/submit-indexnow.mjs --live

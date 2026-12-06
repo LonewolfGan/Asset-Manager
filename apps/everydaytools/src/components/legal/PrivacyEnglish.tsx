@@ -9,7 +9,7 @@ export const getPrivacyEnglishSections = (): LegalSection[] => [
     content: (
       <>
         <p>
-          EverydayTools Hub operates under a strict engineering ethos: absolute user privacy and sovereign file control.
+          {SITE_CONFIG.name} operates under a strict engineering ethos: absolute user privacy and sovereign file control.
         </p>
         <p>
           We employ a client-first computing architecture whenever technologically viable. Daily productivity tools
@@ -49,7 +49,7 @@ export const getPrivacyEnglishSections = (): LegalSection[] => [
     content: (
       <>
         <p>
-          EverydayTools Hub does not include third-party advertising networks, invasive tracking pixels, or cross-site tracking scripts.
+          {SITE_CONFIG.name} does not include third-party advertising networks, invasive tracking pixels, or cross-site tracking scripts.
         </p>
         <p>
           To monitor platform stability and traffic volume responsibly, we utilize aggregated, privacy-first telemetry compliant with

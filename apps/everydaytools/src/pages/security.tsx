@@ -1,5 +1,5 @@
-import { Helmet } from 'react-helmet-async';
 import { useLocale } from '@/hooks/use-locale';
+import { SeoHead } from '@/components/SeoHead';
 import { LegalPageLayout } from '@/components/legal/LegalPageLayout';
 import { getSecurityFrenchSections } from '@/components/legal/SecurityFrench';
 import { getSecurityEnglishSections } from '@/components/legal/SecurityEnglish';
@@ -26,15 +26,13 @@ export default function Security() {
 
   return (
     <>
-      <Helmet>
-        <title>{isFr ? 'Sécurité & Signalement | EverydayTools Hub' : 'Security & Disclosure | EverydayTools Hub'}</title>
-        <meta name="description" content={isFr ? 'Pratiques de sécurité et signalement responsable EverydayTools.' : 'Security practices and responsible disclosure.'} />
-        <meta name="robots" content="index, follow" />
-        <link rel="canonical" href={`https://everydaytools.qzz.io${isFr ? '/fr/security' : '/en/security'}`} />
-        <link rel="alternate" hrefLang="en" href="https://everydaytools.qzz.io/en/security" />
-        <link rel="alternate" hrefLang="fr" href="https://everydaytools.qzz.io/fr/security" />
-        <link rel="alternate" hrefLang="x-default" href="https://everydaytools.qzz.io/en/security" />
-      </Helmet>
+      <SeoHead
+        title={isFr ? `Sécurité & Signalement | ${SITE_CONFIG.name}` : `Security & Disclosure | ${SITE_CONFIG.name}`}
+        description={isFr ? `Pratiques de sécurité et signalement responsable ${SITE_CONFIG.shortName}.` : `Security practices and responsible disclosure for ${SITE_CONFIG.shortName}.`}
+        enPath="/en/security"
+        frPath="/fr/security"
+        isFr={isFr}
+      />
       <LegalPageLayout
         title={isFr ? 'Sécurité' : 'Security'}
         effectiveDate={isFr ? '7 novembre 2026' : 'November 7, 2026'}

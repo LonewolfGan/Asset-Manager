@@ -1,6 +1,6 @@
 import React from "react";
-import { Helmet } from "react-helmet-async";
 import { useLocale } from "@/hooks/use-locale";
+import { SeoHead } from "@/components/SeoHead";
 import { LegalPageLayout } from "@/components/legal/LegalPageLayout";
 import { getLegalNoticeFrenchSections } from "@/components/legal/LegalNoticeFrench";
 import { getLegalNoticeEnglishSections } from "@/components/legal/LegalNoticeEnglish";
@@ -11,15 +11,15 @@ export function LegalNotice() {
   const sections = isFr ? getLegalNoticeFrenchSections() : getLegalNoticeEnglishSections();
   const summaryPoints = isFr
     ? [
-        "Éditeur : EverydayTools Hub, collectif technique d'outils libres et gratuits.",
-        "Directeur de publication : Équipe de coordination EverydayTools Hub.",
+        `Éditeur : ${SITE_CONFIG.name}, collectif technique d'outils libres et gratuits.`,
+        `Directeur de publication : Équipe de coordination ${SITE_CONFIG.name}.`,
         "Hébergeur : Oracle Cloud Infrastructure (Oracle France SAS, 92700 Colombes).",
         "Zéro conservation : suppression automatique de tous les fichiers éphémères sous 15 minutes.",
         "Protection des données : conformité RGPD intégrale, zéro revente de données.",
       ]
     : [
-        "Publisher: EverydayTools Hub, free and open-source utility collective.",
-        "Editorial Director: EverydayTools Hub core coordination team.",
+        `Publisher: ${SITE_CONFIG.name}, free and open-source utility collective.`,
+        `Editorial Director: ${SITE_CONFIG.name} core coordination team.`,
         "Hosting Provider: Oracle Cloud Infrastructure (Oracle France SAS, 92700 Colombes).",
         "Zero permanent storage: automatic eviction of all temporary files within 15 minutes.",
         "Full GDPR compliance: zero personal data selling, zero third-party ad tracking.",
@@ -27,22 +27,17 @@ export function LegalNotice() {
 
   return (
     <>
-      <Helmet>
-        <title>{isFr ? "Mentions légales | EverydayTools Hub" : "Legal Notice | EverydayTools Hub"}</title>
-        <meta
-          name="description"
-          content={
-            isFr
-              ? "Mentions légales officielles et obligations LCEN pour EverydayTools Hub."
-              : "Official statutory legal notice and host disclosure for EverydayTools Hub."
-          }
-        />
-        <meta name="robots" content="index, follow" />
-        <link rel="canonical" href={`https://everydaytools.qzz.io${isFr ? "/fr/mentions-legales" : "/en/legal-notice"}`} />
-        <link rel="alternate" hrefLang="en" href="https://everydaytools.qzz.io/en/legal-notice" />
-        <link rel="alternate" hrefLang="fr" href="https://everydaytools.qzz.io/fr/mentions-legales" />
-        <link rel="alternate" hrefLang="x-default" href="https://everydaytools.qzz.io/en/legal-notice" />
-      </Helmet>
+      <SeoHead
+        title={isFr ? `Mentions légales | ${SITE_CONFIG.name}` : `Legal Notice | ${SITE_CONFIG.name}`}
+        description={
+          isFr
+            ? `Mentions légales officielles et obligations LCEN pour ${SITE_CONFIG.name}.`
+            : `Official statutory legal notice and host disclosure for ${SITE_CONFIG.name}.`
+        }
+        enPath="/en/legal-notice"
+        frPath="/fr/mentions-legales"
+        isFr={isFr}
+      />
       <LegalPageLayout
         title={isFr ? "Mentions légales" : "Legal Notice"}
         effectiveDate={isFr ? "7 novembre 2026" : "November 7, 2026"}

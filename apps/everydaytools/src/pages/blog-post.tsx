@@ -8,8 +8,9 @@ import { BlogToc } from "@/components/blog/blog-toc";
 import { BlogToolCard } from "@/components/blog/blog-tool-card";
 import { BlogContentRenderer } from "@/components/blog/blog-content-renderer";
 import { BlogRelatedPosts } from "@/components/blog/blog-related-posts";
+import { SITE_CONFIG } from "@/config/site.config";
 
-const BASE_URL = "https://everydaytools.qzz.io";
+const BASE_URL = SITE_CONFIG.url;
 
 interface BlogPostPageProps {
   params: { slug: string };
@@ -56,10 +57,10 @@ export default function BlogPost({ params }: BlogPostPageProps) {
     url: canonical,
     datePublished: post.publishedAt,
     dateModified: post.publishedAt,
-    author: { "@type": "Organization", name: "EverydayTools Hub", url: BASE_URL },
+    author: { "@type": "Organization", name: SITE_CONFIG.name, url: BASE_URL },
     publisher: {
       "@type": "Organization",
-      name: "EverydayTools Hub",
+      name: SITE_CONFIG.name,
       url: BASE_URL,
       logo: { "@type": "ImageObject", url: `${BASE_URL}/favicon.svg` },
     },
@@ -87,7 +88,7 @@ export default function BlogPost({ params }: BlogPostPageProps) {
         <meta property="og:description" content={post.description[lang]} />
         <meta property="og:url" content={canonical} />
         <meta property="og:type" content="article" />
-        <meta property="og:site_name" content="EverydayTools Hub" />
+        <meta property="og:site_name" content={SITE_CONFIG.name} />
         <meta property="og:image" content={`${BASE_URL}/og/home-${lang}.png`} />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />

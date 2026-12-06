@@ -1,6 +1,7 @@
 /**
  * Pure logic for aligned line diff, unified diff, and semantic deltas.
  */
+import { SITE_CONFIG } from '@/config/site.config';
 
 export type DiffViewMode = 'split' | 'unified' | 'table';
 
@@ -205,7 +206,7 @@ export function computeUnifiedDiff(linesA: string[], linesB: string[]): UnifiedL
 }
 
 export const DEFAULT_LEFT = `{
-  "appName": "EverydayTools",
+  "appName": "${SITE_CONFIG.shortName}",
   "version": "1.0.0",
   "port": 5000,
   "features": [
@@ -218,7 +219,7 @@ export const DEFAULT_LEFT = `{
 }`;
 
 export const DEFAULT_RIGHT = `{
-  "appName": "EverydayTools Hub",
+  "appName": "${SITE_CONFIG.name}",
   "version": "1.2.0",
   "port": 5000,
   "features": [

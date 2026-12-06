@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+echo "🔍 Running pre-push checks (hygiene, rules, typecheck, SEO sync, changelog)..."
+
+pnpm run check
+pnpm run sync:seo:check
+
+(
+  cd apps/everydaytools
+  ./node_modules/.bin/vitest run --config vitest.config.ts \
+    tests/unit/seo/tool-registry-sync.test.ts \
+    tests/unit/seo/seo-consistency.test.ts \
+    tests/unit/seo/ai-machine-readable.test.ts \
+    tests/unit/seo/sitemap-generation.test.ts \
+    tests/unit/config/site-config.test.ts \
+    tests/unit/content/misleading-copy-integrity.test.ts
+)
+
+node scripts/check-changelog-sync.mjs
+echo "✅ All pre-push checks passed."

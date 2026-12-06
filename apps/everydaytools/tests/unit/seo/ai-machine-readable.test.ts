@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'fs';
 import { resolve } from 'path';
 import { generateRobotsTxt } from '@/lib/seo-ssr';
+import { tools } from '@/config/tools.config';
+import { SLUG_MAP_INTERNAL_TO_EN } from '@/config/tools-seo-data';
 
 describe('AI-SEO Machine-Readable Files & Crawler Directives (TDD)', () => {
   const publicDir = resolve(__dirname, '../../../public');
@@ -59,5 +61,15 @@ describe('AI-SEO Machine-Readable Files & Crawler Directives (TDD)', () => {
       expect(content).toContain('Sitemap: https://everydaytools.qzz.io/sitemap.xml');
       expect(content).toContain('https://everydaytools.qzz.io/llms.txt');
     }
+    expect(fileContent.trim()).toBe(ssrContent.trim());
+  });
+
+  it('keeps public/llms-full.txt synchronized with every active tool in tools.config.ts', () => {
+    const fullContent = readFileSync(resolve(publicDir, 'llms-full.txt'), 'utf-8');
+    const missingRoutes = tools
+      .map((t) => `/en/${SLUG_MAP_INTERNAL_TO_EN[t.slug] ?? t.slug}`)
+      .filter((route) => !fullContent.includes(route));
+
+    expect(missingRoutes, 'Tools missing from public/llms-full.txt').toEqual([]);
   });
 });

@@ -11,14 +11,14 @@ export function getLegalNoticeFrenchSections(): LegalSection[] {
       content: (
         <>
           <p>
-            Le site <strong>EverydayTools Hub</strong> (accessible à l&apos;adresse{" "}
+            Le site <strong>{SITE_CONFIG.name}</strong> (accessible à l&apos;adresse{" "}
             <a
               href={SITE_CONFIG.url}
               className="text-foreground underline underline-offset-4 decoration-border/80 hover:decoration-foreground transition-colors font-mono font-medium"
             >
               {SITE_CONFIG.domain}
             </a>
-            ) est édité par le collectif technique indépendant EverydayTools Hub, dédié au développement
+            ) est édité par le collectif technique indépendant {SITE_CONFIG.name}, dédié au développement
             d&apos;utilitaires numériques libres, gratuits et respectueux de la vie privée.
           </p>
           <p>
@@ -39,7 +39,7 @@ export function getLegalNoticeFrenchSections(): LegalSection[] {
       content: (
         <p>
           Le directeur de la publication et responsable éditorial de la plateforme est l&apos;équipe de coordination
-          EverydayTools Hub, joignable directement par voie électronique à l&apos;adresse :{" "}
+          {SITE_CONFIG.name}, joignable directement par voie électronique à l&apos;adresse :{" "}
           <a
             href={`mailto:${SITE_CONFIG.emails.contact}`}
             className="text-foreground underline underline-offset-4 decoration-border/80 hover:decoration-foreground transition-colors font-mono font-medium"
@@ -88,7 +88,7 @@ export function getLegalNoticeFrenchSections(): LegalSection[] {
         <>
           <p>
             L&apos;ensemble de la structure du site, les composants interactifs, les textes et les interfaces graphiques
-            sont la propriété d&apos;EverydayTools Hub ou sont exploités sous licences libres (MIT, Apache 2.0).
+            sont la propriété d&apos;{SITE_CONFIG.name} ou sont exploités sous licences libres (MIT, Apache 2.0).
           </p>
           <p>
             Les moteurs de conversion intégrés reposent sur des standards ouverts et des bibliothèques reconnues
@@ -104,7 +104,7 @@ export function getLegalNoticeFrenchSections(): LegalSection[] {
       content: (
         <>
           <p>
-            EverydayTools applique une politique stricte de confidentialité par conception (Privacy by Design) :
+            {SITE_CONFIG.shortName} applique une politique stricte de confidentialité par conception (Privacy by Design) :
             aucun fichier téléversé pour traitement n&apos;est conservé de manière persistante. Les répertoires de travail
             temporaires sont purgés automatiquement et définitivement après chaque opération (délai maximum de 15 minutes).
           </p>
@@ -151,7 +151,7 @@ export const LegalNoticeFrench: React.FC = () => {
       effectiveDate="7 novembre 2026"
       summaryTitle="En résumé (Obligations LCEN)"
       summaryPoints={[
-        "Éditeur : EverydayTools Hub, collectif dédié aux outils numériques libres et gratuits.",
+        `Éditeur : ${SITE_CONFIG.name}, collectif dédié aux outils numériques libres et gratuits.`,
         "Hébergeur de l'infrastructure : Oracle Cloud Infrastructure (Oracle France SAS, 92700 Colombes).",
         "Zéro conservation : suppression automatique de tous les fichiers traités sous 15 minutes maximum.",
         "Conformité RGPD intégrale : aucune vente de données, zéro pistage publicitaire tiers.",

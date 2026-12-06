@@ -9,8 +9,9 @@ import {
   SLUG_MAP_INTERNAL_TO_FR,
   type ToolSeoEntry,
 } from "@/config/tools-seo-data";
+import { SITE_CONFIG } from "@/config/site.config";
 
-const BASE_URL = "https://everydaytools.qzz.io";
+const BASE_URL = SITE_CONFIG.url;
 const OG_IMAGE = `${BASE_URL}/opengraph.jpg`;
 
 const CALCULATOR_SLUGS = new Set([
@@ -122,7 +123,7 @@ function SeoMeta({ tool, locale }: { tool: ToolSeoEntry; locale: "en" | "fr" }) 
       <meta property="og:image" content={OG_IMAGE} />
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
-      <meta property="og:site_name" content="EverydayTools Hub" />
+      <meta property="og:site_name" content={SITE_CONFIG.name} />
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={tool.title[locale]} />
       <meta name="twitter:description" content={tool.description[locale]} />

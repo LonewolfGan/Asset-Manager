@@ -1,16 +1,18 @@
 import React from "react";
 import { Faq05, type FaqItem } from "@/components/ui/faq-05";
 import { useLocale } from "@/hooks/use-locale";
+import { SITE_CONFIG } from "@/config/site.config";
 
 export function ContactFaq() {
   const { isFr } = useLocale();
+  const brand = SITE_CONFIG.shortName;
 
   const faqs: FaqItem[] = isFr
     ? [
         {
           id: "supported-formats",
           q: "Quels types de fichiers et formats puis-je traiter sur la plateforme ?",
-          a: "EverydayTools prend en charge un large éventail de formats : documents PDF, livres numériques EPUB, images matricielles et vectorielles (PNG, JPG, WEBP, AVIF, SVG, HEIC) ainsi que documents bureautiques (Word, Excel, PowerPoint). Les conversions s'appuient sur des moteurs natifs robustes pour assurer une fidélité typographique et structurelle optimale.",
+          a: `${brand} prend en charge un large éventail de formats : documents PDF, livres numériques EPUB, images matricielles et vectorielles (PNG, JPG, WEBP, AVIF, SVG, HEIC) ainsi que documents bureautiques (Word, Excel, PowerPoint). Les conversions s'appuient sur des moteurs natifs robustes pour assurer une fidélité typographique et structurelle optimale.`,
         },
         {
           id: "size-limits",
@@ -25,12 +27,12 @@ export function ContactFaq() {
         {
           id: "pricing-watermarks",
           q: "Les outils sont-ils entièrement gratuits et sans filigrane imposé ?",
-          a: "Oui, la totalité des utilitaires EverydayTools est accessible gratuitement, sans création de compte obligatoire, sans abonnement caché et sans aucun filigrane publicitaire incrusté sur vos documents générés.",
+          a: `Oui, la totalité des utilitaires ${brand} est accessible gratuitement, sans création de compte obligatoire, sans abonnement caché et sans aucun filigrane publicitaire incrusté sur vos documents générés.`,
         },
         {
           id: "browser-compatibility",
           q: "La plateforme fonctionne-t-elle sur mobile et sur tous les navigateurs ?",
-          a: "Oui. EverydayTools est conçu pour fonctionner de manière fluide sur tous les navigateurs modernes (Chrome, Firefox, Safari, Edge) que vous soyez sur ordinateur, tablette ou smartphone (iOS et Android). Les interfaces s'adaptent tactilement à chaque écran.",
+          a: `Oui. ${brand} est conçu pour fonctionner de manière fluide sur tous les navigateurs modernes (Chrome, Firefox, Safari, Edge) que vous soyez sur ordinateur, tablette ou smartphone (iOS et Android). Les interfaces s'adaptent tactilement à chaque écran.`,
         },
         {
           id: "batch-processing",
@@ -52,7 +54,7 @@ export function ContactFaq() {
         {
           id: "supported-formats",
           q: "What file types and formats are supported across the platform?",
-          a: "EverydayTools supports a comprehensive array of formats: PDF documents, EPUB ebooks, raster and vector images (PNG, JPG, WEBP, AVIF, SVG, HEIC), and office files (Word, Excel, PowerPoint). Conversions rely on robust native engines to preserve optimal typographical and layout fidelity.",
+          a: `${brand} supports a comprehensive array of formats: PDF documents, EPUB ebooks, raster and vector images (PNG, JPG, WEBP, AVIF, SVG, HEIC), and office files (Word, Excel, PowerPoint). Conversions rely on robust native engines to preserve optimal typographical and layout fidelity.`,
         },
         {
           id: "size-limits",
@@ -67,12 +69,12 @@ export function ContactFaq() {
         {
           id: "pricing-watermarks",
           q: "Are the tools completely free and free of forced watermarks?",
-          a: "Yes, all EverydayTools utilities are completely free to use, requiring no account creation, no paid subscription tier, and never stamping advertising watermarks onto your documents.",
+          a: `Yes, all ${brand} utilities are completely free to use, requiring no account creation, no paid subscription tier, and never stamping advertising watermarks onto your documents.`,
         },
         {
           id: "browser-compatibility",
           q: "Does the platform work across all browsers and mobile devices?",
-          a: "Yes. EverydayTools is engineered for consistent performance across all modern browsers (Chrome, Firefox, Safari, Edge) on desktop, tablet, and mobile devices (iOS and Android), featuring touch-responsive interaction patterns.",
+          a: `Yes. ${brand} is engineered for consistent performance across all modern browsers (Chrome, Firefox, Safari, Edge) on desktop, tablet, and mobile devices (iOS and Android), featuring touch-responsive interaction patterns.`,
         },
         {
           id: "batch-processing",

@@ -1,7 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'fs';
 import { resolve } from 'path';
-import { buildIndexNowPayload, getIndexNowKey, getIndexNowUrls } from '../../../scripts/submit-indexnow.mjs';
+import {
+  buildIndexNowPayload,
+  extractUrlsFromSitemapXml,
+  getIndexNowKey,
+  getIndexNowUrls,
+} from '../../../scripts/submit-indexnow.mjs';
 
 describe('IndexNow Instant Search Indexing Protocol (TDD)', () => {
   const publicDir = resolve(__dirname, '../../../public');
@@ -43,5 +48,16 @@ describe('IndexNow Instant Search Indexing Protocol (TDD)', () => {
       keyLocation: `https://everydaytools.qzz.io/${key}.txt`,
       urlList: urls,
     });
+  });
+
+  it('extracts URLs from fetched live sitemap XML and appends root host URL', () => {
+    const urls = extractUrlsFromSitemapXml(
+      '<urlset><url><loc>https://everydaytools.qzz.io/en</loc></url></urlset>',
+      'everydaytools.qzz.io'
+    );
+    expect(urls).toEqual([
+      'https://everydaytools.qzz.io/en',
+      'https://everydaytools.qzz.io/',
+    ]);
   });
 });

@@ -22,7 +22,7 @@ export function getCookiesFrenchSections(): LegalSection[] {
           </p>
           <p>
             Conformément aux lignes directrices de la <strong>CNIL</strong> et aux dispositions du Règlement Général sur la Protection
-            des Données (RGPD), <strong>EverydayTools Hub</strong> privilégie une approche minimaliste par conception (<em>Privacy by Design</em>) :
+            des Données (RGPD), <strong>{SITE_CONFIG.name}</strong> privilégie une approche minimaliste par conception (<em>Privacy by Design</em>) :
             aucun profil publicitaire intrusif n&apos;est créé et nos outils restent utilisables sans aucun compte utilisateur.
           </p>
         </>
@@ -35,7 +35,7 @@ export function getCookiesFrenchSections(): LegalSection[] {
         <div className="space-y-4">
           <p>
             Le tableau ci-dessous détaille l&apos;ensemble des clés de stockage local et cookies techniques strictement nécessaires
-            au fonctionnement et à l&apos;ergonomie d&apos;EverydayTools Hub :
+            au fonctionnement et à l&apos;ergonomie d&apos;{SITE_CONFIG.name} :
           </p>
 
           <div className="w-full overflow-x-auto rounded-xl border border-border/70 bg-surface/30">
@@ -97,7 +97,7 @@ export function getCookiesFrenchSections(): LegalSection[] {
       content: (
         <>
           <p>
-            <strong>Zéro cookie publicitaire tiers obligatoire :</strong> EverydayTools Hub n&apos;installe aucun tracker de ciblage
+            <strong>Zéro cookie publicitaire tiers obligatoire :</strong> {SITE_CONFIG.name} n&apos;installe aucun tracker de ciblage
             commercial à votre insu. Aucun croisement de données n&apos;est réalisé avec des réseaux sociaux ou des courtiers en données (<em>data brokers</em>).
           </p>
           <p>

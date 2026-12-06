@@ -10,6 +10,7 @@ import { LocaleProvider } from '@/contexts/locale-context';
 import { HomeHero } from '@/components/home/HomeHero';
 import { HomeTrustSection } from '@/components/home/HomeTrustSection';
 import Breadcrumb from '@/components/Breadcrumb';
+import { SITE_CONFIG } from '@/config/site.config';
 
 const APP_ROOT = resolve(__dirname, '../../..');
 const REPO_ROOT = resolve(APP_ROOT, '../..');
@@ -19,8 +20,9 @@ describe('Canonical Deduplication & Full Sitemap Prerender Parity (TDD)', () => 
     const indexHtml = readFileSync(resolve(APP_ROOT, 'index.html'), 'utf-8');
     const canonicalMatches = indexHtml.match(/<link[^>]+rel="canonical"[^>]*>/g) ?? [];
     expect(canonicalMatches).toHaveLength(1);
-    expect(canonicalMatches[0]).toContain('href="https://everydaytools.qzz.io/en"');
+    expect(canonicalMatches[0]).toContain('href="%SITE_URL%/en"');
     expect(canonicalMatches[0]).toContain('data-rh="true"');
+    expect(SITE_CONFIG.url).toBe('https://everydaytools.qzz.io');
   });
 
   it('marks canonical and hreflang links with data-rh="true" in SSR tool, home, and blog HTML', () => {

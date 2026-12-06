@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { resolveToolOgData, resolveBlogOgData, resolveHomeOgData } from "../../../src/lib/og/og-data-resolver";
 import type { ToolSeoEntry } from "../../../src/config/tools-seo-data";
 import type { BlogPost } from "../../../src/config/blog-data";
+import { tools } from "../../../src/config/tools.config";
 
 const EMOJI_REGEX = /[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{FE00}-\u{FE0F}\u{200D}]/u;
 
@@ -70,10 +71,12 @@ describe("OG Data Resolver", () => {
     const homeEn = resolveHomeOgData("en");
     expect(homeEn.type).toBe("home");
     expect(homeEn.title).toContain("EverydayTools");
+    expect(homeEn.badges[0]).toContain(String(tools.length));
     expect(EMOJI_REGEX.test(JSON.stringify(homeEn))).toBe(false);
 
     const homeFr = resolveHomeOgData("fr");
     expect(homeFr.type).toBe("home");
+    expect(homeFr.badges[0]).toContain(String(tools.length));
     expect(EMOJI_REGEX.test(JSON.stringify(homeFr))).toBe(false);
   });
 });

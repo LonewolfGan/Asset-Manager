@@ -11,17 +11,18 @@ import {
   Calculator,
 } from "lucide-react";
 import { HUMAN_DESC } from "./home-human-desc";
+import { SITE_CONFIG } from "@/config/site.config";
 
 export const WEBSITE_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  name: "EverydayTools Hub",
-  url: "https://everydaytools.qzz.io",
+  name: SITE_CONFIG.name,
+  url: SITE_CONFIG.url,
   description:
     "Free browser-based tools: convert PDF, images, documents. Generate passwords, calculate units and currencies. No signup. Files stay in your browser.",
   potentialAction: {
     "@type": "SearchAction",
-    target: "https://everydaytools.qzz.io/?q={search_term_string}",
+    target: `${SITE_CONFIG.url}/?q={search_term_string}`,
     "query-input": "required name=search_term_string",
   },
 };
@@ -29,9 +30,9 @@ export const WEBSITE_SCHEMA = {
 export const ORGANIZATION_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "Organization",
-  name: "EverydayTools Hub",
-  url: "https://everydaytools.qzz.io",
-  logo: "https://everydaytools.qzz.io/favicon.svg",
+  name: SITE_CONFIG.name,
+  url: SITE_CONFIG.url,
+  logo: `${SITE_CONFIG.url}/favicon.svg`,
   sameAs: [],
 };
 
@@ -40,14 +41,14 @@ export const ITEM_LIST_SCHEMA = {
   "@type": "ItemList",
   name: "Free Online Tools",
   description: "A collection of free browser-based utility tools for documents, images, and everyday tasks.",
-  url: "https://everydaytools.qzz.io",
-  numberOfItems: 34,
+  url: SITE_CONFIG.url,
+  numberOfItems: tools.length,
   itemListElement: [
-    { "@type": "ListItem", position: 1, name: "PDF to Word Converter", url: "https://everydaytools.qzz.io/en/convert-pdf-to-word" },
-    { "@type": "ListItem", position: 2, name: "Image Converter", url: "https://everydaytools.qzz.io/en/convert-images" },
-    { "@type": "ListItem", position: 3, name: "AI Background Remover", url: "https://everydaytools.qzz.io/en/remove-background" },
-    { "@type": "ListItem", position: 4, name: "Password Generator", url: "https://everydaytools.qzz.io/en/generate-password" },
-    { "@type": "ListItem", position: 5, name: "Currency Converter", url: "https://everydaytools.qzz.io/en/currency-converter" },
+    { "@type": "ListItem", position: 1, name: "PDF to Word Converter", url: `${SITE_CONFIG.url}/en/convert-pdf-to-word` },
+    { "@type": "ListItem", position: 2, name: "Image Converter", url: `${SITE_CONFIG.url}/en/convert-images` },
+    { "@type": "ListItem", position: 3, name: "AI Background Remover", url: `${SITE_CONFIG.url}/en/remove-background` },
+    { "@type": "ListItem", position: 4, name: "Password Generator", url: `${SITE_CONFIG.url}/en/generate-password` },
+    { "@type": "ListItem", position: 5, name: "Currency Converter", url: `${SITE_CONFIG.url}/en/currency-converter` },
   ],
 };
 

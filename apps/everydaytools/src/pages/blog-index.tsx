@@ -6,8 +6,9 @@ import { getResponsivePostsPerPage, formatBlogDate } from "@/config/blog-helpers
 import { useLocale } from "@/hooks/use-locale";
 import { PageTitle, PageSubtitle } from "@/components/Typography";
 import { BlogPagination } from "@/components/blog/BlogPagination";
+import { SITE_CONFIG } from "@/config/site.config";
 
-const BASE_URL = "https://everydaytools.qzz.io";
+const BASE_URL = SITE_CONFIG.url;
 
 function useResponsivePostsPerPage(): number {
   const [postsPerPage, setPostsPerPage] = useState(() => {
@@ -35,8 +36,8 @@ export default function BlogIndex() {
   const postsPerPage = useResponsivePostsPerPage();
 
   const title = lang === "fr"
-    ? "Blog : Guides pratiques | EverydayTools Hub"
-    : "Blog: How-to Guides | EverydayTools Hub";
+    ? `Blog : Guides pratiques | ${SITE_CONFIG.name}`
+    : `Blog: How-to Guides | ${SITE_CONFIG.name}`;
   const description = lang === "fr"
     ? "Guides pratiques pour convertir des fichiers, traiter des images, et améliorer votre sécurité en ligne. Gratuit, sans inscription."
     : "Practical how-to guides for converting files, processing images, and improving your online security. Free, no account required.";
@@ -68,7 +69,7 @@ export default function BlogIndex() {
   const BLOG_LIST_SCHEMA = {
     "@context": "https://schema.org",
     "@type": "Blog",
-    name: lang === "fr" ? "Blog EverydayTools Hub" : "EverydayTools Hub Blog",
+    name: lang === "fr" ? `Blog ${SITE_CONFIG.name}` : `${SITE_CONFIG.name} Blog`,
     description,
     url: canonical,
     blogPost: BLOG_POSTS.map((post) => ({
@@ -93,14 +94,14 @@ export default function BlogIndex() {
         <meta property="og:description" content={description} />
         <meta property="og:url" content={canonical} />
         <meta property="og:type" content="website" />
-        <meta property="og:image" content={`https://everydaytools.qzz.io/og/home-${lang}.png`} />
+        <meta property="og:image" content={`${BASE_URL}/og/home-${lang}.png`} />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta property="og:image:alt" content={title} />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={title} />
         <meta name="twitter:description" content={description} />
-        <meta name="twitter:image" content={`https://everydaytools.qzz.io/og/home-${lang}.png`} />
+        <meta name="twitter:image" content={`${BASE_URL}/og/home-${lang}.png`} />
         <script type="application/ld+json">{JSON.stringify(BLOG_LIST_SCHEMA)}</script>
       </Helmet>
 

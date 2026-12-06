@@ -21,7 +21,7 @@ export function getCookiesEnglishSections(): LegalSection[] {
           </p>
           <p>
             In strict compliance with <strong>CNIL guidelines</strong> and the General Data Protection Regulation (GDPR),
-            <strong>EverydayTools Hub</strong> enforces a Privacy-by-Design architecture: no cross-site profiling is conducted,
+            <strong>{SITE_CONFIG.name}</strong> enforces a Privacy-by-Design architecture: no cross-site profiling is conducted,
             and all utilities operate without requiring user registration.
           </p>
         </>
@@ -34,7 +34,7 @@ export function getCookiesEnglishSections(): LegalSection[] {
         <div className="space-y-4">
           <p>
             The table below provides a comprehensive list of all local storage keys and technical mechanisms
-            necessary for EverydayTools Hub operation:
+            necessary for {SITE_CONFIG.name} operation:
           </p>
 
           <div className="w-full overflow-x-auto rounded-xl border border-border/70 bg-surface/30">
@@ -96,7 +96,7 @@ export function getCookiesEnglishSections(): LegalSection[] {
       content: (
         <>
           <p>
-            <strong>Zero third-party advertising cookies:</strong> EverydayTools Hub does not place any commercial profiling
+            <strong>Zero third-party advertising cookies:</strong> {SITE_CONFIG.name} does not place any commercial profiling
             or behavioral ad tracking cookies without consent. No user data is cross-referenced with social networks or data brokers.
           </p>
           <p>

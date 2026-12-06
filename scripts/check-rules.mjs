@@ -62,8 +62,6 @@ export const MISLEADING_COPY = [
 ];
 
 export const LOC_EXEMPTIONS = new Set([
-  'config/tools-seo-data.ts',
-  'i18n/translations.ts',
   'components/NetworkStatusIllustration.tsx',
   'components/conversion/WorkflowGraphics.tsx',
   'components/conversion/DocumentNextActionModal.tsx',
